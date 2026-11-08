@@ -17,9 +17,9 @@ A mysterious hooded artisan: a weapon-smith from a magical workshop that floats 
 
 - Heather-grey felted wool hood ending in a short point, sewn to a short shoulder cape (a medieval gugel) with a laced front and a small bow at the throat.
 - Void face: the hood opening is flat black, with pale-gold glowing eyes and a glowing smile, the only glowing elements on the character.
-- Hip-length cobalt-blue canvas work coat closed by black leather straps with iron hook clasps. The coat is the per-player accent colour; the grey hood and the leather stay shared.
+- Hip-length cobalt-blue linen canvas work coat closed by black leather straps with iron hook clasps. The coat is the per-player accent colour; the grey hood and the leather stay shared.
 - Broad dark-brown leather belt with a large brass buckle, carrying a hammer, tongs and chisel on the right hip and a honey-brown satchel on the left.
-- Dark grey trousers tucked into chunky brown leather boots with blue-grey iron toe caps.
+- Dark grey linen canvas trousers tucked into chunky brown leather boots with blue-grey iron toe caps.
 
 ## Palette
 

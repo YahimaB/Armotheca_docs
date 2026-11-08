@@ -159,6 +159,7 @@ File suffixes: [Assets Naming §4](Assets_Naming.md#4-asset-prefixes).
 ### Materials and reuse
 
 - **Max 2 materials per prop/workstation, 3 per character.**
+- **Exception, composite characters:** a character assembled from separate parts (garments, gear, hands, boots as their own meshes, e.g. [E_Player](../GDD/03_Entities/Player/E_Player/E_Player.md)) may have **one material per part**, beyond 3. Each part has its own 0-1 UV in the first channel (UV0) and its own texture set; the texel density above still applies to each part.
 - Use **shared trim sheets and tileables** for wood planks, iron bands, stone blocks, plaster and roof tiles (as in AF_1, AF_5). Unique textures are for hero objects only.
 - Static environment meshes need a **second UV channel (UV1) for lightmaps**: non-overlapping, ~8 px padding at 1024.
 
@@ -207,7 +208,7 @@ Asset, folder and in-model names, where delivered files go and where source file
 - [ ] Silhouette readable from 6–8 m; bevels on all hard edges
 - [ ] LODs present and named per §5
 - [ ] Texel density within ±20% of target (§6); maps named with correct suffixes
-- [ ] ≤ 2 materials (≤ 3 for characters); trim sheets used where possible
+- [ ] ≤ 2 materials (≤ 3 for characters, one per part for composite characters, §6); trim sheets used where possible
 - [ ] UV1 lightmap channel for static environment meshes
 - [ ] Real-world scale, pivot per §7, transforms applied
 - [ ] Rig within the budget (§4)
