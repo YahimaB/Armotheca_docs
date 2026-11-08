@@ -10,6 +10,7 @@
 | **Architecture** | **GameObjects + MonoBehaviours, no ECS** | Data/runtime split with ScriptableObjects and plain C# domain logic (§3). Jobs + Burst allowed for isolated hot spots. |
 | **Networking** | **FishNet (Fish-Networking) 4.x** | Player-hosted: one player runs server and client in the same process (FishNet host mode). |
 | **Transport** | **FishySteamworks** on **Steamworks.NET** | Steam peer-to-peer through Steam's relay; host IP is never revealed. Steam lobbies for invites and joining. |
+| **Async** | **UniTask (Cysharp) 2.x** | Allocation-free `async`/`await` on the player loop for scene loading, timed sequences and awaiting network events. Used instead of coroutines and `System.Threading.Tasks.Task`; cancel with `destroyCancellationToken`. |
 | **Rendering** | **URP** (Universal Render Pipeline 17.x) | Standard Lit shader, metallic workflow; stylization comes from painted textures and lighting, not a toon shader. |
 | **UI** | **uGUI only** (+ TextMeshPro) | Screen Space canvases for menus/HUD, World Space canvases for diegetic UI. UI Toolkit is not used. |
 | **Input** | Unity Input System | Action maps for keyboard/mouse and gamepad; full remapping. |
@@ -18,6 +19,7 @@
 ### Why these choices (summary)
 - **No ECS:** At 1–4 players, ≤20 mobs and ~40 nodes per realm there is no performance need. Unity Entities is mid-transition ("ECS for all", CoreCLR) and would force Netcode for Entities; LeoECS Proto has a very small community and no networking integration.
 - **FishNet:** Free, actively maintained, mature host mode, built-in client prediction and lag compensation available if combat needs them later, and a first-class Steam transport.
+- **UniTask:** Zero-allocation struct tasks that run on Unity's player loop (main thread, respects pause and `timeScale`), awaitable `AsyncOperation`s and cancellation tied to object lifetime. Coroutines can't return values or be cancelled cleanly; `Task` allocates and isn't player-loop aware. Free (MIT) and widely used.
 - **uGUI only:** Proven world-space canvases for the game's heavily diegetic UI, Animator/particle support, built-in gamepad navigation; one UI system for the whole team.
 - **Unity 6.3 LTS:** Current LTS with the longest runway; FishNet supports Unity 6 LTS. 6.0 LTS ends support in October 2026; 6.7 is still in beta.
 
