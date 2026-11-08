@@ -5,7 +5,7 @@ This roadmap establishes the phased production plan for *Armotheca*, structured 
 
 Design references: [Vision](../GDD/00_Overview/Vision.md) · Technical references: [Technical Overview](../Technical_Design/Technical_Overview.md)
 
-**Tech stack:** Unity 6.3 LTS · GameObjects (no ECS) · FishNet + FishySteamworks (player-hosted) · uGUI · Input System.
+**Tech stack:** Unity 6.3 LTS · GameObjects (no ECS) · PurrNet over Steam (player-hosted) · UniTask · VContainer · uGUI · Input System.
 
 ---
 
@@ -13,10 +13,10 @@ Design references: [Vision](../GDD/00_Overview/Vision.md) · Technical reference
 
 Adding networking to finished single-player code is harder and more expensive than building it networked from the start, so **every feature in every phase is developed and accepted as networked from its first version**. There is no separate "make it multiplayer" phase.
 
-- **One code path:** Single-player is a FishNet host with no clients. No feature has a single-player-only implementation.
-- **Authority from day one:** Follow the [Technical Overview §3](../Technical_Design/Technical_Overview.md): the host owns game state (items, stations, orders, doors, nodes, mobs, damage); clients send intents through `[ServerRpc]` and receive results through `SyncVar` / `SyncList` / `[ObserversRpc]`; only movement is owner-authoritative.
-- **Thin network layer:** Rules (quality, assembly, verification, drops) are plain C# without `MonoBehaviour` or FishNet dependencies; `NetworkBehaviour`s only validate intents and replicate results.
-- **Deterministic and tick-based:** Randomness uses a host-seeded `System.Random`; timers use FishNet `TimeManager` ticks, never local `Time`.
+- **One code path:** Single-player is a PurrNet host with no clients. No feature has a single-player-only implementation.
+- **Authority from day one:** Follow the [Technical Overview §3](../Technical_Design/Technical_Overview.md): the host owns game state (items, stations, orders, doors, nodes, mobs, damage); clients send intents through `[ServerRpc]` and receive results through `SyncVar<T>` / `SyncList<T>` / `[ObserversRpc]`; only movement is owner-authoritative.
+- **Thin network layer:** Rules (quality, assembly, verification, drops) are plain C# without `MonoBehaviour` or PurrNet dependencies; `NetworkBehaviour`s only validate intents and replicate results.
+- **Deterministic and tick-based:** Randomness uses a host-seeded `System.Random`; timers use PurrNet `TickManager` ticks, never local `Time`.
 - **Definition of Done for every feature:**
   - Works with host + at least 1 client (Multiplayer Play Mode / ParrelSync).
   - A late-joining client sees the correct current state.
@@ -50,7 +50,7 @@ Adding networking to finished single-player code is harder and more expensive th
 **Weekly plan, required sources per week and acceptance checks:** [Phase 1 Weekly Plan](Phase_1_Core_Loop.md).
 
 ### Deliverables:
-0. **Networking Foundation (Weeks 1–3):** FishNet host mode over FishySteamworks on Unity 6.3 LTS, Steam lobby join, disconnect/rejoin, networked player movement, and the networking spike (latency and bandwidth with 4 players, see [Technical Overview](../Technical_Design/Technical_Overview.md)) as a go/no-go gate before gameplay work.
+0. **Networking Foundation (Weeks 1–3):** PurrNet host mode over its Steam transport on Unity 6.3 LTS, Steam lobby join, disconnect/rejoin, networked player movement, and the networking spike (latency and bandwidth with 4 players, see [Technical Overview](../Technical_Design/Technical_Overview.md)) as a go/no-go gate before gameplay work.
 1. **Common Mechanics:**
    - [Movement](../GDD/02_Systems/Movement/_Movement_System.md): kinematic third-person walk, sprint, jump, roll.
    - [Object Interaction](../GDD/02_Systems/Interaction/_Interaction_System.md): instant (pick up, drop, place, take, use) and continuous (hold-to-work, harvest) interactions; hands / weapon slot / backpack carry model.
@@ -78,11 +78,11 @@ Every deliverable above is synchronized for host and clients as it is built (see
 **Focus:** Hardening the 2–4 player co-op built in Phase 1 and full commission mechanics. Synchronization of movement, items, stations, sockets, combat and door transitions already exists from Phase 1; this phase makes it robust at scale.
 
 ### Deliverables:
-1. **Co-op Hardening (FishNet host mode over Steam):**
+1. **Co-op Hardening (PurrNet host mode over Steam):**
    - Drop-in / drop-out mid-session with full late-join state for every system (workshop, open realms, letters, treasury).
    - Polished Steam lobby flow: invites, join-in-progress, reconnect after a dropped connection.
    - Several realms open at once with players split between the workshop and different realms.
-   - Latency resilience: playtests under simulated 150 ms / packet loss; decide on FishNet prediction or lag compensation for combat if needed.
+   - Latency resilience: playtests under simulated 150 ms / packet loss; decide on PurrNet prediction (PurrDiction) or lag compensation (collider rollback) for combat if needed; both are free.
    - Bandwidth and desync audit with 4 players across all Phase 1 and Phase 2 systems.
 2. **Customer Archetype Engine:**
    - Implementation of all 5 archetypes (Adventurers Guild, Arcane Academy, City Garrison, SOS Emergency, Collectors).

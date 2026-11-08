@@ -27,10 +27,11 @@ status: Draft
 
 ### Approach A: Additive Scene Loading Placed at Remote Offsets (Recommended)
 - `SceneManager.LoadSceneAsync(realm, LoadSceneMode.Additive)`, root moved to a unique world offset per door slot.
-- **Pros:** Simple, matches FishNet's additive scene loading, lighting baked per scene.
+- **Pros:** Simple, matches PurrNet's additive private-scene loading, lighting baked per scene.
 - **Cons:** Load hitch must be hidden by the door-opening animation; precision fine within ±10 km.
 
 ### Approach B: Separate Physics Scenes (`LocalPhysicsMode.Physics3D`)
+- PurrNet loads them directly: `PurrSceneSettings.physicsMode = LocalPhysicsMode.Physics3D`.
 - **Pros:** Total physics isolation, no offsets needed.
 - **Cons:** Every physics query must target the right scene; more complexity in combat/interaction code.
 
@@ -44,8 +45,8 @@ Approach A is chosen for production; Approach C is acceptable for the Phase 1 si
 
 ## Networking
 
-- Realm scenes are loaded on the host and, per connection, on clients that enter, using FishNet's `SceneManager` (additive). Clients that never enter a realm do not load it, saving memory on non-hosts.
-- A scene observer condition limits replication of realm objects (nodes, mobs, drops) to connections inside that realm, so players in the workshop do not receive realm traffic.
+- Each realm instance is loaded additively by the host as a **private** PurrNet scene (`networkManager.sceneModule.LoadSceneAsync(name, new PurrSceneSettings { mode = LoadSceneMode.Additive, isPublic = false })`). The host adds entering players with `AddPlayerToScene` and removes them with `RemovePlayerFromScene`; only added players load the scene. Clients that never enter a realm do not load it, saving memory on non-hosts.
+- Realm objects (nodes, mobs, drops) are spawned in the realm scene and replicate only to players in that scene, so players in the workshop do not receive realm traffic. Runtime spawns land in the realm scene on every client too.
 - The realm root offset is applied identically on every machine that loads the scene.
 - Populated nodes and mobs are host-spawned network objects; only the seed and the guarantee list need to be logged for debugging.
 
@@ -53,7 +54,7 @@ Approach A is chosen for production; Approach C is acceptable for the Phase 1 si
 
 ## Unity C# Reference Code
 
-> The sample uses Unity's `SceneManager` for brevity. In production, the host loads realms through FishNet's `SceneManager` (`LoadConnectionScenes` for the connections entering the realm, `UnloadConnectionScenes` when the expedition ends), and population runs only on the host.
+> The sample uses Unity's `SceneManager` for brevity. In production, the host loads realms through PurrNet's `ScenesModule` as private scenes (`AddPlayerToScene` for players entering the realm, `UnloadSceneAsync(sceneId)` when the expedition ends), and population runs only on the host.
 
 ```csharp
 using System;
@@ -165,4 +166,4 @@ namespace Armotheca.Exploration
 }
 ```
 
-> Note: loading the same realm scene twice (two doors to the same realm) requires unique scene instances; with additive loading this is supported, but `GetSceneByName` must be replaced by tracking the scene from the load handle (`SceneManager.GetSceneAt(SceneManager.sceneCount - 1)`, or FishNet's scene-loaded event, which reports the loaded scene handles).
+> Note: loading the same realm scene twice (two doors to the same realm) requires unique scene instances; with additive loading this is supported, but `GetSceneByName` must be replaced by tracking the scene from the load handle (`SceneManager.GetSceneAt(SceneManager.sceneCount - 1)`, or PurrNet's `onSceneLoaded` event, which reports the new instance's `SceneID`).

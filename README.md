@@ -84,7 +84,7 @@ Full list with priorities: [_Feature_List](GDD/01_Features/_Feature_List.md).
 - **UI:** [_UI_Flow](GDD/05_UI/_UI_Flow.md) · [UI_Letter_Commission_Board](GDD/05_UI/World/UI_Letter_Commission_Board.md) · [UI_Assembly_Bench](GDD/05_UI/World/UI_Assembly_Bench.md)
 
 ### 🛠️ [Technical Overview](Technical_Design/Technical_Overview.md)
-Tech stack (Unity 6.3 LTS · GameObjects, no ECS · FishNet + FishySteamworks, player-hosted · UniTask · VContainer · uGUI), performance targets, architecture principles, engine upgrade plan. Modules: [_Module_Map](Technical_Design/_Module_Map.md) · technical-only modules: [Core](Technical_Design/Core/_Core_Module.md), [Networking](Technical_Design/Networking/_Networking_Module.md), [UI](Technical_Design/UI/_UI_Module.md).
+Tech stack (Unity 6.3 LTS · GameObjects, no ECS · PurrNet over Steam, player-hosted · UniTask · VContainer · uGUI), performance targets, architecture principles, engine upgrade plan. Modules: [_Module_Map](Technical_Design/_Module_Map.md) · technical-only modules: [Core](Technical_Design/Core/_Core_Module.md), [Networking](Technical_Design/Networking/_Networking_Module.md), [UI](Technical_Design/UI/_UI_Module.md).
 
 ### 📐 Guidelines
 - **[Assets Structure & Naming](Guidelines/Assets_Naming.md)** - `Assets/` folder layout, zone tokens, asset and data-asset prefixes, code naming.

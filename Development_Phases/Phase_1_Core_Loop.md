@@ -3,7 +3,7 @@
 > Part of the [Development Roadmap](Development_Roadmap.md) · Design: [Vision](../GDD/00_Overview/Vision.md) · Tech: [Technical Overview](../Technical_Design/Technical_Overview.md) · Naming: [Assets Naming](../Guidelines/Assets_Naming.md) · Art specs: [Modeling Guidelines](../Guidelines/Modeling_Guidelines.md)
 
 **Duration:** 13 weeks (Months 1–3)
-**Focus:** Prove the common mechanics, physical crafting and 2-piece assembly — **networked from the first week** (host + clients over FishNet / FishySteamworks), following the [Networking-First Principle](Development_Roadmap.md#networking-first-principle).
+**Focus:** Prove the common mechanics, physical crafting and 2-piece assembly — **networked from the first week** (host + clients over PurrNet and its Steam transport), following the [Networking-First Principle](Development_Roadmap.md#networking-first-principle).
 
 ---
 
@@ -25,7 +25,7 @@ All assets follow the naming in [Assets Naming](../Guidelines/Assets_Naming.md) 
 - Works in a session with **host + at least 1 client** (Multiplayer Play Mode / ParrelSync locally); single-player is simply a host with no clients.
 - A client that joins **after** the action sees the correct current state (late-join).
 - A client disconnecting mid-action leaves no stuck state on the host (locks, occupied sockets, held items released).
-- Domain rules (quality, assembly, verification, drops) are plain C# with EditMode tests; randomness uses a host-seeded `System.Random`; times use FishNet `TimeManager` ticks.
+- Domain rules (quality, assembly, verification, drops) are plain C# with EditMode tests; randomness uses a host-seeded `System.Random`; times use PurrNet `TickManager` ticks.
 
 ### Overview
 
@@ -49,27 +49,27 @@ All assets follow the naming in [Assets Naming](../Guidelines/Assets_Naming.md) 
 
 ## Week 1 — Project & Network Foundation
 
-**Goal:** A clean Unity project where two instances can host and join a FishNet session on the same machine.
+**Goal:** A clean Unity project where two instances can host and join a PurrNet session on the same machine.
 
 ### Required sources
 | Source | Type | Notes |
 |---|---|---|
 | Git repository with **Git LFS** enabled | Infrastructure | LFS tracking for fbx, png, tga, psd, wav, ogg (see naming guide §3). |
-| Confirmed versions: Unity 6.3 LTS patch, FishNet 4.x, FishySteamworks, Steamworks.NET | Decision | Exact versions to pin in the manifest. |
+| Confirmed versions: Unity 6.3 LTS patch, PurrNet (stable tag), Steamworks.NET | Decision | Exact versions to pin in the manifest. PurrNet `v1.25.0` is already pinned. |
 | Render pipeline confirmation (**URP** assumed) | Decision | Decided: URP ([Technical Overview §1](../Technical_Design/Technical_Overview.md#1-technology-stack-decided)). |
 | Steam client installed + Steam test **App ID 480** | Account | Used until Armotheca has its own App ID. |
 
 ### Work this week
 - Create the project on Unity 6.3 LTS with URP; set up `Assets/_Project/` folder structure, one `.asmdef` per namespace (`Armotheca.Core`, `Armotheca.Networking`, …) and `Tests/EditMode` + `Tests/PlayMode`.
-- Install FishNet, FishySteamworks and Steamworks.NET; create `PF_Network_NetworkManager` (in `Prefabs/Network/`) with `TimeManager` at 30 Hz.
+- Install Steamworks.NET (PurrNet is already installed); create `PF_Network_NetworkManager` (in `Prefabs/Network/`) with the ServerStrict Network Rules and a 30 Hz tick rate.
 - Scenes: `Boot` (initializes services) → `MainMenu` (Host / Join buttons, placeholder uGUI) → `Workshop` (empty plane).
-- Use FishNet's **Tugboat** transport for local tests and FishySteamworks for Steam; switchable from a `Settings_Network` asset.
+- Use PurrNet's `UDPTransport` for local tests and `SteamTransport` for Steam; switchable from a `Settings_Network` asset.
 - Set up local multiplayer testing (Unity Multiplayer Play Mode or ParrelSync).
 - `Armotheca.Core` shared types (`ElementType`, `DropEntry`, `DropRoller`) with tests.
 
 ### Networking
-- Host mode bootstrap (`ServerManager.StartConnection()` + `ClientManager.StartConnection()`), client join, clean shutdown; on host leave, clients return to `MainMenu`.
-- FishNet `SceneManager` loads `Workshop` globally for all connections.
+- Host mode bootstrap (`NetworkManager.StartHost()`), client join (`StartClient()`), clean shutdown; on host leave, clients return to `MainMenu`.
+- PurrNet's `ScenesModule` loads `Workshop` as a public scene for all players.
 
 ### Done when
 - Two editor instances: one hosts, the other joins, both load `Workshop`; closing the host returns the client to `MainMenu`.
@@ -96,8 +96,8 @@ All assets follow the naming in [Assets Naming](../Guidelines/Assets_Naming.md) 
 - `AC_Player` with a locomotion blend tree; third-person camera following the local player only.
 
 ### Networking
-- Player prefab is a `NetworkObject` spawned per connection by the host.
-- Movement is **owner-authoritative** (`NetworkTransform` client authority); the host validates speed limits.
+- Player prefab is a networked prefab (`NetworkIdentity`) spawned per player by the host.
+- Movement is **owner-authoritative** (PurrNet `NetworkTransform` with owner authority); the host validates speed limits.
 - Animation parameters synchronized (`NetworkAnimator` or synced state enum); roll and invulnerability state replicated so later combat can trust it.
 - Input and camera are enabled only for the owning client.
 
@@ -119,17 +119,17 @@ All assets follow the naming in [Assets Naming](../Guidelines/Assets_Naming.md) 
 
 ### Work this week
 - `Armotheca.Networking`: Steam lobby create, invite friends (Steam overlay), join by invite, lobby member list (`Lobby_Screen`, `Player_Widget`), host starts the game.
-- Disconnect and rejoin flow; host leaving ends the session for everyone (decided default).
-- Lag/packet-loss simulation settings for local tests.
+- Disconnect and rejoin flow (PurrNet cookies restore the returning player's identity); host leaving ends the session for everyone (decided default).
+- Lag/packet-loss simulation settings for local tests (PurrNet `NetworkSimulation`).
 - Network stats overlay (debug only): RTT, bytes in/out per second, tick.
-- Spike report: RTT and bandwidth with 2 and 4 players over Steam relay; confirm FishySteamworks works with the installed FishNet version.
+- Spike report: RTT and bandwidth with 2 and 4 players over Steam relay; confirm private realm scenes and rejoin behave as the [Networking spike](../Technical_Design/Networking/_Networking_Module.md#phase-1-spike-must-pass-before-committing-further) expects.
 
 ### Networking
-- Transport: FishySteamworks peer-to-peer over Steam relay; host IP never exposed.
+- Transport: PurrNet `SteamTransport` peer-to-peer over Steam relay; host IP never exposed.
 
 ### Done when
 - Spike checklist in the [Technical Overview §4](../Technical_Design/Technical_Overview.md) passes and results are written into it.
-- **Gate:** if FishySteamworks or FishNet fails on Unity 6.3, stop and decide on a fallback before Week 4.
+- **Gate:** if PurrNet or its Steam transport fails on Unity 6.3, stop and decide on a fallback networking solution before Week 4.
 
 ---
 
@@ -277,7 +277,7 @@ All assets follow the naming in [Assets Naming](../Guidelines/Assets_Naming.md) 
 - Weapons go to hands on pickup; `[Q] Equip` swaps with the weapon slot; equipped weapon visible on the character.
 
 ### Networking
-- Assembly executed only on the host; the new weapon is a host-spawned `NetworkObject`; component items despawn.
+- Assembly executed only on the host; the new weapon is a host-spawned networked object; component items despawn.
 - Equipped weapon id is a `SyncVar` on the player so every client renders it.
 
 ### Done when
@@ -363,14 +363,14 @@ All assets follow the naming in [Assets Naming](../Guidelines/Assets_Naming.md) 
 
 ### Work this week
 - `Door_VerdantCorruption` + `Realm_VerdantCorruption` data; door lifecycle for Phase 1: Ready → Entry Open (90 s) → In Progress → Cooldown, expedition membership, member re-entry.
-- `Realm_VerdantCorruption` scene loaded **additively** through FishNet `SceneManager` (decide offset vs separate physics scene — Technical Overview §8); teleport through the door and back through the Exit Portal.
+- `Realm_VerdantCorruption` scene loaded **additively** as a private PurrNet scene (decide offset vs separate physics scene — Technical Overview §8); teleport through the door and back through the Exit Portal.
 - Realm discarded when empty; health refills on return to the workshop.
 - Node spawning on door open with host-seeded rolls (active points, weighted table, rare variant 10%), letter guarantee for node materials.
 - Harvesting as continuous interaction (up to 2 players), node states, drops auto-collected into the backpack on walk-over.
 
 ### Networking
 - Door state machine and entry window are host-owned with tick timestamps.
-- Scene-based observer conditions: realm objects replicate only to players inside the realm.
+- Private realm scenes: realm objects replicate only to players added to the realm scene.
 - Node seed and spawn results decided by the host; node hit counts and states are `SyncVar`s; drops are host-spawned items.
 
 ### Done when
@@ -400,7 +400,7 @@ All assets follow the naming in [Assets Naming](../Guidelines/Assets_Naming.md) 
 
 ### Networking
 - Mob AI, pathing, target selection and damage run **only on the host**; clients receive transform + animation state.
-- Mobs belong to the realm scene and use the same observer conditions.
+- Mobs belong to the realm scene and replicate only to its players.
 
 ### Done when
 - Two players fight a group of Bramble Stalkers in the realm; telegraphs and hits match on both screens; a killed stalker drops Verdant Essence that can be carried home and processed into a core.
@@ -446,7 +446,7 @@ All assets follow the naming in [Assets Naming](../Guidelines/Assets_Naming.md) 
 
 | Decision | Needed by |
 |---|---|
-| Pinned versions (Unity patch, FishNet, FishySteamworks, Steamworks.NET) | Week 1 |
+| Pinned versions (Unity patch, PurrNet, Steamworks.NET) | Week 1 |
 | Camera distance / angle | Week 2 |
 | Iron Blade Base Damage, anvil timing values | Week 6 |
 | Lathe mini-game or not; Verdant Core element and Base Damage; distiller values | Week 7 |

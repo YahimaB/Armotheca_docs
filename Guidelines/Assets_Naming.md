@@ -94,7 +94,7 @@ Assets/
 │   ├── Settings/                               # URP assets, Input Actions, Volume profiles, Physics
 │   └── Tests/
 │       ├── EditMode/  PlayMode/
-├── FishNet/                            # FishNet's own install location, do not move or edit
+├── PurrNet/                            # files PurrNet generates (RPC reflection cache), do not edit; the package itself is installed via the Package Manager
 ├── Plugins/                            # Steamworks.NET (if not installed as a package), native plugins
 └── ThirdParty/                         # Asset Store packs, never edited in place
 ```

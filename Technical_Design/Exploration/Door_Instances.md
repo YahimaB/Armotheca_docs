@@ -45,7 +45,7 @@ status: Draft
 ## Networking
 
 - Door state, `entryClosesAt` and the member list replicate on change (members are shown on the sealed door surface).
-- Entry/exit are `[ServerRpc]` requests; the host validates `CanEnter`, adds the connection to the realm scene (FishNet `SceneManager`, so the client loads it and starts observing its objects), then tells the owning client to teleport via `[TargetRpc]` (movement is client-authoritative, see [Movement](../Movement/_Movement_Module.md)).
+- Entry/exit are `[ServerRpc]` requests; the host validates `CanEnter`, adds the player to the private realm scene (PurrNet `AddPlayerToScene`, so the client loads it and starts observing its objects), then tells the owning client to teleport via `[TargetRpc]` (movement is client-authoritative, see [Movement](../Movement/_Movement_Module.md)).
 - Door purchase is a host RPC from the price plaque's hold interaction; the host validates tier and gold.
 - Drop-chute deposits are host RPCs; spawned workshop items are host-spawned network objects.
 
@@ -113,7 +113,7 @@ namespace Armotheca.Exploration
         public event Action<DoorState> OnStateChanged;
         public event Action<IReadOnlyCollection<ulong>> OnMembersChanged;
 
-        private static double Now => Time.timeAsDouble; // production: FishNet TimeManager server tick converted to seconds
+        private static double Now => Time.timeAsDouble; // production: PurrNet TickManager synced tick converted to seconds
 
         private void Start()
         {

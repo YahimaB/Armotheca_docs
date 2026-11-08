@@ -51,9 +51,9 @@ Approach A is chosen. Animations follow the profile timings; animation events ar
 ## Networking
 
 - **Host-authoritative damage:** Clients call a `[ServerRpc] RequestAttack(aimDirection)`; the host runs hit detection and applies damage. The attacking client plays the swing/cast animation immediately for responsiveness.
-- **Orbs:** Replicated as an `[ObserversRpc]` spawn event (origin, direction, tick) with deterministic flight on every client; only the host resolves hits. Preferred over spawning a `NetworkObject` per orb for bandwidth.
-- **Health:** `SyncVar<int>` on the mob/player `NetworkBehaviour`, with change callbacks for UI and hit flashes.
-- **Lag compensation:** FishNet's lag compensation is available if host-side hit detection feels unfair to remote players; not used initially.
+- **Orbs:** Replicated as an `[ObserversRpc]` spawn event (origin, direction, tick) with deterministic flight on every client; only the host resolves hits. Preferred over spawning a networked object per orb for bandwidth.
+- **Health:** `SyncVar<int>` on the mob/player `NetworkBehaviour`, with `onChanged` callbacks for UI and hit flashes.
+- **Lag compensation:** Not used initially. If host-side hit detection feels unfair to remote players, use PurrNet's collider rollback module (free) to test hits against where targets were at the attacker's tick.
 - **Invulnerability checks** use host time and replicated roll start time.
 
 ---

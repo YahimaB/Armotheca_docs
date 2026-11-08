@@ -64,12 +64,12 @@ Every doc starts with YAML properties (`id`, `type`, `module`, `status`), then
    ScriptableObject field to the balancing table that supplies its value.
    Technical budgets (tick rates, bandwidth, memory, frame time) are owned here.
 3. **Networking-first.** Every module states who owns each piece of state, what
-   replicates (`SyncVar`, `SyncList`, `[ObserversRpc]`), which intents go through
+   replicates (`SyncVar<T>`, `SyncList<T>`, `[ObserversRpc]`), which intents go through
    `[ServerRpc]`, and what happens on late join and on disconnect mid-action.
-4. **Thin network layer.** Rules stay plain C# (no `MonoBehaviour` / FishNet
+4. **Thin network layer.** Rules stay plain C# (no `MonoBehaviour` / PurrNet
    dependency) so they are unit-testable; `NetworkBehaviour`s validate intents and
    replicate results. Randomness uses a host-seeded `System.Random`; timers use
-   FishNet ticks.
+   PurrNet ticks (`TickManager`).
 5. **Events out.** Each module lists the C# events (`OnX`) it raises for UI, audio
    and VFX; presentation subscribes and never polls.
 6. **Reference code** is illustrative but consistent: real namespaces

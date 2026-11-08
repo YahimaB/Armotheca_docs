@@ -45,7 +45,7 @@ Topics:
 ## Networking
 
 - All realm logic (doors, population, nodes, mobs, pressure) runs on the host.
-- Realm scenes load additively per connection through FishNet's `SceneManager`; scene observer conditions keep realm traffic away from players in the workshop ([Realm_Loading › Networking](Realm_Loading.md#networking)).
+- Realm scenes load additively as private PurrNet scenes that only their players load and observe, keeping realm traffic away from players in the workshop ([Realm_Loading › Networking](Realm_Loading.md#networking)).
 - Movement into and out of realms is a host-approved `[TargetRpc]` teleport because movement is owner-authoritative ([Door_Instances › Networking](Door_Instances.md#networking)).
 
 ---

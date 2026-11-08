@@ -59,14 +59,14 @@ status: Draft
 
 ## Networking
 
-FishNet (see [Technical Overview](../Technical_Overview.md)):
+PurrNet (see [Technical Overview](../Technical_Overview.md)):
 
-- **Owner-authoritative movement:** `PlayerMovementController` lives on a `NetworkObject` with FishNet's `NetworkTransform` set to **client authoritative**. The owning client simulates immediately; the transform is sent at the FishNet tick (initial value: 30 Hz) and other clients interpolate.
+- **Owner-authoritative movement:** `PlayerMovementController` lives on a networked prefab with PurrNet's `NetworkTransform` set to **owner authority**. The owning client simulates immediately; the transform is sent at the PurrNet tick (initial value: 30 Hz) and other clients interpolate.
 - **State replication:** On `OnStateChanged`, the owner sends the new `MovementStateId` (and roll start tick) through a `[ServerRpc]`; the host stores it in a `SyncVar<MovementStateId>` that drives animation on all clients.
 - **Host validation:** The host rejects implausible moves (speed above sprint max with tolerance, teleport distances) and corrects the owner via a `[TargetRpc]`.
 - **Roll invulnerability** is evaluated on the host using the replicated roll start tick to avoid client-side cheating of i-frames.
 - **Portal transitions:** Because movement is client-authoritative, the host asks the owning client to teleport (`[TargetRpc]`, see [Magic Doors](../Exploration/Door_Instances.md)); the owner moves itself and clears interpolation.
-- **Prediction:** FishNet's client-side prediction is not used initially; revisit only if playtests show movement or roll timing problems under latency.
+- **Prediction:** PurrNet's client-side prediction (PurrDiction) is not used initially; revisit only if playtests show movement or roll timing problems under latency.
 
 ---
 
