@@ -12,12 +12,16 @@ status: Draft
 
 ## Scope
 
-Types and helpers referenced by several modules, defined once. Every other module may depend on Core; Core depends on nothing.
+Types and helpers referenced by several modules, defined once. Every other module may depend on Core; Core depends on no other module (only on FishNet and VContainer, for dependency injection).
 
 | Used by | For |
 | --- | --- |
 | [_Crafting_Module](../Crafting/_Crafting_Module.md), [_Orders_Module](../Orders/_Orders_Module.md) | `ElementType` |
 | [Resource_Nodes](../Exploration/Resource_Nodes.md), [Mob_AI](../Exploration/Mob_AI.md) | `DropEntry`, `DropRoller` |
+| Every module with networked components that need services | `InjectedNetworkBehaviour`, `Scopes`: see [Dependency_Injection](Dependency_Injection.md) |
+
+**Topics**
+- [Dependency_Injection](Dependency_Injection.md): VContainer scopes, injecting FishNet-spawned objects, rules.
 
 ---
 
