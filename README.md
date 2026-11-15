@@ -29,6 +29,8 @@ Armotheca_docs/
 ├── Technical_Design/             # Implementation: how
 │   ├── Technical_Overview.md     # Stack, targets, architecture principles, upgrade plan, open decisions
 │   ├── _Module_Map.md            # Module ↔ namespace ↔ GDD system, entities, UI and features
+│   ├── Architectures/            # Cross-module architecture by level: _Architecture_Map + Global, Module, Application,
+│   │                             # Network, Gameplay, Data, Presentation, Performance
 │   ├── <Module>/                 # Core, Networking, Movement, Interaction, Combat, Crafting, Processing,
 │   │                             # Orders, Progression, Endgame, Exploration, UI — _<Module>_Module.md each
 │   └── Exploration/              # + topics: Door_Instances, Realm_Loading, Resource_Nodes, Mob_AI
@@ -84,7 +86,7 @@ Full list with priorities: [_Feature_List](GDD/01_Features/_Feature_List.md).
 - **UI:** [_UI_Flow](GDD/05_UI/_UI_Flow.md) · [UI_Letter_Commission_Board](GDD/05_UI/World/UI_Letter_Commission_Board.md) · [UI_Assembly_Bench](GDD/05_UI/World/UI_Assembly_Bench.md)
 
 ### 🛠️ [Technical Overview](Technical_Design/Technical_Overview.md)
-Tech stack (Unity 6.3 LTS · GameObjects, no ECS · PurrNet over Steam, player-hosted · UniTask · VContainer · uGUI), performance targets, architecture principles, engine upgrade plan. Modules: [_Module_Map](Technical_Design/_Module_Map.md) · technical-only modules: [Core](Technical_Design/Core/_Core_Module.md), [Networking](Technical_Design/Networking/_Networking_Module.md), [UI](Technical_Design/UI/_UI_Module.md).
+Tech stack (Unity 6.3 LTS · GameObjects, no ECS · PurrNet over Steam, player-hosted · UniTask · VContainer · uGUI), performance targets, architecture principles, engine upgrade plan. Modules: [_Module_Map](Technical_Design/_Module_Map.md) · architecture by level: [_Architecture_Map](Technical_Design/Architectures/_Architecture_Map.md) ([Global](Technical_Design/Architectures/Global_Architecture.md), [Module](Technical_Design/Architectures/Module_Architecture.md), [Application](Technical_Design/Architectures/Application_Architecture.md), [Network](Technical_Design/Architectures/Network_Architecture.md), [Gameplay](Technical_Design/Architectures/Gameplay_Architecture.md), [Data](Technical_Design/Architectures/Data_Architecture.md), [Presentation](Technical_Design/Architectures/Presentation_Architecture.md), [Performance](Technical_Design/Architectures/Performance_Architecture.md)) · technical-only modules: [Core](Technical_Design/Core/_Core_Module.md), [Networking](Technical_Design/Networking/_Networking_Module.md), [UI](Technical_Design/UI/_UI_Module.md).
 
 ### 📐 Guidelines
 - **[Assets Structure & Naming](Guidelines/Assets_Naming.md)** - `Assets/` folder layout, zone tokens, asset and data-asset prefixes, code naming.

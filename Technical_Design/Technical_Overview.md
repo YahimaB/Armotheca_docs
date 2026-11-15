@@ -1,6 +1,6 @@
 # Armotheca - Technical Overview
 
-> Technical counterpart of the [Vision](../GDD/00_Overview/Vision.md). Technical docs are organised by code module; see [_Module_Map](_Module_Map.md).
+> Technical counterpart of the [Vision](../GDD/00_Overview/Vision.md). Technical docs are organised by code module; see [_Module_Map](_Module_Map.md). The architecture across modules, level by level, is in [_Architecture_Map](Architectures/_Architecture_Map.md).
 
 ## 1. Technology Stack (Decided)
 
@@ -53,6 +53,7 @@
 - **Events over polling:** Systems expose C# events (`OnX`) consumed by UI, audio and VFX, keeping presentation decoupled.
 - **Injected services, not singletons:** Behaviours get local services (session, save, audio, input, realm loading) through VContainer `[Inject]` fields, never static singletons or `FindObjectOfType`. Plain C# logic takes constructor arguments and does not know the container. See [Dependency_Injection](Core/Dependency_Injection.md).
 - **Small, testable domain logic:** Rules such as weapon assembly, order validation and quality tiers are pure functions with no `MonoBehaviour` or networking dependency. Switching the network layer would not touch them.
+- **Architecture documents:** How these principles are applied across modules (layers, dependency rules, network pipeline, data, presentation, performance) is described in [Architectures/](Architectures/_Architecture_Map.md). Additions those documents make beyond this overview are listed there as [Proposed Decisions](Architectures/_Architecture_Map.md#proposed-decisions).
 - **Reference code convention:** Code samples in the technical docs are written as plain `MonoBehaviour`s for readability. In production, networked components derive from PurrNet's `NetworkBehaviour` (through `InjectedNetworkBehaviour` when they need services), server-only logic is guarded with `isServer` / `[ServerOnly]`, players are identified by `PlayerID`, and the "host RPCs" described in each doc are `[ServerRpc]` methods.
 
 ---

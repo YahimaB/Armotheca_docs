@@ -21,6 +21,7 @@ principles), then `_Module_Map.md` to find the module that owns the work.
 Technical_Design/
 ├── Technical_Overview.md   # stack, targets, principles, networking setup, upgrade plan, open decisions
 ├── _Module_Map.md          # module ↔ namespace ↔ GDD system, features, entities and UI it implements
+├── Architectures/          # cross-module architecture by level: _Architecture_Map.md + <Level>_Architecture.md
 └── <Module>/               # Core, Networking, Movement, Interaction, Combat, Crafting, ...
     ├── _<Module>_Module.md # the module: architecture, data, networking, events, code, tests
     └── <Topic>.md          # optional deep dive: Mob_AI.md, Realm_Loading.md
@@ -37,6 +38,11 @@ Technical_Design/
   needs its own approaches and trade-offs. Topic names describe the technical
   subject in the docs naming rule (`Mob_AI.md`), not a GDD ID. The module doc
   links every topic.
+- **Architecture documents** (`Architectures/`) describe structure and rules that
+  span modules (layers, dependency rules, network pipeline, data, presentation,
+  performance). They are technical-only, rank below Technical Overview and above
+  module docs, and use `type: architecture` with a `level` property. A module doc
+  that breaks one of their rules says so and links the rule.
 - A new module needs the user's approval and the same change in `_Module_Map.md`,
   the GDD system list (via `docs-gdd`) and `Assets_Naming.md` §3 (via
   `docs-guidelines`).

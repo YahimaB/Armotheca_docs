@@ -6,7 +6,7 @@ status: Draft
 
 # Module Map
 
-> **Overview:** [Technical Overview](Technical_Overview.md) · **Naming:** [Assets Naming §3](../Guidelines/Assets_Naming.md)
+> **Overview:** [Technical Overview](Technical_Overview.md) · **Architecture:** [_Architecture_Map](Architectures/_Architecture_Map.md) · **Naming:** [Assets Naming §3](../Guidelines/Assets_Naming.md)
 
 Each module is one `Armotheca.<Module>` namespace, one assembly (`Scripts/<Module>/Armotheca.<Module>.asmdef`) and one folder here, named like its GDD system.
 
@@ -27,7 +27,7 @@ Each module is one `Armotheca.<Module>` namespace, one assembly (`Scripts/<Modul
 | Exploration | `Armotheca.Exploration` | [Exploration](../GDD/02_Systems/Exploration/_Exploration_System.md) | [_Exploration_Module](Exploration/_Exploration_Module.md) | Core, Combat, Interaction, Progression |
 | UI | `Armotheca.UI` | — (serves [_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | [_UI_Module](UI/_UI_Module.md) | every module it displays |
 
-`Depends on` reflects the `using` directives and cross-module calls in each doc's reference code and prose. Progression ↔ Exploration is a two-way reference (door definitions and ownership); resolve it with an interface in Core before the assemblies are created.
+`Depends on` reflects the `using` directives and cross-module calls in each doc's reference code and prose. Progression ↔ Exploration is a two-way reference (door definitions and ownership); resolve it with an interface in Core before the assemblies are created. A proposed resolution (module layers, ports, and the resulting dependency changes) is in [Module_Architecture §2–5](Architectures/Module_Architecture.md#2-module-layers); this column is updated when it is approved.
 
 ## Entities and UI
 

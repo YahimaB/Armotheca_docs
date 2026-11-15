@@ -184,6 +184,6 @@ Only `InjectedNetworkBehaviour` sits in Core. `RootScope` references every modul
 
 ## Open Technical Questions
 
-- **Home of `RootScope`:** it depends on every module that registers services. Options: a composition-root assembly (`Armotheca.App`, a new module that needs approval and a `_Module_Map` entry), or `RootScope` in Core with each module contributing an `IInstaller` asset assigned in the prefab's inspector so Core keeps no module references.
+- **Home of `RootScope`:** it depends on every module that registers services. Options: a composition-root assembly (`Armotheca.App`, a new module that needs approval and a `_Module_Map` entry), or `RootScope` in Core with each module contributing an `IInstaller` asset assigned in the prefab's inspector so Core keeps no module references. The second option is worked out as the recommended design in [Module_Architecture §6](../Architectures/Module_Architecture.md#6-composition-root).
 - Cache scope lookups by scene handle if spawn bursts show up in profiling.
 - Exact list of root services once the Networking, Progression (save) and UI modules define them.
