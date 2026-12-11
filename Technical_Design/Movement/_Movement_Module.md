@@ -37,16 +37,72 @@ status: Draft
 ## Architecture & Implementation Approaches
 
 ### Approach A: Single Controller with Explicit State Enum
-- One controller owns velocity and a state enum; every transition lives in one `switch`.
-- **Pros:** Very small and easy to debug for a 4-move set.
-- **Cons:** Each new move (climb, swim, ledge grab, glide) adds branches to the same method; transition rules become tangled.
 
-### Approach B: State Pattern — One Class per State (Chosen)
-- `PlayerMovementController` is the **context**: it owns the motor (velocities, timers, `CharacterController`), inputs and flags, and exposes shared helpers (locomotion, gravity, jump consumption).
-- Each `MovementState` subclass owns its own `Enter` / `Tick` / `Exit` logic, its outgoing transitions and its **capability flags** (`AllowsSprint`, `AllowsRoll`, `IsInvulnerable`).
-- Other systems never read state internals; they query `CanRoll`, `CanSprint`, `IsInvulnerable` and set `Lock` / `IsCarrying` (see [Object Interaction](../Interaction/_Interaction_Module.md) and [Combat](../Combat/_Combat_Module.md)).
-- **Pros:** The move set is expected to grow; new moves are added as new classes without touching existing ones (Open/Closed). States are testable in isolation.
-- **Cons:** More files and some indirection for the current 4 states; shared motor logic must stay in the controller to avoid duplication between states.
+**Key statements**
+- One controller owns velocity and a state enum.
+- Every transition lives in one `switch`.
+
+**Pros**
+- Very small and easy to debug for a 4-move set.
+- No indirection between input and motion.
+
+**Cons**
+- Each new move (climb, swim, ledge grab, glide) adds branches to the same method.
+- Transition rules become tangled.
+- Capability rules (sprint, roll, invulnerability) are spread over conditions instead of belonging to a state.
+
+### Approach B: State Pattern on the Concrete Controller
+
+**Key statements**
+- `PlayerMovementController` is the **context**: it owns the motor (velocities, timers, `CharacterController`), inputs and flags.
+- The controller exposes shared helpers (locomotion, gravity, jump consumption).
+- Each `MovementState` subclass owns its `Enter` / `Tick` / `Exit` logic and its outgoing transitions.
+- Each state declares its **capability flags** (`AllowsSprint`, `AllowsRoll`, `IsInvulnerable`).
+- Other systems never read state internals; they query `CanRoll`, `CanSprint`, `IsInvulnerable` and set `Lock` / `IsCarrying`.
+
+**Pros**
+- New moves are added as new classes without touching existing ones (Open/Closed).
+- Capability flags live with the state they describe.
+
+**Cons**
+- More files and some indirection for the current 4 states.
+- Shared motor logic must stay in the controller to avoid duplication between states.
+- States hold the concrete `MonoBehaviour` context, so they cannot be tested without a scene.
+- The context's motor data, inputs and flags are publicly settable.
+- `Lock` holds one reason, so a second locker overwrites the first (an interaction ending clears a `Downed` lock).
+- States read `Time.time` themselves.
+- Every state calls `ChangeState`, so transitions are spread over the states and the controller.
+
+### Approach C: State Pattern behind a Context Interface
+
+**Key statements**
+- The class-per-state structure and capability flags of Approach B are kept.
+- States depend on an `IMovementContext` interface, never on `PlayerMovementController`.
+- A plain `CharacterMotor` class owns velocities, the coyote and buffer timers and the shared helpers.
+- The controller is a thin `MonoBehaviour` that adapts `CharacterController`, input and events to the motor and the states.
+- `Tick` receives the frame's input and time as parameters and returns the next `MovementStateId`; only the controller changes state.
+- Locks are a set of `LockReason`s, added and removed by their owners; the character is locked while the set is not empty.
+- Other systems still query `CanRoll`, `CanSprint` and `IsInvulnerable`.
+
+**Pros**
+- States and motor are testable in EditMode with a fake context.
+- A lock from one system cannot clear another system's lock.
+- One transition point for events, state replication and logging.
+- State rules do not depend on Unity's clock.
+
+**Cons**
+- One interface and one class more than Approach B.
+- `LockReason` becomes a set, which changes how Interaction and Combat apply and release locks.
+- A state that must keep simulating in the frame it leaves has to do so before returning the next state.
+
+### Selected: Approach C
+
+**Key decisions**
+- The move set is expected to grow, which rules out Approach A.
+- State rules must be testable without a scene ([Technical Overview §3](../Technical_Overview.md#3-architecture-principles)).
+- Interaction and downed locks can overlap, so a single lock value is unsafe.
+- The owner replicates every state change, so there must be exactly one place where state changes.
+- C keeps the structure of B, so the recipe below for adding a move is unchanged.
 
 ### Adding a New Move (e.g. Climbing)
 1. Add an entry to `MovementStateId` (keep values stable — they are sent over the network).
@@ -104,37 +160,39 @@ PurrNet (see [Technical Overview](../Technical_Overview.md)):
 
 ## Unity C# Reference Code
 
-### Settings, IDs and Base State
+Movement is simulated by the owning client every frame, so states receive frame time (`now`, `deltaTime`) as parameters instead of reading `Time`. The roll start is replicated to the host as a tick (see Networking).
+
+### Settings, IDs and Contracts
 
 ```csharp
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Armotheca.Movement
 {
+    /// <summary>Values come from the Movement balancing sheet (see Data).</summary>
     [CreateAssetMenu(menuName = "Armotheca/Movement Settings")]
     public class MovementSettings : ScriptableObject
     {
-        [Header("Locomotion")]
-        public float WalkSpeed = 4.0f;
-        public float SprintSpeed = 6.5f;
-        public float CarryingSpeedMultiplier = 0.85f;
-        public float Acceleration = 60f;
-        public float TurnSpeedDegrees = 900f;
+        [field: Header("Locomotion")]
+        [field: SerializeField] public float WalkSpeed { get; private set; }
+        [field: SerializeField] public float SprintSpeed { get; private set; }
+        [field: SerializeField] public float CarryingSpeedMultiplier { get; private set; }
+        [field: SerializeField] public float Acceleration { get; private set; }
+        [field: SerializeField] public float TurnSpeedDegrees { get; private set; }
 
-        [Header("Jump")]
-        public float JumpHeight = 1.2f;
-        public float Gravity = -25f;
-        public float AirControl = 0.4f;
-        public float CoyoteTime = 0.12f;
-        public float JumpBufferTime = 0.12f;
+        [field: Header("Jump")]
+        [field: SerializeField] public float JumpHeight { get; private set; }
+        [field: SerializeField] public float Gravity { get; private set; }
+        [field: SerializeField] public float AirControl { get; private set; }
+        [field: SerializeField] public float CoyoteTime { get; private set; }
+        [field: SerializeField] public float JumpBufferTime { get; private set; }
 
-        [Header("Roll")]
-        public float RollDistance = 3.5f;
-        public float RollDuration = 0.45f;
-        public float RollInvulnerableTime = 0.25f;
-        public float RollCooldown = 0.6f;
+        [field: Header("Roll")]
+        [field: SerializeField] public float RollDistance { get; private set; }
+        [field: SerializeField] public float RollDuration { get; private set; }
+        [field: SerializeField] public float RollInvulnerableTime { get; private set; }
+        [field: SerializeField] public float RollCooldown { get; private set; }
     }
 
     /// <summary>Stable IDs, replicated over the network and used by animation.</summary>
@@ -146,174 +204,157 @@ namespace Armotheca.Movement
         Locked = 3
     }
 
-    /// <summary>Why the character is rooted. Interaction locks can be cancelled by rolling; Downed cannot.</summary>
+    /// <summary>Why the character is rooted. Several reasons can hold at once; each owner removes only its own.</summary>
+    [Flags]
     public enum LockReason : byte
     {
-        None,
-        Interaction,
-        Downed
+        None = 0,
+        Interaction = 1 << 0,   // cancelled by rolling
+        Downed = 1 << 1         // not cancellable
+    }
+
+    /// <summary>One frame of input, already camera-relative. Built by the owner's input reader.</summary>
+    public readonly struct MovementInput
+    {
+        public readonly Vector2 Move;
+        public readonly bool SprintHeld;
+        public readonly bool JumpPressed;
+        public readonly bool RollPressed;
+
+        public MovementInput(Vector2 move, bool sprintHeld, bool jumpPressed, bool rollPressed)
+        {
+            Move = move;
+            SprintHeld = sprintHeld;
+            JumpPressed = jumpPressed;
+            RollPressed = rollPressed;
+        }
+
+        public Vector3 WishDirection => Vector3.ClampMagnitude(new Vector3(Move.x, 0f, Move.y), 1f);
+    }
+
+    /// <summary>The physical capsule, as the motor sees it. Implemented over CharacterController; faked in tests.</summary>
+    public interface ICharacterBody
+    {
+        bool IsGrounded { get; }
+        Vector3 Forward { get; }
+        void Move(Vector3 delta);
+        void Face(Vector3 direction, float maxDegrees);   // maxDegrees < 0 snaps
+    }
+
+    /// <summary>Everything a state may use. States never see PlayerMovementController.</summary>
+    public interface IMovementContext
+    {
+        MovementSettings Settings { get; }
+        CharacterMotor Motor { get; }
+        ICharacterBody Body { get; }
+        bool IsCarrying { get; }
+        bool IsLocked { get; }
+        bool HasLock(LockReason reason);
+        void RemoveLock(LockReason reason);
+        void NotifyJumped();
+        void NotifyRollStarted();
+    }
+}
+```
+
+### Motor and Base State
+
+```csharp
+using UnityEngine;
+
+namespace Armotheca.Movement
+{
+    /// <summary>Velocities, forgiveness timers and the helpers shared by all states. Plain C#.</summary>
+    public sealed class CharacterMotor
+    {
+        private readonly ICharacterBody body;
+        private readonly MovementSettings settings;
+
+        private float lastGroundedTime = float.NegativeInfinity;
+        private float lastJumpPressedTime = float.NegativeInfinity;
+        private float lastRollEndTime = float.NegativeInfinity;
+
+        public Vector3 PlanarVelocity { get; private set; }
+        public float VerticalVelocity { get; private set; }
+        public bool IsGrounded => body.IsGrounded;
+
+        public CharacterMotor(ICharacterBody body, MovementSettings settings)
+        {
+            this.body = body;
+            this.settings = settings;
+        }
+
+        /// <summary>Called once per frame before the state ticks.</summary>
+        public void BeginFrame(in MovementInput input, float now)
+        {
+            if (body.IsGrounded) lastGroundedTime = now;
+            if (input.JumpPressed) lastJumpPressedTime = now;
+        }
+
+        public float TopSpeed(bool sprinting, bool carrying)
+        {
+            float speed = sprinting ? settings.SprintSpeed : settings.WalkSpeed;
+            return carrying ? speed * settings.CarryingSpeedMultiplier : speed;
+        }
+
+        public void ApplyLocomotion(Vector3 wish, float topSpeed, float control, float deltaTime)
+        {
+            PlanarVelocity = Vector3.MoveTowards(PlanarVelocity, wish * topSpeed, settings.Acceleration * control * deltaTime);
+            if (wish.sqrMagnitude > 0.01f) body.Face(wish, settings.TurnSpeedDegrees * deltaTime);
+        }
+
+        public void ApplyGravityAndMove(float deltaTime)
+        {
+            if (body.IsGrounded && VerticalVelocity < 0f) VerticalVelocity = -2f; // keep snapped to ground
+            VerticalVelocity += settings.Gravity * deltaTime;
+            body.Move((PlanarVelocity + Vector3.up * VerticalVelocity) * deltaTime);
+        }
+
+        /// <summary>Consumes a buffered jump if within coyote time. Returns true if a jump happened.</summary>
+        public bool TryConsumeJump(float now)
+        {
+            bool buffered = now - lastJumpPressedTime <= settings.JumpBufferTime;
+            bool coyote = now - lastGroundedTime <= settings.CoyoteTime;
+            if (!buffered || !coyote) return false;
+
+            VerticalVelocity = Mathf.Sqrt(-2f * settings.Gravity * settings.JumpHeight);
+            lastJumpPressedTime = float.NegativeInfinity;
+            lastGroundedTime = float.NegativeInfinity; // prevents a second coyote jump
+            return true;
+        }
+
+        public bool CoyoteExpired(float now) => now - lastGroundedTime > settings.CoyoteTime;
+        public bool RollOffCooldown(float now) => now - lastRollEndTime >= settings.RollCooldown;
+        public void MarkRollEnded(float now) => lastRollEndTime = now;
+        public void SetPlanarVelocity(Vector3 velocity) => PlanarVelocity = velocity;
     }
 
     public abstract class MovementState
     {
-        protected readonly PlayerMovementController Ctx;
+        protected readonly IMovementContext Ctx;
         protected MovementSettings Settings => Ctx.Settings;
+        protected CharacterMotor Motor => Ctx.Motor;
 
-        protected MovementState(PlayerMovementController context) => Ctx = context;
+        protected MovementState(IMovementContext context) => Ctx = context;
 
         public abstract MovementStateId Id { get; }
 
         // Capability flags queried by other systems through the controller.
         public virtual bool AllowsSprint => false;
         public virtual bool AllowsRoll => false;
-        public virtual bool IsInvulnerable => false;
+        public virtual bool IsInvulnerableAt(float now) => false;
 
-        public virtual void Enter() { }
-        public virtual void Exit() { }
-        public abstract void Tick(float deltaTime);
-    }
-}
-```
+        public virtual void Enter(in MovementInput input, float now) { }
+        public virtual void Exit(float now) { }
 
-### Controller (Context)
+        /// <summary>Simulates one frame and returns the state for the next frame (its own Id to stay).</summary>
+        public abstract MovementStateId Tick(in MovementInput input, float deltaTime, float now);
 
-```csharp
-using System;
-using System.Collections.Generic;
-using UnityEngine;
+        protected bool WantsRoll(in MovementInput input, float now) =>
+            input.RollPressed && AllowsRoll && !Ctx.IsCarrying && Motor.IsGrounded && Motor.RollOffCooldown(now);
 
-namespace Armotheca.Movement
-{
-    [RequireComponent(typeof(CharacterController))]
-    public class PlayerMovementController : MonoBehaviour
-    {
-        [SerializeField] private MovementSettings settings;
-
-        private readonly Dictionary<MovementStateId, MovementState> states = new();
-
-        public MovementSettings Settings => settings;
-        public CharacterController Body { get; private set; }
-        public MovementState Current { get; private set; }
-        public MovementStateId State => Current.Id;
-
-        // Shared motor data (used by states)
-        public Vector3 PlanarVelocity { get; set; }
-        public float VerticalVelocity { get; set; }
-        public float LastGroundedTime { get; private set; } = float.NegativeInfinity;
-        public float LastJumpPressedTime { get; private set; } = float.NegativeInfinity;
-        public float LastRollEndTime { get; set; } = float.NegativeInfinity;
-
-        // Inputs (set by the input/network layer)
-        public Vector2 MoveInput { get; set; }
-        public bool SprintHeld { get; set; }
-
-        // Flags set by other systems
-        public bool IsCarrying { get; set; }
-        public LockReason Lock { get; set; } = LockReason.None;
-        public bool IsLocked => Lock != LockReason.None;
-
-        // Capability queries for other systems
-        public bool IsInvulnerable => Current.IsInvulnerable;
-        public bool CanSprint => Current.AllowsSprint && !IsLocked;
-        public bool CanRoll => Current.AllowsRoll && !IsCarrying && Body.isGrounded &&
-                               Time.time - LastRollEndTime >= settings.RollCooldown;
-
-        public event Action<MovementStateId> OnStateChanged;
-        public event Action OnJumped;
-        public event Action OnRollStarted; // PlayerInteractor listens and cancels any continuous interaction
-
-        private void Awake()
-        {
-            Body = GetComponent<CharacterController>();
-            RegisterStates();
-            ChangeState(MovementStateId.Grounded);
-        }
-
-        /// <summary>Extension point: new moves register their state here.</summary>
-        protected virtual void RegisterStates()
-        {
-            Register(new GroundedState(this));
-            Register(new AirborneState(this));
-            Register(new RollingState(this));
-            Register(new LockedState(this));
-        }
-
-        protected void Register(MovementState state) => states[state.Id] = state;
-
-        public void ChangeState(MovementStateId id)
-        {
-            if (Current != null && Current.Id == id) return;
-            Current?.Exit();
-            Current = states[id];
-            Current.Enter();
-            OnStateChanged?.Invoke(id);
-        }
-
-        public void PressJump() => LastJumpPressedTime = Time.time;
-
-        public bool TryRoll()
-        {
-            if (!CanRoll) return false;
-            ChangeState(MovementStateId.Rolling);
-            return true;
-        }
-
-        private void Update()
-        {
-            if (Body.isGrounded) LastGroundedTime = Time.time;
-
-            // A lock from outside (interaction, downed) pre-empts every state except an active roll.
-            if (IsLocked && State != MovementStateId.Locked && State != MovementStateId.Rolling)
-                ChangeState(MovementStateId.Locked);
-
-            Current.Tick(Time.deltaTime);
-        }
-
-        // ---------- Shared motor helpers used by states ----------
-
-        public Vector3 WishDirection =>
-            Vector3.ClampMagnitude(new Vector3(MoveInput.x, 0f, MoveInput.y), 1f); // input already camera-relative
-
-        public float CurrentTopSpeed()
-        {
-            float speed = SprintHeld && Current.AllowsSprint ? settings.SprintSpeed : settings.WalkSpeed;
-            return IsCarrying ? speed * settings.CarryingSpeedMultiplier : speed;
-        }
-
-        public void ApplyLocomotion(float deltaTime, float topSpeed, float control)
-        {
-            Vector3 wish = WishDirection;
-            PlanarVelocity = Vector3.MoveTowards(PlanarVelocity, wish * topSpeed, settings.Acceleration * control * deltaTime);
-
-            if (wish.sqrMagnitude > 0.01f)
-            {
-                Quaternion look = Quaternion.LookRotation(wish);
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, look, settings.TurnSpeedDegrees * deltaTime);
-            }
-        }
-
-        public void ApplyGravityAndMove(float deltaTime)
-        {
-            if (Body.isGrounded && VerticalVelocity < 0f) VerticalVelocity = -2f; // keep snapped to ground
-            VerticalVelocity += settings.Gravity * deltaTime;
-            Body.Move((PlanarVelocity + Vector3.up * VerticalVelocity) * deltaTime);
-        }
-
-        /// <summary>Consumes a buffered jump if within coyote time. Returns true if a jump happened.</summary>
-        public bool TryConsumeJump()
-        {
-            bool buffered = Time.time - LastJumpPressedTime <= settings.JumpBufferTime;
-            bool coyote = Time.time - LastGroundedTime <= settings.CoyoteTime;
-            if (!buffered || !coyote || IsLocked) return false;
-
-            VerticalVelocity = Mathf.Sqrt(-2f * settings.Gravity * settings.JumpHeight);
-            LastJumpPressedTime = float.NegativeInfinity;
-            LastGroundedTime = float.NegativeInfinity; // prevents a second coyote jump
-            OnJumped?.Invoke();
-            return true;
-        }
-
-        internal void RaiseRollStarted() => OnRollStarted?.Invoke();
+        protected MovementStateId GroundedOrAirborne() =>
+            Motor.IsGrounded ? MovementStateId.Grounded : MovementStateId.Airborne;
     }
 }
 ```
@@ -327,46 +368,48 @@ namespace Armotheca.Movement
 {
     public sealed class GroundedState : MovementState
     {
-        public GroundedState(PlayerMovementController ctx) : base(ctx) { }
+        public GroundedState(IMovementContext ctx) : base(ctx) { }
 
         public override MovementStateId Id => MovementStateId.Grounded;
         public override bool AllowsSprint => true;
         public override bool AllowsRoll => true;
 
-        public override void Tick(float dt)
+        public override MovementStateId Tick(in MovementInput input, float dt, float now)
         {
-            Ctx.ApplyLocomotion(dt, Ctx.CurrentTopSpeed(), 1f);
+            if (WantsRoll(input, now)) return MovementStateId.Rolling;
 
-            if (Ctx.TryConsumeJump())
+            Motor.ApplyLocomotion(input.WishDirection, Motor.TopSpeed(input.SprintHeld, Ctx.IsCarrying), 1f, dt);
+
+            if (Motor.TryConsumeJump(now))
             {
-                Ctx.ApplyGravityAndMove(dt);
-                Ctx.ChangeState(MovementStateId.Airborne);
-                return;
+                Ctx.NotifyJumped();
+                Motor.ApplyGravityAndMove(dt);
+                return MovementStateId.Airborne;
             }
 
-            Ctx.ApplyGravityAndMove(dt);
+            Motor.ApplyGravityAndMove(dt);
 
             // Walked off a ledge: stay grounded during coyote time, then fall.
-            if (!Ctx.Body.isGrounded && Time.time - Ctx.LastGroundedTime > Settings.CoyoteTime)
-                Ctx.ChangeState(MovementStateId.Airborne);
+            return !Motor.IsGrounded && Motor.CoyoteExpired(now) ? MovementStateId.Airborne : Id;
         }
     }
 
     public sealed class AirborneState : MovementState
     {
-        public AirborneState(PlayerMovementController ctx) : base(ctx) { }
+        public AirborneState(IMovementContext ctx) : base(ctx) { }
 
         public override MovementStateId Id => MovementStateId.Airborne;
 
-        public override void Tick(float dt)
+        public override MovementStateId Tick(in MovementInput input, float dt, float now)
         {
-            // Sprint momentum is kept from the ground, but airborne input cannot accelerate past walk/sprint speed.
-            Ctx.ApplyLocomotion(dt, Mathf.Max(Ctx.CurrentTopSpeed(), Ctx.PlanarVelocity.magnitude), Settings.AirControl);
-            Ctx.TryConsumeJump(); // late coyote jump
-            Ctx.ApplyGravityAndMove(dt);
+            // Sprint momentum is kept from the ground, but airborne input cannot accelerate past walk speed.
+            float topSpeed = Mathf.Max(Motor.TopSpeed(false, Ctx.IsCarrying), Motor.PlanarVelocity.magnitude);
+            Motor.ApplyLocomotion(input.WishDirection, topSpeed, Settings.AirControl, dt);
 
-            if (Ctx.Body.isGrounded && Ctx.VerticalVelocity <= 0f)
-                Ctx.ChangeState(MovementStateId.Grounded);
+            if (Motor.TryConsumeJump(now)) Ctx.NotifyJumped(); // late coyote jump
+            Motor.ApplyGravityAndMove(dt);
+
+            return Motor.IsGrounded && Motor.VerticalVelocity <= 0f ? MovementStateId.Grounded : Id;
         }
     }
 
@@ -375,53 +418,166 @@ namespace Armotheca.Movement
         private Vector3 direction;
         private float startTime;
 
-        public RollingState(PlayerMovementController ctx) : base(ctx) { }
+        public RollingState(IMovementContext ctx) : base(ctx) { }
 
         public override MovementStateId Id => MovementStateId.Rolling;
-        public override bool IsInvulnerable => Time.time - startTime <= Settings.RollInvulnerableTime;
+        public override bool IsInvulnerableAt(float now) => now - startTime <= Settings.RollInvulnerableTime;
 
-        public override void Enter()
+        public override void Enter(in MovementInput input, float now)
         {
-            Vector3 wish = Ctx.WishDirection;
-            direction = wish.sqrMagnitude > 0.01f ? wish.normalized : Ctx.transform.forward;
-            startTime = Time.time;
-            Ctx.transform.rotation = Quaternion.LookRotation(direction);
+            Vector3 wish = input.WishDirection;
+            direction = wish.sqrMagnitude > 0.01f ? wish.normalized : Ctx.Body.Forward;
+            startTime = now;
+            Ctx.Body.Face(direction, -1f);
 
-            if (Ctx.Lock == LockReason.Interaction) Ctx.Lock = LockReason.None; // rolling cancels interactions
-            Ctx.RaiseRollStarted();
+            Ctx.RemoveLock(LockReason.Interaction); // rolling cancels interactions
+            Ctx.NotifyRollStarted();
         }
 
-        public override void Tick(float dt)
+        public override MovementStateId Tick(in MovementInput input, float dt, float now)
         {
-            Ctx.PlanarVelocity = direction * (Settings.RollDistance / Settings.RollDuration);
-            Ctx.ApplyGravityAndMove(dt);
+            Motor.SetPlanarVelocity(direction * (Settings.RollDistance / Settings.RollDuration));
+            Motor.ApplyGravityAndMove(dt);
 
-            if (Time.time - startTime >= Settings.RollDuration)
-            {
-                Ctx.LastRollEndTime = Time.time;
-                Ctx.PlanarVelocity = direction * Settings.WalkSpeed;
-                Ctx.ChangeState(Ctx.Body.isGrounded ? MovementStateId.Grounded : MovementStateId.Airborne);
-            }
+            if (now - startTime < Settings.RollDuration) return Id;
+
+            Motor.MarkRollEnded(now);
+            Motor.SetPlanarVelocity(direction * Settings.WalkSpeed);
+            return GroundedOrAirborne();
         }
     }
 
     /// <summary>Rooted by an interaction or by being downed.</summary>
     public sealed class LockedState : MovementState
     {
-        public LockedState(PlayerMovementController ctx) : base(ctx) { }
+        public LockedState(IMovementContext ctx) : base(ctx) { }
 
         public override MovementStateId Id => MovementStateId.Locked;
-        public override bool AllowsRoll => Ctx.Lock == LockReason.Interaction;
 
-        public override void Enter() => Ctx.PlanarVelocity = Vector3.zero;
+        // An interaction lock can be rolled out of; a downed character cannot roll.
+        public override bool AllowsRoll => Ctx.HasLock(LockReason.Interaction) && !Ctx.HasLock(LockReason.Downed);
 
-        public override void Tick(float dt)
+        public override void Enter(in MovementInput input, float now) => Motor.SetPlanarVelocity(Vector3.zero);
+
+        public override MovementStateId Tick(in MovementInput input, float dt, float now)
         {
-            Ctx.PlanarVelocity = Vector3.zero;
-            Ctx.ApplyGravityAndMove(dt);
+            if (WantsRoll(input, now)) return MovementStateId.Rolling;
 
-            if (!Ctx.IsLocked)
-                Ctx.ChangeState(Ctx.Body.isGrounded ? MovementStateId.Grounded : MovementStateId.Airborne);
+            Motor.SetPlanarVelocity(Vector3.zero);
+            Motor.ApplyGravityAndMove(dt);
+            return Ctx.IsLocked ? Id : GroundedOrAirborne();
+        }
+    }
+}
+```
+
+### Controller (Context)
+
+```csharp
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Armotheca.Movement
+{
+    /// <summary>
+    /// Thin component: adapts CharacterController to the motor, owns the lock set and is the only place
+    /// where the state changes. Runs on the owning client.
+    /// </summary>
+    [RequireComponent(typeof(CharacterController))]
+    public class PlayerMovementController : MonoBehaviour, IMovementContext, ICharacterBody
+    {
+        [SerializeField] private MovementSettings settings;
+
+        private readonly Dictionary<MovementStateId, MovementState> states = new();
+        private CharacterController controller;
+        private MovementState current;
+        private MovementInput input;
+        private LockReason locks;
+
+        public MovementStateId State => current.Id;
+
+        // Capability queries for other systems.
+        public bool IsInvulnerable => current.IsInvulnerableAt(Time.time);
+        public bool CanSprint => current.AllowsSprint && !IsLocked;
+        public bool CanRoll => current.AllowsRoll && !IsCarrying && controller.isGrounded && Motor.RollOffCooldown(Time.time);
+
+        public event Action<MovementStateId> OnStateChanged;
+        public event Action OnJumped;
+        public event Action OnRollStarted; // PlayerInteractor listens and cancels any continuous interaction
+
+        // ---------- Set by other systems ----------
+
+        public bool IsCarrying { get; set; }
+        public void AddLock(LockReason reason) => locks |= reason;
+        public void RemoveLock(LockReason reason) => locks &= ~reason;
+
+        /// <summary>Called by the owner's input reader once per frame.</summary>
+        public void SetInput(in MovementInput value) => input = value;
+
+        // ---------- IMovementContext ----------
+
+        public MovementSettings Settings => settings;
+        public CharacterMotor Motor { get; private set; }
+        public ICharacterBody Body => this;
+        public bool IsLocked => locks != LockReason.None;
+        public bool HasLock(LockReason reason) => (locks & reason) != 0;
+        public void NotifyJumped() => OnJumped?.Invoke();
+        public void NotifyRollStarted() => OnRollStarted?.Invoke();
+
+        // ---------- ICharacterBody ----------
+
+        public bool IsGrounded => controller.isGrounded;
+        public Vector3 Forward => transform.forward;
+        public void Move(Vector3 delta) => controller.Move(delta);
+
+        public void Face(Vector3 direction, float maxDegrees)
+        {
+            Quaternion look = Quaternion.LookRotation(direction);
+            transform.rotation = maxDegrees < 0f ? look : Quaternion.RotateTowards(transform.rotation, look, maxDegrees);
+        }
+
+        // ---------- Lifecycle ----------
+
+        private void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+            Motor = new CharacterMotor(this, settings);
+            RegisterStates();
+            current = states[MovementStateId.Grounded];
+        }
+
+        /// <summary>Extension point: new moves register their state here.</summary>
+        protected virtual void RegisterStates()
+        {
+            Register(new GroundedState(this));
+            Register(new AirborneState(this));
+            Register(new RollingState(this));
+            Register(new LockedState(this));
+        }
+
+        protected void Register(MovementState state) => states[state.Id] = state;
+
+        private void Update()
+        {
+            float now = Time.time;
+            Motor.BeginFrame(input, now);
+
+            // A lock from outside pre-empts every state except an active roll.
+            if (IsLocked && State != MovementStateId.Locked && State != MovementStateId.Rolling)
+                ChangeState(MovementStateId.Locked, now);
+
+            MovementStateId next = current.Tick(input, Time.deltaTime, now);
+            if (next != current.Id) ChangeState(next, now);
+        }
+
+        /// <summary>The single transition point: exit, enter, notify (animation and state replication listen).</summary>
+        private void ChangeState(MovementStateId id, float now)
+        {
+            current.Exit(now);
+            current = states[id];
+            current.Enter(input, now);
+            OnStateChanged?.Invoke(id);
         }
     }
 }
@@ -433,5 +589,6 @@ namespace Armotheca.Movement
 
 - Edit-mode tests per state: each state's capability flags and transitions can be tested with a stub context.
 - Play-mode tests: jump height within ±5% of `JumpHeight`; roll covers `RollDistance` ±10% on flat ground.
-- Roll is blocked while `IsCarrying` and while `Lock == Downed`; allowed while `Lock == Interaction` (and cancels the interaction).
+- Roll is blocked while `IsCarrying` and while the `Downed` lock is held; allowed while only the `Interaction` lock is held (and cancels the interaction).
+- Removing the `Interaction` lock while `Downed` is also held leaves the character locked.
 - Network soak test with 4 players at 150 ms simulated latency: no visible rubber-banding during sprint/roll; remote animation follows replicated `MovementStateId`.

@@ -15,130 +15,129 @@ The mechanics-level view: the one shape every mechanic is built in, the pattern 
 
 ## 1. The Mechanic Slice
 
-Every mechanic is a vertical slice through the [layer model](Global_Architecture.md#4-layer-model) with the same five parts. Learning one mechanic is learning all of them.
+Every mechanic is a vertical slice through the [layer model](Global_Architecture.md#4-layer-model) with the same five parts. Learning one mechanic is learning all of them. The example is the anvil: a [`Workstation`](../Processing/_Processing_Module.md#unity-c-reference-code) whose definition lists one timing-strike step.
 
 ```mermaid
 classDiagram
     direction LR
-    class ProcessingRecipe {
+    class TimingStrikeSettings {
         <<Definition>>
-        +InputItemId
-        +OutputKind
+        +RequiredStrikes
+        +SweetSpotWindow
+        +CreateStep(clock) IProcessStep
     }
-    class AnvilRules {
-        <<Rules static pure>>
-        +CanStrike(model, tick) bool
-        +EvaluateStrike(model, timing) StrikeResult
+    class TimingStrikeStep {
+        <<Rules plain C#>>
+        +Press(timing, quality) StepResult
     }
-    class AnvilModel {
+    class QualityAccumulator {
         <<Model host only>>
-        +Apply(StrikeResult)
-        +ToState() AnvilState
+        +Add(delta)
+        +Final(settings) int
     }
-    class AnvilWorkstation {
+    class Workstation {
         <<Authority NetworkBehaviour>>
-        -SyncVar~AnvilState~ state
-        -RequestStrike(timing) ServerRpc
+        -SyncVar~StationState~ state
+        -RequestPress(timing) ServerRpc
         +OnStateChanged event
         +OnStrikeFeedback event
     }
-    class AnvilView {
+    class StationView {
         <<View MonoBehaviour>>
         sparks, sound, glow
     }
-    AnvilWorkstation --> AnvilRules : 2 evaluate
-    AnvilWorkstation --> AnvilModel : 3 apply
-    AnvilRules --> ProcessingRecipe : reads
-    AnvilView --> AnvilWorkstation : 5 subscribes
-    note for AnvilWorkstation "1 guard the intent, 4 replicate the result"
+    Workstation --> TimingStrikeStep : 2 evaluate
+    TimingStrikeStep --> QualityAccumulator : 3 apply
+    Workstation --> QualityAccumulator : owns
+    TimingStrikeStep --> TimingStrikeSettings : reads
+    StationView --> Workstation : 5 subscribes
+    note for Workstation "1 guard the intent, 4 replicate the result"
 ```
 
 | Part | Kind | Responsibility | Never does |
 | --- | --- | --- | --- |
 | **Definition** | ScriptableObject | Static design data, identified by ID | Hold runtime state |
-| **Rules** | Static pure functions | Decide: given model, input, definition, tick and RNG, return a result | Read clocks, physics, network or scene; mutate anything |
+| **Rules** | Static pure functions, or small plain C# objects that keep only their own progress (a process step, a movement state, an attack) | Decide: given model, input, definition, tick and RNG, return a result | Read clocks, physics, network or scene; change anything outside the model they are given |
 | **Model** | Plain C# class or struct | Hold authoritative runtime state on the host; apply results | Know about replication or views |
 | **Authority** | `NetworkBehaviour` | Guard intents, call rules, apply to model, replicate, raise events | Contain the rule itself |
 | **View** | `MonoBehaviour` | Show state and events on every peer | Change game state |
 
 This is **functional core, imperative shell**: the first three parts are the core and are tested in EditMode with `new`; the last two are the shell and are tested in PlayMode with a host and a client.
 
+A mechanic does not need one class per part. The selected approaches share the shell where behaviour is shared (one `Workstation` for seven stations, one `PlayerCombatController` for every weapon category) and vary the rules (`IProcessStep`, `IAttack`, `IMobArchetype`).
+
 ### Reference Code
 
-Illustrative skeleton of the slice; real members and values are in [_Processing_Module](../Processing/_Processing_Module.md) and [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mini_Game.md).
+The module docs keep their samples as plain `MonoBehaviour`s so the rules stay readable ([Technical Overview §3](../Technical_Overview.md#3-architecture-principles)). This skeleton shows the network shell that goes around such a sample, for the press path of the `Workstation`. Members that are the same as in [_Processing_Module](../Processing/_Processing_Module.md#unity-c-reference-code) are omitted; values are in [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mini_Game.md).
 
 ```csharp
 using System;
 using PurrNet;
+using VContainer;
 using Armotheca.Core;
 using Armotheca.Interaction;
 
 namespace Armotheca.Processing
 {
-    // ---- Domain: no Unity behaviour, no PurrNet ------------------------------------
-    public readonly struct StrikeResult
-    {
-        public readonly int QualityDelta;
-        public readonly float Feedback;
-        public StrikeResult(int qualityDelta, float feedback) { QualityDelta = qualityDelta; Feedback = feedback; }
-    }
-
-    public static class AnvilRules
-    {
-        public static bool CanStrike(AnvilModel model, uint tick) => model.HasWorkpiece && tick >= model.NextStrikeTick;
-
-        public static StrikeResult EvaluateStrike(AnvilModel model, float normalizedTiming)
-        {
-            // Timing windows and deltas come from the recipe / balancing data.
-            throw new NotImplementedException();
-        }
-    }
+    // ---- Core of the slice: no Unity behaviour, no PurrNet (see _Processing_Module) ----
+    //   TimingStrikeSettings   definition: values from the balancing sheet
+    //   TimingStrikeStep       rule: judges one press and reports a quality delta
+    //   QualityAccumulator     model: the quality gathered so far
 
     // ---- Shell: guard, evaluate, apply, replicate ----------------------------------
-    public sealed class AnvilWorkstation : InjectedNetworkBehaviour, IInstantInteractable
+    public sealed class Workstation : InjectedNetworkBehaviour, IInstantInteractable, IContinuousInteractable, IPlayerBound
     {
-        private readonly SyncVar<AnvilState> state = new();   // what every peer, including late joiners, must know
-        private AnvilModel model;                              // host only
-        private readonly PlayerLease lease = new();            // host only: who is working here
+        private readonly SyncVar<StationState> state = new();   // what every peer, including late joiners, must know
 
-        public event Action<AnvilState> OnStateChanged;        // presentation subscribes
+        [Inject] private PlayerBindings playerBindings;
+
+        private readonly QualityAccumulator quality = new();    // host only
+        private ulong worker = NoWorker;                         // host only: the lease on this station
+
+        public event Action<StationState> OnStateChanged;        // presentation subscribes
         public event Action<float> OnStrikeFeedback;
 
         protected override void OnSpawned(bool asServer)
         {
-            if (asServer) model = new AnvilModel();
+            if (asServer) playerBindings.Register(this);         // the lease is released if its holder leaves
             else state.onChanged += RaiseStateChanged;
         }
 
         protected override void OnDespawned(bool asServer)
         {
-            if (asServer) lease.Release();
+            if (asServer) playerBindings.Unregister(this);
             else state.onChanged -= RaiseStateChanged;
         }
 
-        /// <summary>Called by the local player's interaction code.</summary>
-        public void Strike(float normalizedTiming) => RequestStrike(normalizedTiming);
+        /// <summary>Called by the local player's mini-game view.</summary>
+        public void Strike(float normalizedTiming) => RequestPress(normalizedTiming);
 
         [ServerRpc(requireOwnership: false)]
-        private void RequestStrike(float normalizedTiming, RPCInfo info = default)
+        private void RequestPress(float normalizedTiming, RPCInfo info = default)
         {
-            uint tick = networkManager.tickModule.syncedTick;
+            if (!TryGetInteractor(info.sender, out IInteractor interactor)) return;       // 1 guard: sender, reach
+            if (CurrentStep is not IPressStep step) return;                               // 1 guard: state
+            if (CanWork(interactor) != BlockedReason.None) return;                        // 1 guard: lease
 
-            if (!lease.IsHeldBy(info.sender)) return;            // 1 guard: sender
-            if (!AnvilRules.CanStrike(model, tick)) return;      // 1 guard: state
-
-            StrikeResult result = AnvilRules.EvaluateStrike(model, normalizedTiming);   // 2 evaluate
-            model.Apply(result, tick);                                                  // 3 apply
-            state.value = model.ToState();                                              // 4 replicate state
-            ShowStrike(result.Feedback);                                                // 4 replicate cosmetic event
+            worker = interactor.PlayerId;
+            StepResult result = step.Press(normalizedTiming, quality);                    // 2 evaluate, 3 apply
+            if (result.Completed) CompleteStep();                                         // 3 apply
+            state.value = State;                                                          // 4 replicate state
+            ShowStrike(result.Feedback);                                                  // 4 replicate cosmetic event
         }
 
         [ObserversRpc(Channel.Unreliable)]
         private void ShowStrike(float feedback) => OnStrikeFeedback?.Invoke(feedback);
 
-        private void RaiseStateChanged(AnvilState value) => OnStateChanged?.Invoke(value);
+        private void RaiseStateChanged(StationState value) => OnStateChanged?.Invoke(value);
 
-        // IInstantInteractable members (load / unload the workpiece, take the lease) omitted.
+        public void ReleasePlayer(ulong playerId)
+        {
+            if (worker == playerId) worker = NoWorker;
+        }
+
+        // State, CurrentStep, CanWork, CompleteStep, the options and the hold path: as in _Processing_Module.
+        // TryGetInteractor resolves the sender's PlayerCarrier and checks reach.
     }
 }
 ```
@@ -154,19 +153,19 @@ What the skeleton fixes for every mechanic:
 
 ## 2. Pattern per Module
 
-The structural pattern each module already uses (chosen in its own doc) and why it fits.
+The structural pattern each module uses (the approach selected in its own doc) and why it fits.
 
 | Module | Central pattern | Why |
 | --- | --- | --- |
-| [Movement](../Movement/_Movement_Module.md) | **State** pattern: one class per movement state, controller as context | Each move has its own enter / update / exit and transition rules; a new move is a new class |
-| [Interaction](../Interaction/_Interaction_Module.md) | **Interface contracts** (`IInstantInteractable`, `IContinuousInteractable`) + one **central interactor** | Any object becomes interactable by implementing a contract; targeting and input live in one place |
-| [Combat](../Combat/_Combat_Module.md) | **Strategy**: attack profiles (data) + executors (behaviour), `IDamageable` as the hit contract | Weapon categories differ in behaviour, weapons of one category differ only in data |
-| [Crafting](../Crafting/_Crafting_Module.md) | **Pure functions over value objects** (`WeaponAssembler`, `QualityRules`, `WeaponComponentData`) | Assembly is a calculation; determinism lets clients recompute derived stats |
-| [Processing](../Processing/_Processing_Module.md) | **Station state machines** on the shared interaction contracts | Stations share loading / working / output phases but differ in mini-game |
-| [Orders](../Orders/_Orders_Module.md) | **Data-driven archetypes** + **Specification** (criteria checked in a fixed order) | New clients and criteria are data; validation is one pure function |
-| [Progression](../Progression/_Progression_Module.md) | **Data-driven tier ladder** over one state object | Tiers and prices change without code |
-| [Endgame](../Endgame/_Endgame_Module.md) | **Phase state machine** with phase objects | A scripted multi-step sequence with per-phase failure and reset |
-| [Exploration](../Exploration/_Exploration_Module.md) | Door **state machine**; **Director** (`MobDirector`) for pacing; **data-driven FSM with archetype strategies** for mobs; **seeded populator** | Lifecycle, pacing, behaviour and placement are separate concerns with separate owners |
+| [Movement](../Movement/_Movement_Module.md) | **State** pattern behind a context interface: one class per movement state, plain motor, lock set | Each move has its own enter / tick / exit and transition rules; a new move is a new class, testable without a scene |
+| [Interaction](../Interaction/_Interaction_Module.md) | **Interface contracts** with options, an `IInteractor` context and one **central interactor**; shared `ItemSocket` | Any object becomes interactable by implementing a contract and may offer several actions; place and take exist once |
+| [Combat](../Combat/_Combat_Module.md) | **Strategy** + **Factory Method**: an attack profile creates its `IAttack`; damage gates; one orb system; `IDamageable` as the hit contract | Weapon categories differ in behaviour, weapons of one category differ only in data; new categories need no controller change |
+| [Crafting](../Crafting/_Crafting_Module.md) | **Pure functions over value objects** (`WeaponAssembler`, `QualityRules`, `WeaponComponentData`), categories as weapon type data | Assembly is a calculation; determinism lets clients recompute derived stats |
+| [Processing](../Processing/_Processing_Module.md) | **Template shell + Strategy**: one `Workstation` state machine with composed `IProcessStep`s | Stations share loading, output, locking and replication and differ only in how the work is performed |
+| [Orders](../Orders/_Orders_Module.md) | **Data-driven archetypes** + **Specification** (ordered criteria, one evaluator per kind) | New clients and criteria are data plus one evaluator; validation is one pure function |
+| [Progression](../Progression/_Progression_Module.md) | **Data-driven tier ladder**, wallet and generic **offers** with one purchase rule | Tiers, doors and blueprints are bought by the same rule; prices change without code |
+| [Endgame](../Endgame/_Endgame_Module.md) | **Phase state machine** over a data-defined sequence that reuses process steps | A multi-step sequence with per-phase failure and retry, without a second copy of the mini-games |
+| [Exploration](../Exploration/_Exploration_Module.md) | Pure **expedition model** behind the door; **Director** (`MobDirector`) for pacing and AI scheduling; **FSM with archetype strategies** and a phase controller for guardians; **seeded placement planner** | Lifecycle, pacing, behaviour and placement are separate concerns with separate owners |
 | [UI](../UI/_UI_Module.md) | **Passive View** + presenter ([Presentation_Architecture §3](Presentation_Architecture.md#3-ui-pattern)) | Views stay dumb and replaceable |
 
 ---
@@ -184,14 +183,14 @@ flowchart TB
         INTER["PlayerInteractor<br/>Interaction"]
         CARRY["PlayerCarrier<br/>Interaction"]
         HP["Health : IDamageable<br/>Combat"]
-        ATK["Attack executors<br/>Combat"]
+        ATK["PlayerCombatController, IAttack<br/>Combat"]
         TRAV["IRealmTraveler adapter<br/>port from Core"]
         VIEWS["View components<br/>animation, VFX, audio"]
     end
-    INTER -->|"locks movement while working"| MOVE
+    INTER -->|"adds and removes a movement lock"| MOVE
     INTER -. "subscribes to OnRollStarted" .-> MOVE
     ATK -->|"reads equipped weapon"| CARRY
-    HP -->|"reads roll start tick"| MOVE
+    HP -->|"RollGate asks if the roll makes it invulnerable"| MOVE
     VIEWS -. subscribes .-> MOVE
     VIEWS -. subscribes .-> HP
     VIEWS -. subscribes .-> ATK
@@ -205,7 +204,7 @@ Composition rules:
 - **Variation is prefab variants and data**, not subclasses: an elite mob is a variant with another `MobDefinition`.
 - **Input is read only on the owner** (`isOwner`), authority code runs only on the host (`isServer`), views run everywhere. One prefab serves all three roles.
 
-The same composition applies to mobs (`Health`, `MobBrain`, `NavMeshAgent`, views) and workstations (authority component, interaction contracts, sockets, views).
+The same composition applies to mobs (`Health`, `MobBrain`, `NavMeshAgent`, views) and workstations (`Workstation`, two `ItemSocket`s, views).
 
 ---
 
@@ -215,11 +214,12 @@ An item is a value, not an object. This is the Flyweight pattern: all shared dat
 
 | Where the item is | Representation | Networked as |
 | --- | --- | --- |
-| In a backpack, socket, station or mailbox | A value: definition ID + instance payload (for a component: [WeaponComponentData](../Crafting/_Crafting_Module.md#unity-c-reference-code)) | An element of the container's `SyncList` / `SyncVar` |
+| In a backpack, socket, station or mailbox | An [`ItemValue`](../Core/_Core_Module.md#shared-types): category, definition ID, and up to two `ItemPart`s (a component has one, a weapon has two) | An element of the container's `SyncList` / `SyncVar` |
 | In a player's hands, or lying in the world | One `WorldItem` networked object holding that same value | A spawned object with the value in a `SyncVar` |
 | Its look | A visual instantiated locally from the definition | Not networked |
 
-- Moving an item between containers is a host-side move of a value; nothing spawns or despawns.
+- `ItemValue` lives in Core so every module can carry an item without referencing Crafting; [`WeaponComponentData`](../Crafting/_Crafting_Module.md#unity-c-reference-code) is Crafting's typed view of an `ItemPart`.
+- Moving an item between containers is a host-side move of a value; nothing spawns or despawns. Place and take are implemented once, in [`ItemSocket`](../Interaction/_Interaction_Module.md#unity-c-reference-code).
 - An item becomes a networked object only when it needs a transform of its own in the world. Picking it up despawns the object and keeps the value.
 - Item values are immutable. Processing produces a new value from an old one; it never edits in place, so a value that was replicated is never silently different on the host.
 - Conservation is a host invariant: every transfer is "remove from A, add to B" in one synchronous handler, so a disconnect cannot duplicate or destroy an item.
@@ -233,8 +233,8 @@ State machines are the main tool for time-dependent behaviour. The form is chose
 | Form | Use when | Examples |
 | --- | --- | --- |
 | `enum` + `switch` in one class | Few states, transitions are the whole behaviour | `DoorState`, station phases |
-| **State pattern** (class per state) | States have substantial enter / update / exit logic and private data | Movement states, ritual phases, application flow |
-| **Data-driven FSM** (shared states, behaviour selected by data) | Many entities share a graph but differ in parameters or strategy | Mobs by archetype |
+| **State pattern** (class per state) | States have substantial enter / update / exit logic and private data | Movement states, application flow |
+| **Data-driven FSM** (shared states, behaviour selected by data) | Many entities share a graph but differ in parameters or strategy | Mobs by archetype; ritual phases (one director runs a phase list from `RitualDefinition`) |
 
 ```mermaid
 stateDiagram-v2
@@ -274,7 +274,8 @@ sequenceDiagram
     participant CR as Crafting
     participant PG as Progression
 
-    OR->>OR: Generate letter (reads tier and owned doors from Progression)
+    OR->>PG: Read shop tier
+    OR->>OR: Generate letter (obtainable materials are passed in)
     Note over OR,EX: Exploration reads required materials<br/>through IRequiredMaterialsSource (port)
     EX->>EX: Open door, populate realm with guarantees
     EX->>IN: Harvest and drops become carried item values
@@ -285,9 +286,11 @@ sequenceDiagram
     CR->>CR: WeaponAssembler builds AssembledWeapon
     IN->>OR: Weapon submitted to the outgoing tube
     OR->>CR: Read type, tier, element, materials
-    OR->>PG: Grant gold and reputation
+    OR->>PG: AddRewards(gold, reputation)
     PG->>PG: Tier upgrade available, save
 ```
+
+Orders calls down into Progression for the shop tier and for rewards; `OnOrderCompleted` is raised afterwards as a notification for views. One input is still passed in by the caller: the materials obtainable through owned doors ([Module_Architecture §5](Module_Architecture.md#5-ports)).
 
 Rules for collaboration:
 
@@ -327,9 +330,11 @@ What a typical content or feature addition touches. Anything larger than this ta
 | New mob archetype | As above | One archetype strategy in Exploration | None |
 | New resource node | `ResourceNodeDefinition`, prefab, spawn table entry | None | None |
 | New realm | `RealmDefinition`, `DoorDefinition`, tables, one scene | None | None |
-| New workstation | `ProcessingRecipe` assets, prefab | One slice in Processing (§1) | UI only if it has an interface |
+| New workstation | `StationDefinition`, step settings assets, `ProcessingRecipe` assets, prefab | None; one `IProcessStep` class if the work is of a new kind | UI only if it has an interface |
+| New ritual phase | Entry in `RitualDefinition`, ritual step settings | None; one step class if no station has that work | None |
 | New movement state | Settings fields | One state class ([recipe](../Movement/_Movement_Module.md#adding-a-new-move-eg-climbing)) | None |
-| New weapon category | Materials, attack profile | Category resolution row, one executor in Combat | Orders reads it through existing fields |
+| New weapon category | `WeaponTypeDefinition`, component materials, attack profile asset | None if an existing attack fits; otherwise one `AttackProfile` and `IAttack` pair in Combat | Orders reads it through existing fields |
+| New commission criterion | — | One `CriterionKind` entry and its evaluator in Orders | None |
 | New weapon stat | — | Crafting model, every reader | **GDD revision first** ([Crafting](../Crafting/_Crafting_Module.md#weapon-stat-model-locked)) |
 
 ---
@@ -344,5 +349,5 @@ What a typical content or feature addition touches. Anything larger than this ta
 
 ## Open Technical Questions
 
-- `WorldItem` and the carried-item value type are used by Interaction, Exploration, Processing and Crafting; their home (Interaction or Core) is decided when the first of them is implemented.
-- A shared `PlayerLease` helper (§1, [Network_Architecture §7](Network_Architecture.md#7-session-lifecycle)) is proposed for Core; confirm when the first station lock is built.
+- The item value is `ItemValue` in [Core](../Core/_Core_Module.md#shared-types). `WorldItem`, its networked-object form, is not specified yet and belongs to Interaction.
+- Who supplies obtainable materials to `OrderManager.TryAddOrder` (§6): the proposed `IObtainableMaterialsSource` port.

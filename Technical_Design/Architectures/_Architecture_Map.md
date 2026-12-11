@@ -76,19 +76,22 @@ Patterns used across the code base, each with the one place that defines how it 
 | Dependency Injection, composition root, installers | Services | [Dependency_Injection](../Core/Dependency_Injection.md), [Module §6](Module_Architecture.md#6-composition-root) |
 | Runtime Anchor | References to spawned networked objects | [Module §5](Module_Architecture.md#binding-a-port-to-its-implementer) |
 | Observer (C# events) | Simulation → presentation, lower → higher module | [Gameplay §6](Gameplay_Architecture.md#6-cross-module-collaboration) |
-| State (class per state) | Movement, ritual phases, application flow | [Gameplay §5](Gameplay_Architecture.md#5-state-machines) |
-| Data-driven finite state machine | Mobs, doors, stations | [Gameplay §5](Gameplay_Architecture.md#5-state-machines) |
-| Strategy | Attack executors, mob archetypes | [Gameplay §2](Gameplay_Architecture.md#2-pattern-per-module) |
+| State (class per state) | Movement, application flow | [Gameplay §5](Gameplay_Architecture.md#5-state-machines) |
+| Data-driven finite state machine | Mobs, doors, stations, ritual phases | [Gameplay §5](Gameplay_Architecture.md#5-state-machines) |
+| Strategy | Attacks (`IAttack`), process steps (`IProcessStep`), mob archetypes | [Gameplay §2](Gameplay_Architecture.md#2-pattern-per-module) |
+| Factory Method | Attack profiles and step settings create their runtime object | [Gameplay §2](Gameplay_Architecture.md#2-pattern-per-module) |
+| Template shell with composed steps | Workstations | [Gameplay §1](Gameplay_Architecture.md#1-the-mechanic-slice) |
+| Chain of guards | Damage gates (roll, post-hit, downed) | [Gameplay §2](Gameplay_Architecture.md#2-pattern-per-module) |
 | Specification | Commission criteria | [Gameplay §2](Gameplay_Architecture.md#2-pattern-per-module) |
 | Director | Mob pacing, ritual | [Gameplay §2](Gameplay_Architecture.md#2-pattern-per-module) |
 | Component composition | Player, mobs, workstations | [Gameplay §3](Gameplay_Architecture.md#3-entity-composition) |
 | Flyweight, immutable value objects | Items, weapon components | [Gameplay §4](Gameplay_Architecture.md#4-items-are-data), [Data §4](Data_Architecture.md#4-runtime-models) |
 | Registry | Definition catalog | [Data §3](Data_Architecture.md#3-identity-and-the-definition-catalog) |
 | Repository, Memento, versioned migration | Saves | [Data §6](Data_Architecture.md#6-persistence) |
-| Lease | Locks and memberships released on disconnect | [Network §7](Network_Architecture.md#7-session-lifecycle) |
+| Lease (`IPlayerBound`) | Locks and memberships released on disconnect | [Network §7](Network_Architecture.md#7-session-lifecycle) |
 | Passive View with presenter | UI | [Presentation §3](Presentation_Architecture.md#3-ui-pattern) |
 | Object Pool | Networked objects, VFX, audio, widgets | [Performance §5](Performance_Architecture.md#5-memory-and-allocation) |
-| Time-slicing | Mob AI, realm population | [Performance §4](Performance_Architecture.md#4-update-and-scheduling-rules) |
+| Time-slicing | Mob AI per realm, realm population | [Performance §4](Performance_Architecture.md#4-update-and-scheduling-rules) |
 
 ---
 
@@ -122,21 +125,21 @@ The architecture documents stay within the decisions of the [Technical Overview]
 
 | # | Proposal | Document | Affects |
 | --- | --- | --- | --- |
-| 1 | Five module layers and downward-only dependencies; `Progression → Exploration` removed, `Orders → Progression` added | [Module §2–3](Module_Architecture.md#2-module-layers) | `Depends on` column of [_Module_Map](../_Module_Map.md) |
-| 2 | Ports in Core for the listed module crossings | [Module §5](Module_Architecture.md#5-ports) | Core, Exploration, Orders, Progression reference code |
+| 1 | Five module layers and downward-only dependencies. Already in [_Module_Map](../_Module_Map.md) and the reference code, including `Orders → Progression` | [Module §2–3](Module_Architecture.md#2-module-layers) | Orders, Progression |
+| 2 | Ports in Core for the listed module crossings. Already in the reference code, except `IObtainableMaterialsSource` | [Module §5](Module_Architecture.md#5-ports) | Core, Exploration, Orders, Progression |
 | 3 | Module installers on the `RootScope` prefab; `RootScope` stays in Core | [Module §6](Module_Architecture.md#6-composition-root) | Open question and rule 7 in [Dependency_Injection](../Core/Dependency_Injection.md) |
 | 4 | `Anchor<T>` for references to spawned networked objects across scenes and ports | [Module §5](Module_Architecture.md#binding-a-port-to-its-implementer) | Core; replaces cross-scene `[SerializeField]` in reference code |
 | 5 | Folder layout inside a module (`Data`, `Domain`, `Runtime`, `View`) with one namespace | [Module §4](Module_Architecture.md#4-inside-a-module) | [Assets Naming §3](../../Guidelines/Assets_Naming.md#3-assets-folder-structure) |
 | 6 | Rule-free local services (input, audio, settings, definition catalog, logging) live in Core | [Module §2](Module_Architecture.md#2-module-layers), [Presentation §2](Presentation_Architecture.md#2-where-presentation-code-lives) | [_Core_Module](../Core/_Core_Module.md) scope |
 | 7 | `AppFlow` application state machine and `ISessionBound` reset contract; no session scope for now | [Application §3–4](Application_Architecture.md#3-scopes-and-lifetimes) | Networking, Core |
-| 8 | Leases for every host-side lock and membership | [Network §7](Network_Architecture.md#7-session-lifecycle) | Interaction, Processing, Crafting, Exploration, Endgame |
+| 8 | Leases for every host-side lock and membership: `IPlayerBound` owners registered with `PlayerBindings` | [Network §7](Network_Architecture.md#7-session-lifecycle) | Core, Networking, Processing, Exploration, Endgame |
 | 9 | Definition catalog with catalog hash; 16-bit wire IDs; build and catalog check on join | [Data §3](Data_Architecture.md#3-identity-and-the-definition-catalog), [Network §7–8](Network_Architecture.md#7-session-lifecycle) | Core, Networking; string IDs in replicated data |
 | 10 | Initial bandwidth and latency targets | [Network §8](Network_Architecture.md#8-wire-format-and-budgets) | Phase 1 spike acceptance |
-| 11 | Save sections per module, schema version with migrations, atomic write off the main thread | [Data §6](Data_Architecture.md#6-persistence) | Progression, Endgame |
+| 11 | Save sections per module (`ISaveSection`), schema version with migrations, atomic write off the main thread | [Data §6](Data_Architecture.md#6-persistence) | Progression, Endgame |
 | 12 | Separate random streams per concern | [Data §7](Data_Architecture.md#7-randomness) | Exploration, Orders |
 | 13 | Passive View with presenter for UI; navigation service; input context stack | [Presentation §3–5](Presentation_Architecture.md#3-ui-pattern) | UI, Core |
 | 14 | Realm scenes split into Simulation and Presentation roots; presentation gating on the host | [Performance §3](Performance_Architecture.md#3-the-host-is-the-bottleneck) | Realm scene authoring, Exploration |
-| 15 | Initial frame budget split; global AI time-slicing; allocation tests and milestone gates | [Performance §1, §4, §8](Performance_Architecture.md#1-budgets) | All modules, production process |
+| 15 | Initial frame budget split; AI time-slicing per realm; allocation tests and milestone gates | [Performance §1, §4, §8](Performance_Architecture.md#1-budgets) | All modules, production process |
 
 Stack-level questions raised here (asset loading with or without Addressables, localisation, tween library) are not decided in these documents; they are noted in the Open Technical Questions of [Data_Architecture](Data_Architecture.md#open-technical-questions) and [Presentation_Architecture](Presentation_Architecture.md#open-technical-questions) and belong in [Technical Overview §8](../Technical_Overview.md#8-open-technical-decisions) once taken up.
 

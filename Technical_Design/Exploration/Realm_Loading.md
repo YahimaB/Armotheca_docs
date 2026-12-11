@@ -25,21 +25,82 @@ status: Draft
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Additive Scene Loading Placed at Remote Offsets (Recommended)
-- `SceneManager.LoadSceneAsync(realm, LoadSceneMode.Additive)`, root moved to a unique world offset per door slot.
-- **Pros:** Simple, matches PurrNet's additive private-scene loading, lighting baked per scene.
-- **Cons:** Load hitch must be hidden by the door-opening animation; precision fine within ±10 km.
+### Approach A: Additive Scene Loading, Root Moved to a Remote Offset at Runtime
+
+**Key statements**
+- `SceneManager.LoadSceneAsync(realm, LoadSceneMode.Additive)`.
+- After loading, the scene roots are moved to a unique world offset per door slot.
+
+**Pros**
+- Simple.
+- Matches PurrNet's additive private-scene loading.
+- Lighting is baked per scene.
+- The same layout can be loaded more than once.
+
+**Cons**
+- The load hitch must be hidden by the door-opening animation.
+- Precision is fine only within ±10 km, and slot offsets that are never reused grow past that.
+- Data baked in world space (static batching, light probes, occlusion culling, NavMesh) does not follow roots that are moved after loading without extra work.
+- All realms share one physics scene.
 
 ### Approach B: Separate Physics Scenes (`LocalPhysicsMode.Physics3D`)
+
+**Key statements**
 - PurrNet loads them directly: `PurrSceneSettings.physicsMode = LocalPhysicsMode.Physics3D`.
-- **Pros:** Total physics isolation, no offsets needed.
-- **Cons:** Every physics query must target the right scene; more complexity in combat/interaction code.
+- Realms can sit at the same coordinates.
+
+**Pros**
+- Total physics isolation, no offsets needed.
+- The same layout can be loaded more than once.
+
+**Cons**
+- Every physics query must target the right scene.
+- More complexity in combat and interaction code.
+- Rendering, lighting and audio are not isolated: realms at the same coordinates overlap the workshop and each other unless hidden.
 
 ### Approach C: Pre-loaded Realms
-- All realms kept loaded and toggled.
-- **Cons:** Memory cost grows with every realm; only viable for the Phase 1 prototype.
 
-Approach A is chosen for production; Approach C is acceptable for the Phase 1 single-realm prototype.
+**Key statements**
+- All realms are kept loaded and toggled.
+
+**Pros**
+- No load hitch.
+
+**Cons**
+- Memory cost grows with every realm.
+- Only viable for the Phase 1 prototype.
+
+### Approach D: Each Realm Authored at Its Own Fixed Offset
+
+**Key statements**
+- Every realm scene is built at a reserved position away from the workshop origin, inside the precision limit.
+- The scene is never moved at runtime.
+- Offsets are reserved per realm and checked by a data test: unique, separated, within the limit.
+- The host loads the scene additively as a private PurrNet scene, as in Approach A.
+- One instance per realm at a time, matching one door per realm ([Door Assets](../Progression/_Progression_Module.md#door-assets)).
+- All realms share the default physics scene; separation is by distance.
+
+**Pros**
+- Baked lighting, light probes, occlusion data, NavMesh and static batching work as authored.
+- No runtime offset bookkeeping and no drift over a long session.
+- Coordinates are identical on every peer by construction.
+- Physics queries need no scene argument.
+
+**Cons**
+- The same layout cannot be loaded twice at once.
+- Offsets must be planned and validated.
+- Level art is built away from the scene origin.
+- If the design later needs two instances of one layout, Approach B is required for the second.
+
+### Selected: Approach D
+
+**Key decisions**
+- The design has one door per realm, so one instance per layout is enough.
+- Baked lighting and occlusion are needed to meet the scene budgets ([Technical Overview §2](../Technical_Overview.md#2-target-specifications)), so scenes must not move after baking.
+- The runtime slot offsets of Approach A are never reused and leave the stated precision limit after a few expeditions.
+- Approach B isolates physics only and adds a scene argument to every query in Combat and Interaction.
+- Approach C remains acceptable for the Phase 1 single-realm prototype.
+- The choice stays listed in [Technical Overview §8](../Technical_Overview.md#8-open-technical-decisions) until the Phase 1 spike confirms it.
 
 ---
 
@@ -47,7 +108,7 @@ Approach A is chosen for production; Approach C is acceptable for the Phase 1 si
 
 - Each realm instance is loaded additively by the host as a **private** PurrNet scene (`networkManager.sceneModule.LoadSceneAsync(name, new PurrSceneSettings { mode = LoadSceneMode.Additive, isPublic = false })`). The host adds entering players with `AddPlayerToScene` and removes them with `RemovePlayerFromScene`; only added players load the scene. Clients that never enter a realm do not load it, saving memory on non-hosts.
 - Realm objects (nodes, mobs, drops) are spawned in the realm scene and replicate only to players in that scene, so players in the workshop do not receive realm traffic. Runtime spawns land in the realm scene on every client too.
-- The realm root offset is applied identically on every machine that loads the scene.
+- The realm scene is authored at its offset (Approach D), so its coordinates are identical on every machine that loads it without any runtime move.
 - Populated nodes and mobs are host-spawned network objects; only the seed and the guarantee list need to be logged for debugging.
 
 ---
@@ -59,8 +120,11 @@ Approach A is chosen for production; Approach C is acceptable for the Phase 1 si
 ```csharp
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using VContainer;
 using Armotheca.Core;
 
 namespace Armotheca.Exploration
@@ -70,25 +134,33 @@ namespace Armotheca.Exploration
     [CreateAssetMenu(menuName = "Armotheca/Exploration/Realm Definition")]
     public class RealmDefinition : ScriptableObject
     {
-        public string RealmId;                 // "VerdantCorruption"
-        public string DisplayName;
-        public string SceneName;
-        public ElementType[] MainElements;
-        public NodeSpawnTable NodeTable;       // see Resource Gathering
-        public MobSpawnTable MobTable;         // see Mobs
-        public string ApexGuardianId;
-        public string CatalystId;
+        [SerializeField] private ElementType[] mainElements;
+
+        [field: SerializeField] public string RealmId { get; private set; }            // "VerdantCorruption"
+        [field: SerializeField] public string DisplayNameKey { get; private set; }
+        [field: SerializeField] public string SceneName { get; private set; }
+        [field: SerializeField] public Vector3 AuthoredOrigin { get; private set; }    // where the scene is built; checked by a data test
+        [field: SerializeField] public NodeSpawnTable NodeTable { get; private set; }  // see Resource Gathering
+        [field: SerializeField] public MobSpawnTable MobTable { get; private set; }    // see Mobs
+        [field: SerializeField] public string ApexGuardianId { get; private set; }
+        [field: SerializeField] public string CatalystId { get; private set; }
+
+        public IReadOnlyList<ElementType> MainElements => mainElements;
     }
 
-    /// <summary>Placed in each realm scene; collects anchors for the populator.</summary>
+    /// <summary>Placed in each realm scene, which is built at its AuthoredOrigin and never moved. Collects the scene's anchors.</summary>
     public class RealmLayout : MonoBehaviour
     {
         public Transform EntryAnchor;
         public ExitPortal ExitPortal;
         public AetherDropChute DropChute;
+        public MobDirector MobDirector;                       // part of the realm scene, so it unloads with it
         public List<NodeSpawnPoint> NodeSpawnPoints = new();
         public List<MobSpawnZone> MobSpawnZones = new();
     }
+
+    /// <summary>One random stream per concern, all derived from the realm seed, so they do not disturb each other.</summary>
+    public enum RealmStream { Nodes = 1, Mobs = 2, Drops = 3 }
 
     public class RealmInstance
     {
@@ -96,9 +168,13 @@ namespace Armotheca.Exploration
         public RealmLayout Layout { get; }
         public Scene Scene { get; }
         public int Seed { get; }
+        public System.Random NodeRng { get; }
+        public System.Random MobRng { get; }
+        public System.Random DropRng { get; }
+
         public Transform EntryAnchor => Layout.EntryAnchor;
         public ExitPortal ExitPortal => Layout.ExitPortal;
-        public MobDirector Mobs { get; set; }
+        public MobDirector Mobs => Layout.MobDirector;
         public bool IsOccupied { get; private set; }
 
         public RealmInstance(RealmDefinition definition, RealmLayout layout, Scene scene, int seed)
@@ -107,63 +183,89 @@ namespace Armotheca.Exploration
             Layout = layout;
             Scene = scene;
             Seed = seed;
+            NodeRng = new System.Random(StreamSeed(seed, RealmStream.Nodes));
+            MobRng = new System.Random(StreamSeed(seed, RealmStream.Mobs));
+            DropRng = new System.Random(StreamSeed(seed, RealmStream.Drops));
         }
 
         public void SetOccupied(bool occupied)
         {
             IsOccupied = occupied;
-            Mobs?.SetOccupied(occupied); // Realm Pressure pauses while nobody is inside
+            Mobs.SetOccupied(occupied); // Realm Pressure pauses while nobody is inside
+        }
+
+        private static int StreamSeed(int seed, RealmStream stream) => unchecked(seed * 486187739 + (int)stream);
+    }
+
+    /// <summary>Fills a loaded realm on the host: nodes from a pure plan, then the mob director.</summary>
+    public sealed class RealmPopulator
+    {
+        private readonly List<NodePlacement> plan = new();
+
+        public async UniTask PopulateAsync(RealmInstance realm, ISet<string> requiredMaterialIds, CancellationToken cancellation)
+        {
+            RealmDefinition definition = realm.Definition;
+            RealmLayout layout = realm.Layout;
+
+            plan.Clear();
+            NodePlacementPlanner.Plan(definition.NodeTable, layout.NodeSpawnPoints, requiredMaterialIds, realm.NodeRng, plan);
+            await NodeSpawner.SpawnAsync(plan, layout.NodeSpawnPoints, realm.DropRng, cancellation);
+
+            layout.MobDirector.Begin(definition.MobTable, layout.MobSpawnZones, realm.MobRng, realm.DropRng, requiredMaterialIds);
         }
     }
 
+    /// <summary>Loads and unloads realm scenes on the host. Registered in RootScope.</summary>
     public class RealmInstanceService : MonoBehaviour
     {
-        [SerializeField] private Vector3 slotSpacing = new(5000f, 0f, 0f);
-        [SerializeField] private ActiveLetterRequirements letterRequirements; // provided by the Order System
+        [Inject] private Anchor<IRequiredMaterialsSource> requiredMaterials;   // bound by Orders while a session runs
 
-        private int nextSlot = 1;
+        private readonly RealmPopulator populator = new();
+        private readonly HashSet<string> required = new();
+        private readonly System.Random seedSource = new();    // host only; every seed is logged with the build version
 
-        public void Load(RealmDefinition realm, Action<RealmInstance> onReady)
+        public async UniTask<RealmInstance> LoadAsync(RealmDefinition realm, CancellationToken cancellation)
         {
-            var op = SceneManager.LoadSceneAsync(realm.SceneName, LoadSceneMode.Additive);
-            Vector3 offset = slotSpacing * nextSlot++;
+            await SceneManager.LoadSceneAsync(realm.SceneName, LoadSceneMode.Additive).ToUniTask(cancellationToken: cancellation);
 
-            op.completed += _ =>
-            {
-                Scene scene = SceneManager.GetSceneByName(realm.SceneName);
-                RealmLayout layout = null;
-                foreach (var root in scene.GetRootGameObjects())
-                {
-                    root.transform.position += offset;
-                    layout ??= root.GetComponentInChildren<RealmLayout>();
-                }
+            // One instance per realm at a time, so the scene can be found by name. It stays where it was authored.
+            Scene scene = SceneManager.GetSceneByName(realm.SceneName);
+            RealmLayout layout = FindLayout(scene);
 
-                int seed = Environment.TickCount;
-                var instance = new RealmInstance(realm, layout, scene, seed);
-                var rng = new System.Random(seed);
-                var required = letterRequirements.GetRequiredMaterialIds();
+            var instance = new RealmInstance(realm, layout, scene, seedSource.Next());
 
-                NodePopulator.Populate(realm.NodeTable, layout.NodeSpawnPoints, rng, required);
-                instance.Mobs = MobDirector.Create(realm.MobTable, layout.MobSpawnZones, rng, required);
+            required.Clear();
+            requiredMaterials.Current?.CollectRequiredMaterialIds(required);   // letter guarantees
+            await populator.PopulateAsync(instance, required, cancellation);
 
-                onReady(instance);
-            };
+            return instance;
         }
 
         public void Unload(RealmInstance instance)
         {
             if (instance == null) return;
-            if (instance.Mobs != null) Destroy(instance.Mobs.gameObject); // director lives outside the realm scene
-            SceneManager.UnloadSceneAsync(instance.Scene);
+            SceneManager.UnloadSceneAsync(instance.Scene).ToUniTask().Forget();   // spawned nodes and mobs live in the scene
         }
-    }
 
-    /// <summary>Thin adapter over the Order System listing material IDs required by active letters.</summary>
-    public abstract class ActiveLetterRequirements : MonoBehaviour
-    {
-        public abstract ISet<string> GetRequiredMaterialIds();
+        private static RealmLayout FindLayout(Scene scene)
+        {
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                RealmLayout layout = root.GetComponentInChildren<RealmLayout>();
+                if (layout != null) return layout;
+            }
+            throw new InvalidOperationException($"Realm scene '{scene.name}' has no RealmLayout.");
+        }
     }
 }
 ```
 
-> Note: loading the same realm scene twice (two doors to the same realm) requires unique scene instances; with additive loading this is supported, but `GetSceneByName` must be replaced by tracking the scene from the load handle (`SceneManager.GetSceneAt(SceneManager.sceneCount - 1)`, or PurrNet's `onSceneLoaded` event, which reports the new instance's `SceneID`).
+- `Anchor<T>` is described in [Module_Architecture §5](../Architectures/Module_Architecture.md#binding-a-port-to-its-implementer); `IRequiredMaterialsSource` is a port in [Core](../Core/_Core_Module.md#shared-types) implemented by `OrderManager`.
+- A data test checks every `RealmDefinition.AuthoredOrigin`: unique, separated from the workshop and from each other, inside the precision limit.
+
+---
+
+## Open Technical Questions
+
+- Does any design need two instances of one realm layout at the same time? Step 2 of the [Phase 1 spike](../Networking/_Networking_Module.md#phase-1-spike-must-pass-before-committing-further) tests that case; with Approach D it only has to prove that two different realms stay separate.
+- Reserved offset per realm and the minimum separation between realms.

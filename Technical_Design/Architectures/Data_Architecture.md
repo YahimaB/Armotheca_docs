@@ -48,7 +48,7 @@ flowchart LR
 | Category | Mutable | Owner | Lifetime | Example |
 | --- | --- | --- | --- | --- |
 | **Definitions** | Never at runtime | Designers, through assets | Build | `MobDefinition`, `ProcessingRecipe`, `ShopTierDefinition` |
-| **Runtime models** | By host rules only | The module's authority component | Session, realm or interaction | Order book, station model, door state, `ShopProgressionState` |
+| **Runtime models** | By host rules only | The module's authority component | Session, realm or interaction | Order book, `QualityAccumulator`, `ExpeditionModel`, the progression `Wallet` |
 | **Replicated state** | Written by host (owner for movement) | Same component | Same as its model | `SyncVar<DoorState>`, health, letters list |
 | **Derived view state** | Recomputed locally | Presentation | Until the source changes | Countdown text, weapon preview stats, progress bar |
 | **Persistent state** | On save | Save service (Progression) | Across sessions | Tier, currencies, owned doors, catalysts |
@@ -114,12 +114,11 @@ One piece of state can exist in three shapes. Each shape has one job, and the ma
 ```mermaid
 classDiagram
     direction LR
-    class ShopProgressionState {
-        <<Runtime model>>
+    class ShopProgressionManager {
+        <<Runtime model and authority>>
         TierIndex
-        Gold
-        Reputation
-        OwnedDoorIds
+        Wallet
+        ownedDoorIds
     }
     class ProgressionNetState {
         <<Wire shape>>
@@ -130,10 +129,10 @@ classDiagram
     }
     class ProgressionSaveData {
         <<Save shape>>
-        int tierIndex
-        int gold
-        int reputation
-        string[] ownedDoorIds
+        int TierIndex
+        int Gold
+        int Reputation
+        string[] OwnedDoorIds
     }
     class SaveGame {
         <<Save root>>
@@ -141,11 +140,13 @@ classDiagram
         string buildVersion
         sections by module
     }
-    ShopProgressionState --> ProgressionNetState : map on change
-    ShopProgressionState --> ProgressionSaveData : snapshot
-    ProgressionSaveData --> ShopProgressionState : restore
+    ShopProgressionManager --> ProgressionNetState : map on change
+    ShopProgressionManager --> ProgressionSaveData : Capture
+    ProgressionSaveData --> ShopProgressionManager : Restore
     SaveGame *-- ProgressionSaveData
 ```
+
+`ProgressionSaveData` and `Capture` / `Restore` are in [_Progression_Module](../Progression/_Progression_Module.md#unity-c-reference-code). `ProgressionNetState` and `SaveGame` are not in the reference code yet: the module samples do not replicate, and the save service is not written.
 
 | Shape | Optimised for | Identifies definitions by | Changes when |
 | --- | --- | --- | --- |
@@ -183,7 +184,7 @@ sequenceDiagram
     SS->>SS: Back on main thread, raise OnSaved or OnSaveFailed
 ```
 
-- **Sections per module** (Memento pattern). A module that persists state implements a save-section contract declared in Progression (`Capture()` returns its save shape, `Restore()` applies one). Endgame contributes its catalyst set this way without Progression knowing Endgame ([_Endgame_Module](../Endgame/_Endgame_Module.md#technical-specifications)).
+- **Sections per module** (Memento pattern). A module that persists state implements `ISaveSection`, declared in [Progression](../Progression/_Progression_Module.md#unity-c-reference-code) (`Capture()` returns its save shape, `Restore()` applies one). Endgame contributes its catalyst set this way without Progression knowing Endgame ([_Endgame_Module](../Endgame/_Endgame_Module.md#technical-specifications)).
 - **Snapshot on the main thread, write off it.** Capturing copies is cheap; serialization and disk I/O run on the thread pool, so a save never causes a frame hitch during play.
 - **Atomic and recoverable.** Write to a temporary file, then replace; keep one backup. A crash or power loss mid-write leaves the previous save intact. On load, a corrupt save falls back to the backup and tells the player.
 - **Versioned.** `schemaVersion` in the root; on load, migrations run in sequence from the file's version to the current one (one small function per version step). Unknown fields are ignored, missing fields take defaults, so adding a field is not a migration.
@@ -270,4 +271,4 @@ Direct references are sufficient at the planned content size and avoid the compl
 - Save format, JSON or binary: [Overview §8](../Technical_Overview.md#8-open-technical-decisions).
 - Asset loading: direct references (current) or Addressables for non-networked heavy assets. Decide after the first memory measurement with two realms' content; if adopted it belongs in [Overview §1](../Technical_Overview.md#1-technology-stack-decided).
 - Whether an interrupted session restores more than progression (design question, see §6).
-- Localisation of display names stored in definitions (`DisplayName` fields are plain strings today); see [Presentation_Architecture](Presentation_Architecture.md#open-technical-questions).
+- Localisation: definitions and rules already hold text keys (`DisplayNameKey`, `verb.place`), not display text. The string table behind those keys is not chosen; see [Presentation_Architecture](Presentation_Architecture.md#open-technical-questions).

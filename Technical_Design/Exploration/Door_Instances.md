@@ -14,7 +14,7 @@ status: Draft
 ## Technical Specifications
 
 - **Door data:** `DoorDefinition` (SO): door ID, destination `RealmDefinition`, required shop tier, gold price, owned-at-start flag.
-- **Ownership:** Stored in `ShopProgressionState.OwnedDoorIds` and persisted with progression. Purchases go through `ShopProgressionManager.TryPurchaseDoor` (see [Shop Progression](../Progression/_Progression_Module.md)).
+- **Ownership:** Stored in `ProgressionSaveData.OwnedDoorIds` and persisted with progression. Purchases go through `ShopProgressionManager.TryPurchaseDoor` (see [Shop Progression](../Progression/_Progression_Module.md)).
 - **States:** `Locked → Ready → EntryOpen → InProgress → Cooldown → Ready`.
   - `Locked`: tier not reached or not purchased (the door shows its price plaque once the tier is reached).
   - `EntryOpen` (entry window: [Exploration › Doors](../../GDD/06_Balancing/Exploration.md#doors)): anyone may enter; every entrant is added to the expedition's member set.
@@ -31,14 +31,66 @@ status: Draft
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Host-side Door State Machine with Membership Set (Recommended)
-- `DimensionalDoor` evaluates timestamps in `Update` on the host and tracks `members` (player IDs) and `inside` (travelers currently in the realm).
+### Approach A: Host-side Door State Machine with Membership Set
+
+**Key statements**
+- `DimensionalDoor` evaluates timestamps in `Update` on the host.
+- It tracks `members` (player IDs) and `inside` (travelers currently in the realm).
 - Entry permission is a single rule: `EntryOpen || (InProgress && members.Contains(player))`.
-- **Pros:** All door rules live in one place; trivially serializable; no coroutine lifetime issues.
+- The door owns its `RealmInstance` and unloads it when the expedition ends.
+
+**Pros**
+- All door rules live in one place.
+- Trivially serializable.
+- No coroutine lifetime issues.
+
+**Cons**
+- The component is also realm owner, teleport coordinator and progression listener, so its rules cannot be tested without a scene.
+- Nothing guards the door while the realm loads, so a second open request starts a second realm.
+- A player who disconnects inside the realm stays in `inside`, so the expedition cannot end.
+- Entry window and cooldown are fields on the component although the Data table assigns them to `DoorDefinition`.
 
 ### Approach B: Realm-owned Lifecycle
+
+**Key statements**
 - The realm instance decides when it ends; the door just forwards players.
-- **Cons:** Entry rules and realm lifetime get split across two objects; harder to show door state in the workshop UI.
+
+**Pros**
+- Realm clean-up logic sits with the realm.
+
+**Cons**
+- Entry rules and realm lifetime get split across two objects.
+- Harder to show door state in the workshop UI.
+
+### Approach C: Pure Expedition Model with a Thin Door Component
+
+**Key statements**
+- `ExpeditionModel` is a plain class holding door state, members, players inside (by ID) and deadlines as host ticks.
+- A transition is a function of the model, an event (open requested, realm loaded, entered, left, player disconnected, tick) and the current tick.
+- A host-only loading flag rejects further open requests while the realm loads; the player-facing states stay those of Technical Specifications.
+- A player leaving the session is treated as leaving the realm.
+- Entry permission remains the single rule of Approach A.
+- `DimensionalDoor` is the authority component: it guards intents, feeds events to the model, replicates state, deadline and members, asks the realm service to load and unload, and requests teleports.
+- Entry window and cooldown come from `DoorDefinition`.
+
+**Pros**
+- Every rule and edge case is an EditMode test.
+- A disconnect cannot leave an expedition running forever.
+- A realm cannot be loaded twice for one door.
+- Late join needs only the state and its deadline tick.
+
+**Cons**
+- One more class and an event type.
+- Model and component must be changed together when a rule changes.
+- Loading failures reach the model only if the component reports them as events.
+
+### Selected: Approach C
+
+**Key decisions**
+- One owner for entry rules and realm lifetime (the strength of Approach A) is kept; Approach B splits them.
+- Door rules have the most edge cases in the module, so they must be unit-testable.
+- Disconnects and repeated requests are normal in co-op and must not leave a door stuck.
+- Deadlines must be host ticks, replicated as absolute values.
 
 ---
 
@@ -61,159 +113,286 @@ status: Draft
 
 ## Unity C# Reference Code
 
+### Expedition Model
+
 ```csharp
-using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Armotheca.Progression;
+using Armotheca.Core;
 
 namespace Armotheca.Exploration
 {
     public enum DoorState : byte { Locked, Ready, EntryOpen, InProgress, Cooldown }
 
     [CreateAssetMenu(menuName = "Armotheca/Exploration/Door Definition")]
-    public class DoorDefinition : ScriptableObject
+    public class DoorDefinition : ScriptableObject, IDoorOffer
     {
-        public string DoorId;                  // "PyroclasticTrench"
-        public RealmDefinition Realm;
-        [Min(1)] public int RequiredTier = 1;
-        [Min(0)] public int GoldPrice;
-        public bool OwnedAtStart;
+        [field: SerializeField] public string DoorId { get; private set; }             // "PyroclasticTrench"
+        [field: SerializeField] public RealmDefinition Realm { get; private set; }
+
+        // Progression › Doors
+        [field: SerializeField, Min(1)] public int RequiredTier { get; private set; } = 1;
+        [field: SerializeField, Min(0)] public int GoldPrice { get; private set; }
+        [field: SerializeField] public bool OwnedAtStart { get; private set; }
+
+        // Exploration › Doors
+        [field: SerializeField] public float EntryWindowSeconds { get; private set; }
+        [field: SerializeField] public float CooldownSeconds { get; private set; }
     }
 
-    public interface IRealmTraveler
+    /// <summary>
+    /// All door rules: state, membership, who is inside, deadlines. Plain C#; every method is a transition
+    /// for one event at a given host tick. The door component only feeds it events and acts on what it returns.
+    /// </summary>
+    public sealed class ExpeditionModel
     {
-        ulong PlayerId { get; }
-        void TeleportTo(Vector3 position, Quaternion rotation);
-        void DropCarriedCargo();   // backpack + hands, keeps equipped weapon
-        void SetInRealm(bool value);
-    }
-
-    public class DimensionalDoor : MonoBehaviour
-    {
-        [Header("Configuration")]
-        [SerializeField] private DoorDefinition definition;
-        [SerializeField] private float entryWindowSeconds = 90f;
-        [SerializeField] private float cooldownSeconds = 20f;
-        [SerializeField] private Transform workshopAnchor;
-        [SerializeField] private RealmInstanceService realmService;
-        [SerializeField] private ShopProgressionManager progression;
-
-        private RealmInstance instance;
-        private double entryClosesAt;
-        private double readyAt;
+        private readonly uint entryWindowTicks;
+        private readonly uint cooldownTicks;
         private readonly HashSet<ulong> members = new();
-        private readonly HashSet<IRealmTraveler> inside = new();
+        private readonly HashSet<ulong> inside = new();
+
+        public ExpeditionModel(uint entryWindowTicks, uint cooldownTicks, bool owned)
+        {
+            this.entryWindowTicks = entryWindowTicks;
+            this.cooldownTicks = cooldownTicks;
+            State = owned ? DoorState.Ready : DoorState.Locked;
+        }
+
+        public DoorState State { get; private set; }
+        public bool IsLoading { get; private set; }          // host-only; the realm is being loaded
+        public uint EntryClosesAt { get; private set; }      // absolute host ticks, replicated
+        public uint ReadyAt { get; private set; }
+        public IReadOnlyCollection<ulong> Members => members;
+        public bool IsOccupied => inside.Count > 0;
+
+        /// <summary>The door was purchased.</summary>
+        public void Unlock()
+        {
+            if (State == DoorState.Locked) State = DoorState.Ready;
+        }
+
+        /// <summary>Returns true if the caller must start loading the realm. A second request while loading is refused.</summary>
+        public bool RequestOpen()
+        {
+            if (State != DoorState.Ready || IsLoading) return false;
+            IsLoading = true;
+            return true;
+        }
+
+        public void RealmLoaded(uint tick)
+        {
+            IsLoading = false;
+            members.Clear();
+            EntryClosesAt = tick + entryWindowTicks;
+            State = DoorState.EntryOpen;
+        }
+
+        public void RealmLoadFailed() => IsLoading = false;   // the door stays Ready
+
+        /// <summary>The single entry rule.</summary>
+        public bool CanEnter(ulong playerId) =>
+            State == DoorState.EntryOpen || (State == DoorState.InProgress && members.Contains(playerId));
+
+        public bool Enter(ulong playerId)
+        {
+            if (!CanEnter(playerId)) return false;
+            inside.Add(playerId);
+            members.Add(playerId);
+            return true;
+        }
+
+        /// <summary>
+        /// Exit portal, ejection or disconnect. Returns true if the expedition ended and the realm must be unloaded.
+        /// </summary>
+        public bool Leave(ulong playerId, uint tick)
+        {
+            if (!inside.Remove(playerId)) return false;
+            return inside.Count == 0 && State == DoorState.InProgress && End(tick);
+        }
+
+        /// <summary>Evaluates deadlines. Returns true if the expedition ended and the realm must be unloaded.</summary>
+        public bool Tick(uint tick)
+        {
+            switch (State)
+            {
+                case DoorState.EntryOpen when tick >= EntryClosesAt:
+                    State = DoorState.InProgress;
+                    return inside.Count == 0 && End(tick);   // nobody went in
+
+                case DoorState.Cooldown when tick >= ReadyAt:
+                    State = DoorState.Ready;
+                    return false;
+
+                default:
+                    return false;
+            }
+        }
+
+        private bool End(uint tick)
+        {
+            members.Clear();
+            ReadyAt = tick + cooldownTicks;
+            State = DoorState.Cooldown;
+            return true;
+        }
+    }
+}
+```
+
+### Door, Portal and Chute
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
+using UnityEngine;
+using VContainer;
+using Armotheca.Core;
+using Armotheca.Progression;
+
+namespace Armotheca.Exploration
+{
+    /// <summary>
+    /// Host authority of one door: guards intents, feeds the model, replicates State / EntryClosesAt / Members,
+    /// loads and unloads its realm and requests teleports.
+    /// </summary>
+    public class DimensionalDoor : MonoBehaviour, IPlayerBound
+    {
+        [SerializeField] private DoorDefinition definition;
+        [SerializeField] private Transform workshopAnchor;
+        [SerializeField] private ShopProgressionManager progression;   // same scene, lower layer
+
+        [Inject] private IHostClock clock;
+        [Inject] private RealmInstanceService realmService;
+        [Inject] private PlayerBindings playerBindings;
+
+        private readonly Dictionary<ulong, IRealmTraveler> travelers = new();   // players currently in the realm
+        private ExpeditionModel model;
+        private RealmInstance instance;
+        private DoorState lastState;
+        private int lastMemberCount;
 
         public DoorDefinition Definition => definition;
-        public DoorState State { get; private set; } = DoorState.Locked;
-        public IReadOnlyCollection<ulong> Members => members;
-        public float EntryRemainingSeconds => State == DoorState.EntryOpen ? Mathf.Max(0f, (float)(entryClosesAt - Now)) : 0f;
+        public DoorState State => model.State;
+        public uint EntryClosesAt => model.EntryClosesAt;
+        public IReadOnlyCollection<ulong> Members => model.Members;
 
         public event Action<DoorState> OnStateChanged;
         public event Action<IReadOnlyCollection<ulong>> OnMembersChanged;
 
-        private static double Now => Time.timeAsDouble; // production: PurrNet TickManager synced tick converted to seconds
-
-        private void Start()
+        private void Start()   // injected fields are not ready in Awake
         {
+            model = new ExpeditionModel(clock.ToTicks(definition.EntryWindowSeconds), clock.ToTicks(definition.CooldownSeconds),
+                                        progression.IsDoorOwned(definition.DoorId));
+            lastState = model.State;
             progression.OnDoorPurchased += HandleDoorPurchased;
-            SetState(progression.IsDoorOwned(definition.DoorId) ? DoorState.Ready : DoorState.Locked);
+            playerBindings.Register(this);
         }
 
-        private void OnDestroy() => progression.OnDoorPurchased -= HandleDoorPurchased;
+        private void OnDestroy()
+        {
+            progression.OnDoorPurchased -= HandleDoorPurchased;
+            playerBindings.Unregister(this);
+        }
 
         private void HandleDoorPurchased(string doorId)
         {
-            if (doorId == definition.DoorId && State == DoorState.Locked) SetState(DoorState.Ready);
+            if (doorId != definition.DoorId) return;
+            model.Unlock();
+            Publish();
         }
 
         // ---------- Opening ----------
 
-        public bool CanOpen => State == DoorState.Ready;
+        public void Open() => OpenAsync(destroyCancellationToken).Forget();
 
-        public void Open()
+        private async UniTaskVoid OpenAsync(CancellationToken cancellation)
         {
-            if (!CanOpen) return;
-            realmService.Load(definition.Realm, onReady: realm =>
+            if (!model.RequestOpen()) return;   // not Ready, or already loading
+            try
             {
-                instance = realm;
+                instance = await realmService.LoadAsync(definition.Realm, cancellation);
                 instance.ExitPortal.OnUsed += Exit;
-                members.Clear();
-                entryClosesAt = Now + entryWindowSeconds;
-                SetState(DoorState.EntryOpen);
-            });
+                model.RealmLoaded(clock.Tick);
+            }
+            catch (Exception) when (!cancellation.IsCancellationRequested)
+            {
+                model.RealmLoadFailed();
+                throw;
+            }
+            Publish();
         }
 
-        private void Update()
+        public void HostTick(uint tick)
         {
-            switch (State)
-            {
-                case DoorState.EntryOpen when Now >= entryClosesAt:
-                    SetState(DoorState.InProgress);
-                    if (inside.Count == 0) EndExpedition(); // nobody went in
-                    break;
-
-                case DoorState.Cooldown when Now >= readyAt:
-                    SetState(DoorState.Ready);
-                    break;
-            }
+            if (model.Tick(tick)) UnloadRealm();
+            Publish();
         }
 
         // ---------- Entering / leaving ----------
 
-        public bool CanEnter(IRealmTraveler traveler) =>
-            State == DoorState.EntryOpen ||
-            (State == DoorState.InProgress && members.Contains(traveler.PlayerId));
-
         public bool Enter(IRealmTraveler traveler)
         {
-            if (!CanEnter(traveler)) return false;
+            if (!model.Enter(traveler.PlayerId)) return false;
 
-            traveler.TeleportTo(instance.EntryAnchor.position, instance.EntryAnchor.rotation);
-            traveler.SetInRealm(true);
-            inside.Add(traveler);
-            if (members.Add(traveler.PlayerId)) OnMembersChanged?.Invoke(members);
+            travelers[traveler.PlayerId] = traveler;
             instance.SetOccupied(true);
+            // Production: add the player to the private scene first, teleport once the client has loaded it.
+            traveler.TeleportTo(instance.EntryAnchor.position, instance.EntryAnchor.rotation);
+            Publish();
             return true;
         }
 
         /// <summary>Exit Portal, or stepping back through the door from the realm side.</summary>
         public void Exit(IRealmTraveler traveler)
         {
-            if (!inside.Remove(traveler)) return;
-
+            if (!travelers.Remove(traveler.PlayerId)) return;
             traveler.TeleportTo(workshopAnchor.position, workshopAnchor.rotation);
-            traveler.SetInRealm(false);
-
-            if (inside.Count > 0) return;
-            instance.SetOccupied(false);              // Realm Pressure pauses while empty
-            if (State == DoorState.InProgress) EndExpedition();
+            Left(traveler.PlayerId);
         }
 
-        /// <summary>Downed bleed-out (see Combat): cargo stays in the realm, player can re-enter as a member.</summary>
-        public void Eject(IRealmTraveler traveler)
+        /// <summary>Downed bleed-out (see Combat): cargo stays in the realm, the player can re-enter as a member.</summary>
+        public void Eject(IRealmTraveler traveler, Action dropCarriedCargo)
         {
-            traveler.DropCarriedCargo();
+            dropCarriedCargo();   // backpack + hands, supplied by the caller from the player's carrier
             Exit(traveler);
         }
 
-        private void EndExpedition()
+        /// <summary>The player left the session while inside. Called through PlayerBindings (the door's lease on its members).</summary>
+        public void ReleasePlayer(ulong playerId)
         {
+            if (travelers.Remove(playerId)) Left(playerId);
+        }
+
+        private void Left(ulong playerId)
+        {
+            bool ended = model.Leave(playerId, clock.Tick);
+            if (instance != null && !model.IsOccupied) instance.SetOccupied(false);   // Realm Pressure pauses while empty
+            if (ended) UnloadRealm();
+            Publish();
+        }
+
+        private void UnloadRealm()
+        {
+            if (instance == null) return;
             instance.ExitPortal.OnUsed -= Exit;
             realmService.Unload(instance);
             instance = null;
-            members.Clear();
-            OnMembersChanged?.Invoke(members);
-
-            readyAt = Now + cooldownSeconds;
-            SetState(DoorState.Cooldown);
+            travelers.Clear();
         }
 
-        private void SetState(DoorState next)
+        /// <summary>Raises events for what changed. In production the same values are written to SyncVars here.</summary>
+        private void Publish()
         {
-            State = next;
-            OnStateChanged?.Invoke(next);
+            if (model.Members.Count != lastMemberCount)
+            {
+                lastMemberCount = model.Members.Count;
+                OnMembersChanged?.Invoke(model.Members);
+            }
+            if (model.State == lastState) return;
+            lastState = model.State;
+            OnStateChanged?.Invoke(lastState);
         }
     }
 
@@ -228,15 +407,18 @@ namespace Armotheca.Exploration
     /// <summary>Realm-side chute that ships deposited items to the workshop basket.</summary>
     public class AetherDropChute : MonoBehaviour
     {
-        public event Action<string> OnItemShipped; // workshop basket listens and spawns the item
+        public event Action<ItemValue> OnItemShipped; // workshop basket listens and spawns the item
 
-        public void Deposit(IEnumerable<string> itemIds)
+        public void Deposit(IReadOnlyList<ItemValue> items)
         {
-            foreach (var id in itemIds) OnItemShipped?.Invoke(id);
+            for (int i = 0; i < items.Count; i++) OnItemShipped?.Invoke(items[i]);
         }
     }
 }
 ```
+
+- `IRealmTraveler` is declared in [Core](../Core/_Core_Module.md#shared-types) and implemented on the player prefab, so the door needs no reference to Movement.
+- Clients compute the entry countdown from the replicated `EntryClosesAt` tick; no "seconds remaining" value is sent.
 
 ---
 

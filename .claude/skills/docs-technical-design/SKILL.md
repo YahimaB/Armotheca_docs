@@ -80,9 +80,15 @@ Every doc starts with YAML properties (`id`, `type`, `module`, `status`), then
    and VFX; presentation subscribes and never polls.
 6. **Reference code** is illustrative but consistent: real namespaces
    (`Armotheca.<Module>`), shared types from `Core`, names per `Assets_Naming.md`
-   §6. Show at least two approaches when the choice is not obvious; mark one
-   Recommended and say why.
-7. **Stack-wide decisions** (engine, netcode, UI framework, save format) belong in
+   §6. When the selected approach changes and the code has not been rewritten,
+   say so in a **Status** list under the Reference Code heading.
+7. **Approaches as lists.** `Architecture & Implementation Approaches` shows at
+   least two approaches when the choice is not obvious. Each approach is three
+   lists of single statements (**Key statements**, **Pros**, **Cons**), never
+   paragraphs. The section ends with `### Selected: Approach <letter>` and a
+   **Key decisions** list of what decided the selection. Rejected and superseded
+   approaches stay in the doc; a new approach takes the next letter.
+8. **Stack-wide decisions** (engine, netcode, UI framework, save format) belong in
    Technical Overview. Open ones go to its "Open Technical Decisions" table.
 
 ## Workflow

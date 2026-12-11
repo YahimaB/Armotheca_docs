@@ -70,7 +70,7 @@ classDiagram
     direction LR
     class OrderManager {
         <<Orders authority>>
-        +Orders IReadOnlyList
+        +ActiveOrders IReadOnlyList
         +OnOrderReceived event
         +OnOrderExpired event
         +action methods send intents
@@ -214,7 +214,7 @@ Architecture-level rules that keep UI cost flat; budgets are in [Performance_Arc
 
 ## Open Technical Questions
 
-- Localisation is not in the stack. Until it is decided, player-facing strings are kept out of code (in definitions and UI prefabs) and presenters format through one text-lookup seam, so a string table can be introduced without touching rules.
+- Localisation is not in the stack. Until it is decided, definitions and rules hold text keys (`DisplayNameKey`, `verb.place`) and codes (`BlockedReason`, `RejectionCode`), never display text; presenters resolve them through one text-lookup seam, so a string table can be introduced without touching rules. The naming rule for keys is open ([_Interaction_Module](../Interaction/_Interaction_Module.md#open-technical-questions)).
 - Tweening: Animator and hand-written UniTask tweens are sufficient for now; adding a tween library would be a stack decision for [Overview §1](../Technical_Overview.md#1-technology-stack-decided).
 - Audio cue asset type (a `ScriptableObject` describing clips, variation and mixer group) and its prefix need an entry in [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects) before the first cue is authored.
 - UI docs still to be designed are listed in [_UI_Flow › Planned](../../GDD/05_UI/_UI_Flow.md#planned).

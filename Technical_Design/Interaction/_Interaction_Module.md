@@ -24,10 +24,10 @@ status: Draft
 
 ## Technical Specifications
 
-- **Two interaction contracts:** `IInstantInteractable` (resolve on press) and `IContinuousInteractable` (start / tick / stop with progress). One object may implement both (e.g. a forge: instant to load ore, continuous to pump bellows).
+- **Two interaction contracts:** `IInstantInteractable` (executes press options) and `IContinuousInteractable` (begins and ends hold options; the object advances its own progress on the host tick). One object may implement both (e.g. a forge: press to load ore, hold to pump bellows).
 - **Targeting:** `Physics.OverlapSphere` around a point in front of the player (reach: [Interaction › Targeting](../../GDD/06_Balancing/Interaction.md#targeting)) on an `Interactable` layer, scored by distance and facing angle. Runs at 10 Hz on the local client for prompts; validated by the host on use.
 - **Carry state:** `PlayerCarrier` component holds the Hands item, the equipped weapon and the backpack contents.
-- **Prompts:** Interactables return a `InteractionPrompt` (verb + object name + kind) for the current player context; UI reads it via an event.
+- **Prompts:** Interactables list their options for the current player; `PlayerInteractor` builds an `InteractionPrompt` (target name, press option, hold option) from them and the UI reads it via an event.
 - **Progress retention:** Continuous interactables keep progress for `ProgressRetentionSeconds` ([Interaction › Continuous Interaction](../../GDD/06_Balancing/Interaction.md#continuous-interaction)) after the last tick before decaying.
 - **Performance budget:** Targeting query < 0.02 ms per local player; no per-frame allocations (use `OverlapSphereNonAlloc`).
 
@@ -35,18 +35,71 @@ status: Draft
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Interface Contracts + Central Interactor (Recommended)
+### Approach A: Interface Contracts + Central Interactor
+
+**Key statements**
 - `PlayerInteractor` finds the best target, shows its prompt and forwards input to it.
-- Objects implement only the contract(s) they need. Workstations, nodes, doors, sockets and downed players all plug into the same flow.
-- **Pros:** New object types need no changes to the player code; easy to test interactables in isolation.
-- **Cons:** Context rules (what the verb is with a given item in hand) live in each interactable and must stay consistent.
+- Objects implement only the contract(s) they need: `IInstantInteractable`, `IContinuousInteractable`.
+- Workstations, nodes, doors, sockets and downed players all plug into the same flow.
+- Context rules (what the verb is with a given item in hand) live in each interactable and are kept consistent through a shared helper.
+
+**Pros**
+- New object types need no changes to the player code.
+- Easy to test interactables in isolation.
+
+**Cons**
+- Context rules live in each interactable and must stay consistent.
+- An object can offer only one instant and one continuous action, so a third action (the anvil strike) has to bypass the contract.
+- Contracts take the concrete `PlayerCarrier` and call back into the player's interactor, so the dependency runs both ways.
+- Helper counting and progress come from an abstract base class that objects with their own timing (resource nodes) cannot reuse.
+- Place and take logic is rewritten in every station.
 
 ### Approach B: Data-Driven Interaction Table
-- A ScriptableObject maps `(item in hands, target type) → action`.
-- **Pros:** Designers edit rules without code.
-- **Cons:** Harder to express station-specific logic (mini-games, multi-helper rules).
 
-Approach A is chosen; context rules are kept in a shared helper to stay consistent.
+**Key statements**
+- A ScriptableObject maps `(item in hands, target type) → action`.
+- `PlayerInteractor` looks the action up instead of asking the target.
+
+**Pros**
+- Designers edit rules without code.
+- All context rules are visible in one asset.
+
+**Cons**
+- Harder to express station-specific logic (mini-games, multi-helper rules).
+- The table grows with items × targets.
+- Actions still need code, so the table adds an indirection without removing classes.
+
+### Approach C: Contracts with Options, a Context Interface and Shared Sockets
+
+**Key statements**
+- `IInteractable.GetOptions` fills a caller-provided buffer with the options the object offers this player now: option ID, verb, trigger (press or hold), availability and a blocked-reason code.
+- `PlayerInteractor` targets as in Approach A, shows the available options and maps press / hold input to one option.
+- The two execution contracts stay: `IInstantInteractable` executes a press option; `IContinuousInteractable` begins, ticks and ends a hold option. Both receive the option ID.
+- Contracts receive an `IInteractor` context (player ID, hands and backpack queries, item transfer requests) instead of `PlayerCarrier`.
+- `ItemSocket` is a reusable component that implements place and take once; stations, the assembly bench, the chute and the mailbox compose it.
+- Helper counting, progress and retention are a plain `HoldProgress` class used by composition; the abstract base class is removed.
+- The intent RPC carries target, option ID and phase.
+
+**Pros**
+- An object offers any number of actions without type checks in the interactor.
+- Stations, bench, chute and mailbox share one socket implementation.
+- Interactables no longer reference player components and are testable with a fake context.
+- Prompt and host validation read the same option list, so UI and host cannot disagree.
+- Blocked reasons are codes the UI can localise.
+
+**Cons**
+- More structure up front than Approach A.
+- Option IDs travel in RPCs and must stay stable per object type.
+- The option list is rebuilt at the targeting rate and must stay allocation-free.
+
+### Selected: Approach C
+
+**Key decisions**
+- Stations already need more than one press action (place, strike, take), which Approach A cannot express inside its contracts.
+- Place and take is the most repeated interaction in the game and must be implemented once.
+- Interactables must be testable without a player prefab.
+- Station-specific logic stays in code, which rules out Approach B as the main mechanism.
+- The existing contract names are kept so other modules and docs stay stable.
 
 ---
 
@@ -64,7 +117,7 @@ Approach A is chosen; context rules are kept in a shared helper to stay consiste
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
 | `PlayerCarrier` | backpack capacity | [Interaction › Carry Model](../../GDD/06_Balancing/Interaction.md#carry-model) |
-| Continuous interactables | `ProgressRetentionSeconds`, helper bonus | [Interaction › Continuous Interaction](../../GDD/06_Balancing/Interaction.md#continuous-interaction) |
+| Owners of a `HoldProgress` | duration, `ProgressRetentionSeconds`, helper bonus, max helpers | [Interaction › Continuous Interaction](../../GDD/06_Balancing/Interaction.md#continuous-interaction) |
 | `PlayerInteractor` | reach | [Interaction › Targeting](../../GDD/06_Balancing/Interaction.md#targeting) |
 
 ---
@@ -81,194 +134,347 @@ Approach A is chosen; context rules are kept in a shared helper to stay consiste
 
 ## Unity C# Reference Code
 
+### Contracts
+
 ```csharp
 using System;
-using System.Collections.Generic;
 using UnityEngine;
+using Armotheca.Core;
 
 namespace Armotheca.Interaction
 {
-    public enum InteractionKind
+    public enum InteractionTrigger : byte { Press, Hold }
+
+    /// <summary>Why an option cannot be used right now. The UI maps codes to text.</summary>
+    public enum BlockedReason : byte
     {
-        Instant,
-        Continuous
+        None,
+        HandsFull,
+        HandsEmpty,
+        WrongItem,
+        Occupied,     // socket already holds something
+        Busy,         // another player holds the exclusive lock, or all helper slots are taken
+        NotReady      // the object is not in a state that allows this action
     }
 
-    public readonly struct InteractionPrompt
+    /// <summary>One action an object offers a player right now.</summary>
+    public readonly struct InteractionOption
     {
-        public readonly InteractionKind Kind;
-        public readonly string Verb;       // "Pick up", "Pump"
-        public readonly string TargetName; // "Iron Ore", "Bellows"
-        public readonly string BlockedReason; // null if allowed
+        public readonly byte Id;                   // stable per object type; sent in the intent RPC
+        public readonly InteractionTrigger Trigger;
+        public readonly string VerbKey;            // text key: "verb.place", "verb.pump"
+        public readonly BlockedReason Blocked;
 
-        public InteractionPrompt(InteractionKind kind, string verb, string targetName, string blockedReason = null)
+        public InteractionOption(byte id, InteractionTrigger trigger, string verbKey, BlockedReason blocked = BlockedReason.None)
         {
-            Kind = kind;
-            Verb = verb;
-            TargetName = targetName;
-            BlockedReason = blockedReason;
+            Id = id;
+            Trigger = trigger;
+            VerbKey = verbKey;
+            Blocked = blocked;
         }
 
-        public bool IsBlocked => !string.IsNullOrEmpty(BlockedReason);
+        public bool IsAvailable => Blocked == BlockedReason.None;
+    }
+
+    /// <summary>What the prompt UI shows for the current target: its name and at most one press and one hold option.</summary>
+    public readonly struct InteractionPrompt
+    {
+        public readonly string TargetNameKey;
+        public readonly InteractionOption? Press;
+        public readonly InteractionOption? Hold;
+
+        public InteractionPrompt(string targetNameKey, InteractionOption? press, InteractionOption? hold)
+        {
+            TargetNameKey = targetNameKey;
+            Press = press;
+            Hold = hold;
+        }
+    }
+
+    /// <summary>The acting player, as interactables see it. Implemented by PlayerCarrier; faked in tests.</summary>
+    public interface IInteractor
+    {
+        ulong PlayerId { get; }
+        ItemValue Hands { get; }
+        bool HandsEmpty { get; }
+        bool TryTakeIntoHands(in ItemValue item);
+        ItemValue ReleaseHands();
+        bool TryAddToBackpack(in ItemValue item);
     }
 
     /// <summary>Anything that can be targeted by the interactor.</summary>
     public interface IInteractable
     {
         Transform Transform { get; }
-        bool TryGetPrompt(PlayerCarrier player, out InteractionPrompt prompt);
+        string NameKey { get; }
+
+        /// <summary>Writes the options offered to this player, most important first. Returns their count. No allocation.</summary>
+        int GetOptions(IInteractor interactor, InteractionOption[] buffer);
     }
 
+    /// <summary>Executes press options.</summary>
     public interface IInstantInteractable : IInteractable
     {
-        bool CanInteractInstant(PlayerCarrier player);
-        void InteractInstant(PlayerCarrier player);
+        bool Interact(byte optionId, IInteractor interactor);
     }
 
+    /// <summary>Executes hold options. The object advances its own progress on the host tick.</summary>
     public interface IContinuousInteractable : IInteractable
     {
-        int MaxHelpers { get; }                // 1 = exclusive
         float Progress01 { get; }
-        bool CanBeginContinuous(PlayerCarrier player);
-        void BeginContinuous(PlayerCarrier player);
-        void TickContinuous(PlayerCarrier player, float deltaTime);
-        void EndContinuous(PlayerCarrier player, bool completed);
+        bool Begin(byte optionId, IInteractor interactor);
+        void End(IInteractor interactor);
+        bool IsHeldBy(ulong playerId);   // false once the hold completed or was ended
+    }
+}
+```
+
+### Shared Building Blocks
+
+```csharp
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Armotheca.Core;
+
+namespace Armotheca.Interaction
+{
+    /// <summary>
+    /// Helpers, progress and retention of one hold action. Plain C#; owned by the object that offers the hold.
+    /// Advanced once per host tick by its owner, however many helpers there are.
+    /// </summary>
+    public sealed class HoldProgress
+    {
+        private readonly float durationSeconds;
+        private readonly int maxHelpers;
+        private readonly float extraHelperSpeedBonus;
+        private readonly uint retentionTicks;
+
+        private readonly List<ulong> helpers = new(4);
+        private float progress;
+        private uint lastAdvanceTick;
+
+        public HoldProgress(float durationSeconds, int maxHelpers, float extraHelperSpeedBonus, uint retentionTicks)
+        {
+            this.durationSeconds = durationSeconds;
+            this.maxHelpers = maxHelpers;
+            this.extraHelperSpeedBonus = extraHelperSpeedBonus;
+            this.retentionTicks = retentionTicks;
+        }
+
+        public int HelperCount => helpers.Count;
+        public float Progress01 => Mathf.Clamp01(progress / durationSeconds);
+
+        public bool Has(ulong playerId) => helpers.Contains(playerId);
+        public bool CanJoin(ulong playerId) => Has(playerId) || helpers.Count < maxHelpers;
+
+        public bool Join(ulong playerId, uint tick)
+        {
+            if (!CanJoin(playerId)) return false;
+            if (helpers.Count == 0 && tick - lastAdvanceTick > retentionTicks) progress = 0f; // retention expired
+            if (!Has(playerId)) helpers.Add(playerId);
+            return true;
+        }
+
+        public void Leave(ulong playerId) => helpers.Remove(playerId);
+        public void ClearHelpers() => helpers.Clear();
+
+        /// <summary>Returns true each time the duration is reached; the remainder carries over for repeating holds.</summary>
+        public bool Advance(float deltaSeconds, uint tick)
+        {
+            if (helpers.Count == 0) return false;
+
+            progress += deltaSeconds * (1f + (helpers.Count - 1) * extraHelperSpeedBonus);
+            lastAdvanceTick = tick;
+            if (progress < durationSeconds) return false;
+
+            progress -= durationSeconds;
+            return true;
+        }
     }
 
     /// <summary>
-    /// Base class handling helper counting, progress retention and completion for continuous interactions.
+    /// A place that holds one item. Implements place and take once for stations, the assembly bench,
+    /// the drop-chute and the mailbox. Host-authoritative; Content replicates.
     /// </summary>
-    public abstract class ContinuousInteractableBase : MonoBehaviour, IContinuousInteractable
+    public class ItemSocket : MonoBehaviour
     {
-        [SerializeField] private float durationSeconds = 3f;
-        [SerializeField] private int maxHelpers = 1;
-        [SerializeField] private float extraHelperSpeedBonus = 0.5f;
-        [SerializeField] private float progressRetentionSeconds = 5f;
+        private Predicate<ItemValue> accepts;
 
-        private readonly HashSet<PlayerCarrier> helpers = new();
-        private float progress;
-        private float lastTickTime;
+        public ItemValue Content { get; private set; }
+        public bool IsEmpty => Content.IsNone;
+        public event Action<ItemValue> OnContentChanged;
 
-        public Transform Transform => transform;
-        public int MaxHelpers => maxHelpers;
-        public float Progress01 => Mathf.Clamp01(progress / durationSeconds);
-        public event Action<float> OnProgressChanged;
+        /// <summary>Set once by the owning object (a station accepts only items one of its recipes can use).</summary>
+        public void SetFilter(Predicate<ItemValue> filter) => accepts = filter;
 
-        public abstract bool TryGetPrompt(PlayerCarrier player, out InteractionPrompt prompt);
-        protected abstract bool IsReady(PlayerCarrier player);
-        protected abstract void OnCompleted();
-
-        public virtual bool CanBeginContinuous(PlayerCarrier player) =>
-            IsReady(player) && (helpers.Contains(player) || helpers.Count < maxHelpers);
-
-        public void BeginContinuous(PlayerCarrier player)
+        public BlockedReason CanPlace(IInteractor interactor)
         {
-            if (Time.time - lastTickTime > progressRetentionSeconds) progress = 0f;
-            helpers.Add(player);
+            if (!IsEmpty) return BlockedReason.Occupied;
+            if (interactor.HandsEmpty) return BlockedReason.HandsEmpty;
+            return accepts == null || accepts(interactor.Hands) ? BlockedReason.None : BlockedReason.WrongItem;
         }
 
-        public void TickContinuous(PlayerCarrier player, float deltaTime)
+        public BlockedReason CanTake(IInteractor interactor)
         {
-            if (!helpers.Contains(player)) return;
-
-            // Each helper ticks individually; scale so that N helpers progress at 1 + (N-1)*bonus.
-            float speed = (1f + (helpers.Count - 1) * extraHelperSpeedBonus) / helpers.Count;
-            progress += deltaTime * speed;
-            lastTickTime = Time.time;
-            OnProgressChanged?.Invoke(Progress01);
-
-            if (progress >= durationSeconds)
-            {
-                progress = 0f;
-                var finished = new List<PlayerCarrier>(helpers);
-                helpers.Clear();
-                OnCompleted();
-                foreach (var p in finished) p.Interactor.NotifyContinuousEnded(this, true);
-            }
+            if (IsEmpty) return BlockedReason.NotReady;
+            return interactor.HandsEmpty ? BlockedReason.None : BlockedReason.HandsFull;
         }
 
-        public void EndContinuous(PlayerCarrier player, bool completed) => helpers.Remove(player);
+        /// <summary>Hands → socket. One synchronous transfer, so an item is never duplicated or lost.</summary>
+        public bool TryPlace(IInteractor interactor)
+        {
+            if (CanPlace(interactor) != BlockedReason.None) return false;
+            Set(interactor.ReleaseHands());
+            return true;
+        }
+
+        /// <summary>Socket → hands.</summary>
+        public bool TryTake(IInteractor interactor)
+        {
+            if (CanTake(interactor) != BlockedReason.None) return false;
+            ItemValue item = Content;
+            if (!interactor.TryTakeIntoHands(item)) return false;
+            Set(ItemValue.None);
+            return true;
+        }
+
+        /// <summary>Used by the owning object when it consumes or produces the content itself.</summary>
+        public ItemValue Remove()
+        {
+            ItemValue item = Content;
+            Set(ItemValue.None);
+            return item;
+        }
+
+        public bool TryInsert(in ItemValue item)
+        {
+            if (!IsEmpty) return false;
+            Set(item);
+            return true;
+        }
+
+        private void Set(in ItemValue item)
+        {
+            Content = item;
+            OnContentChanged?.Invoke(item);
+        }
     }
+}
+```
 
-    /// <summary>What a player is holding: hands, equipped weapon, expedition backpack.</summary>
-    public class PlayerCarrier : MonoBehaviour
+### Player Components
+
+```csharp
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Armotheca.Core;
+
+namespace Armotheca.Interaction
+{
+    /// <summary>What a player is holding: hands, equipped weapon, expedition backpack. Host-authoritative.</summary>
+    public class PlayerCarrier : MonoBehaviour, IInteractor
     {
-        [SerializeField] private int backpackCapacity = 6;
+        [SerializeField] private int backpackCapacity;   // Interaction › Carry Model
 
-        public PlayerInteractor Interactor { get; private set; }
-        public GameObject HandsItem { get; private set; }
-        public GameObject EquippedWeapon { get; private set; }
-        public IReadOnlyList<string> Backpack => backpack;
-        public bool HandsEmpty => HandsItem == null;
+        private readonly List<ItemValue> backpack = new();
 
-        private readonly List<string> backpack = new();
+        public ulong PlayerId { get; private set; }      // set from the owning player when the character spawns
+        public ItemValue Hands { get; private set; }
+        public ItemValue EquippedWeapon { get; private set; }
+        public IReadOnlyList<ItemValue> Backpack => backpack;
+        public bool HandsEmpty => Hands.IsNone;
+
         public event Action OnCarryChanged;
 
-        private void Awake() => Interactor = GetComponent<PlayerInteractor>();
+        public void Bind(ulong playerId) => PlayerId = playerId;
 
-        public bool TryTakeIntoHands(GameObject item)
+        public bool TryTakeIntoHands(in ItemValue item)
         {
-            if (!HandsEmpty) return false;
-            HandsItem = item;
+            if (!HandsEmpty || item.IsNone) return false;
+            Hands = item;
             OnCarryChanged?.Invoke();
             return true;
         }
 
-        public GameObject ReleaseHands()
+        public ItemValue ReleaseHands()
         {
-            var item = HandsItem;
-            HandsItem = null;
+            ItemValue item = Hands;
+            Hands = ItemValue.None;
             OnCarryChanged?.Invoke();
             return item;
         }
 
         /// <summary>Moves the weapon in hands to the weapon slot, swapping any equipped weapon into hands.</summary>
-        public bool TryEquipFromHands(Func<GameObject, bool> isWeapon)
+        public bool TryEquipFromHands()
         {
-            if (HandsEmpty || !isWeapon(HandsItem)) return false;
-            (EquippedWeapon, HandsItem) = (HandsItem, EquippedWeapon);
+            if (Hands.Category != ItemCategory.Weapon) return false;
+            (EquippedWeapon, Hands) = (Hands, EquippedWeapon);
             OnCarryChanged?.Invoke();
             return true;
         }
 
-        public bool TryAddToBackpack(string itemId)
+        public bool TryAddToBackpack(in ItemValue item)
         {
             if (backpack.Count >= backpackCapacity) return false;
-            backpack.Add(itemId);
+            backpack.Add(item);
             OnCarryChanged?.Invoke();
             return true;
         }
 
-        public List<string> EmptyBackpack()
+        /// <summary>Moves the backpack contents into the given list (drop-chute, ejection).</summary>
+        public void EmptyBackpack(List<ItemValue> into)
         {
-            var contents = new List<string>(backpack);
+            into.AddRange(backpack);
             backpack.Clear();
             OnCarryChanged?.Invoke();
-            return contents;
         }
     }
 
-    /// <summary>Finds the best target in front of the player and routes input to it.</summary>
+    /// <summary>Finds the best target in front of the player, offers its options and routes input to one of them.</summary>
     [RequireComponent(typeof(PlayerCarrier))]
     public class PlayerInteractor : MonoBehaviour
     {
-        [SerializeField] private float reach = 1.8f;
+        [SerializeField] private float reach;            // Interaction › Targeting
         [SerializeField] private float facingWeight = 2f;
         [SerializeField] private LayerMask interactableMask;
 
         private readonly Collider[] hits = new Collider[16];
+        private readonly InteractionOption[] options = new InteractionOption[8];
         private PlayerCarrier carrier;
-        private IContinuousInteractable activeContinuous;
+        private IContinuousInteractable activeHold;
+        private InteractionOption? pressOption;
+        private InteractionOption? holdOption;
 
         public IInteractable CurrentTarget { get; private set; }
-        public bool IsInContinuous => activeContinuous != null;
+        public bool IsHolding => activeHold != null;
 
         public event Action<InteractionPrompt?> OnPromptChanged;
-        public event Action<bool> OnContinuousStateChanged; // true = started (lock movement)
+        public event Action<bool> OnContinuousStateChanged; // true = started (movement adds LockReason.Interaction)
 
         private void Awake() => carrier = GetComponent<PlayerCarrier>();
 
+        /// <summary>Local client, 10 Hz: pick the target and build the prompt from its options.</summary>
         public void RefreshTarget()
+        {
+            CurrentTarget = FindBestTarget();
+            pressOption = holdOption = null;
+
+            if (CurrentTarget == null) { OnPromptChanged?.Invoke(null); return; }
+
+            int count = CurrentTarget.GetOptions(carrier, options);
+            for (int i = 0; i < count; i++)
+            {
+                // Options are ordered by importance; the first of each trigger is the one input reaches.
+                if (options[i].Trigger == InteractionTrigger.Press) pressOption ??= options[i];
+                else holdOption ??= options[i];
+            }
+
+            OnPromptChanged?.Invoke(new InteractionPrompt(CurrentTarget.NameKey, pressOption, holdOption));
+        }
+
+        private IInteractable FindBestTarget()
         {
             Vector3 origin = transform.position + transform.forward * (reach * 0.5f);
             int count = Physics.OverlapSphereNonAlloc(origin, reach * 0.5f, hits, interactableMask);
@@ -279,52 +485,55 @@ namespace Armotheca.Interaction
             {
                 if (!hits[i].TryGetComponent(out IInteractable candidate)) continue;
                 Vector3 to = candidate.Transform.position - transform.position;
-                float angle = Vector3.Angle(transform.forward, to);
-                float score = to.magnitude + facingWeight * (angle / 180f);
+                float score = to.magnitude + facingWeight * (Vector3.Angle(transform.forward, to) / 180f);
                 if (score < bestScore) { bestScore = score; best = candidate; }
             }
-
-            CurrentTarget = best;
-            if (best != null && best.TryGetPrompt(carrier, out var prompt)) OnPromptChanged?.Invoke(prompt);
-            else OnPromptChanged?.Invoke(null);
+            return best;
         }
 
-        public void OnInteractPressed()
-        {
-            if (CurrentTarget is IInstantInteractable instant && instant.CanInteractInstant(carrier))
-            {
-                instant.InteractInstant(carrier);
-                return;
-            }
+        // ---------- Host side: executed after the intent (target, option ID, phase) passed validation ----------
 
-            if (CurrentTarget is IContinuousInteractable continuous && continuous.CanBeginContinuous(carrier))
-            {
-                activeContinuous = continuous;
-                continuous.BeginContinuous(carrier);
-                OnContinuousStateChanged?.Invoke(true);
-            }
+        public bool ExecutePress(IInstantInteractable target, byte optionId) =>
+            target.Interact(optionId, carrier);
+
+        public bool BeginHold(IContinuousInteractable target, byte optionId)
+        {
+            if (activeHold != null || !target.Begin(optionId, carrier)) return false;
+            activeHold = target;
+            OnContinuousStateChanged?.Invoke(true);
+            return true;
         }
 
-        public void TickHeld(float deltaTime) => activeContinuous?.TickContinuous(carrier, deltaTime);
-
-        /// <summary>Called on button release, roll, hit taken or moving out of reach.</summary>
-        public void CancelContinuous()
+        /// <summary>Called on button release, roll, hit taken, moving out of reach or disconnect.</summary>
+        public void CancelHold()
         {
-            if (activeContinuous == null) return;
-            activeContinuous.EndContinuous(carrier, false);
-            activeContinuous = null;
-            OnContinuousStateChanged?.Invoke(false);
+            if (activeHold == null) return;
+            activeHold.End(carrier);
+            EndHold();
         }
 
-        public void NotifyContinuousEnded(IContinuousInteractable source, bool completed)
+        /// <summary>While holding: the object reports completion by no longer listing this player as a helper.</summary>
+        public void HostTick()
         {
-            if (activeContinuous != source) return;
-            activeContinuous = null;
+            if (activeHold != null && !activeHold.IsHeldBy(carrier.PlayerId)) EndHold();
+        }
+
+        private void EndHold()
+        {
+            activeHold = null;
             OnContinuousStateChanged?.Invoke(false);
         }
     }
 }
 ```
 
-- `OnContinuousStateChanged(true)` sets `PlayerMovementController.Lock = LockReason.Interaction` (and `false` clears it); `PlayerCarrier.OnCarryChanged` updates `IsCarrying`. `PlayerMovementController.OnRollStarted` calls `CancelContinuous()` (see [Movement](../Movement/_Movement_Module.md)).
-- Instant interactions take priority over continuous ones on the same target, so pressing interact on a forge with ore in hands loads it, and holding with empty hands pumps the bellows.
+- `OnContinuousStateChanged(true)` calls `PlayerMovementController.AddLock(LockReason.Interaction)` and `false` removes it; `PlayerCarrier.OnCarryChanged` updates `IsCarrying`. `PlayerMovementController.OnRollStarted` calls `CancelHold()` (see [Movement](../Movement/_Movement_Module.md)).
+- An object lists its options in order of importance. A forge offers "place ore" as a press option while the player carries ore, and "pump" as a hold option when the forge is loaded and the player's hands are empty; the first press option and the first hold option are the ones input reaches.
+- An object that offers a hold option owns a `HoldProgress`, advances it in its own `HostTick`, and clears the helpers when the hold completes; that is what ends the hold for every helper.
+
+---
+
+## Open Technical Questions
+
+- `WorldItem`, the networked object that carries an `ItemValue` while the item lies in the world, is referenced by Exploration and Processing but not specified yet ([Gameplay_Architecture §4](../Architectures/Gameplay_Architecture.md#4-items-are-data)); it belongs in this module.
+- Text keys (`verb.place`, `station.assembly_bench`) need a naming rule once localisation is decided ([Presentation_Architecture](../Architectures/Presentation_Architecture.md#open-technical-questions)).

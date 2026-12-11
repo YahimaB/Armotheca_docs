@@ -71,11 +71,11 @@ flowchart TB
     Exploration --> Interaction
     Exploration --> Progression
     Endgame --> Progression
-    Endgame -. "ritual mode, expected" .-> Processing
+    Endgame --> Processing
     Interaction --> Movement
     Combat --> Movement
     Progression --> Core
-    Crafting --> Core
+    Crafting --> Interaction
     Movement --> Core
 ```
 
@@ -87,14 +87,14 @@ flowchart TB
 | L3 Features | Processing, Orders, Exploration, Endgame | The game loop built from mechanics and team state |
 | L4 Presentation | UI | Views of every module; nothing depends on it |
 
-Every module may reference Core; those edges are drawn only where Core is the sole dependency. UI may reference any module in L1–L3 that it displays; only its edges to L3 are drawn.
+Every module may reference Core; those edges are drawn only where Core is the only module dependency. UI may reference any module in L1–L3 that it displays; only its edges to L3 are drawn.
 
-**Difference from the current [_Module_Map](../_Module_Map.md) "Depends on" column (proposed, see [Proposed Decisions](_Architecture_Map.md#proposed-decisions)):**
+**How this graph relates to [_Module_Map](../_Module_Map.md).** The map's `Depends on` column follows the reference code, and the graph above matches it:
 
-- `Progression → Exploration` is removed. Progression reads door price and tier gate through the `IDoorOffer` port in Core (§5), which breaks the Progression ↔ Exploration cycle the map already flags.
-- `Orders → Progression` is added. Orders reads the shop tier and owned doors for letter generation and grants rewards by calling down into Progression.
-- `Exploration` reads the materials required by active letters through a port instead of the `ActiveLetterRequirements` adapter in [Realm_Loading](../Exploration/Realm_Loading.md), so neither module references the other.
-- `Endgame → Processing` is expected once ritual mode reuses the station components ([_Endgame_Module](../Endgame/_Endgame_Module.md#technical-specifications)).
+- `Orders → Progression`: Orders reads the shop tier for letter generation and grants commission rewards by calling `ShopProgressionManager.AddRewards` ([_Orders_Module](../Orders/_Orders_Module.md#unity-c-reference-code)).
+- `Progression → Exploration` is gone. Progression reads door price and tier gate through the `IDoorOffer` port in Core (§5), which removed the Progression ↔ Exploration cycle.
+- `Exploration` reads the materials required by active letters through the `IRequiredMaterialsSource` port ([Realm_Loading](../Exploration/Realm_Loading.md#unity-c-reference-code)), so neither module references the other.
+- `Endgame → Processing` and `Crafting → Interaction` follow from the selected approaches: ritual phases reuse process steps, and the assembly bench composes `ItemSocket`.
 
 ---
 
@@ -192,14 +192,15 @@ classDiagram
 
 A port is an interface declared in `Armotheca.Core` so that two modules can cooperate without either referencing the other (Dependency Inversion). The module that owns the state implements it; the other consumes it.
 
-Known crossings and their proposed ports:
+Known crossings and their ports. All are declared in [Core › Shared Types](../Core/_Core_Module.md#shared-types) unless marked as proposed:
 
 | Crossing | Port (in Core) | Implemented by | Consumed by |
 | --- | --- | --- | --- |
 | Door price, required tier, owned-at-start flag | `IDoorOffer` | Exploration (`DoorDefinition`) | Progression (`TryPurchaseDoor`) |
 | Materials required by active letters | `IRequiredMaterialsSource` | Orders | Exploration (population guarantees) |
-| Materials obtainable through owned doors | `IObtainableMaterialsSource` | Exploration | Orders (letter generation) |
-| Realm travel of a character | `IRealmTraveler` (already in [Door_Instances](../Exploration/Door_Instances.md)) | Movement-side player component | Exploration |
+| Materials obtainable through owned doors | `IObtainableMaterialsSource` (**proposed**; today the caller passes the list to `OrderManager.TryAddOrder`) | Exploration | Orders (letter generation) |
+| Realm travel of a character | `IRealmTraveler` | A component on the player prefab | Exploration ([Door_Instances](../Exploration/Door_Instances.md)) |
+| Releasing what a leaving player held | `IPlayerBound`, collected by `PlayerBindings` | Every host-side lock or membership (stations, nodes, doors) | Networking (player left) |
 
 Port rules:
 
@@ -214,7 +215,7 @@ How the consumer obtains the implementer depends on what kind of object owns the
 
 | Implementer | Binding | Example |
 | --- | --- | --- |
-| Local service (plain C# or root `MonoBehaviour`) | VContainer registration `.As<IPort>()` in the module installer; consumer uses `[Inject]` | `IObtainableMaterialsSource` if computed from definitions |
+| Local service (plain C# or root `MonoBehaviour`) | VContainer registration `.As<IPort>()` in the module installer; consumer uses `[Inject]` | `IHostClock`, `PlayerBindings` |
 | Networked object in the **same scene**, lower layer | `[SerializeField]` reference to the concrete component | `DimensionalDoor` → `ShopProgressionManager` in the Workshop scene |
 | Networked object in **another scene**, or seen only through a port | `Anchor<T>`: an injected, late-bound reference (below) | Realm population reading `IRequiredMaterialsSource` from the workshop's `OrderManager` |
 
@@ -374,6 +375,6 @@ If domain purity is violated repeatedly, the fallback is a second assembly per m
 
 ## Open Technical Questions
 
-- Approve the layer assignment and the three dependency changes in §2, then update the `Depends on` column of [_Module_Map](../_Module_Map.md).
+- `IObtainableMaterialsSource` (§5): add the port to Core, or keep passing the list in from the caller.
 - Approve installers as the answer to the `RootScope` home question, then reword rule 7 in [Dependency_Injection](../Core/Dependency_Injection.md#rules).
-- Final port names and members are fixed when the first consumer is implemented; the table in §5 lists the crossings, not final signatures.
+- Port members in Core are reference code; they are final when the first consumer is implemented.

@@ -70,7 +70,7 @@ flowchart TB
         direction TB
         T1["Receive: intents on host, state on clients"]
         T2["Host simulation<br/>stations, doors, pressure, interactions"]
-        T3["AI slice<br/>one third of the mobs per tick"]
+        T3["AI slice<br/>one third of each realm's mobs per tick"]
         T4["Send: changed state only"]
         T1 --> T2 --> T3 --> T4
     end
@@ -111,7 +111,7 @@ flowchart LR
 
 1. **Caps are per realm and absolute** (above).
 2. **A realm exists only while it has a purpose**: it unloads when the expedition ends, and Realm Pressure advances only while occupied ([Realm_Loading](../Exploration/Realm_Loading.md)), so an empty realm inside its entry window does no spawning work.
-3. **AI is time-sliced across the whole host**, not per realm (§4), so the per-tick AI cost stays flat as realms are added and only decision latency grows.
+3. **AI is time-sliced inside each realm** by its `MobDirector` (§4): a third of the realm's mobs think on each tick. Per-tick AI cost is therefore bounded by the mob cap times the number of active realms, and each realm's share is measured against its own budget.
 
 **Presentation gating.** On the host, a realm the host player is not in must cost nothing to present:
 
@@ -131,7 +131,7 @@ flowchart LR
 | **Idle costs nothing** | An object with nothing to do has no enabled component with `Update`. Components enable themselves on the event that gives them work and disable when done. An early `return` at the top of `Update` still pays the call. |
 | **Timers are data** | A deadline tick compared on the tick by the owning system; no per-object coroutine, `Invoke` or `UniTask.Delay` for gameplay timing ([Gameplay_Architecture §7](Gameplay_Architecture.md#7-inputs-to-rules)). |
 | **Many similar objects, one loop** | Mobs, projectiles and active interactions are iterated by their director / manager over a list, instead of each object running its own `Update`. This gives one place to slice, profile and cap. |
-| **Time-slicing** | AI decisions run at 10 Hz on a 30 Hz tick: each tick processes one third of all mobs on the host, assigned round-robin at spawn. Path requests are queued and limited per tick. |
+| **Time-slicing** | AI decisions run at 10 Hz on a 30 Hz tick: on each tick a realm's `MobDirector` processes one third of that realm's mobs ([Mob_AI](../Exploration/Mob_AI.md#unity-c-reference-code)). Path requests are queued and limited per tick. |
 | **Spread bursts** | Realm population spawns a bounded number of objects per tick rather than everything in one frame; the door-opening sequence covers the time ([Realm_Loading](../Exploration/Realm_Loading.md)). |
 | **Frequency by need** | Targeting 10 Hz, progress replication ≤ 10 Hz, mob transforms 10–20 Hz. A system states its rate; "every frame" needs a reason. |
 | **Physics queries** | Non-allocating variants with explicit layer masks and preallocated result buffers. The collision matrix enables only the layer pairs that are used. `Physics.autoSyncTransforms` stays off. Players are kinematic; no rigidbody simulation on characters. |
@@ -224,7 +224,7 @@ What happens when each dimension grows, and where the limit is.
 | Dimension | Planned limit | Cost model | First limit reached | Mitigation in place |
 | --- | --- | --- | --- | --- |
 | Players | 4 | Host upload and replication grow per client; characters are cheap | Host upload | Scene-based interest, change-only replication |
-| Concurrent realms | 4 | Host simulation and memory grow linearly | Host memory, then host CPU | Unload on empty, per-realm memory budget, presentation gating, global AI slicing |
+| Concurrent realms | 4 | Host simulation and memory grow linearly | Host memory, then host CPU | Unload on empty, per-realm memory budget, presentation gating, AI slicing per realm |
 | Mobs per realm | 20 | AI, NavMesh agents, animation, transform replication | Host CPU | Hard cap in `MobDirector`, 10 Hz staggered AI |
 | Nodes per realm | 40 | Static colliders; cost only while harvested | Draw calls | Cap, idle-costs-nothing rule |
 | Orbs | 40 per realm | Local kinematic flight on every peer, host hit tests | Physics queries | Pooled, event-replicated, no networked object |
@@ -239,6 +239,7 @@ Raising any planned limit is a design change that starts here: recompute the hos
 ## Open Technical Questions
 
 - Confirm the frame budget split of §1 after the first measurements on a Steam Deck (end of Phase 1).
-- Realm loading strategy (remote offsets or separate physics scenes) changes the physics and culling cost model: [Overview §8](../Technical_Overview.md#8-open-technical-decisions).
+- If four realms at the mob cap exceed the gameplay budget, one host-wide AI scheduler shared by all `MobDirector`s (flat cost, slower decisions) is the next step; it is not built before that measurement.
+- Realm loading strategy (fixed authored offsets, selected in [Realm_Loading](../Exploration/Realm_Loading.md#architecture--implementation-approaches), or separate physics scenes) changes the physics and culling cost model: [Overview §8](../Technical_Overview.md#8-open-technical-decisions).
 - Occlusion culling for additively loaded realm scenes at remote offsets needs a test before level art relies on it.
 - Evaluate URP's GPU Resident Drawer for static realm environments once a realm reaches its triangle budget.

@@ -14,7 +14,7 @@ status: Draft
 
 | GDD doc | Implemented in |
 | --- | --- |
-| [M_Forging_Ritual](../../GDD/02_Systems/Endgame/M_Forging_Ritual.md) | [Architecture](#architecture--implementation-approaches) — `UberRitualDirector`, `RitualPhase`; [Networking](#networking) |
+| [M_Forging_Ritual](../../GDD/02_Systems/Endgame/M_Forging_Ritual.md) | [Architecture](#architecture--implementation-approaches) — `UberRitualDirector`, `RitualDefinition`; [Networking](#networking) |
 | [E_Primordial_Catalyst](../../GDD/03_Entities/Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md) | [Technical Specifications](#technical-specifications) — catalyst tracking |
 | [E_Great_Crucible](../../GDD/03_Entities/Props/Workstations/E_Great_Crucible/E_Great_Crucible.md) | Ritual start interaction |
 
@@ -32,13 +32,66 @@ status: Draft
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Explicit Phase State Machine with Phase Objects (Recommended)
+### Approach A: Explicit Phase State Machine with Phase Objects
+
+**Key statements**
 - `RitualPhase` objects (one per phase) expose `Begin`, `Tick`, `IsSucceeded`, `IsFailed`.
 - `UberRitualDirector` advances phases and broadcasts phase changes for UI, music and VFX.
-- **Pros:** Each phase testable alone; easy to reorder or add phases.
+
+**Pros**
+- Each phase is testable alone.
+- Easy to reorder or add phases.
+
+**Cons**
+- Every phase is a hand-written class that implements again a mini-game the stations already have.
+- Catalyst IDs and the required tier are constants in code and duplicate realm and tier data.
+- Phase order is fixed by registration code.
+- The player count is captured once, when the ritual begins.
 
 ### Approach B: Timeline-driven set piece
-- **Cons:** Hard to combine with player-driven success/failure; better suited to the victory cinematic only.
+
+**Key statements**
+- The ritual is a Timeline with signals for each beat.
+
+**Pros**
+- Full control over staging, camera and music.
+
+**Cons**
+- Hard to combine with player-driven success and failure.
+- Better suited to the victory cinematic only.
+
+### Approach C: Data-Defined Ritual Sequence Reusing Process Steps
+
+**Key statements**
+- The phase state machine of Approach A is kept: start, fail → retry the same phase, succeed → next phase.
+- A `RitualDefinition` (SO) lists the phases in order.
+- Each phase names a process step type, its ritual settings asset, and whether it runs in parallel or in sequence for a given player count.
+- `UberRitualDirector` is a generic sequencer over that list.
+- Phases drive the same `IProcessStep` implementations as normal processing ([Processing, Approach C](../Processing/_Processing_Module.md#architecture--implementation-approaches)) with stricter settings.
+- A phase with no station equivalent (the simultaneous strikes of Final Binding) is its own step class.
+- The required catalysts are the `CatalystId`s of the realm definitions; the required tier is data.
+- The player count is read at the start of each phase.
+- Timeline is used for the victory cinematic only.
+
+**Pros**
+- Phase order and strictness are data.
+- No second implementation of the station mini-games.
+- A new catalyst realm needs no Endgame code.
+- Players joining or leaving are handled at phase boundaries.
+
+**Cons**
+- Depends on the step abstraction of Processing, which adds an Endgame → Processing dependency.
+- Less freedom for one-off scripted spectacle inside a phase.
+- A player leaving in the middle of a phase still needs a rule.
+
+### Selected: Approach C
+
+**Key decisions**
+- Technical Specifications already require station reuse in "ritual mode".
+- Per-phase failure and retry (Approach A) is the specified behaviour and stays.
+- Catalyst and tier requirements must have one source.
+- Player-count scaling is specified per phase, so it belongs in phase data.
+- Timeline cannot express player-driven success and failure.
 
 ---
 
@@ -66,38 +119,14 @@ status: Draft
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using VContainer;
+using Armotheca.Core;
+using Armotheca.Processing;
 using Armotheca.Progression;
 
 namespace Armotheca.Endgame
 {
-    public static class CatalystIds
-    {
-        public const string IgnisCore = "IgnisCore";
-        public const string SylvanSpire = "SylvanSpire";
-        public const string AstralPrism = "AstralPrism";
-        public const string GlacialHeart = "GlacialHeart";
-
-        public static readonly string[] All = { IgnisCore, SylvanSpire, AstralPrism, GlacialHeart };
-    }
-
-    [Serializable]
-    public class UberWeaponProgress
-    {
-        public List<string> AcquiredCatalysts = new();
-
-        public bool Has(string id) => AcquiredCatalysts.Contains(id);
-        public int Count => AcquiredCatalysts.Count;
-        public bool AllAcquired => Array.TrueForAll(CatalystIds.All, Has);
-
-        public bool TryRegister(string id)
-        {
-            if (Array.IndexOf(CatalystIds.All, id) < 0 || Has(id)) return false;
-            AcquiredCatalysts.Add(id);
-            return true;
-        }
-    }
-
-    public enum RitualPhaseId
+    public enum RitualPhaseId : byte
     {
         Idle,
         HarmonicSmelting,
@@ -107,89 +136,165 @@ namespace Armotheca.Endgame
         Completed
     }
 
-    public abstract class RitualPhase
+    /// <summary>One phase of the ritual: which step runs, with which (stricter) settings.</summary>
+    [Serializable]
+    public class RitualPhaseEntry
     {
-        public abstract RitualPhaseId Id { get; }
-        public abstract void Begin(int playerCount);
-        public abstract void Tick(float deltaTime);
-        public abstract bool IsSucceeded { get; }
-        public abstract bool IsFailed { get; }
-        public abstract float Progress01 { get; }
+        [field: SerializeField] public RitualPhaseId Id { get; private set; }
+        [field: SerializeField] public ProcessStepSettings Step { get; private set; }      // a ritual-mode settings asset
+        [field: SerializeField] public int MinPlayersForParallel { get; private set; }     // below this the phase runs in sequence
     }
 
+    /// <summary>The whole ritual as data: requirements and the ordered phases.</summary>
+    [CreateAssetMenu(menuName = "Armotheca/Endgame/Ritual")]
+    public class RitualDefinition : ScriptableObject
+    {
+        [SerializeField] private List<RitualPhaseEntry> phases = new();
+
+        [field: SerializeField] public int RequiredShopTier { get; private set; }
+
+        public IReadOnlyList<RitualPhaseEntry> Phases => phases;
+    }
+
+    /// <summary>Catalysts brought home. Persisted as this module's save section (Progression's ISaveSection).</summary>
+    [Serializable]
+    public class UberWeaponProgress
+    {
+        public List<string> AcquiredCatalysts = new();
+
+        public bool Has(string id) => AcquiredCatalysts.Contains(id);
+
+        public bool HasAll(IReadOnlyList<string> requiredIds)
+        {
+            for (int i = 0; i < requiredIds.Count; i++)
+                if (!Has(requiredIds[i])) return false;
+            return true;
+        }
+
+        public bool TryRegister(string id, IReadOnlyList<string> requiredIds)
+        {
+            if (Has(id)) return false;
+            for (int i = 0; i < requiredIds.Count; i++)
+                if (requiredIds[i] == id) { AcquiredCatalysts.Add(id); return true; }
+            return false;   // not a catalyst
+        }
+    }
+
+    public enum RitualRefusal : byte { None, TierTooLow, CatalystsMissing, AlreadyRunning }
+
+    /// <summary>
+    /// Host-side sequencer over a RitualDefinition. Keeps the phase state machine: a failed phase restarts,
+    /// a succeeded phase starts the next, the last one completes the ritual. Catalysts are never consumed before that.
+    /// </summary>
     public class UberRitualDirector : MonoBehaviour
     {
-        [SerializeField] private ShopProgressionManager progression;
+        [SerializeField] private RitualDefinition definition;
+        [SerializeField] private ShopProgressionManager progression;   // same scene, lower layer
 
-        private readonly List<RitualPhase> phases = new();
+        [Inject] private IHostClock clock;
+
+        private readonly QualityAccumulator quality = new();           // steps need one; the ritual ignores the result
+        private IReadOnlyList<string> requiredCatalystIds = Array.Empty<string>();
+        private IProcessStep step;
         private int phaseIndex = -1;
-        private int playerCount;
 
         public UberWeaponProgress Progress { get; } = new();
-        public RitualPhaseId CurrentPhase => phaseIndex < 0 ? RitualPhaseId.Idle
-                                           : phaseIndex >= phases.Count ? RitualPhaseId.Completed
-                                           : phases[phaseIndex].Id;
+
+        public RitualPhaseId CurrentPhase =>
+            phaseIndex < 0 ? RitualPhaseId.Idle
+            : phaseIndex >= definition.Phases.Count ? RitualPhaseId.Completed
+            : definition.Phases[phaseIndex].Id;
+
+        public float PhaseProgress01 => step?.Progress01 ?? 0f;
+        public bool RunsInParallel { get; private set; }
 
         public event Action<string> OnCatalystAcquired;
         public event Action<RitualPhaseId> OnPhaseStarted;
         public event Action<RitualPhaseId> OnPhaseFailed;
         public event Action OnUberWeaponForged;
 
-        public void RegisterPhases(IEnumerable<RitualPhase> orderedPhases) => phases.AddRange(orderedPhases);
+        /// <summary>The catalyst IDs are the CatalystId values of the realm definitions, collected by the composition root.</summary>
+        public void Initialize(IReadOnlyList<string> catalystIds) => requiredCatalystIds = catalystIds;
 
         public void RegisterCatalyst(string id)
         {
-            if (Progress.TryRegister(id)) OnCatalystAcquired?.Invoke(id);
+            if (Progress.TryRegister(id, requiredCatalystIds)) OnCatalystAcquired?.Invoke(id);
         }
 
-        public bool CanBegin(out string reason)
+        public RitualRefusal CheckBegin()
         {
-            if (progression.State.TierIndex < 3) { reason = "Requires the Great Crucible (Tier 3)."; return false; }
-            if (!Progress.AllAcquired) { reason = $"Catalysts {Progress.Count}/4."; return false; }
-            if (CurrentPhase != RitualPhaseId.Idle) { reason = "Ritual already in progress."; return false; }
-            reason = null;
-            return true;
+            if (progression.TierIndex < definition.RequiredShopTier) return RitualRefusal.TierTooLow;
+            if (!Progress.HasAll(requiredCatalystIds)) return RitualRefusal.CatalystsMissing;
+            return CurrentPhase == RitualPhaseId.Idle ? RitualRefusal.None : RitualRefusal.AlreadyRunning;
         }
 
         public bool TryBegin(int activePlayers)
         {
-            if (!CanBegin(out _)) return false;
-            playerCount = activePlayers;
-            StartPhase(0);
+            if (CheckBegin() != RitualRefusal.None) return false;
+            StartPhase(0, activePlayers);
             return true;
         }
 
-        private void Update()
+        /// <summary>A timed press from a player during a press phase (the same intent the stations use).</summary>
+        public void Press(float normalizedTiming, int activePlayers)
         {
-            if (phaseIndex < 0 || phaseIndex >= phases.Count) return;
+            if (step is not IPressStep press) return;
+            Resolve(press.Press(normalizedTiming, quality), activePlayers);
+        }
 
-            var phase = phases[phaseIndex];
-            phase.Tick(Time.deltaTime);
+        /// <summary>The running hold phase, if any. Players join and leave through its Hold, as at a station.</summary>
+        public IHoldStep CurrentHoldStep => step as IHoldStep;
 
-            if (phase.IsFailed)
+        public void HostTick(uint tick, int activePlayers)
+        {
+            if (step is IHoldStep hold && hold.Hold.Advance(clock.TickSeconds, tick))
             {
-                OnPhaseFailed?.Invoke(phase.Id);
-                StartPhase(phaseIndex); // retry the same phase; catalysts are kept
+                hold.Hold.ClearHelpers();
+                Resolve(new StepResult(completed: true), activePlayers);
             }
-            else if (phase.IsSucceeded)
+        }
+
+        private void Resolve(StepResult result, int activePlayers)
+        {
+            if (result.Failed)
             {
-                if (phaseIndex + 1 < phases.Count) StartPhase(phaseIndex + 1);
+                OnPhaseFailed?.Invoke(CurrentPhase);
+                StartPhase(phaseIndex, activePlayers);   // retry the same phase; catalysts are kept
+            }
+            else if (result.Completed)
+            {
+                if (phaseIndex + 1 < definition.Phases.Count) StartPhase(phaseIndex + 1, activePlayers);
                 else Complete();
             }
         }
 
-        private void StartPhase(int index)
+        private void StartPhase(int index, int activePlayers)
         {
             phaseIndex = index;
-            phases[index].Begin(playerCount);
-            OnPhaseStarted?.Invoke(phases[index].Id);
+            RitualPhaseEntry entry = definition.Phases[index];
+            RunsInParallel = activePlayers >= entry.MinPlayersForParallel;   // read at every phase start
+
+            step = entry.Step.CreateStep(clock);
+            step.Begin(clock.Tick);
+            OnPhaseStarted?.Invoke(entry.Id);
         }
 
         private void Complete()
         {
-            phaseIndex = phases.Count;
-            OnUberWeaponForged?.Invoke(); // victory screen, unlock Prestige mode, save
+            phaseIndex = definition.Phases.Count;
+            step = null;
+            OnUberWeaponForged?.Invoke();   // victory screen, unlock Prestige mode, save
         }
     }
 }
 ```
+
+- A phase is a `ProcessStepSettings` asset from [Processing](../Processing/_Processing_Module.md#unity-c-reference-code): the ritual's Harmonic Smelting is a `HoldToWorkSettings` asset, its timed phases are `TimingStrikeSettings` assets with `FailsOnOffBeat` set.
+- Final Binding (simultaneous mallet strikes inside a window, see Networking) has no station equivalent; it is one more step class with its own settings type, written when the phase is built.
+
+---
+
+## Open Technical Questions
+
+- What happens to a running phase when a player leaves or joins: fail and retry, or continue with the new count (needs a rule in [M_Forging_Ritual](../../GDD/02_Systems/Endgame/M_Forging_Ritual.md)).
+- Prefix and folder for `RitualDefinition` in [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects).

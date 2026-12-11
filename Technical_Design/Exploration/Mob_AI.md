@@ -13,7 +13,7 @@ status: Draft
 
 ## Technical Specifications
 
-- **Mob definition:** `MobDefinition` (SO): mob ID, prefab, category, archetype, max health, attack damage, telegraph/attack/recover timings, move speed, aggro radius, staggerable flag, drop table, provided material IDs.
+- **Mob definition:** `MobDefinition` (SO): mob ID, prefab, category, archetype, max health, attack damage, move speed, aggro radius, staggerable flag, attack pattern, drop table, provided material IDs. `AttackPatternDefinition` (SO): range and telegraph / attack / recover timings, shared between mobs.
 - **Health & damage:** Uses the shared `Health` / `IDamageable` from [Combat](../Combat/_Combat_Module.md). Mob attacks deal fixed `AttackDamage` from data.
 - **AI:** Lightweight finite state machine per mob (`Idle → Chase/Reposition → Telegraph → Attack → Recover`), driven by archetype. Movement on a baked NavMesh per realm scene (`NavMeshAgent`).
 - **Spawning:** `MobDirector` populates spawn zones on realm load, then runs wandering spawns driven by **Realm Pressure**.
@@ -26,15 +26,67 @@ status: Draft
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Data-Driven FSM with Archetype Strategies (Recommended)
-- One `MobBrain` component; behaviour differences live in small `IMobArchetype` strategies (Chaser, Ranged, Swarm, Ambusher).
-- **Pros:** New mobs are mostly data; archetypes are reusable across realms.
+### Approach A: Data-Driven FSM with Archetype Strategies
+
+**Key statements**
+- One `MobBrain` component per mob.
+- Behaviour differences live in small `IMobArchetype` strategies (Chaser, Ranged, Swarm, Ambusher).
+- Each mob updates its own state machine and finds its own target.
+
+**Pros**
+- New mobs are mostly data.
+- Archetypes are reusable across realms.
+
+**Cons**
+- Every mob has its own `Update` and its own physics query for targets, so AI cost cannot be sliced or capped in one place.
+- Attack timings are fields of each mob definition and cannot be shared between mobs or with guardians.
+- The approach does not cover Apex Guardians.
 
 ### Approach B: Behaviour Trees
-- **Pros:** Expressive for complex bosses.
-- **Cons:** Overkill for simple mobs; reserve for Apex Guardians if needed.
 
-Approach A for regular mobs; Apex Guardians may use a dedicated phase controller or behaviour tree (decided when the first guardian is built).
+**Key statements**
+- Mob behaviour is authored as a tree of conditions and actions.
+
+**Pros**
+- Expressive for complex bosses.
+
+**Cons**
+- Overkill for simple mobs; reserve for Apex Guardians if needed.
+- No behaviour tree library is in the stack, so one would have to be added or written.
+
+### Approach C: Director-Ticked FSM with Strategies, Shared Attack Patterns and a Guardian Phase Controller
+
+**Key statements**
+- The state machine of Technical Specifications stays (`Idle → Chase/Reposition → Telegraph → Attack → Recover`), with an explicit dormant state for ambushers.
+- Archetype behaviour is an `IMobArchetype` strategy object chosen from the definition; `MobBrain` never branches on the archetype.
+- `MobDirector` owns the loop: it ticks the brains in time slices at the AI rate.
+- The director passes each brain a snapshot of the players in the realm, so mobs do not query physics to find targets.
+- An attack is an `AttackPatternDefinition` (telegraph, timing, shape) referenced by mob definitions; damage stays in the mob definition.
+- Regular mobs and guardians share attack patterns.
+- An Apex Guardian is a phase controller: an ordered list of phases in data, each a set of attack patterns and a condition for moving on.
+- Realm Pressure is a pure `PressureModel`; spawning and scheduling are separate collaborators of the director.
+
+**Pros**
+- AI cost is bounded and measured in one loop.
+- Target selection iterates at most four players.
+- A new archetype is one class.
+- Guardians reuse mob attacks and need no new library.
+- The pressure rule is testable in EditMode.
+
+**Cons**
+- The director coordinates scheduler, pressure and spawning and must not absorb their logic.
+- Strategies must keep per-mob state in the brain, not in themselves.
+- A phase controller is less expressive than a behaviour tree for a boss with many conditional behaviours.
+- More definition types.
+
+### Selected: Approach C
+
+**Key decisions**
+- Regular mobs are simple and numerous, so a data-driven state machine fits and a behaviour tree does not pay off.
+- The host simulates up to four realms, so AI must be schedulable from one place ([Performance_Architecture §3](../Architectures/Performance_Architecture.md#3-the-host-is-the-bottleneck)).
+- With at most four players, a player list is cheaper and more predictable than a physics query per mob.
+- Apex Guardians need phases, which a data-driven phase controller provides without a new dependency.
+- A behaviour tree (Approach B) remains the fallback if the first guardian outgrows the phase controller.
 
 ---
 
@@ -50,7 +102,8 @@ Approach A for regular mobs; Apex Guardians may use a dedicated phase controller
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
 | `MobDefinition` | max health, attack damage | [Combat › Mobs](../../GDD/06_Balancing/Combat.md#mobs) (not yet defined) |
-| `MobDefinition` | timings, speed, aggro radius, drop table | Not yet defined |
+| `MobDefinition` | speed, aggro radius, drop table | Not yet defined |
+| `AttackPatternDefinition` | range, telegraph / attack / recover timings | Not yet defined |
 | `MobSpawnTable` | active zones per band | [Exploration › Mobs](../../GDD/06_Balancing/Exploration.md#mobs) |
 | `MobSpawnTable` | pressure step, wandering interval, alive cap, deep-in-outer level | [Exploration › Realm Pressure](../../GDD/06_Balancing/Exploration.md#realm-pressure) |
 
@@ -58,37 +111,48 @@ Approach A for regular mobs; Apex Guardians may use a dedicated phase controller
 
 ## Unity C# Reference Code
 
+### Data
+
 ```csharp
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.AI;
 using Armotheca.Core;
-using Armotheca.Combat;
 
 namespace Armotheca.Exploration
 {
     public enum MobCategory { MinorFauna, ElementalBeast, ApexGuardian }
     public enum MobArchetype { Chaser, Ranged, Swarm, Ambusher }
 
+    /// <summary>One telegraphed attack. Shared by mobs and by guardian phases.</summary>
+    [CreateAssetMenu(menuName = "Armotheca/Exploration/Attack Pattern")]
+    public class AttackPatternDefinition : ScriptableObject
+    {
+        [field: SerializeField] public float Range { get; private set; }
+        [field: SerializeField] public float TelegraphTime { get; private set; }
+        [field: SerializeField] public float AttackTime { get; private set; }
+        [field: SerializeField] public float RecoverTime { get; private set; }
+    }
+
     [CreateAssetMenu(menuName = "Armotheca/Exploration/Mob Definition")]
     public class MobDefinition : ScriptableObject
     {
-        public string MobId;                    // "BrambleStalker"
-        public MobBrain Prefab;
-        public MobCategory Category;
-        public MobArchetype Archetype;
-        [Min(1)] public int MaxHealth = 30;
-        [Min(0)] public int AttackDamage = 10;
-        public float MoveSpeed = 3.5f;
-        public float AggroRadius = 8f;
-        public float AttackRange = 1.5f;
-        public float TelegraphTime = 0.6f;
-        public float AttackTime = 0.2f;
-        public float RecoverTime = 0.8f;
-        public bool Staggerable = true;
-        public List<DropEntry> Drops = new();
-        public List<string> ProvidesMaterialIds = new();
+        [SerializeField] private List<DropEntry> drops = new();
+        [SerializeField] private List<string> providesMaterialIds = new();
+
+        [field: SerializeField] public string MobId { get; private set; }               // "BrambleStalker"
+        [field: SerializeField] public MobBrain Prefab { get; private set; }
+        [field: SerializeField] public MobCategory Category { get; private set; }
+        [field: SerializeField] public MobArchetype Archetype { get; private set; }
+        [field: SerializeField, Min(1)] public int MaxHealth { get; private set; }
+        [field: SerializeField, Min(0)] public int AttackDamage { get; private set; }
+        [field: SerializeField] public float MoveSpeed { get; private set; }
+        [field: SerializeField] public float AggroRadius { get; private set; }
+        [field: SerializeField] public bool Staggerable { get; private set; }
+        [field: SerializeField] public AttackPatternDefinition Attack { get; private set; }
+
+        public IReadOnlyList<DropEntry> Drops => drops;
+        public IReadOnlyList<string> ProvidesMaterialIds => providesMaterialIds;
     }
 
     [Serializable]
@@ -100,25 +164,27 @@ namespace Armotheca.Exploration
         [Min(0f)] public float Weight;
     }
 
+    /// <summary>Values come from Exploration › Mobs and Exploration › Realm Pressure.</summary>
     [CreateAssetMenu(menuName = "Armotheca/Exploration/Mob Spawn Table")]
     public class MobSpawnTable : ScriptableObject
     {
-        public List<MobGroupEntry> OuterGroups = new();
-        public List<MobGroupEntry> DeepGroups = new();
-        [Range(0f, 1f)] public float ActiveZoneFraction = 0.6f;
+        [SerializeField] private List<MobGroupEntry> outerGroups = new();
+        [SerializeField] private List<MobGroupEntry> deepGroups = new();
 
-        [Header("Realm Pressure")]
-        public float PressureLevelSeconds = 60f;     // occupied time per level
-        public float BaseSpawnInterval = 30f;
-        public float SpawnIntervalStepPerLevel = 5f;
-        public float MinSpawnInterval = 8f;
-        public int BaseMaxAlive = 12;
-        public int MaxAlivePerLevel = 2;
-        public int HardMaxAlive = 20;                // performance cap
-        public int DeepInOuterFromLevel = 3;
+        [field: SerializeField, Range(0f, 1f)] public float ActiveZoneFraction { get; private set; }
 
-        public float SpawnInterval(int level) => Mathf.Max(MinSpawnInterval, BaseSpawnInterval - SpawnIntervalStepPerLevel * level);
-        public int MaxAlive(int level) => Mathf.Min(HardMaxAlive, BaseMaxAlive + MaxAlivePerLevel * level);
+        [field: Header("Realm Pressure")]
+        [field: SerializeField] public float PressureLevelSeconds { get; private set; }   // occupied time per level
+        [field: SerializeField] public float BaseSpawnInterval { get; private set; }
+        [field: SerializeField] public float SpawnIntervalStepPerLevel { get; private set; }
+        [field: SerializeField] public float MinSpawnInterval { get; private set; }
+        [field: SerializeField] public int BaseMaxAlive { get; private set; }
+        [field: SerializeField] public int MaxAlivePerLevel { get; private set; }
+        [field: SerializeField] public int HardMaxAlive { get; private set; }             // performance cap
+        [field: SerializeField] public int DeepInOuterFromLevel { get; private set; }
+
+        public IReadOnlyList<MobGroupEntry> OuterGroups => outerGroups;
+        public IReadOnlyList<MobGroupEntry> DeepGroups => deepGroups;
     }
 
     public class MobSpawnZone : MonoBehaviour
@@ -132,207 +198,394 @@ namespace Armotheca.Exploration
             return transform.position + new Vector3((float)(Math.Cos(a) * r), 0f, (float)(Math.Sin(a) * r));
         }
     }
+}
+```
 
-    /// <summary>Host-side population and Realm Pressure escalation for one realm instance.</summary>
+### Rules: Pressure and Archetypes
+
+```csharp
+using System.Collections.Generic;
+using UnityEngine;
+using Armotheca.Combat;
+
+namespace Armotheca.Exploration
+{
+    /// <summary>Realm Pressure as a pure model: rises with occupied time and never resets within a realm instance.</summary>
+    public sealed class PressureModel
+    {
+        private readonly MobSpawnTable table;
+        private float occupiedSeconds;
+
+        public PressureModel(MobSpawnTable table) => this.table = table;
+
+        public int Level { get; private set; }
+        public float SpawnInterval => Mathf.Max(table.MinSpawnInterval, table.BaseSpawnInterval - table.SpawnIntervalStepPerLevel * Level);
+        public int MaxAlive => Mathf.Min(table.HardMaxAlive, table.BaseMaxAlive + table.MaxAlivePerLevel * Level);
+        public bool DeepAllowedInOuter => Level >= table.DeepInOuterFromLevel;
+
+        /// <summary>Call only while the realm is occupied. Returns true when the level changed.</summary>
+        public bool Advance(float deltaSeconds)
+        {
+            occupiedSeconds += deltaSeconds;
+            int level = Mathf.FloorToInt(occupiedSeconds / table.PressureLevelSeconds);
+            if (level == Level) return false;
+            Level = level;
+            return true;
+        }
+    }
+
+    /// <summary>A player as mobs see it. The director builds the list once per tick; mobs never query physics for targets.</summary>
+    public readonly struct PlayerSnapshot
+    {
+        public readonly Health Target;
+        public readonly Vector3 Position;   // sampled when the list was built
+
+        public PlayerSnapshot(Health target, Vector3 position)
+        {
+            Target = target;
+            Position = position;
+        }
+    }
+
+    public enum MobIntentKind : byte { Idle, MoveTo, Telegraph }
+
+    public readonly struct MobIntent
+    {
+        public readonly MobIntentKind Kind;
+        public readonly int TargetIndex;      // index into the player list; -1 for none
+        public readonly Vector3 Destination;
+
+        public MobIntent(MobIntentKind kind, int targetIndex = -1, Vector3 destination = default)
+        {
+            Kind = kind;
+            TargetIndex = targetIndex;
+            Destination = destination;
+        }
+    }
+
+    /// <summary>What differs between archetypes: how a mob chooses its next action. Stateless; per-mob state stays in MobBrain.</summary>
+    public interface IMobArchetype
+    {
+        bool StartsDormant { get; }
+        MobIntent Decide(MobDefinition definition, Vector3 position, IReadOnlyList<PlayerSnapshot> players);
+    }
+
+    /// <summary>Closes in on the nearest living player in aggro range and attacks when in range.</summary>
+    public class ChaserArchetype : IMobArchetype
+    {
+        public virtual bool StartsDormant => false;
+        protected virtual float AttackDistance(MobDefinition definition) => definition.Attack.Range;
+
+        public MobIntent Decide(MobDefinition definition, Vector3 position, IReadOnlyList<PlayerSnapshot> players)
+        {
+            int best = -1;
+            float bestSqr = definition.AggroRadius * definition.AggroRadius;
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (!players[i].Target.IsAlive) continue;
+                float sqr = (players[i].Position - position).sqrMagnitude;
+                if (sqr <= bestSqr) { bestSqr = sqr; best = i; }
+            }
+            if (best < 0) return new MobIntent(MobIntentKind.Idle);
+
+            float attackDistance = AttackDistance(definition);
+            return bestSqr <= attackDistance * attackDistance
+                ? new MobIntent(MobIntentKind.Telegraph, best)
+                : new MobIntent(MobIntentKind.MoveTo, best, players[best].Position);
+        }
+    }
+
+    /// <summary>Attacks from a little inside its maximum range instead of closing in fully.</summary>
+    public sealed class RangedArchetype : ChaserArchetype
+    {
+        private const float RangeFactor = 0.8f;
+        protected override float AttackDistance(MobDefinition definition) => definition.Attack.Range * RangeFactor;
+    }
+
+    /// <summary>Waits dormant next to a node until woken, then behaves as a chaser.</summary>
+    public sealed class AmbusherArchetype : ChaserArchetype
+    {
+        public override bool StartsDormant => true;
+    }
+
+    public static class MobArchetypes
+    {
+        private static readonly IMobArchetype Chaser = new ChaserArchetype();
+        private static readonly IMobArchetype Ranged = new RangedArchetype();
+        private static readonly IMobArchetype Ambusher = new AmbusherArchetype();
+
+        /// <summary>The only place that maps the data enum to behaviour. A new archetype adds one class and one case.</summary>
+        public static IMobArchetype For(MobArchetype archetype) => archetype switch
+        {
+            MobArchetype.Ranged => Ranged,
+            MobArchetype.Ambusher => Ambusher,
+            _ => Chaser,   // Chaser and Swarm decide alike; swarms differ by group size in the spawn table
+        };
+    }
+}
+```
+
+### Brain and Director
+
+```csharp
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using VContainer;
+using Armotheca.Core;
+using Armotheca.Combat;
+
+namespace Armotheca.Exploration
+{
+    /// <summary>
+    /// One mob's state machine. Has no Update: the director calls Think (time-sliced decisions) and Advance (timers).
+    /// Runs on the host only.
+    /// </summary>
+    [RequireComponent(typeof(NavMeshAgent), typeof(Health))]
+    public class MobBrain : MonoBehaviour
+    {
+        private enum State : byte { Dormant, Idle, Chase, Telegraph, Attack, Recover, Dead }
+
+        private const float RangeTolerance = 1.1f;   // rolling out of range at the moment of impact avoids the hit
+
+        private MobDefinition definition;
+        private IMobArchetype archetype;
+        private NavMeshAgent agent;
+        private Health health;
+        private uint telegraphTicks, attackTicks, recoverTicks;
+        private State state;
+        private uint stateStartTick;
+        private PlayerSnapshot target;
+        private ulong networkId;                      // set when the mob spawns
+
+        public MobDefinition Definition => definition;
+        public bool IsAlive => state != State.Dead;
+
+        public event Action<MobBrain> OnTelegraph;    // clients play wind-up VFX/SFX
+        public event Action<MobBrain> OnDied;         // the director rolls drops and removes the mob
+
+        public void Initialize(MobDefinition mobDefinition, IHostClock clock)
+        {
+            definition = mobDefinition;
+            archetype = MobArchetypes.For(definition.Archetype);
+            telegraphTicks = clock.ToTicks(definition.Attack.TelegraphTime);
+            attackTicks = clock.ToTicks(definition.Attack.AttackTime);
+            recoverTicks = clock.ToTicks(definition.Attack.RecoverTime);
+
+            agent = GetComponent<NavMeshAgent>();
+            agent.speed = definition.MoveSpeed;
+            health = GetComponent<Health>();
+            health.SetMax(definition.MaxHealth);
+            health.OnDepleted += Die;
+            health.OnDamaged += HandleDamaged;
+
+            Enter(archetype.StartsDormant ? State.Dormant : State.Idle, clock.Tick);
+        }
+
+        /// <summary>Ambushers wake on the first strike of the node they guard, or when hit.</summary>
+        public void Wake(uint tick) { if (state == State.Dormant) Enter(State.Idle, tick); }
+
+        /// <summary>Decision step, run for a slice of the mobs each tick.</summary>
+        public void Think(IReadOnlyList<PlayerSnapshot> players, uint tick)
+        {
+            if (state is not (State.Idle or State.Chase)) return;
+
+            MobIntent intent = archetype.Decide(definition, transform.position, players);
+            switch (intent.Kind)
+            {
+                case MobIntentKind.Idle:
+                    agent.ResetPath();
+                    Enter(State.Idle, tick);
+                    break;
+
+                case MobIntentKind.MoveTo:
+                    agent.SetDestination(intent.Destination);
+                    Enter(State.Chase, tick);
+                    break;
+
+                case MobIntentKind.Telegraph:
+                    target = players[intent.TargetIndex];
+                    agent.ResetPath();
+                    Enter(State.Telegraph, tick);
+                    OnTelegraph?.Invoke(this);
+                    break;
+            }
+        }
+
+        /// <summary>Timer step, run for every mob each tick.</summary>
+        public void Advance(uint tick)
+        {
+            uint elapsed = tick - stateStartTick;
+            switch (state)
+            {
+                case State.Telegraph when elapsed >= telegraphTicks: Enter(State.Attack, tick); break;
+                case State.Attack when elapsed >= attackTicks: ResolveAttack(tick); Enter(State.Recover, tick); break;
+                case State.Recover when elapsed >= recoverTicks: Enter(State.Idle, tick); break;
+            }
+        }
+
+        private void ResolveAttack(uint tick)
+        {
+            // Melee: the hit lands only if the target is still in range at the moment of impact.
+            // Ranged archetypes launch a slow projectile here instead.
+            if (target.Target == null || !target.Target.IsAlive) return;
+            Vector3 to = target.Target.transform.position - transform.position;
+            if (to.magnitude > definition.Attack.Range * RangeTolerance) return;
+
+            target.Target.ApplyDamage(new DamageInfo(definition.AttackDamage, transform.position + to, to.normalized,
+                                                     networkId, Team.Mob, tick));
+        }
+
+        private void HandleDamaged(DamageInfo info)
+        {
+            if (state == State.Dormant) Wake(info.Tick);
+            else if (definition.Staggerable && state == State.Telegraph) Enter(State.Recover, info.Tick); // hits interrupt small mobs
+        }
+
+        private void Die()
+        {
+            state = State.Dead;
+            agent.enabled = false;
+            health.OnDepleted -= Die;
+            health.OnDamaged -= HandleDamaged;
+            OnDied?.Invoke(this);
+        }
+
+        private void Enter(State next, uint tick) { state = next; stateStartTick = tick; }
+    }
+
+    /// <summary>
+    /// Host-side owner of one realm's mobs: population, wandering spawns under Realm Pressure, and the AI loop.
+    /// A scene object of the realm, so it unloads with it.
+    /// </summary>
     public class MobDirector : MonoBehaviour
     {
-        private MobSpawnTable table;
-        private List<MobSpawnZone> zones;
-        private System.Random rng;
+        private const int ThinkSlices = 3;            // 30 Hz tick, 10 Hz decisions: a third of the mobs think each tick
+        private const float DeathLingerSeconds = 1.5f; // lets the death animation play before the despawn
+
+        [Inject] private IHostClock clock;
+
         private readonly List<MobBrain> alive = new();
-        private float occupiedTime;
+        private readonly List<string> dropBuffer = new();
+        private MobSpawnTable table;
+        private IReadOnlyList<MobSpawnZone> zones;
+        private System.Random rng;
+        private System.Random dropRng;
+        private PressureModel pressure;
         private float spawnTimer;
         private bool occupied;
 
-        public int PressureLevel { get; private set; }
-        public event Action<int> OnPressureLevelChanged; // HUD distortion + audio cue
+        public int PressureLevel => pressure?.Level ?? 0;
+        public event Action<int> OnPressureLevelChanged;              // HUD distortion + audio cue
+        public event Action<Vector3, List<string>> OnDropsRolled;     // the spawner creates WorldItem pickups
 
-        public static MobDirector Create(MobSpawnTable table, List<MobSpawnZone> zones, System.Random rng, ISet<string> requiredMaterials)
+        public void Begin(MobSpawnTable spawnTable, IReadOnlyList<MobSpawnZone> spawnZones, System.Random mobRng,
+                          System.Random dropStream, ISet<string> requiredMaterials)
         {
-            var director = new GameObject("MobDirector").AddComponent<MobDirector>();
-            director.table = table;
-            director.zones = zones;
-            director.rng = rng;
-            director.InitialPopulate(requiredMaterials);
-            return director;
+            table = spawnTable;
+            zones = spawnZones;
+            rng = mobRng;
+            dropRng = dropStream;
+            pressure = new PressureModel(table);
+            InitialPopulate(requiredMaterials);
         }
 
         public void SetOccupied(bool value) => occupied = value;
 
+        /// <summary>Called every host tick with the players currently in this realm.</summary>
+        public void HostTick(uint tick, IReadOnlyList<PlayerSnapshot> players)
+        {
+            // AI loop: every mob advances its timers; one slice of them decides.
+            for (int i = 0; i < alive.Count; i++) alive[i].Advance(tick);
+            for (int i = (int)(tick % ThinkSlices); i < alive.Count; i += ThinkSlices) alive[i].Think(players, tick);
+
+            if (!occupied) return; // pressure and wandering spawns pause while the realm is empty
+
+            if (pressure.Advance(clock.TickSeconds)) OnPressureLevelChanged?.Invoke(pressure.Level);
+
+            spawnTimer += clock.TickSeconds;
+            if (spawnTimer < pressure.SpawnInterval) return;
+            spawnTimer = 0f;
+            if (alive.Count >= pressure.MaxAlive) return;
+
+            MobSpawnZone zone = zones[rng.Next(zones.Count)];
+            if (zone.Band == RealmBand.Apex) return;
+
+            bool deep = zone.Band == RealmBand.Deep || (pressure.DeepAllowedInOuter && rng.NextDouble() < 0.5);
+            SpawnGroup(PickWeighted(deep ? table.DeepGroups : table.OuterGroups), zone);
+        }
+
         private void InitialPopulate(ISet<string> required)
         {
             var missing = new HashSet<string>(required);
-            foreach (var zone in zones)
+            foreach (MobSpawnZone zone in zones)
             {
                 if (zone.Band == RealmBand.Apex) continue;
-                var groups = zone.Band == RealmBand.Outer ? table.OuterGroups : table.DeepGroups;
+                IReadOnlyList<MobGroupEntry> groups = zone.Band == RealmBand.Outer ? table.OuterGroups : table.DeepGroups;
 
-                var forced = groups.Find(g => g.Mob.ProvidesMaterialIds.Exists(missing.Contains));
-                bool active = forced.Mob != null || rng.NextDouble() < table.ActiveZoneFraction;
-                if (!active) continue;
+                // Letter guarantee: force a group that provides a still-missing required material.
+                bool forced = TryFindProvider(groups, missing, out MobGroupEntry group);
+                if (!forced && rng.NextDouble() >= table.ActiveZoneFraction) continue;
+                if (!forced) group = PickWeighted(groups);
 
-                var group = forced.Mob != null ? forced : PickWeighted(groups);
-                foreach (var id in group.Mob.ProvidesMaterialIds) missing.Remove(id);
+                foreach (string id in group.Mob.ProvidesMaterialIds) missing.Remove(id);
                 SpawnGroup(group, zone);
             }
-        }
-
-        private void Update()
-        {
-            alive.RemoveAll(m => m == null || !m.IsAlive);
-            if (!occupied) return; // pressure and wandering spawns pause while the realm is empty
-
-            float dt = Time.deltaTime;
-            occupiedTime += dt;
-            int level = Mathf.FloorToInt(occupiedTime / table.PressureLevelSeconds);
-            if (level != PressureLevel)
-            {
-                PressureLevel = level;
-                OnPressureLevelChanged?.Invoke(level);
-            }
-
-            spawnTimer += dt;
-            if (spawnTimer < table.SpawnInterval(PressureLevel)) return;
-            spawnTimer = 0f;
-
-            if (alive.Count >= table.MaxAlive(PressureLevel)) return;
-            var zone = zones[rng.Next(zones.Count)];
-            if (zone.Band == RealmBand.Apex) return;
-
-            bool deepAllowedOutside = PressureLevel >= table.DeepInOuterFromLevel && rng.NextDouble() < 0.5;
-            var groups = zone.Band == RealmBand.Deep || deepAllowedOutside ? table.DeepGroups : table.OuterGroups;
-            SpawnGroup(PickWeighted(groups), zone);
         }
 
         private void SpawnGroup(MobGroupEntry group, MobSpawnZone zone)
         {
             int count = rng.Next(group.MinCount, group.MaxCount + 1);
-            int cap = table.MaxAlive(PressureLevel);
-            for (int i = 0; i < count && alive.Count < cap; i++)
+            for (int i = 0; i < count && alive.Count < pressure.MaxAlive; i++)
             {
-                var mob = Instantiate(group.Mob.Prefab, zone.RandomPoint(rng), Quaternion.identity, zone.transform);
-                mob.Initialize(group.Mob, rng);
+                // A host-side Instantiate of a networked prefab is a network spawn (ServerStrict); production pools it.
+                MobBrain mob = Instantiate(group.Mob.Prefab, zone.RandomPoint(rng), Quaternion.identity, zone.transform);
+                mob.Initialize(group.Mob, clock);
+                mob.OnDied += HandleMobDied;
                 alive.Add(mob);
             }
         }
 
-        private MobGroupEntry PickWeighted(List<MobGroupEntry> groups)
+        private void HandleMobDied(MobBrain mob)
+        {
+            mob.OnDied -= HandleMobDied;
+            alive.Remove(mob);
+
+            dropBuffer.Clear();
+            DropRoller.Roll(mob.Definition.Drops, dropRng, dropBuffer);
+            OnDropsRolled?.Invoke(mob.transform.position, dropBuffer);
+
+            Destroy(mob.gameObject, DeathLingerSeconds);
+        }
+
+        private static bool TryFindProvider(IReadOnlyList<MobGroupEntry> groups, ISet<string> missing, out MobGroupEntry result)
+        {
+            foreach (MobGroupEntry group in groups)
+                foreach (string id in group.Mob.ProvidesMaterialIds)
+                    if (missing.Contains(id)) { result = group; return true; }
+            result = default;
+            return false;
+        }
+
+        private MobGroupEntry PickWeighted(IReadOnlyList<MobGroupEntry> groups)
         {
             float total = 0f;
-            foreach (var g in groups) total += g.Weight;
+            foreach (MobGroupEntry g in groups) total += g.Weight;
             double roll = rng.NextDouble() * total;
-            foreach (var g in groups) { roll -= g.Weight; if (roll <= 0d) return g; }
-            return groups[^1];
+            foreach (MobGroupEntry g in groups) { roll -= g.Weight; if (roll <= 0d) return g; }
+            return groups[groups.Count - 1];
         }
-    }
-
-    /// <summary>Simple host-side mob FSM. Archetype-specific decisions live in Decide().</summary>
-    [RequireComponent(typeof(NavMeshAgent), typeof(Health))]
-    public class MobBrain : MonoBehaviour
-    {
-        private enum State { Idle, Chase, Telegraph, Attack, Recover, Dead }
-
-        [SerializeField] private LayerMask playerMask;
-        [SerializeField] private float thinkInterval = 0.1f;
-
-        private MobDefinition def;
-        private NavMeshAgent agent;
-        private Health health;
-        private System.Random rng;
-        private State state;
-        private float stateTime, thinkTimer;
-        private Transform target;
-        private readonly Collider[] buffer = new Collider[4];
-
-        public bool IsAlive => state != State.Dead;
-        public event Action<MobBrain> OnTelegraph;              // clients play wind-up VFX/SFX
-        public event Action<Vector3, List<string>> OnDropsRolled;
-
-        public void Initialize(MobDefinition definition, System.Random random)
-        {
-            def = definition;
-            rng = random;
-            agent = GetComponent<NavMeshAgent>();
-            agent.speed = def.MoveSpeed;
-            health = GetComponent<Health>();
-            health.SetMax(def.MaxHealth);
-            health.OnDepleted += Die;
-            health.OnDamaged += OnDamaged;
-            state = def.Archetype == MobArchetype.Ambusher ? State.Recover : State.Idle; // ambushers wait dormant
-            thinkTimer = (float)rng.NextDouble() * thinkInterval; // stagger AI ticks
-        }
-
-        public void Wake() { if (state == State.Recover && target == null) Enter(State.Idle); }
-
-        private void Update()
-        {
-            if (state == State.Dead) return;
-            stateTime += Time.deltaTime;
-            thinkTimer -= Time.deltaTime;
-            if (thinkTimer <= 0f) { thinkTimer = thinkInterval; Decide(); }
-
-            switch (state)
-            {
-                case State.Telegraph when stateTime >= def.TelegraphTime: Enter(State.Attack); break;
-                case State.Attack when stateTime >= def.AttackTime: ResolveAttack(); Enter(State.Recover); break;
-                case State.Recover when stateTime >= def.RecoverTime && def.Archetype != MobArchetype.Ambusher: Enter(State.Idle); break;
-            }
-        }
-
-        private void Decide()
-        {
-            if (state is State.Telegraph or State.Attack or State.Recover) return;
-
-            target = FindTarget();
-            if (target == null) { Enter(State.Idle); agent.ResetPath(); return; }
-
-            float dist = Vector3.Distance(transform.position, target.position);
-            float desiredRange = def.Archetype == MobArchetype.Ranged ? def.AttackRange * 0.8f : def.AttackRange;
-
-            if (dist <= desiredRange) { agent.ResetPath(); Enter(State.Telegraph); OnTelegraph?.Invoke(this); }
-            else { agent.SetDestination(target.position); Enter(State.Chase); }
-        }
-
-        private Transform FindTarget()
-        {
-            int n = Physics.OverlapSphereNonAlloc(transform.position, def.AggroRadius, buffer, playerMask);
-            Transform best = null; float bestDist = float.MaxValue;
-            for (int i = 0; i < n; i++)
-            {
-                if (!buffer[i].TryGetComponent(out Health h) || !h.IsAlive) continue;
-                float d = (buffer[i].transform.position - transform.position).sqrMagnitude;
-                if (d < bestDist) { bestDist = d; best = buffer[i].transform; }
-            }
-            return best;
-        }
-
-        private void ResolveAttack()
-        {
-            // Melee archetypes: check range at the moment of impact (rolling out avoids the hit).
-            // Ranged archetypes would launch a slow projectile here instead.
-            if (target == null || !target.TryGetComponent(out IDamageable victim)) return;
-            if (Vector3.Distance(transform.position, target.position) > def.AttackRange * 1.1f) return;
-            Vector3 dir = (target.position - transform.position).normalized;
-            victim.ApplyDamage(new DamageInfo(def.AttackDamage, target.position, dir, gameObject));
-        }
-
-        private void OnDamaged(DamageInfo info)
-        {
-            if (def.Archetype == MobArchetype.Ambusher && state == State.Recover && target == null) Wake();
-            if (def.Staggerable && state == State.Telegraph) Enter(State.Recover); // sword hits interrupt small mobs
-        }
-
-        private void Die()
-        {
-            Enter(State.Dead);
-            agent.enabled = false;
-            var drops = new List<string>();
-            DropRoller.Roll(def.Drops, rng, drops);
-            OnDropsRolled?.Invoke(transform.position, drops); // spawner creates WorldItem pickups
-            Destroy(gameObject, 1.5f); // allow death animation
-        }
-
-        private void Enter(State next) { state = next; stateTime = 0f; }
     }
 }
 ```
+
+- An Apex Guardian uses the same `AttackPatternDefinition` assets through a phase controller instead of `MobBrain`; its data shape is fixed when the first guardian is designed (see Open Technical Questions).
+- The player list passed to `HostTick` holds the players inside this realm; the door already tracks them ([Door_Instances](Door_Instances.md)).
+
+---
+
+## Open Technical Questions
+
+- Phase conditions and attack sets of the first Apex Guardian (needs its GDD entity); decide then whether the phase controller is enough or Approach B is needed.
+- Prefix and folder for `AttackPatternDefinition` in [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects).

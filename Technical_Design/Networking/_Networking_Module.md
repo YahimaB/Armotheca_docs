@@ -41,6 +41,57 @@ Session, lobby and transport bootstrap: hosting, joining through Steam lobbies, 
 
 ---
 
+## Architecture & Implementation Approaches
+
+### Approach A: Callers use PurrNet and Steamworks directly
+
+**Key statements**
+- Menu and gameplay code call `NetworkManager.StartHost()` / `StartClient()` where they need them.
+- Lobby code calls the Steam lobby API (or the PurrNet Lobby System add-on) directly.
+- `Settings_Network` selects the transport.
+
+**Pros**
+- No extra code.
+- Full access to every SDK feature.
+
+**Cons**
+- PurrNet and Steamworks types spread into UI and application flow.
+- The open lobby choice (Steamworks.NET API or PurrNet add-on) is visible to every caller.
+- Hosting, joining and leaving cannot be tested without Steam.
+- Timeout and failure handling is repeated at each call site.
+
+### Approach B: Session facade with a lobby provider
+
+**Key statements**
+- `ISessionService` is the only entry point for hosting, joining and leaving: `HostAsync`, `JoinAsync`, `LeaveAsync`, the current state, `OnPlayerJoined`, `OnPlayerLeft`, `OnSessionEnded`.
+- The interface is declared in Core; the implementation lives in `Armotheca.Networking` and is registered by its installer.
+- `ILobbyProvider` hides where lobbies come from: Steam (either API), or none for local `UDPTransport` tests.
+- Transport selection stays in `Settings_Network`; the facade applies it.
+- The facade owns timeouts, the build and catalog version check, and the player-left signal other modules rely on.
+- When a player leaves, the host-side facade first calls `PlayerBindings.ReleaseAll(playerId)` ([Core](../Core/_Core_Module.md#shared-types)), then raises `OnPlayerLeft`, so subscribers never see a lock still held by that player.
+
+**Pros**
+- One place for failure, timeout and cancellation handling.
+- The lobby decision is confined to one class.
+- The host / join / leave flow is testable with a fake service.
+- No other module references Steamworks.NET.
+
+**Cons**
+- A thin layer to maintain over two SDKs.
+- SDK features must be surfaced deliberately.
+- The facade can grow into a general "network manager" if gameplay calls are added to it.
+
+### Selected: Approach B
+
+**Key decisions**
+- Steam and PurrNet must stay edge concerns so the network library can be upgraded or replaced ([Network_Architecture §9](../Architectures/Network_Architecture.md#9-network-boundary)).
+- The lobby implementation is still undecided (Week 3) and must not block or leak into other work.
+- The application flow needs awaitable, cancellable host / join / leave with one failure path ([Application_Architecture §4](../Architectures/Application_Architecture.md#4-application-state-machine)).
+- Disconnect handling in every module needs one authoritative player-left signal ([Network_Architecture §7](../Architectures/Network_Architecture.md#7-session-lifecycle)).
+- The facade exposes session operations only; gameplay keeps using PurrNet inside its own `NetworkBehaviour`s.
+
+---
+
 ## Open Technical Questions
 
 - Host migration: see [Technical Overview › Open Technical Decisions](../Technical_Overview.md#8-open-technical-decisions).

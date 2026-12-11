@@ -90,7 +90,7 @@ One module = one `Armotheca.<Module>` namespace = one assembly (`Scripts/<Module
 
 | Decision | Options | Notes |
 |---|---|---|
-| Realm loading | Additive scenes at offsets vs separate physics scenes (`PurrSceneSettings.physicsMode`) | See [Realm_Loading](Exploration/Realm_Loading.md). |
+| Realm loading | Additive scenes authored at fixed offsets vs offsets applied at runtime vs separate physics scenes (`PurrSceneSettings.physicsMode`) | [Realm_Loading](Exploration/Realm_Loading.md#architecture--implementation-approaches) selects authored fixed offsets; confirm in the Phase 1 spike. |
 | Save format | JSON vs binary | Progression persistence, see [_Progression_Module](Progression/_Progression_Module.md). |
 | Host migration | None (session ends if host leaves) vs PurrNet host migration | Default: session ends and players return to the main menu; progression is saved on the host's machine. PurrNet's host migration is still maturing (1.26 betas) and its support over the Steam transport is unverified; revisit once it is in a stable release. |
 

@@ -14,8 +14,8 @@ status: Draft
 
 | GDD doc | Implemented in |
 | --- | --- |
-| [M_Currencies](../../GDD/02_Systems/Progression/M_Currencies.md) | [Technical Specifications](#technical-specifications) — `ShopProgressionState` |
-| [M_Workshop_Tiers](../../GDD/02_Systems/Progression/M_Workshop_Tiers.md) | [Architecture](#architecture--implementation-approaches) — `ShopTierDefinition` ladder; [Tier Assets](#tier-assets) |
+| [M_Currencies](../../GDD/02_Systems/Progression/M_Currencies.md) | [Technical Specifications](#technical-specifications) — `ProgressionSaveData` |
+| [M_Workshop_Tiers](../../GDD/02_Systems/Progression/M_Workshop_Tiers.md) | [Architecture](#architecture--implementation-approaches) — `ShopTierDefinition` ladder, offers; [Tier Assets](#tier-assets) |
 | [M_Door_Purchase](../../GDD/02_Systems/Exploration/M_Door_Purchase.md) | [Technical Specifications](#technical-specifications) — `TryPurchaseDoor`; [Door Assets](#door-assets) |
 | [L00_Workshop](../../GDD/04_Locations/L00_Workshop/L00_Workshop.md) | Workshop expansion per tier ([Technical Specifications](#technical-specifications)) |
 
@@ -33,13 +33,68 @@ status: Draft
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Data-Driven Tier Ladder (Recommended)
+### Approach A: Data-Driven Tier Ladder
+
+**Key statements**
 - An ordered list of `ShopTierDefinition` assets; the manager compares requirements generically.
-- **Pros:** Adding or rebalancing tiers is data-only; no hard-coded numbers in code.
+- `ShopProgressionManager` also holds currencies and sells doors defined by `DoorDefinition`.
+
+**Pros**
+- Adding or rebalancing tiers is data-only.
+- No hard-coded numbers in code.
+
+**Cons**
+- `ShopProgressionManager` is wallet, tier ladder and door shop in one class.
+- It references `DoorDefinition`, which creates the Progression ↔ Exploration cycle.
+- Its mutable state is exposed to other modules.
+- Each new purchasable kind (blueprints) adds another pair of `Can…` / `Try…` methods.
+- Refusal reasons are text built by rules.
 
 ### Approach B: Hard-coded tier checks
+
+**Key statements**
 - Used in the first draft (`if tier == RusticForge && gold >= 2500`).
-- **Cons:** Every balance change needs a code change; rejected.
+
+**Pros**
+- Fast to write for a first prototype.
+
+**Cons**
+- Every balance change needs a code change.
+- Rejected.
+
+### Approach C: Wallet, Tier Ladder and Generic Offers
+
+**Key statements**
+- The data-driven ladder of Approach A is kept.
+- `Wallet` is a plain class that owns gold, reputation and tokens and guards its own invariants.
+- `TierLadder` is a plain class over the ordered `ShopTierDefinition` list.
+- Anything that can be bought exposes an `Offer`: ID, cost and requirements (minimum tier, reputation threshold).
+- Tier upgrades, doors and blueprints are offers.
+- One pure rule, `PurchaseRules.CanBuy(state, offer)`, returns allowed or a refusal code.
+- Doors supply their offer through the `IDoorOffer` port in Core, so Progression does not reference Exploration.
+- Ownership is queried with `IsUnlocked(id)`; stations, archetypes and doors use the same query.
+- `ShopProgressionManager` remains the host authority: it validates purchase intents, applies them, replicates absolute values and raises the events below.
+- Other modules get read-only access to the state.
+
+**Pros**
+- A new purchasable kind is data.
+- The Progression ↔ Exploration cycle disappears.
+- The purchase rule is one pure, unit-tested function.
+- Currency invariants live in one class.
+- Refusal codes can be localised.
+
+**Cons**
+- An abstraction over only three kinds of purchase today.
+- A new kind of requirement means extending the requirement model.
+- The save shape must tell kinds of owned IDs apart, which is a migration once saves exist.
+
+### Selected: Approach C
+
+**Key decisions**
+- Tiers, doors and blueprints follow the same rule: enough currency and a requirement met.
+- The cycle flagged in [_Module_Map](../_Module_Map.md) must be removed before the assemblies are created.
+- Orders, Exploration and Endgame read progression; the only way to change it is one of the manager's intents (Orders grants commission rewards with `AddRewards`).
+- Approach B is rejected: balance changes must not need code.
 
 ---
 
@@ -74,29 +129,155 @@ status: Draft
 
 ## Unity C# Reference Code
 
+### Data and Rules
+
 ```csharp
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Armotheca.Exploration;
+using Armotheca.Core;
 
 namespace Armotheca.Progression
 {
     [CreateAssetMenu(menuName = "Armotheca/Progression/Shop Tier")]
     public class ShopTierDefinition : ScriptableObject
     {
-        public int TierIndex;                  // 1, 2, 3
-        public string DisplayName;             // "Rustic Forge"
-        public int GoldCost;                   // spent on upgrade
-        public int ReputationThreshold;        // not spent
-        public List<string> UnlockedStationIds;
-        public List<string> UnlockedArchetypeIds;
-        public string WorkshopSectionId;
-        // Doors are not listed here: each DoorDefinition declares its RequiredTier and GoldPrice.
+        [SerializeField] private List<string> unlockedStationIds = new();
+        [SerializeField] private List<string> unlockedArchetypeIds = new();
+
+        // Progression › Workshop Tiers
+        [field: SerializeField] public int TierIndex { get; private set; }             // 1, 2, 3
+        [field: SerializeField] public string DisplayNameKey { get; private set; }
+        [field: SerializeField] public int GoldCost { get; private set; }              // spent on upgrade
+        [field: SerializeField] public int ReputationThreshold { get; private set; }   // not spent
+        [field: SerializeField] public string WorkshopSectionId { get; private set; }
+
+        public IReadOnlyList<string> UnlockedStationIds => unlockedStationIds;
+        public IReadOnlyList<string> UnlockedArchetypeIds => unlockedArchetypeIds;
+        // Doors are not listed here: each door declares its own required tier and price (IDoorOffer).
     }
 
+    /// <summary>Why a purchase was refused. The UI maps codes to text.</summary>
+    public enum RefusalCode : byte
+    {
+        None,
+        AlreadyOwned,
+        TierTooLow,
+        NotEnoughGold,
+        NotEnoughReputation,
+        MaximumTierReached
+    }
+
+    /// <summary>Anything that can be bought: a tier upgrade, a door, a blueprint.</summary>
+    public readonly struct Offer
+    {
+        public readonly string Id;
+        public readonly int GoldCost;
+        public readonly int RequiredTier;
+        public readonly int RequiredReputation;   // a threshold; reputation is not spent
+
+        public Offer(string id, int goldCost, int requiredTier = 0, int requiredReputation = 0)
+        {
+            Id = id;
+            GoldCost = goldCost;
+            RequiredTier = requiredTier;
+            RequiredReputation = requiredReputation;
+        }
+
+        public static Offer ForDoor(IDoorOffer door) => new(door.DoorId, door.GoldPrice, requiredTier: door.RequiredTier);
+    }
+
+    /// <summary>The team's currencies. Guards its own invariants. Plain C#.</summary>
+    public sealed class Wallet
+    {
+        public int Gold { get; private set; }
+        public int Reputation { get; private set; }
+        public int EmergencyTokens { get; private set; }
+
+        public Wallet(int gold = 0, int reputation = 0, int emergencyTokens = 0)
+        {
+            Gold = gold;
+            Reputation = reputation;
+            EmergencyTokens = emergencyTokens;
+        }
+
+        public bool CanSpend(int gold) => gold >= 0 && Gold >= gold;
+
+        public void Spend(int gold)
+        {
+            if (!CanSpend(gold)) throw new InvalidOperationException("Spend must be checked with PurchaseRules first.");
+            Gold -= gold;
+        }
+
+        /// <summary>Rewards and penalties. Neither currency goes below zero.</summary>
+        public void Add(int gold, int reputation)
+        {
+            Gold = Mathf.Max(0, Gold + gold);
+            Reputation = Mathf.Max(0, Reputation + reputation);
+        }
+    }
+
+    /// <summary>The ordered tiers. Hides the 1-based tier index from callers.</summary>
+    public sealed class TierLadder
+    {
+        private readonly IReadOnlyList<ShopTierDefinition> tiers;   // ordered by TierIndex
+
+        public TierLadder(IReadOnlyList<ShopTierDefinition> orderedTiers) => tiers = orderedTiers;
+
+        public ShopTierDefinition Get(int tierIndex) => tiers[tierIndex - 1];
+        public bool HasNext(int tierIndex) => tierIndex < tiers.Count;
+
+        public Offer UpgradeOffer(int tierIndex)
+        {
+            ShopTierDefinition next = tiers[tierIndex];
+            return new Offer(next.name, next.GoldCost, requiredReputation: next.ReputationThreshold);
+        }
+
+        /// <summary>True if a station or archetype ID is unlocked by any tier up to the given one.</summary>
+        public bool Unlocks(int tierIndex, string id)
+        {
+            for (int i = 0; i < tierIndex && i < tiers.Count; i++)
+                if (Contains(tiers[i].UnlockedStationIds, id) || Contains(tiers[i].UnlockedArchetypeIds, id)) return true;
+            return false;
+        }
+
+        private static bool Contains(IReadOnlyList<string> list, string id)
+        {
+            for (int i = 0; i < list.Count; i++) if (list[i] == id) return true;
+            return false;
+        }
+    }
+
+    /// <summary>The one purchase rule. Pure.</summary>
+    public static class PurchaseRules
+    {
+        public static RefusalCode CanBuy(in Offer offer, int tierIndex, Wallet wallet, bool alreadyOwned)
+        {
+            if (alreadyOwned) return RefusalCode.AlreadyOwned;
+            if (tierIndex < offer.RequiredTier) return RefusalCode.TierTooLow;
+            if (wallet.Reputation < offer.RequiredReputation) return RefusalCode.NotEnoughReputation;
+            return wallet.CanSpend(offer.GoldCost) ? RefusalCode.None : RefusalCode.NotEnoughGold;
+        }
+    }
+
+    /// <summary>
+    /// A module's part of the save file. Declared here because the save service lives in this module;
+    /// modules above Progression (Endgame) implement it for their own data.
+    /// </summary>
+    public interface ISaveSection
+    {
+        string SectionId { get; }      // stable key of the section inside the save file
+        Type DataType { get; }         // the save shape, a plain serializable class
+        object Capture();              // a copy, taken on the main thread
+        void Restore(object data);     // null when the file has no such section
+    }
+
+    /// <summary>
+    /// Save shape of this module (see Data_Architecture §5–6): string IDs and plain values only.
+    /// The runtime model is the manager's wallet, tier and owned sets; this type is only a snapshot of them.
+    /// </summary>
     [Serializable]
-    public class ShopProgressionState
+    public class ProgressionSaveData
     {
         public int TierIndex = 1;
         public int Gold;
@@ -105,93 +286,135 @@ namespace Armotheca.Progression
         public List<string> OwnedDoorIds = new();
         public List<string> Blueprints = new();
     }
+}
+```
 
-    public class ShopProgressionManager : MonoBehaviour
+### Progression Manager
+
+```csharp
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Armotheca.Core;
+
+namespace Armotheca.Progression
+{
+    /// <summary>
+    /// Host authority over the team's progression: validates purchase intents, applies them, replicates
+    /// absolute values and raises events. Other modules only read.
+    /// </summary>
+    public class ShopProgressionManager : MonoBehaviour, ISaveSection
     {
-        [SerializeField] private List<ShopTierDefinition> tiers; // ordered by TierIndex
-        [SerializeField] private List<DoorDefinition> doors;
-        [SerializeField] private ShopProgressionState state = new();
+        [SerializeField] private List<ShopTierDefinition> tiers;   // ordered by TierIndex
 
-        public event Action<string> OnDoorPurchased;
+        private readonly HashSet<string> ownedDoorIds = new();
+        private readonly HashSet<string> blueprints = new();
+        private TierLadder ladder;
+        private Wallet wallet = new();
+        private bool lastAffordable;
 
-        /// <summary>Call when starting a new save.</summary>
-        public void InitializeNewGame()
-        {
-            state = new ShopProgressionState();
-            foreach (var door in doors)
-                if (door.OwnedAtStart) state.OwnedDoorIds.Add(door.DoorId);
-        }
+        // ---------- Read-only view for other modules ----------
 
-        public bool IsDoorOwned(string doorId) => state.OwnedDoorIds.Contains(doorId);
+        public int TierIndex { get; private set; } = 1;
+        public int Gold => wallet.Gold;
+        public int Reputation => wallet.Reputation;
+        public ShopTierDefinition CurrentTier => ladder.Get(TierIndex);
 
-        /// <summary>Door is visible with a price plaque once its tier is reached.</summary>
-        public bool IsDoorAvailable(DoorDefinition door) =>
-            !IsDoorOwned(door.DoorId) && state.TierIndex >= door.RequiredTier;
+        public bool IsDoorOwned(string doorId) => ownedDoorIds.Contains(doorId);
 
-        public bool CanPurchaseDoor(DoorDefinition door, out string reason)
-        {
-            if (IsDoorOwned(door.DoorId)) { reason = "Already owned."; return false; }
-            if (state.TierIndex < door.RequiredTier) { reason = $"Requires shop Tier {door.RequiredTier}."; return false; }
-            if (state.Gold < door.GoldPrice) { reason = $"Needs {door.GoldPrice} gold."; return false; }
-            reason = null;
-            return true;
-        }
-
-        public bool TryPurchaseDoor(DoorDefinition door)
-        {
-            if (!CanPurchaseDoor(door, out _)) return false;
-
-            state.Gold -= door.GoldPrice;
-            state.OwnedDoorIds.Add(door.DoorId);
-            OnCurrencyChanged?.Invoke(state.Gold, state.Reputation);
-            OnDoorPurchased?.Invoke(door.DoorId);
-            RefreshAffordability();
-            return true;
-        }
-
-        public ShopProgressionState State => state;
-        public ShopTierDefinition CurrentTier => tiers[state.TierIndex - 1];
-        public ShopTierDefinition NextTier => state.TierIndex < tiers.Count ? tiers[state.TierIndex] : null;
+        /// <summary>One ownership query for doors, blueprints, stations and archetypes.</summary>
+        public bool IsUnlocked(string id) =>
+            ownedDoorIds.Contains(id) || blueprints.Contains(id) || ladder.Unlocks(TierIndex, id);
 
         public event Action<ShopTierDefinition> OnTierUpgraded;
-        public event Action<int, int> OnCurrencyChanged; // gold, rep
+        public event Action<int, int> OnCurrencyChanged;            // gold, reputation
         public event Action<bool> OnUpgradeAffordabilityChanged;
+        public event Action<string> OnDoorPurchased;
 
-        private bool lastAffordable;
+        private void Awake() => ladder = new TierLadder(tiers);
+
+        // ---------- Save (host) ----------
+
+        /// <summary>Call when starting a new save.</summary>
+        public void InitializeNewGame(IEnumerable<IDoorOffer> doors)
+        {
+            Restore(new ProgressionSaveData());
+            foreach (IDoorOffer door in doors)
+                if (door.OwnedAtStart) ownedDoorIds.Add(door.DoorId);
+        }
+
+        public ProgressionSaveData Capture() => new()
+        {
+            TierIndex = TierIndex,
+            Gold = wallet.Gold,
+            Reputation = wallet.Reputation,
+            EmergencyTokens = wallet.EmergencyTokens,
+            OwnedDoorIds = new List<string>(ownedDoorIds),
+            Blueprints = new List<string>(blueprints),
+        };
+
+        string ISaveSection.SectionId => "progression";
+        Type ISaveSection.DataType => typeof(ProgressionSaveData);
+        object ISaveSection.Capture() => Capture();
+        void ISaveSection.Restore(object data) => Restore((ProgressionSaveData)data ?? new ProgressionSaveData());
+
+        public void Restore(ProgressionSaveData state)
+        {
+            TierIndex = state.TierIndex;
+            wallet = new Wallet(state.Gold, state.Reputation, state.EmergencyTokens);
+            ownedDoorIds.Clear();
+            ownedDoorIds.UnionWith(state.OwnedDoorIds);
+            blueprints.Clear();
+            blueprints.UnionWith(state.Blueprints);
+            RaiseCurrencyChanged();
+        }
+
+        // ---------- Intents (host) ----------
 
         public void AddRewards(int gold, int reputation)
         {
-            state.Gold += gold;
-            state.Reputation = Mathf.Max(0, state.Reputation + reputation);
-            OnCurrencyChanged?.Invoke(state.Gold, state.Reputation);
-            RefreshAffordability();
+            wallet.Add(gold, reputation);
+            RaiseCurrencyChanged();
         }
 
-        public bool CanUpgrade(out string reason)
+        /// <summary>A door is visible with a price plaque once its tier is reached.</summary>
+        public bool IsDoorAvailable(IDoorOffer door) => !IsDoorOwned(door.DoorId) && TierIndex >= door.RequiredTier;
+
+        public RefusalCode CheckDoor(IDoorOffer door) =>
+            PurchaseRules.CanBuy(Offer.ForDoor(door), TierIndex, wallet, IsDoorOwned(door.DoorId));
+
+        public bool TryPurchaseDoor(IDoorOffer door)
         {
-            var next = NextTier;
-            if (next == null) { reason = "Maximum tier reached."; return false; }
-            if (state.Gold < next.GoldCost) { reason = $"Needs {next.GoldCost} gold."; return false; }
-            if (state.Reputation < next.ReputationThreshold) { reason = $"Needs {next.ReputationThreshold} reputation."; return false; }
-            reason = null;
+            if (CheckDoor(door) != RefusalCode.None) return false;
+
+            wallet.Spend(door.GoldPrice);
+            ownedDoorIds.Add(door.DoorId);
+            RaiseCurrencyChanged();
+            OnDoorPurchased?.Invoke(door.DoorId);
             return true;
         }
+
+        public RefusalCode CheckUpgrade() =>
+            ladder.HasNext(TierIndex)
+                ? PurchaseRules.CanBuy(ladder.UpgradeOffer(TierIndex), TierIndex, wallet, alreadyOwned: false)
+                : RefusalCode.MaximumTierReached;
 
         public bool TryUpgrade()
         {
-            if (!CanUpgrade(out _)) return false;
+            if (CheckUpgrade() != RefusalCode.None) return false;
 
-            state.Gold -= NextTier.GoldCost;
-            state.TierIndex++;
+            wallet.Spend(ladder.UpgradeOffer(TierIndex).GoldCost);
+            TierIndex++;
             OnTierUpgraded?.Invoke(CurrentTier);
-            OnCurrencyChanged?.Invoke(state.Gold, state.Reputation);
-            RefreshAffordability();
+            RaiseCurrencyChanged();
             return true;
         }
 
-        private void RefreshAffordability()
+        private void RaiseCurrencyChanged()
         {
-            bool affordable = CanUpgrade(out _);
+            OnCurrencyChanged?.Invoke(wallet.Gold, wallet.Reputation);
+
+            bool affordable = CheckUpgrade() == RefusalCode.None;
             if (affordable == lastAffordable) return;
             lastAffordable = affordable;
             OnUpgradeAffordabilityChanged?.Invoke(affordable);
@@ -199,6 +422,9 @@ namespace Armotheca.Progression
     }
 }
 ```
+
+- Progression has no reference to Exploration: a door reaches it as an `IDoorOffer` ([_Core_Module](../Core/_Core_Module.md#shared-types)), implemented by `DoorDefinition`.
+- A blueprint purchase is the same three lines as a door purchase with a blueprint offer; it is added when its GDD rule exists.
 
 ---
 
@@ -222,3 +448,10 @@ Values come from [Progression › Doors](../../GDD/06_Balancing/Progression.md#d
 | `Door_PyroclasticTrench` | [L02_Pyroclastic_Trench](../../GDD/04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) |
 | `Door_AstralQuarry` | [L03_Astral_Quarry](../../GDD/04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md) |
 | `Door_FrostbiteCavern` | [L04_Frostbite_Cavern](../../GDD/04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) |
+
+---
+
+## Open Technical Questions
+
+- Save format (JSON or binary): [Technical Overview §8](../Technical_Overview.md#8-open-technical-decisions). The save service that collects `ISaveSection`s, writes the file and runs migrations ([Data_Architecture §6](../Architectures/Data_Architecture.md#6-persistence)) is not written yet.
+- Whether blueprints and emergency tokens (fields of `ProgressionSaveData`) are offers from the start or added when their GDD rules exist.

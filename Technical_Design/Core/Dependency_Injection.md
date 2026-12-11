@@ -45,30 +45,81 @@ No other scopes. A new scope needs the same review as a new module.
 
 PurrNet instantiates every networked object itself on clients, and on every peer for scene-placed networked objects. The container never constructs them, so injection has to be hooked into PurrNet's spawn lifecycle.
 
-### Approach A: Inject in `OnEarlySpawn` from the object's scene scope (Recommended)
+### Approach A: Inject in `OnEarlySpawn` from the object's scene scope
 
-Networked components that need services derive from `InjectedNetworkBehaviour`. Its sealed `OnEarlySpawn()` injects the component from its scene's scope, then calls `OnInjected`. PurrNet calls the parameterless `OnEarlySpawn()` once per spawn (also in host mode) and always before that component's `OnSpawned`, so a component's own `[Inject]` fields are set before its game logic starts.
+**Key statements**
+- Networked components that need services derive from `InjectedNetworkBehaviour`.
+- Its sealed `OnEarlySpawn()` injects the component from its scene's scope, then calls `OnInjected`.
+- PurrNet calls the parameterless `OnEarlySpawn()` once per spawn (also in host mode) and always before that component's `OnSpawned`.
+- Scope choice: the `LifetimeScope` in the object's scene (`RealmScope` in a realm), or `RootScope` if the scene has none.
+- PurrNet spawns objects per scene and moves runtime spawns into their scene on clients too, so a mob spawned into a realm is in that realm scene on every peer.
+- Ordering limit: PurrNet does not promise that all components of one object finish `OnEarlySpawn` before any of them runs `OnSpawned`.
+- A component uses only its **own** injected fields in `OnSpawned`, never another component's.
 
-Scope choice: the `LifetimeScope` in the object's scene (`RealmScope` in a realm), or `RootScope` if the scene has none. This is reliable for **every** networked object: PurrNet spawns objects per scene and moves runtime spawns into their scene on clients too, so a mob spawned into a realm is in that realm scene on every peer.
+**Pros**
+- One hook covers runtime spawns, scene objects, pooled objects and host mode.
+- A component's own `[Inject]` fields are set before its game logic starts.
+- Every networked object gets its realm's services.
+- No change to PurrNet's pooling.
 
-Ordering limit: PurrNet does not promise that all components of one object finish `OnEarlySpawn` before any of them runs `OnSpawned`. A component uses only its **own** injected fields in `OnSpawned`, never another component's.
-
-- **Pros:** One hook covers runtime spawns, scene objects, pooled objects and host mode; every networked object gets its realm's services; no change to PurrNet's pooling.
-- **Cons:** Components must derive from `InjectedNetworkBehaviour` and use `OnInjected` instead of `OnEarlySpawn`; a scope lookup per spawn (cheap at ≤20 mobs; cache by scene handle if profiling says otherwise).
+**Cons**
+- Components must derive from `InjectedNetworkBehaviour` and use `OnInjected` instead of `OnEarlySpawn`.
+- The base class takes the single inheritance slot of every networked component that needs a service.
+- A scope lookup per spawn (cheap at ≤20 mobs; cache by scene handle if profiling says otherwise).
 
 ### Approach B: Inject from a scene-loaded hook
 
-Inject whole scenes when PurrNet reports them loaded (`sceneModule.onSceneLoaded`), and runtime spawns from a spawn event.
+**Key statements**
+- Whole scenes are injected when PurrNet reports them loaded (`sceneModule.onSceneLoaded`).
+- Runtime spawns are injected from a spawn event.
 
-- **Pros:** No base class; plain `MonoBehaviour`s get injected too.
-- **Cons:** Two hooks with different timing; injection can land after `OnSpawned` has already run; runtime spawns still need a per-object hook.
+**Pros**
+- No base class.
+- Plain `MonoBehaviour`s get injected too.
+
+**Cons**
+- Two hooks with different timing.
+- Injection can land after `OnSpawned` has already run.
+- Runtime spawns still need a per-object hook.
 
 ### Approach C: No container
 
-Composition root in a bootstrap scene plus a ScriptableObject holding references to shared services.
+**Key statements**
+- A composition root in a bootstrap scene builds the services.
+- A ScriptableObject holds references to the shared services for other scenes.
 
-- **Pros:** No extra package or base class.
-- **Cons:** Recreates scopes, lifetimes and cross-scene wiring by hand as soon as realm scenes need app services; this is why VContainer was chosen.
+**Pros**
+- No extra package.
+- No base class.
+
+**Cons**
+- Recreates scopes, lifetimes and cross-scene wiring by hand as soon as realm scenes need app services.
+- This is why VContainer was chosen.
+
+### Approach D: One injector component per networked prefab
+
+**Key statements**
+- A `NetworkInjector` component on the prefab root injects every component of the object in its own `OnEarlySpawn`.
+- Other networked components stay plain `NetworkBehaviour`s with `[Inject]` fields.
+- Scope choice is the same as in Approach A.
+
+**Pros**
+- No base class; the inheritance slot stays free.
+- One injection call per object instead of one per component.
+
+**Cons**
+- PurrNet gives no ordering between components (the limit stated in Approach A), so another component's `OnSpawned` can run before the injector has run.
+- A prefab that lacks the component fails only when an injected field is first used.
+- Components that need nothing are scanned as well.
+
+### Selected: Approach A
+
+**Key decisions**
+- Injection must be complete before a component's own `OnSpawned`; only A guarantees that.
+- One mechanism must cover scene objects, runtime spawns, pooled objects and host mode.
+- Realm objects must receive realm-scoped services, which needs the per-scene scope lookup.
+- The inheritance cost is accepted: behaviour is composed from several components, and networked components need no other base class.
+- The per-spawn lookup is handled by caching per scene handle if profiling asks for it, not by changing approach.
 
 ---
 

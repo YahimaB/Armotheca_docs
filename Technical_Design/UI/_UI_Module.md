@@ -32,6 +32,55 @@ Views only: every screen reads state from the module that owns it and listens to
 
 ---
 
+## Architecture & Implementation Approaches
+
+### Approach A: Views Subscribe Directly to Module Events
+
+**Key statements**
+- Each view component references the component of the module it displays and handles its events itself.
+- Formatting and display conditions live in the view.
+- Each view opens and closes itself.
+
+**Pros**
+- Least code for a simple widget.
+- Nothing between an event and the screen.
+
+**Cons**
+- Views reference gameplay components, so they cannot be opened or tested without a session.
+- Formatting and conditions accumulate in `MonoBehaviour`s.
+- Nothing owns what is open, what has focus and which input context is active.
+
+### Approach B: Passive View with Presenter and a Navigation Service
+
+**Key statements**
+- A view is a `MonoBehaviour` that holds uGUI references, exposes setters for display data and raises C# events for gestures.
+- A presenter is plain C#: it subscribes to module events, maps state to display data and turns gestures into module actions.
+- A presenter reads current state once when created, then relies on events.
+- One navigation service opens and closes screens, windows, popups and world-space interfaces and sets the input context.
+- A widget that shows one value from one event, with no formatting or condition, may subscribe directly.
+- Details: [Presentation_Architecture §3–5](../Architectures/Presentation_Architecture.md#3-ui-pattern).
+
+**Pros**
+- Views can be built and checked in a test scene with fake data.
+- Presenters are testable in EditMode.
+- Late joiners and re-opened interfaces show correct state by construction.
+- Input routing cannot disagree with what is visible.
+
+**Cons**
+- Two classes per interface instead of one.
+- Presenters must be disposed with their views or they leak subscriptions.
+- The direct-binding exception needs discipline to stay small.
+
+### Selected: Approach B
+
+**Key decisions**
+- The module holds views only; no game rules may live here (Scope).
+- Most interfaces are diegetic and world-space, so focus and input context need one owner.
+- Every interface must be correct for a late joiner, which requires pulling state on creation.
+- Player-facing text must be produced in one layer so localisation can be added later.
+
+---
+
 ## Networking
 
 Views run on every client and only read replicated state; actions go through the owning module's `[ServerRpc]` intents.
@@ -51,7 +100,7 @@ Views run on every client and only read replicated state; actions go through the
 
 ## Interaction Prompt
 
-- Reads the current `InteractionPrompt` (verb + object name + kind) and continuous progress through events from `PlayerInteractor` ([_Interaction_Module › Events](../Interaction/_Interaction_Module.md#events)).
+- Reads the current `InteractionPrompt` (target name, press option, hold option, each with its verb key and blocked-reason code) and continuous progress through events from `PlayerInteractor` ([_Interaction_Module › Events](../Interaction/_Interaction_Module.md#events)).
 
 ## Realm Pressure
 

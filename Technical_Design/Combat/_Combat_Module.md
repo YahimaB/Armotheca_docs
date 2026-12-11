@@ -17,7 +17,7 @@ status: Draft
 | [M_Sword_Swing](../../GDD/02_Systems/Combat/M_Sword_Swing.md) | [Technical Specifications](#technical-specifications) — sword hit detection, `SwordSwingProfile` |
 | [M_Magic_Orb](../../GDD/02_Systems/Combat/M_Magic_Orb.md) | [Technical Specifications](#technical-specifications) — orb projectile, `MagicOrbProfile` |
 | [M_Health_And_Downed](../../GDD/02_Systems/Combat/M_Health_And_Downed.md) | [Player Downed Flow](#player-downed-flow-host); `Health` |
-| [E_Sword](../../GDD/03_Entities/Items/Weapons/E_Sword/E_Sword.md), [E_Wand](../../GDD/03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../../GDD/03_Entities/Items/Weapons/E_Staff/E_Staff.md) | [Architecture](#architecture--implementation-approaches) — executor per category |
+| [E_Sword](../../GDD/03_Entities/Items/Weapons/E_Sword/E_Sword.md), [E_Wand](../../GDD/03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../../GDD/03_Entities/Items/Weapons/E_Staff/E_Staff.md) | [Architecture](#architecture--implementation-approaches) — `IAttack` per category, created by its profile |
 
 ---
 
@@ -26,25 +26,80 @@ status: Draft
 - **Damage source:** Every hit deals the attacker weapon's `BaseDamage` (integer). No quality, element or other modifiers are applied at this stage (see [Weapon Crafting](../Crafting/_Crafting_Module.md)).
 - **Attack profiles vs weapon stats:** Timing, reach and projectile parameters are **attack profile** data defined once per weapon category (`SwordSwingProfile`, `MagicOrbProfile`). They are not per-weapon stats and do not vary between crafted weapons.
 - **Sword hit detection:** During the active window, an arc test (`OverlapSphereNonAlloc` + angle filter) runs each physics step; a per-swing `HashSet` prevents hitting the same target twice.
-- **Orb projectile:** Pooled projectile moved kinematically with a `SphereCast` per step; destroyed on first `IDamageable` or environment hit, or at max range.
-- **Health:** `Health` component implements `IDamageable`; supports invulnerability windows (roll, post-hit) and a downed state for players.
+- **Orb projectile:** All orbs of a realm are integrated by one `OrbSystem` from their spawn tick and direction, with a `SphereCast` per step on the host; an orb ends on the first `IDamageable` or environment hit, or at max range. Visuals are pooled.
+- **Health:** `Health` component implements `IDamageable`; invulnerability windows (roll, post-hit, downed) are `IDamageGate`s added to it; team membership is a separate `TeamMember` component.
 - **Performance budget:** ≤ 40 active orbs and ≤ 20 mobs per realm (Realm Pressure hard cap) with no GC allocations in combat loops (pooling, NonAlloc queries).
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Profile ScriptableObjects + Attack Executors (Recommended)
-- `AttackProfile` subclasses hold timing data; `PlayerCombatController` picks the executor from the equipped weapon's category.
-- **Pros:** Adding a new attack type is a new profile + executor; designers tune timings in data.
-- **Cons:** Two small class hierarchies to maintain.
+### Approach A: Profile ScriptableObjects + Attack Executors
+
+**Key statements**
+- `AttackProfile` subclasses hold timing data.
+- `PlayerCombatController` picks the executor from the equipped weapon's category.
+- Animations follow the profile timings; animation events are used only for VFX/SFX.
+
+**Pros**
+- Adding a new attack type is a new profile + executor.
+- Designers tune timings in data.
+- Hit timing does not depend on animation assets.
+
+**Cons**
+- Two small class hierarchies to maintain.
+- The controller selects the executor by category, so each new attack type also edits the controller.
+- Executors share no interface.
+- `Health` also decides faction and invulnerability, and accepts only one external invulnerability source.
+- Each orb simulates itself and applies damage, which does not separate host hit resolution from client visuals.
 
 ### Approach B: Animation-Event-Driven Hit Windows
-- Hit windows opened/closed by animation events.
-- **Pros:** Perfect sync with animation.
-- **Cons:** Logic depends on animation assets; harder to unit test and to run on a headless host.
 
-Approach A is chosen. Animations follow the profile timings; animation events are used only for VFX/SFX.
+**Key statements**
+- Hit windows are opened and closed by animation events.
+
+**Pros**
+- Perfect sync with animation.
+
+**Cons**
+- Logic depends on animation assets.
+- Harder to unit test and to run on a headless host.
+- A host that does not animate characters it is not showing would miss hits.
+
+### Approach C: Profiles as Attack Factories, Damage Gates and One Orb System
+
+**Key statements**
+- Each `AttackProfile` creates its own attack object through `CreateAttack`.
+- Every attack implements `IAttack` (`Begin`, `Tick`, `Cancel`) and runs on host ticks.
+- `PlayerCombatController` holds the current `IAttack` and never branches on weapon category.
+- The component gathers hit candidates with non-allocating queries and passes them to the attack; the attack decides who is hit.
+- `Health` owns hit points and the depleted transition only.
+- Invulnerability is a list of `IDamageGate`s (roll, post-hit window, downed); a hit lands only if every gate allows it.
+- Team membership is its own small component; hostility is a comparison of teams.
+- One `OrbSystem` per realm integrates all active orbs from their spawn tick and direction.
+- On the host the `OrbSystem` resolves hits; on every peer it drives pooled orb visuals.
+- Animations follow the profile timings; animation events are used only for VFX/SFX.
+
+**Pros**
+- A new attack type is a profile and an attack class, with no edits elsewhere.
+- Attack timing and chain logic are testable in EditMode.
+- Any number of invulnerability sources can coexist.
+- Host resolution and client visuals share one flight calculation but have separate responsibilities.
+- One loop over all orbs is the place to cap, profile and later batch them.
+
+**Cons**
+- More types than Approach A (attack interface, gates, team, orb system).
+- Gate evaluation order must be defined and tested.
+- Attacks receive query results instead of querying, which adds plumbing in the component.
+
+### Selected: Approach C
+
+**Key decisions**
+- Hit timing must be tick-based data, which rules out Approach B.
+- New weapon categories must not require edits to the controller.
+- Roll, post-hit and downed invulnerability overlap, so a single callback is not enough.
+- The Networking section already requires orbs to be events with deterministic local flight, which needs one simulation shared by host and clients.
+- The damage rule itself is unchanged: a hit deals the weapon's base damage (Technical Specifications).
 
 ---
 
@@ -74,11 +129,13 @@ Approach A is chosen. Animations follow the profile timings; animation events ar
 | --- | --- | --- |
 | `OnDamaged` | A hit lands | Hit flash, HUD, audio |
 | `OnDepleted` | Health reaches 0 | Downed flow (players), death and drops (mobs) |
-| `OnDespawn` | An orb ends | Projectile pool |
+| `OrbSystem.OnOrbEnded` | An orb hits something or reaches its range | Impact VFX, audio |
 
 ---
 
 ## Unity C# Reference Code
+
+### Damage, Health and Gates
 
 ```csharp
 using System;
@@ -87,48 +144,75 @@ using UnityEngine;
 
 namespace Armotheca.Combat
 {
+    public enum Team : byte { Player, Mob }
+
+    /// <summary>Which side an object fights for. Friendly fire is off: only different teams are hostile.</summary>
+    public class TeamMember : MonoBehaviour
+    {
+        [SerializeField] private Team team;
+        public Team Team => team;
+    }
+
     public readonly struct DamageInfo
     {
         public readonly int Amount;
         public readonly Vector3 HitPoint;
         public readonly Vector3 Direction;
-        public readonly GameObject Source;
+        public readonly ulong SourceId;   // network ID of the attacker; can be replicated
+        public readonly Team SourceTeam;
+        public readonly uint Tick;        // host tick of the hit
 
-        public DamageInfo(int amount, Vector3 hitPoint, Vector3 direction, GameObject source)
+        public DamageInfo(int amount, Vector3 hitPoint, Vector3 direction, ulong sourceId, Team sourceTeam, uint tick)
         {
             Amount = amount;
             HitPoint = hitPoint;
             Direction = direction;
-            Source = source;
+            SourceId = sourceId;
+            SourceTeam = sourceTeam;
+            Tick = tick;
         }
     }
 
     public interface IDamageable
     {
         bool IsAlive { get; }
-        bool IsHostileTo(GameObject source);
-        void ApplyDamage(in DamageInfo info);
+        Team Team { get; }
+
+        /// <summary>Returns true if the hit landed.</summary>
+        bool ApplyDamage(in DamageInfo info);
     }
 
+    /// <summary>One reason a hit may not land. A hit lands only if no gate blocks it.</summary>
+    public interface IDamageGate
+    {
+        bool Blocks(in DamageInfo info);
+    }
+
+    /// <summary>Hit points and the depleted transition. Nothing else. Host-authoritative; Current replicates.</summary>
+    [RequireComponent(typeof(TeamMember))]
     public class Health : MonoBehaviour, IDamageable
     {
-        public enum Faction { Player, Mob }
+        [SerializeField] private int maxHealth;   // Combat › Health and Downed (players), MobDefinition (mobs)
 
-        [SerializeField] private Faction faction;
-        [SerializeField] private int maxHealth = 100;
-        [SerializeField] private float postHitInvulnerability = 0.5f;
+        private readonly List<IDamageGate> gates = new();
+        private TeamMember team;
 
         public int Current { get; private set; }
         public int Max => maxHealth;
         public bool IsAlive => Current > 0;
-        public Func<bool> ExternalInvulnerability; // e.g. roll i-frames from PlayerMovementController
+        public Team Team => team.Team;
 
         public event Action<DamageInfo> OnDamaged;
         public event Action OnDepleted;
 
-        private float lastHitTime = float.NegativeInfinity;
+        private void Awake()
+        {
+            team = GetComponent<TeamMember>();
+            Current = maxHealth;
+        }
 
-        private void Awake() => Current = maxHealth;
+        public void AddGate(IDamageGate gate) => gates.Add(gate);
+        public void RemoveGate(IDamageGate gate) => gates.Remove(gate);
 
         public void SetMax(int value, bool refill = true)
         {
@@ -136,81 +220,175 @@ namespace Armotheca.Combat
             if (refill) Current = maxHealth;
         }
 
-        public bool IsHostileTo(GameObject source) =>
-            source.TryGetComponent(out Health other) && other.faction != faction; // friendly fire off
-
-        public void ApplyDamage(in DamageInfo info)
+        public bool ApplyDamage(in DamageInfo info)
         {
-            if (!IsAlive) return;
-            if (Time.time - lastHitTime < postHitInvulnerability) return;
-            if (ExternalInvulnerability != null && ExternalInvulnerability()) return;
+            if (!IsAlive || info.SourceTeam == Team) return false;
+            for (int i = 0; i < gates.Count; i++)
+                if (gates[i].Blocks(info)) return false;
 
-            lastHitTime = Time.time;
             Current = Mathf.Max(0, Current - info.Amount);
             OnDamaged?.Invoke(info);
             if (Current == 0) OnDepleted?.Invoke();
+            return true;
         }
 
         public void Restore(float fraction) => Current = Mathf.Clamp(Mathf.RoundToInt(maxHealth * fraction), 1, maxHealth);
     }
 
-    public abstract class AttackProfile : ScriptableObject { }
+    /// <summary>Short invulnerability after taking a hit. Subscribed to Health.OnDamaged by the player setup.</summary>
+    public sealed class PostHitGate : IDamageGate
+    {
+        private readonly uint windowTicks;
+        private uint lastHitTick;
+        private bool wasHit;
+
+        public PostHitGate(uint windowTicks) => this.windowTicks = windowTicks;
+
+        public void RecordHit(DamageInfo info) { lastHitTick = info.Tick; wasHit = true; }
+        public bool Blocks(in DamageInfo info) => wasHit && info.Tick - lastHitTick < windowTicks;
+    }
+
+    /// <summary>Roll i-frames. The host evaluates them from the replicated roll start tick (see Movement).</summary>
+    public sealed class RollGate : IDamageGate
+    {
+        private readonly Armotheca.Movement.PlayerMovementController movement;
+
+        public RollGate(Armotheca.Movement.PlayerMovementController movement) => this.movement = movement;
+        public bool Blocks(in DamageInfo info) => movement.IsInvulnerable;
+    }
+}
+```
+
+### Attacks
+
+```csharp
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Armotheca.Core;
+
+namespace Armotheca.Combat
+{
+    /// <summary>A possible target found by the component's physics query.</summary>
+    public readonly struct HitCandidate
+    {
+        public readonly IDamageable Target;
+        public readonly Vector3 Position;
+        public readonly Vector3 ClosestPoint;
+
+        public HitCandidate(IDamageable target, Vector3 position, Vector3 closestPoint)
+        {
+            Target = target;
+            Position = position;
+            ClosestPoint = closestPoint;
+        }
+    }
+
+    /// <summary>Everything an attack needs for one host tick. Built by PlayerCombatController.</summary>
+    public readonly struct AttackFrame
+    {
+        public readonly uint Tick;
+        public readonly Vector3 Origin;
+        public readonly Vector3 Forward;
+        public readonly int BaseDamage;          // from the equipped weapon
+        public readonly ulong SourceId;
+        public readonly Team SourceTeam;
+        public readonly ArraySegment<HitCandidate> Candidates;
+
+        public AttackFrame(uint tick, Vector3 origin, Vector3 forward, int baseDamage, ulong sourceId, Team sourceTeam,
+                           ArraySegment<HitCandidate> candidates)
+        {
+            Tick = tick;
+            Origin = origin;
+            Forward = forward;
+            BaseDamage = baseDamage;
+            SourceId = sourceId;
+            SourceTeam = sourceTeam;
+            Candidates = candidates;
+        }
+    }
+
+    /// <summary>A running attack of one weapon category. Plain C#, driven by host ticks.</summary>
+    public interface IAttack
+    {
+        bool IsBusy(uint tick);
+        bool TryStart(uint tick);            // start, or queue the next step of a chain
+        void Cancel(uint tick);              // rolling cancels recovery and any queued step
+        float QueryRadius(uint tick);        // > 0 while the attack needs hit candidates this tick
+        void Tick(in AttackFrame frame);
+    }
+
+    /// <summary>Spawns orbs. Implemented by the realm's OrbSystem.</summary>
+    public interface IOrbLauncher
+    {
+        void Launch(MagicOrbProfile profile, Vector3 origin, Vector3 direction, int damage, ulong sourceId, Team team, uint tick);
+    }
+
+    /// <summary>Timing data per weapon category. Each profile creates the attack that uses it (Factory Method).</summary>
+    public abstract class AttackProfile : ScriptableObject
+    {
+        public abstract IAttack CreateAttack(IHostClock clock, IOrbLauncher orbs);
+    }
 
     [CreateAssetMenu(menuName = "Armotheca/Combat/Sword Swing Profile")]
     public class SwordSwingProfile : AttackProfile
     {
-        public float Windup = 0.10f;
-        public float Active = 0.12f;
-        public float Recovery = 0.25f;
-        public float ArcAngle = 120f;
-        public float Reach = 1.8f;
-        public int ChainLength = 2;
-        [Range(0f, 1f)] public float ChainInputWindowStart = 0.5f; // normalized swing time
-        public float MovementMultiplierDuringSwing = 0.3f;
+        // Combat › Sword Swing
+        [field: SerializeField] public float Windup { get; private set; }
+        [field: SerializeField] public float Active { get; private set; }
+        [field: SerializeField] public float Recovery { get; private set; }
+        [field: SerializeField] public float ArcAngle { get; private set; }
+        [field: SerializeField] public float Reach { get; private set; }
+        [field: SerializeField] public int ChainLength { get; private set; }
+        [field: SerializeField, Range(0f, 1f)] public float ChainInputWindowStart { get; private set; } // normalized swing time
+        [field: SerializeField] public float MovementMultiplierDuringSwing { get; private set; }
+
+        public override IAttack CreateAttack(IHostClock clock, IOrbLauncher orbs) => new SwordSwingAttack(this, clock);
     }
 
     [CreateAssetMenu(menuName = "Armotheca/Combat/Magic Orb Profile")]
     public class MagicOrbProfile : AttackProfile
     {
-        public float CastTime = 0.15f;
-        public float Cooldown = 0.6f;
-        public float Speed = 14f;
-        public float MaxRange = 12f;
-        public float Radius = 0.25f;
-        public float AimAssistAngle = 15f;
-        public MagicOrbProjectile ProjectilePrefab;
+        // Combat › Magic Orb
+        [field: SerializeField] public float CastTime { get; private set; }
+        [field: SerializeField] public float Cooldown { get; private set; }
+        [field: SerializeField] public float Speed { get; private set; }
+        [field: SerializeField] public float MaxRange { get; private set; }
+        [field: SerializeField] public float Radius { get; private set; }
+        [field: SerializeField] public float AimAssistAngle { get; private set; }
+        [field: SerializeField] public Transform OrbVisualPrefab { get; private set; } // local, pooled, not networked
+
+        public override IAttack CreateAttack(IHostClock clock, IOrbLauncher orbs) => new MagicOrbAttack(this, clock, orbs);
     }
 
-    /// <summary>Host-side sword swing executor. Driven by PlayerCombatController.</summary>
-    public class SwordSwingExecutor
+    public sealed class SwordSwingAttack : IAttack
     {
         private readonly SwordSwingProfile profile;
-        private readonly Transform owner;
-        private readonly LayerMask hitMask;
-        private readonly Collider[] buffer = new Collider[16];
+        private readonly uint windupTicks, activeTicks, swingTicks, chainWindowTick;
         private readonly HashSet<IDamageable> hitThisSwing = new();
 
-        private float swingStart = float.NegativeInfinity;
-        private int chainIndex;
+        private uint swingStart;
+        private bool swinging;
         private bool queued;
 
-        public SwordSwingExecutor(SwordSwingProfile profile, Transform owner, LayerMask hitMask)
+        public int ChainIndex { get; private set; }
+
+        public SwordSwingAttack(SwordSwingProfile profile, IHostClock clock)
         {
             this.profile = profile;
-            this.owner = owner;
-            this.hitMask = hitMask;
+            windupTicks = clock.ToTicks(profile.Windup);
+            activeTicks = clock.ToTicks(profile.Active);
+            swingTicks = windupTicks + activeTicks + clock.ToTicks(profile.Recovery);
+            chainWindowTick = (uint)(swingTicks * profile.ChainInputWindowStart);
         }
 
-        private float SwingLength => profile.Windup + profile.Active + profile.Recovery;
-        public bool IsSwinging => Time.time - swingStart < SwingLength;
-        public int ChainIndex => chainIndex;
+        public bool IsBusy(uint tick) => swinging;   // cleared by Tick when the swing and its chain are over
 
-        public bool TryStartOrQueue()
+        public bool TryStart(uint tick)
         {
-            if (!IsSwinging) { Begin(0); return true; }
+            if (!IsBusy(tick)) { Begin(0, tick); return true; }
 
-            float normalized = (Time.time - swingStart) / SwingLength;
-            if (normalized >= profile.ChainInputWindowStart && chainIndex + 1 < profile.ChainLength)
+            if (tick - swingStart >= chainWindowTick && ChainIndex + 1 < profile.ChainLength)
             {
                 queued = true;
                 return true;
@@ -218,93 +396,254 @@ namespace Armotheca.Combat
             return false;
         }
 
-        public void CancelRecovery() // called when the player rolls
+        public void Cancel(uint tick)
         {
-            if (Time.time - swingStart > profile.Windup + profile.Active) swingStart = float.NegativeInfinity;
+            if (swinging && tick - swingStart > windupTicks + activeTicks) swinging = false; // only recovery is cancellable
             queued = false;
         }
 
-        public void Tick(int baseDamage)
-        {
-            float t = Time.time - swingStart;
-            if (t >= profile.Windup && t <= profile.Windup + profile.Active)
-                DetectHits(baseDamage);
+        public float QueryRadius(uint tick) => InActiveWindow(tick) ? profile.Reach : 0f;
 
-            if (t >= SwingLength && queued) Begin(chainIndex + 1);
-        }
-
-        private void Begin(int index)
+        public void Tick(in AttackFrame frame)
         {
-            chainIndex = index;
-            queued = false;
-            swingStart = Time.time;
-            hitThisSwing.Clear();
-        }
+            if (!swinging) return;
 
-        private void DetectHits(int baseDamage)
-        {
-            int count = Physics.OverlapSphereNonAlloc(owner.position, profile.Reach, buffer, hitMask);
-            for (int i = 0; i < count; i++)
+            if (InActiveWindow(frame.Tick))
             {
-                if (!buffer[i].TryGetComponent(out IDamageable target)) continue;
-                if (!target.IsAlive || !target.IsHostileTo(owner.gameObject) || !hitThisSwing.Add(target)) continue;
+                foreach (HitCandidate candidate in frame.Candidates)
+                {
+                    if (!candidate.Target.IsAlive || hitThisSwing.Contains(candidate.Target)) continue;
 
-                Vector3 to = buffer[i].transform.position - owner.position;
-                if (Vector3.Angle(owner.forward, to) > profile.ArcAngle * 0.5f) continue;
+                    Vector3 to = candidate.Position - frame.Origin;
+                    if (Vector3.Angle(frame.Forward, to) > profile.ArcAngle * 0.5f) continue;
 
-                target.ApplyDamage(new DamageInfo(baseDamage, buffer[i].ClosestPoint(owner.position), to.normalized, owner.gameObject));
+                    hitThisSwing.Add(candidate.Target);
+                    candidate.Target.ApplyDamage(new DamageInfo(frame.BaseDamage, candidate.ClosestPoint, to.normalized,
+                                                                frame.SourceId, frame.SourceTeam, frame.Tick));
+                }
             }
+
+            if (frame.Tick - swingStart >= swingTicks)
+            {
+                if (queued) Begin(ChainIndex + 1, frame.Tick);
+                else swinging = false;
+            }
+        }
+
+        private bool InActiveWindow(uint tick)
+        {
+            uint t = tick - swingStart;
+            return swinging && t >= windupTicks && t <= windupTicks + activeTicks;
+        }
+
+        private void Begin(int chainIndex, uint tick)
+        {
+            ChainIndex = chainIndex;
+            queued = false;
+            swinging = true;
+            swingStart = tick;
+            hitThisSwing.Clear();
         }
     }
 
-    /// <summary>Pooled orb projectile. Hits the first hostile damageable or wall.</summary>
-    public class MagicOrbProjectile : MonoBehaviour
+    public sealed class MagicOrbAttack : IAttack
+    {
+        private readonly MagicOrbProfile profile;
+        private readonly IOrbLauncher orbs;
+        private readonly uint castTicks, cooldownTicks;
+
+        private uint castStart;
+        private bool casting;
+        private bool onCooldown;
+
+        public MagicOrbAttack(MagicOrbProfile profile, IHostClock clock, IOrbLauncher orbs)
+        {
+            this.profile = profile;
+            this.orbs = orbs;
+            castTicks = clock.ToTicks(profile.CastTime);
+            cooldownTicks = clock.ToTicks(profile.Cooldown);
+        }
+
+        public bool IsBusy(uint tick) => casting || (onCooldown && tick - castStart < castTicks + cooldownTicks);
+
+        public bool TryStart(uint tick)
+        {
+            if (IsBusy(tick)) return false;
+            casting = true;
+            castStart = tick;
+            return true;
+        }
+
+        public void Cancel(uint tick) => casting = false; // a cast interrupted before release launches nothing
+        public float QueryRadius(uint tick) => 0f;        // the orb finds its own target in flight
+
+        public void Tick(in AttackFrame frame)
+        {
+            if (!casting || frame.Tick - castStart < castTicks) return;
+
+            casting = false;
+            onCooldown = true;
+            orbs.Launch(profile, frame.Origin, frame.Forward, frame.BaseDamage, frame.SourceId, frame.SourceTeam, frame.Tick);
+        }
+    }
+}
+```
+
+### Controller and Orb System
+
+```csharp
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using VContainer;
+using Armotheca.Core;
+
+namespace Armotheca.Combat
+{
+    /// <summary>Host-side: owns the current attack of the equipped weapon. Never branches on weapon category.</summary>
+    [RequireComponent(typeof(TeamMember))]
+    public class PlayerCombatController : MonoBehaviour
     {
         [SerializeField] private LayerMask hitMask;
 
-        private Vector3 direction;
-        private float speed, radius, remainingRange;
-        private int damage;
-        private GameObject source;
-        public event Action<MagicOrbProjectile> OnDespawn;
+        [Inject] private IHostClock clock;
+        [Inject] private IOrbLauncher orbs;        // the realm's OrbSystem (RootScope provides the workshop one)
 
-        public void Launch(Vector3 dir, MagicOrbProfile profile, int baseDamage, GameObject owner)
+        private readonly Collider[] colliders = new Collider[16];
+        private readonly HitCandidate[] candidates = new HitCandidate[16];
+        private TeamMember team;
+        private IAttack attack;
+        private int baseDamage;
+        private ulong networkId;                   // set when the character spawns
+
+        private void Awake() => team = GetComponent<TeamMember>();
+
+        /// <summary>Called when the equipped weapon changes: the profile of its category and its base damage.</summary>
+        public void Equip(AttackProfile profile, int weaponBaseDamage)
         {
-            direction = dir.normalized;
-            speed = profile.Speed;
-            radius = profile.Radius;
-            remainingRange = profile.MaxRange;
-            damage = baseDamage;
-            source = owner;
-            gameObject.SetActive(true);
+            attack = profile != null ? profile.CreateAttack(clock, orbs) : null;
+            baseDamage = weaponBaseDamage;
         }
 
-        private void FixedUpdate()
+        /// <summary>Intent from the owner (RequestAttack). The aim direction is applied to the transform by the caller.</summary>
+        public bool TryAttack() => attack != null && attack.TryStart(clock.Tick);
+
+        /// <summary>The player rolled.</summary>
+        public void CancelAttack() => attack?.Cancel(clock.Tick);
+
+        public void HostTick(uint tick)
         {
-            float step = speed * Time.fixedDeltaTime;
-            if (Physics.SphereCast(transform.position, radius, direction, out RaycastHit hit, step, hitMask))
+            if (attack == null || !attack.IsBusy(tick)) return;
+
+            int count = 0;
+            float radius = attack.QueryRadius(tick);
+            if (radius > 0f)
             {
-                if (hit.collider.TryGetComponent(out IDamageable target) && target.IsAlive && target.IsHostileTo(source))
-                    target.ApplyDamage(new DamageInfo(damage, hit.point, direction, source));
-                Despawn();
-                return;
+                int found = Physics.OverlapSphereNonAlloc(transform.position, radius, colliders, hitMask);
+                for (int i = 0; i < found; i++)
+                {
+                    if (!colliders[i].TryGetComponent(out IDamageable target) || target.Team == team.Team) continue;
+                    candidates[count++] = new HitCandidate(target, colliders[i].transform.position,
+                                                           colliders[i].ClosestPoint(transform.position));
+                }
             }
 
-            transform.position += direction * step;
-            remainingRange -= step;
-            if (remainingRange <= 0f) Despawn();
+            attack.Tick(new AttackFrame(tick, transform.position, transform.forward, baseDamage, networkId, team.Team,
+                                        new ArraySegment<HitCandidate>(candidates, 0, count)));
+        }
+    }
+
+    /// <summary>
+    /// All orbs of one realm. Every peer runs it: flight is a function of spawn tick and direction, so it is the
+    /// same everywhere. Only the host tests for hits; every peer moves the pooled visuals.
+    /// </summary>
+    public class OrbSystem : MonoBehaviour, IOrbLauncher
+    {
+        private struct Orb
+        {
+            public MagicOrbProfile Profile;
+            public Vector3 Origin, Direction;
+            public uint SpawnTick;
+            public float Travelled;
+            public int Damage;
+            public ulong SourceId;
+            public Team Team;
+            public Transform Visual;
         }
 
-        private void Despawn()
+        [SerializeField] private LayerMask hitMask;
+        [SerializeField] private int maxActiveOrbs = 40;   // performance cap, see Technical Specifications
+
+        [Inject] private IHostClock clock;
+
+        private readonly List<Orb> orbs = new(40);
+        private readonly Dictionary<MagicOrbProfile, Stack<Transform>> visualPools = new();
+
+        public event Action<Vector3> OnOrbEnded;           // impact or fizzle VFX / SFX
+
+        /// <summary>Host: called by MagicOrbAttack. Clients: called from the replicated spawn event.</summary>
+        public void Launch(MagicOrbProfile profile, Vector3 origin, Vector3 direction, int damage, ulong sourceId, Team team, uint tick)
         {
-            gameObject.SetActive(false);
-            OnDespawn?.Invoke(this);
+            if (orbs.Count >= maxActiveOrbs) return;
+            orbs.Add(new Orb
+            {
+                Profile = profile, Origin = origin, Direction = direction.normalized, SpawnTick = tick,
+                Damage = damage, SourceId = sourceId, Team = team, Visual = RentVisual(profile, origin)
+            });
+        }
+
+        /// <summary>Called on every peer; resolveHits is true on the host only.</summary>
+        public void Tick(uint tick, bool resolveHits)
+        {
+            for (int i = orbs.Count - 1; i >= 0; i--)
+            {
+                Orb orb = orbs[i];
+                float distance = Mathf.Min(clock.ToSeconds(tick - orb.SpawnTick) * orb.Profile.Speed, orb.Profile.MaxRange);
+                Vector3 from = orb.Origin + orb.Direction * orb.Travelled;
+                bool ended = distance >= orb.Profile.MaxRange;
+
+                if (resolveHits && Physics.SphereCast(from, orb.Profile.Radius, orb.Direction, out RaycastHit hit,
+                                                      distance - orb.Travelled, hitMask))
+                {
+                    if (hit.collider.TryGetComponent(out IDamageable target) && target.IsAlive)
+                        target.ApplyDamage(new DamageInfo(orb.Damage, hit.point, orb.Direction, orb.SourceId, orb.Team, tick));
+                    ended = true; // first damageable or wall ends the orb; the host replicates the end to clients
+                }
+
+                orb.Travelled = distance;
+                orb.Visual.position = orb.Origin + orb.Direction * distance;
+
+                if (ended) End(i, orb);
+                else orbs[i] = orb;
+            }
+        }
+
+        private void End(int index, in Orb orb)
+        {
+            OnOrbEnded?.Invoke(orb.Visual.position);
+            ReturnVisual(orb.Profile, orb.Visual);
+            orbs.RemoveAt(index);
+        }
+
+        private Transform RentVisual(MagicOrbProfile profile, Vector3 position)
+        {
+            if (!visualPools.TryGetValue(profile, out var pool)) visualPools[profile] = pool = new Stack<Transform>();
+            Transform visual = pool.Count > 0 ? pool.Pop() : Instantiate(profile.OrbVisualPrefab, transform);
+            visual.position = position;
+            visual.gameObject.SetActive(true);
+            return visual;
+        }
+
+        private void ReturnVisual(MagicOrbProfile profile, Transform visual)
+        {
+            visual.gameObject.SetActive(false);
+            visualPools[profile].Push(visual);
         }
     }
 }
 ```
 
 ### Player Downed Flow (host)
-1. `Health.OnDepleted` on a player → set `PlayerMovementController.Lock = LockReason.Downed`, start the bleed-out timer ([Combat › Health and Downed](../../GDD/06_Balancing/Combat.md#health-and-downed)), enable a `ReviveInteractable` (a `ContinuousInteractableBase` with the revive duration from the same table, see [Object Interaction](../Interaction/_Interaction_Module.md)).
-2. Revive completed → `Health.Restore(reviveHealth)`, set `Lock = LockReason.None`.
+1. `Health.OnDepleted` on a player → `PlayerMovementController.AddLock(LockReason.Downed)`, add a downed gate to `Health`, start the bleed-out timer ([Combat › Health and Downed](../../GDD/06_Balancing/Combat.md#health-and-downed)), enable a `ReviveInteractable` (an `IContinuousInteractable` with a `HoldProgress` set to the revive duration from the same table, see [Object Interaction](../Interaction/_Interaction_Module.md)).
+2. Revive completed → `Health.Restore(reviveHealth)`, `RemoveLock(LockReason.Downed)`, remove the downed gate.
 3. Timer expired or no other living player in the realm → eject to workshop (see [Magic Doors](../Exploration/Door_Instances.md)): drop backpack + hands at the downed position, keep the equipped weapon, `Health.Restore(1f)`.

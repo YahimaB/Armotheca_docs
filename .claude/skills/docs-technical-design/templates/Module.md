@@ -24,11 +24,34 @@ status: Draft
 
 ## Architecture & Implementation Approaches
 
-### Approach A: <name> (Recommended)
+<!-- Every approach is three lists of single statements, never paragraphs. Keep rejected and superseded approaches. -->
 
-<!-- Classes and responsibilities; pros and cons. -->
+### Approach A: <name>
+
+**Key statements**
+- <!-- One statement per line: the classes, their responsibilities, how it works. -->
+
+**Pros**
+-
+
+**Cons**
+-
 
 ### Approach B: <name>
+
+**Key statements**
+-
+
+**Pros**
+-
+
+**Cons**
+-
+
+### Selected: Approach <letter>
+
+**Key decisions**
+- <!-- The requirements and constraints that decided the selection, one per line. -->
 
 ## Data
 
