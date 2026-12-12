@@ -56,7 +56,8 @@ GDD/
 ```
 
 UI categories, and which one a UI doc goes in, are defined in
-`Guidelines/UI_Composition.md` §2; `Prefabs/UI/` uses the same folders. An
+`Guidelines/UI_Composition.md` §2; UI prefabs and scripts are sorted by
+feature instead. An
 entity's own concept art belongs to the entity (its Art doc); art references
 and the visual style (element colours; UI fonts, colours and icons) are standards
 owned by `docs-guidelines` (`Guidelines/Art_Direction/`), not GDD content. Add a

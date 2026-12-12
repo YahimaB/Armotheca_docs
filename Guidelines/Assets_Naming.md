@@ -81,7 +81,7 @@ Assets/
 │   ├── Prefabs/
 │   │   ├── Common/  Shop/  Characters/  Weapons/
 │   │   ├── Realms/Shared/  Realms/<Realm>/
-│   │   ├── UI/                                 # one folder per UI category (UI Composition §2)
+│   │   ├── UI/                                 # one folder per UI feature (UI Composition §2)
 │   │   └── Network/                            # NetworkManager, bootstrap
 │   ├── Scenes/
 │   │   ├── Boot.unity  MainMenu.unity  Workshop.unity
@@ -104,7 +104,7 @@ Assets/
 - **One folder per asset** in `Art/`: mesh, textures and materials of the asset live together. Add `Textures/` and `Materials/` subfolders only when an asset has more than ~10 files.
 - **Third-party content is never edited.** To modify an Asset Store asset, copy it into `_Project/` and rename it to our conventions.
 - **Source files stay outside `Assets/`** (`.blend`, `.spp`, `.psd`, `.kra`, audio projects), in `Sources/` (see below). Only exported FBX, PNG/TGA and WAV/OGG files enter `Assets/`.
-- **Script folders match namespaces** from the [Module Map](../Technical_Design/_Module_Map.md). Each has an assembly definition named after the namespace: `Scripts/Combat/Armotheca.Combat.asmdef`.
+- **Script folders match namespaces** from the [Module Map](../Technical_Design/_Module_Map.md). Each has an assembly definition named after the namespace: `Scripts/Combat/Armotheca.Combat.asmdef`. Inside, modules use `Data/`, `Domain/`, `Runtime/` and `View/`; `Scripts/UI/` is sorted by feature ([UI Composition §2](UI_Composition.md#2-categories)).
 - **Git:** commit `.meta` files; binaries (fbx, png, tga, psd, wav, ogg) go through Git LFS.
 
 ### Sources folder

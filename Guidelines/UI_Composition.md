@@ -20,7 +20,7 @@
 
 ## 2. Categories
 
-UI design docs (`GDD/05_UI/<Category>/`) and UI prefabs (`Assets/_Project/Prefabs/UI/<Category>/`) use the same categories. A doc or prefab goes into the category of its **root object's element type**. A Panel, Section, Bar or Overlay that is a prefab of its own goes to the Hud, Screen or Window it belongs to.
+UI design docs (`GDD/05_UI/<Category>/`) are sorted by category. A doc goes into the category of its **root object's element type**.
 
 | Category | Root element types | Contains |
 |---|---|---|
@@ -30,6 +30,25 @@ UI design docs (`GDD/05_UI/<Category>/`) and UI prefabs (`Assets/_Project/Prefab
 | `Popups` | Popup | Modal boxes that need an answer |
 | `Widgets` | Widget, Row, Slot, Tab | Repeatable items reused by several parents |
 | `World` | WorldUI, Marker | Interfaces and indicators on 3D objects (World Space canvases) |
+
+**Prefabs and scripts are sorted by feature instead** (`Assets/_Project/Prefabs/UI/<Feature>/`, `Assets/_Project/Scripts/UI/<Feature>/`, the same names in both), so everything a screen consists of lies together:
+
+| Feature | Contains |
+|---|---|
+| `Common` | What several features use: scopes, navigation, base classes, colours, messages, notices |
+| `MainMenu`, `Pause` | One screen each |
+| `Lobby` | Joining, the lobby, names above teammates |
+| `Settings` | Settings and controls |
+| `Letters` | The board, the pinned letter, the mailbox label |
+| `Progression` | The ledger, the treasury, the tier barrier label |
+| `Ritual` | The victory screen, ritual messages and station labels |
+| `Realms` | The realm's pressure and messages, the door label |
+| `Crafting`, `Combat` | The labels of stations, benches and shelves; health bars above creatures |
+| `Hud` | The HUD itself and its parts that belong to no other feature |
+
+- A file goes to its feature; only what several features use goes to `Common`.
+- Interfaces on 3D objects go into `<Feature>/World/`.
+- `PF_UI_Root` and `PF_UI_Game`, which bring everything together, lie beside the feature folders.
 
 ---
 

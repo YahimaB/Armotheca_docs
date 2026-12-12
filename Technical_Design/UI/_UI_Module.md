@@ -30,6 +30,7 @@ Every screen reads state from the module that owns it and listens to that module
 - **Navigation:** built-in uGUI navigation for gamepad.
 - **Containers:** `UiScope` holds the menus and the navigation, `GameUiScope` the interface of the running game ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)).
 - **Prefabs:** `PF_UI_Root` (menus, popup, messages) and `PF_UI_Game` (HUD and in-game screens). Each has its container on its root.
+- **Folders:** scripts and prefabs are sorted by feature, labels on 3D objects in `<Feature>/World/` ([UI Composition §2](../../Guidelines/UI_Composition.md#2-categories)).
 - **Naming and hierarchy:** element vocabulary, GameObject names and layers per [UI Composition](../../Guidelines/UI_Composition.md).
 
 ---
