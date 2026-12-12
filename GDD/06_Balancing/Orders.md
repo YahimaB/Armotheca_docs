@@ -35,6 +35,26 @@ Owner: [_Client_Roster](../03_Entities/NPCs/Clients/_Client_Roster.md)
 
 Source conflicts to resolve: SOS lifespan (60–120 s here vs 90 s in Letter Rules), Guild lifespan (4–6 min vs 360 s), SOS gold (2.5x vs 2x–3x). The example reward on the board mockup (450 G, +35 rep, −50 rep) is illustrative.
 
+### Implemented Values
+
+The current build uses these numbers; they also settle the conflicts above for now.
+
+| Client | From tier | Lifespan | Gold before multipliers | Reputation | Reputation lost when missed | Asks for at least |
+| --- | --- | --- | --- | --- | --- | --- |
+| Adventurers Guild | 1 | 4–6 min* | 110–150* | 8–14* | 3* | Standard |
+| City Garrison | 1 | 7–10 min* | 125–155 per piece* | 14–22* | 8* | Standard, 2–4 alike |
+| SOS Dispatch | 1 | 150–200 s* | 270–340* | 6–12*, 1 Emergency Token | 0 | Crude to Standard |
+| Arcane Academy | 2 | 5–7 min* | 150–190* | 18–28* | 20*, also on a rejected weapon | Masterwork to Flawless and an element |
+| Eccentric Collectors | 2 | 6–9 min* | 90–120* | 16–26* | 0 | A named material |
+| Celestial Court | Prestige | 5–7 min* | 220–300* | 20–35* | 15*, also on a rejected weapon | Masterwork to Flawless and an element |
+
+| Parameter | Value | Notes |
+| --- | --- | --- |
+| Gold multiplier by demanded tier | 0.7 / 1 / 1.6 / 2.4* | Crude to Flawless |
+| Gold multiplier by payload | Base damage ÷ 20* | Only when the letter names an element or material; never below 1 |
+| Time between letters | 25–45 s* |  |
+| Simulated letters to Tier 2 / from there to Tier 3 | About 16 / 37 | Every letter delivered; from an automated test over 400 letters |
+
 ## UI Thresholds
 
 Owner: [UI_Letter_Commission_Board](../05_UI/World/UI_Letter_Commission_Board.md)

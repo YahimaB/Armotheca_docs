@@ -31,6 +31,17 @@ Owner: [M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.
 | Good strike | +5 Quality |  |
 | Off-beat strike | −5 Quality |  |
 
+## Carving
+
+Owner: [M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.md)
+
+| Parameter | Value | Notes |
+| --- | --- | --- |
+| Polishing | 2.5 s* | Up to 2 helpers; comes before the cuts |
+| Cuts | 3* | Timed like anvil strikes |
+| Base Quality | 60* |  |
+| Perfect / good / off-beat cut | +13 / +5 / −5 Quality* | So a foundation can be Flawless too |
+
 ## Heat Regulation
 
 Owner: [M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.md)
@@ -38,6 +49,8 @@ Owner: [M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.
 | Parameter | Value | Notes |
 | --- | --- | --- |
 | Sweet-spot hold | 4 s |  |
+| Zone | 50–78% of the gauge* |  |
+| Quality for the share of time in the zone | −15 to +45* | On a base of 50 |
 
 ## Accessibility
 

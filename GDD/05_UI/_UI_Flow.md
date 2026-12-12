@@ -21,6 +21,12 @@ flowchart LR
     Prompt -->|use assembly bench| Bench[UI_Assembly_Bench]
     Bench --> Play
     Play -->|inside a realm| Pressure[UI_Realm_Pressure]
+    Prompt -->|use the ledger| Ledger[Upgrade Ledger] --> Play
+    Menu[Main menu] -->|host or continue| Lobby --> Play
+    Menu -->|join| Join --> Lobby
+    Play -->|Escape| Pause --> Settings --> Controls
+    Play -->|ritual complete| Victory -->|Endless Prestige| Play
+    Victory -->|leave| Menu
 ```
 
 ## Screens
@@ -33,16 +39,19 @@ flowchart LR
 | [UI_Assembly_Bench](World/UI_Assembly_Bench.md) | World | Sockets, preview, incompatibility | Draft |
 | [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | World | Button, verb, object, hold progress | Draft |
 
-## Planned
+## Built Without a Doc
 
-Referenced by other docs but not designed yet:
+These exist in the white-block build and still need their own UI docs:
 
-- Player health and downed / bleed-out display ([M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md)).
-- Backpack contents ([M_Carry_Model](../02_Systems/Interaction/M_Carry_Model.md)).
-- Mob and Apex Guardian health ([_Mob_Roster](../03_Entities/Mobs/_Mob_Roster.md)).
-- Processing mini-game displays ([M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.md)).
-- "Upgrade affordable" hint and upgrade ledger ([M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md)).
-- Ritual phase display and campaign victory screen ([M_Forging_Ritual](../02_Systems/Endgame/M_Forging_Ritual.md)).
-- Main menu, lobby, join and drop-in ([F07_Co_Op](../01_Features/F07_Co_Op.md)).
+| Element | Category | Shows |
+| --- | --- | --- |
+| Main menu, Join, Lobby, Pause, Notice | Screens, Popups | Name, host or continue, start over, LAN search, direct address, ready state |
+| Settings and Controls | Screens | Volumes, look, display, skip mini-games, colour vision, remapping of keyboard and gamepad |
+| Vitals, treasury, backpack, hands | Hud | Health, equipped weapon, gold and reputation, carried items, downed countdown |
+| Timing bar and gauge | Hud | Cursor with its good and perfect zones; heat with its target zone |
+| Objective bar | Hud | Guardian name and health, or the running ritual phases |
+| Upgrade Ledger | Screens | Current tier, next tier, price and what is missing |
+| Victory | Screens | Recap of the campaign and the new Prestige rank |
+| Object markers | World | Station progress, door state and price, mob health, player names |
 
 The UI visual style (fonts, colours, icons) is set in [Visual Style](../../Guidelines/Art_Direction/Visual_Style.md).

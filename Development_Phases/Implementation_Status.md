@@ -1,0 +1,47 @@
+# Implementation Status
+
+> Part of the [Development Roadmap](Development_Roadmap.md) · Values: [Balancing](../GDD/06_Balancing/Combat.md) · Modules: [_Module_Map](../Technical_Design/_Module_Map.md)
+
+**State of:** 2026-12-12, branch `0.04.00`. The whole campaign can be played in white blocks, from the first letter to the Uber-Weapon and Prestige. No final art, no Steam, no playtests yet.
+
+## Versions
+
+| Version | Branch or tag | Content |
+| --- | --- | --- |
+| 0.00.01 | tag, `master` | Main menu, settings, lobby, two portal worlds, gathering, crafting |
+| 0.01.00 | branch | Combat, magic, mobs, core crafting, letters and gold |
+| 0.02.00 | branch | Realm pressure, drop-chute, five clients, co-op hardening |
+| 0.03.00 | branch | Four realms, Apex Guardians, workshop tiers, door purchases, saving |
+| 0.04.00 | branch | Ritual, victory, Prestige, sound, particles, remapping, colour options |
+
+## Where the Build Differs From the Docs
+
+| Topic | Docs | Build | Why |
+| --- | --- | --- | --- |
+| Sessions | Steam lobby and transport | LAN search and direct address over UDP, behind the same `ILobbyProvider` | Needs a Steam app and SDK |
+| Stations by tier | Lathe and Extractor at Tier 2, Basins at Tier 3 | All stations from the start | [Phase 1](Phase_1_Core_Loop.md) needs the full crafting loop at Tier 1 |
+| What tiers unlock | Stations, doors, rooms | Doors, side wings, clients, arena gates, the crucible | Follows from the row above |
+| Apex Arena gate | Open question | Opens at Tier 3 in every realm | Simplest reading of [_World_Map](../GDD/04_Locations/_World_Map.md) |
+| First weapon | Not stated | Every player starts with an Iron Bog Oak Sword | Nobody can fight before the first craft otherwise |
+| Player leaves during the ritual | Open question | The phase goes on with whoever is left | Player count is read at every phase start and strike |
+| Wielding the Uber-Weapon | Open question | No; it floats above the crucible | Left for design |
+| Emergency Tokens | Earned from SOS letters | Counted and saved, no use yet | The docs give them none |
+
+## Not Built
+
+- Steam lobby, invites and friends; global high-score ladders (both need a Steam app).
+- Multi-door breaches of Prestige, blueprints, Prismatic Catalysts.
+- Final models, animation, art direction and recorded sound. Every sound and track is a synthesised placeholder in `Assets/_Project/Audio`; replacing a file and keeping its name is enough.
+- Weapons on the rack and in players' hands are not saved; gold, tiers, doors, stock, catalysts and Prestige are.
+
+## Checks
+
+- EditMode tests cover the rules against the shipped data; PlayMode tests play the real game by key press, from the menu to Prestige.
+- Five tests run a second process as a client: late join, rejoin, disconnect, revive, and two realms at about 150 ms round trip with 2% loss.
+- Frame time of a development build on a development Mac at 1080p, with four realms open, 20 mobs and an awake guardian: 1.7 ms median on the main thread, 0.9 KB of garbage per frame. Steam Deck and minimum-spec PC are not measured.
+- Never tested: three or four real players, a real internet connection, a physical gamepad, balance.
+
+## Working on It
+
+- **Armotheca › Rebuild Greybox** writes data assets, prefabs and scenes from code in `Scripts/Editor/Greybox`. Change greybox content there; edits to the generated assets are overwritten.
+- **Armotheca › Build Test Client** builds the second player. Start it with `-join 127.0.0.1` to play along, or with `-bot perf` to measure the frame time.

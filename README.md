@@ -41,7 +41,8 @@ Armotheca_docs/
 │   └── Art_Direction/            # Visual_Style, Concept_Art_Workflow + References/ (AF_, GC_ screenshots)
 └── Development_Phases/
     ├── Development_Roadmap.md    # 4-phase production plan & milestones
-    └── Phase_1_Core_Loop.md      # Phase 1 weekly plan
+    ├── Phase_1_Core_Loop.md      # Phase 1 weekly plan
+    └── Implementation_Status.md  # What the white-block build contains and where it differs from these docs
 ```
 
 ---

@@ -25,6 +25,7 @@ Each module is one `Armotheca.<Module>` namespace, one assembly (`Scripts/<Modul
 | Progression | `Armotheca.Progression` | [Progression](../GDD/02_Systems/Progression/_Progression_System.md) | [_Progression_Module](Progression/_Progression_Module.md) | Core |
 | Endgame | `Armotheca.Endgame` | [Endgame](../GDD/02_Systems/Endgame/_Endgame_System.md) | [_Endgame_Module](Endgame/_Endgame_Module.md) | Core, Processing, Progression |
 | Exploration | `Armotheca.Exploration` | [Exploration](../GDD/02_Systems/Exploration/_Exploration_System.md) | [_Exploration_Module](Exploration/_Exploration_Module.md) | Core, Combat, Interaction, Progression |
+| Feedback | `Armotheca.Feedback` | — (sounds, music and particles of every system) | None yet | every module it gives a voice to |
 | UI | `Armotheca.UI` | — (serves [_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | [_UI_Module](UI/_UI_Module.md) | every module it displays |
 
 `Depends on` reflects the `using` directives and cross-module calls in each doc's reference code. The graph is acyclic: modules that would otherwise reference each other meet through ports in Core (`IDoorOffer` between Progression and Exploration, `IRequiredMaterialsSource` between Orders and Exploration). The layer model and the rules for adding a dependency are in [Module_Architecture §2–5](Architectures/Module_Architecture.md#2-module-layers).
