@@ -229,6 +229,19 @@ Data asset names start with the short type name, followed by the identity. The i
 - **UI view components** are named `<Name><ElementType>` ([UI Composition](UI_Composition.md)): `MainMenuScreen`, `ConfirmPopup`, `LetterWidget`, `LetterQueuePanel`, `LetterBoardWorldUI`.
 - **Private fields** `camelCase`; **properties, methods, events** `PascalCase`; events start with `On`: `OnStateChanged`.
 
+### Formatting
+
+The rules are in `Armotheca_unity.sln.DotSettings` beside the solution. Rider applies them by itself; they win over personal settings. Run **Code › Reformat and Cleanup** with the profile **Built-in: Reformat & Apply Syntax Style** before a commit. What they ask for most often:
+
+- **`var`** for local variables.
+- **Block bodies** for methods and constructors; `=>` only for properties, accessors and lambdas.
+- **No braces** around a single-line statement, braces as soon as it spans several lines.
+- **Lines** up to 180 characters. Types in block-scoped namespaces. `internal` is not written out, `private` is.
+- **One attribute per pair of brackets:** `[field: SerializeField] [field: Min(0)]`.
+- No empty line at the end of a file.
+
+Third-party code (`Assets/ThirdParty`, packages) is not reformatted.
+
 ---
 
 ## 7. Quick Reference
