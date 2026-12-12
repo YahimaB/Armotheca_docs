@@ -16,7 +16,7 @@ status: Draft
 | --- | --- |
 | [M_Currencies](../../GDD/02_Systems/Progression/M_Currencies.md) | [Technical Specifications](#technical-specifications) — `ProgressionSaveData` |
 | [M_Workshop_Tiers](../../GDD/02_Systems/Progression/M_Workshop_Tiers.md) | [Architecture](#architecture--implementation-approaches) — `ShopTierDefinition` ladder, offers; [Tier Assets](#tier-assets) |
-| [M_Door_Purchase](../../GDD/02_Systems/Exploration/M_Door_Purchase.md) | [Technical Specifications](#technical-specifications) — `TryPurchaseDoor`; [Door Assets](#door-assets) |
+| [M_Door_Purchase](../../GDD/02_Systems/Exploration/M_Door_Purchase.md) | [Technical Specifications](#technical-specifications) — `PurchaseDoor`; [Door Assets](#door-assets) |
 | [L00_Workshop](../../GDD/04_Locations/L00_Workshop/L00_Workshop.md) | Workshop expansion per tier ([Technical Specifications](#technical-specifications)) |
 
 ---

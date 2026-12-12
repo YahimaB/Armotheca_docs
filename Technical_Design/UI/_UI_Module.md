@@ -183,7 +183,7 @@ Views run on every client and only read replicated state; actions go through the
 
 ## Realm Pressure
 
-- `PressureOverlay` reads the level from `PlayerSurroundings`; the level-up audio cue reacts to `MobDirector.OnPressureLevelChanged` ([_Exploration_Module › Events](../Exploration/_Exploration_Module.md#events)).
+- `PressureOverlay` reads the level from `PlayerSurroundings`; a level-up pulses through `OnPressureRose` and adds a message. Its audio cue is not built ([_Exploration_Module › Events](../Exploration/_Exploration_Module.md#events)).
 
 ---
 

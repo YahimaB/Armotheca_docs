@@ -184,7 +184,7 @@ flowchart TB
         CARRY["PlayerCarrier<br/>Interaction"]
         HP["Health : IDamageable<br/>Combat"]
         ATK["PlayerCombatController, IAttack<br/>Combat"]
-        TRAV["IRealmTraveler adapter<br/>port from Core"]
+        TRAV["NetworkPlayer<br/>travel"]
         VIEWS["View components<br/>animation, VFX, audio"]
     end
     INTER -->|"adds and removes a movement lock"| MOVE

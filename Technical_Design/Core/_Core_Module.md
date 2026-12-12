@@ -194,5 +194,5 @@ namespace Armotheca.Core
 - Drop rolls take an explicit `System.Random` seeded by the host so results are deterministic and reproducible in tests.
 - Rules never read a clock. A component reads `IHostClock.Tick` and passes it to the rule; durations in definitions are seconds and are converted once with `ToTicks`.
 - Host-side components in the reference code expose `HostTick(uint tick)`. In production it is called from PurrNet's tick callback, on the host only, while the component has work to do.
-- A host-side lock or membership is a lease: its owner implements `IPlayerBound` and registers with `PlayerBindings`, so one call releases everything a leaving player held ([Network_Architecture §7](../Architectures/Network_Architecture.md#7-session-lifecycle)).
+- A host-side lock or membership is a lease: its owner implements `IPlayerBound`, and `AbstractInjectedNetworkBehaviour` registers it with `PlayerBindings` while it is spawned, so one call releases everything a leaving player held ([Network_Architecture §7](../Architectures/Network_Architecture.md#7-session-lifecycle)).
 - `ItemPart.Kind` is a `byte` so Core does not depend on Crafting; `Armotheca.Crafting.WeaponComponentData` is the typed view of a part.

@@ -14,7 +14,7 @@ status: Draft
 ## Technical Specifications
 
 - **Door data:** `DoorDefinition` (SO): door ID, destination `RealmDefinition`, required shop tier, gold price, owned-at-start flag.
-- **Ownership:** Stored in `ProgressionSaveData.OwnedDoorIds` and persisted with progression. Purchases go through `ShopProgressionManager.TryPurchaseDoor` (see [Shop Progression](../Progression/_Progression_Module.md)).
+- **Ownership:** Stored in `ProgressionSaveData.OwnedDoorIds` and persisted with progression. Purchases go through `ShopProgressionManager.PurchaseDoor` (see [Shop Progression](../Progression/_Progression_Module.md)).
 - **States:** `Locked → Ready → EntryOpen → InProgress → Cooldown → Ready`.
   - `Locked`: tier not reached or not purchased (the door shows its price plaque once the tier is reached).
   - `EntryOpen` (entry window: [Exploration › Doors](../../GDD/06_Balancing/Exploration.md#doors)): anyone may enter; every entrant is added to the expedition's member set.
@@ -417,7 +417,7 @@ namespace Armotheca.Exploration
 }
 ```
 
-- `IRealmTraveler` is declared in [Core](../Core/_Core_Module.md#shared-types) and implemented on the player prefab, so the door needs no reference to Movement.
+- The build has no `IRealmTraveler`: Exploration already references Combat and Movement, so doors and portals pass the `PlayerVitals` of the player.
 - Clients compute the entry countdown from the replicated `EntryClosesAt` tick; no "seconds remaining" value is sent.
 
 ---

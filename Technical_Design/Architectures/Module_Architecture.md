@@ -196,10 +196,9 @@ Known crossings and their ports. All are declared in [Core › Shared Types](../
 
 | Crossing | Port (in Core) | Implemented by | Consumed by |
 | --- | --- | --- | --- |
-| Door price, required tier, owned-at-start flag | `IDoorOffer` | Exploration (`DoorDefinition`) | Progression (`TryPurchaseDoor`) |
+| Door price, required tier, owned-at-start flag | `IDoorOffer` | Exploration (`DoorDefinition`) | Progression (`PurchaseDoor`) |
 | Materials required by active letters | `IRequiredMaterialsSource` | Orders | Exploration (population guarantees) |
 | Materials obtainable through owned doors | `IObtainableMaterialsSource` (**proposed**; today the caller passes the list to `OrderManager.TryAddOrder`) | Exploration | Orders (letter generation) |
-| Realm travel of a character | `IRealmTraveler` | A component on the player prefab | Exploration ([Door_Instances](../Exploration/Door_Instances.md)) |
 | Releasing what a leaving player held | `IPlayerBound`, collected by `PlayerBindings` | Every host-side lock or membership (stations, nodes, doors) | Networking (player left) |
 
 Port rules:

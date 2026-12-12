@@ -56,9 +56,9 @@ status: Draft
 **Key statements**
 - `PlayerMovementController` is the **context**: it owns the motor (velocities, timers, `CharacterController`), inputs and flags.
 - The controller exposes shared helpers (locomotion, gravity, jump consumption).
-- Each `AbstractMovementState` subclass owns its `Enter` / `Tick` / `Exit` logic and its outgoing transitions.
-- Each state declares its **capability flags** (`AllowsSprint`, `AllowsRoll`, `IsInvulnerable`).
-- Other systems never read state internals; they query `CanRoll`, `CanSprint`, `IsInvulnerable` and set `Lock` / `IsCarrying`.
+- Each `AbstractMovementState` subclass owns its `Enter` / `Tick` logic and its outgoing transitions.
+- Each state declares whether a roll may start from it (`AllowsRoll`).
+- Other systems never read state internals; they listen to `OnStateChanged` and `OnRollStarted` and set `Lock` / `IsCarrying`. Roll invulnerability is decided on the host, by `PlayerVitals`.
 
 **Pros**
 - New moves are added as new classes without touching existing ones (Open/Closed).
@@ -82,7 +82,6 @@ status: Draft
 - The controller is a thin `MonoBehaviour` that adapts `CharacterController`, input and events to the motor and the states.
 - `Tick` receives the frame's input and time as parameters and returns the next `MovementStateId`; only the controller changes state.
 - Locks are a set of `LockReason`s, added and removed by their owners; the character is locked while the set is not empty.
-- Other systems still query `CanRoll`, `CanSprint` and `IsInvulnerable`.
 
 **Pros**
 - States and motor are testable in EditMode with a fake context.
@@ -153,7 +152,6 @@ PurrNet (see [Technical Overview](../Technical_Overview.md)):
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
 | `OnStateChanged` | Movement state changes | Animation, network state replication |
-| `OnJumped` | A jump starts | Audio, VFX |
 | `OnRollStarted` | A roll starts | Interaction (cancels continuous), audio, VFX |
 
 ---

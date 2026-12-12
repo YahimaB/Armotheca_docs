@@ -283,7 +283,7 @@ Trust model: sessions are private, between invited players, and PvE. Validation 
 | Client-side random roll | Unverifiable, non-reproducible | Host roll with seeded stream |
 | Networked object per inventory item | Spawns for data | Item as a value in a `SyncList` ([Gameplay_Architecture §4](Gameplay_Architecture.md#4-items-are-data)) |
 | `await` inside an intent handler before mutation | Check and change separated in time | Synchronous handler, or re-validate after the await |
-| Lock without a lease | Stuck station after a disconnect | Owner implements `IPlayerBound` and registers with `PlayerBindings` |
+| Lock without a lease | Stuck station after a disconnect | Owner implements `IPlayerBound`; its base class registers it with `PlayerBindings` |
 
 ---
 

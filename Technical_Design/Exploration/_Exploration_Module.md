@@ -60,7 +60,7 @@ Topics:
 | `AetherDropChute.OnItemShipped` | An item is deposited | Workshop receiving basket |
 | `ResourceNode.OnStruck` | A node takes a hit | Node VFX / SFX, ambusher wake-up |
 | `MobBrain.OnTelegraph` | A mob starts its wind-up | Telegraph VFX / SFX |
-| `MobDirector.OnPressureLevelChanged` | Pressure level rises | [UI_Realm_Pressure](../../GDD/05_UI/Hud/UI_Realm_Pressure.md), audio cue |
+| `MobDirector.PressureLevel` (replicated, read) | Pressure level rises | [UI_Realm_Pressure](../../GDD/05_UI/Hud/UI_Realm_Pressure.md), music |
 
 ---
 
