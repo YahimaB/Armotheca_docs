@@ -308,85 +308,85 @@ namespace Armotheca.Exploration
     {
         private const byte OptionHarvest = 0;
 
-        [Inject] private IHostClock clock;
-        [Inject] private PlayerBindings playerBindings;
+        [Inject] private IHostClock _clock;
+        [Inject] private PlayerBindings _playerBindings;
 
-        private readonly List<string> dropBuffer = new();
-        private ResourceNodeDefinition definition;
-        private System.Random dropRng;       // the realm's drop stream; never static, never shared between realms
-        private HoldProgress strikeProgress; // one cycle = one strike; N helpers strike N times as often
-        private bool isRare;
-        private bool isHarvested;
-        private int hitsTaken;
+        private readonly List<string> _dropBuffer = new();
+        private ResourceNodeDefinition _definition;
+        private System.Random _dropRng;       // the realm's drop stream; never static, never shared between realms
+        private HoldProgress _strikeProgress; // one cycle = one strike; N helpers strike N times as often
+        private bool _isRare;
+        private bool _isHarvested;
+        private int _hitsTaken;
 
         public Transform Transform => transform;
-        public string NameKey => definition.DisplayNameKey;
-        public float Progress01 => definition == null ? 0f : (float)hitsTaken / definition.HitsRequired;
+        public string NameKey => _definition.DisplayNameKey;
+        public float Progress01 => _definition == null ? 0f : (float)_hitsTaken / _definition.HitsRequired;
 
         public event Action<int> OnStruck;                 // hit index, for VFX/SFX and ambusher wake-up
         public event Action<Vector3, List<string>> OnHarvested;
 
         public void Initialize(ResourceNodeDefinition nodeDefinition, bool rare, System.Random realmDropRng)
         {
-            definition = nodeDefinition;
-            isRare = rare;
-            dropRng = realmDropRng;
-            hitsTaken = 0;
+            _definition = nodeDefinition;
+            _isRare = rare;
+            _dropRng = realmDropRng;
+            _hitsTaken = 0;
             // Every helper lands a strike per StrikeInterval, so each extra helper adds a full share of speed.
-            strikeProgress = new HoldProgress(definition.StrikeInterval, definition.MaxHelpers, extraHelperSpeedBonus: 1f,
+            _strikeProgress = new HoldProgress(_definition.StrikeInterval, _definition.MaxHelpers, extraHelperSpeedBonus: 1f,
                                               retentionTicks: uint.MaxValue);
         }
 
         public int GetOptions(IInteractor interactor, InteractionOption[] buffer)
         {
-            if (isHarvested) return 0;
+            if (_isHarvested) return 0;
 
             BlockedReason blocked =
                 !interactor.HandsEmpty ? BlockedReason.HandsFull
-                : strikeProgress.CanJoin(interactor.PlayerId) ? BlockedReason.None
+                : _strikeProgress.CanJoin(interactor.PlayerId) ? BlockedReason.None
                 : BlockedReason.Busy;
-            string verb = definition.Tool == HarvestTool.Pickaxe ? "verb.mine" : "verb.chop";
+            string verb = _definition.Tool == HarvestTool.Pickaxe ? "verb.mine" : "verb.chop";
             buffer[0] = new InteractionOption(OptionHarvest, InteractionTrigger.Hold, verb, blocked);
             return 1;
         }
 
         public bool Begin(byte optionId, IInteractor interactor) =>
-            optionId == OptionHarvest && !isHarvested && interactor.HandsEmpty &&
-            strikeProgress.Join(interactor.PlayerId, clock.Tick);
+            optionId == OptionHarvest && !_isHarvested && interactor.HandsEmpty &&
+            _strikeProgress.Join(interactor.PlayerId, _clock.Tick);
 
         public void End(IInteractor interactor) => ReleasePlayer(interactor.PlayerId);
 
         /// <summary>Called by End, and through PlayerBindings when the player leaves the session.</summary>
-        public void ReleasePlayer(ulong playerId) => strikeProgress?.Leave(playerId);
+        public void ReleasePlayer(ulong playerId) => _strikeProgress?.Leave(playerId);
 
-        private void Start() => playerBindings.Register(this);   // injected fields are not ready in Awake
-        private void OnDestroy() => playerBindings.Unregister(this);
+        private void Start() => _playerBindings.Register(this);   // injected fields are not ready in Awake
+        private void OnDestroy() => _playerBindings.Unregister(this);
 
-        public bool IsHeldBy(ulong playerId) => !isHarvested && strikeProgress.Has(playerId);
+        public bool IsHeldBy(ulong playerId) => !_isHarvested && _strikeProgress.Has(playerId);
 
         /// <summary>Host tick, only while someone is harvesting: the node costs nothing when idle.</summary>
         public void HostTick(uint tick)
         {
-            if (isHarvested || strikeProgress.HelperCount == 0) return;
-            if (strikeProgress.Advance(clock.TickSeconds, tick)) Strike();
+            if (_isHarvested || _strikeProgress.HelperCount == 0) return;
+            if (_strikeProgress.Advance(_clock.TickSeconds, tick)) Strike();
         }
 
         private void Strike()
         {
-            hitsTaken++;
-            OnStruck?.Invoke(hitsTaken);
-            if (hitsTaken >= definition.HitsRequired) Harvest();
+            _hitsTaken++;
+            OnStruck?.Invoke(_hitsTaken);
+            if (_hitsTaken >= _definition.HitsRequired) Harvest();
         }
 
         private void Harvest()
         {
-            isHarvested = true;
-            strikeProgress.ClearHelpers();   // ends the hold for every helper
+            _isHarvested = true;
+            _strikeProgress.ClearHelpers();   // ends the hold for every helper
 
-            dropBuffer.Clear();
-            DropRoller.Roll(definition.Drops, dropRng, dropBuffer);
-            if (isRare) DropRoller.Roll(definition.RareVariantDrops, dropRng, dropBuffer);
-            OnHarvested?.Invoke(transform.position, dropBuffer); // the spawner creates WorldItem pickups
+            _dropBuffer.Clear();
+            DropRoller.Roll(_definition.Drops, _dropRng, _dropBuffer);
+            if (_isRare) DropRoller.Roll(_definition.RareVariantDrops, _dropRng, _dropBuffer);
+            OnHarvested?.Invoke(transform.position, _dropBuffer); // the spawner creates WorldItem pickups
 
             Destroy(gameObject);             // a host-side Destroy of a networked object is a despawn
         }

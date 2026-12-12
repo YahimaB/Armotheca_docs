@@ -191,21 +191,21 @@ namespace Armotheca.Endgame
         [SerializeField] private RitualDefinition _definition;
         [SerializeField] private ShopProgressionManager _progression;   // same scene, lower layer
 
-        [Inject] private IHostClock clock;
+        [Inject] private IHostClock _clock;
 
-        private readonly QualityAccumulator quality = new();           // steps need one; the ritual ignores the result
-        private IReadOnlyList<string> requiredCatalystIds = Array.Empty<string>();
-        private IProcessStep step;
-        private int phaseIndex = -1;
+        private readonly QualityAccumulator _quality = new();           // steps need one; the ritual ignores the result
+        private IReadOnlyList<string> _requiredCatalystIds = Array.Empty<string>();
+        private IProcessStep _step;
+        private int _phaseIndex = -1;
 
         public UberWeaponProgress Progress { get; } = new();
 
         public RitualPhaseId CurrentPhase =>
-            phaseIndex < 0 ? RitualPhaseId.Idle
-            : phaseIndex >= _definition.Phases.Count ? RitualPhaseId.Completed
-            : _definition.Phases[phaseIndex].Id;
+            _phaseIndex < 0 ? RitualPhaseId.Idle
+            : _phaseIndex >= _definition.Phases.Count ? RitualPhaseId.Completed
+            : _definition.Phases[_phaseIndex].Id;
 
-        public float PhaseProgress01 => step?.Progress01 ?? 0f;
+        public float PhaseProgress01 => _step?.Progress01 ?? 0f;
         public bool RunsInParallel { get; private set; }
 
         public event Action<string> OnCatalystAcquired;
@@ -214,17 +214,17 @@ namespace Armotheca.Endgame
         public event Action OnUberWeaponForged;
 
         /// <summary>The catalyst IDs are the CatalystId values of the realm definitions, collected by the composition root.</summary>
-        public void Initialize(IReadOnlyList<string> catalystIds) => requiredCatalystIds = catalystIds;
+        public void Initialize(IReadOnlyList<string> catalystIds) => _requiredCatalystIds = catalystIds;
 
         public void RegisterCatalyst(string id)
         {
-            if (Progress.TryRegister(id, requiredCatalystIds)) OnCatalystAcquired?.Invoke(id);
+            if (Progress.TryRegister(id, _requiredCatalystIds)) OnCatalystAcquired?.Invoke(id);
         }
 
         public RitualRefusal CheckBegin()
         {
             if (_progression.TierIndex < _definition.RequiredShopTier) return RitualRefusal.TierTooLow;
-            if (!Progress.HasAll(requiredCatalystIds)) return RitualRefusal.CatalystsMissing;
+            if (!Progress.HasAll(_requiredCatalystIds)) return RitualRefusal.CatalystsMissing;
             return CurrentPhase == RitualPhaseId.Idle ? RitualRefusal.None : RitualRefusal.AlreadyRunning;
         }
 
@@ -238,16 +238,16 @@ namespace Armotheca.Endgame
         /// <summary>A timed press from a player during a press phase (the same intent the stations use).</summary>
         public void Press(float normalizedTiming, int activePlayers)
         {
-            if (step is not IPressStep press) return;
-            Resolve(press.Press(normalizedTiming, quality), activePlayers);
+            if (_step is not IPressStep press) return;
+            Resolve(press.Press(normalizedTiming, _quality), activePlayers);
         }
 
         /// <summary>The running hold phase, if any. Players join and leave through its Hold, as at a station.</summary>
-        public IHoldStep CurrentHoldStep => step as IHoldStep;
+        public IHoldStep CurrentHoldStep => _step as IHoldStep;
 
         public void HostTick(uint tick, int activePlayers)
         {
-            if (step is IHoldStep hold && hold.Hold.Advance(clock.TickSeconds, tick))
+            if (_step is IHoldStep hold && hold.Hold.Advance(_clock.TickSeconds, tick))
             {
                 hold.Hold.ClearHelpers();
                 Resolve(new StepResult(completed: true), activePlayers);
@@ -259,30 +259,30 @@ namespace Armotheca.Endgame
             if (result.Failed)
             {
                 OnPhaseFailed?.Invoke(CurrentPhase);
-                StartPhase(phaseIndex, activePlayers);   // retry the same phase; catalysts are kept
+                StartPhase(_phaseIndex, activePlayers);   // retry the same phase; catalysts are kept
             }
             else if (result.Completed)
             {
-                if (phaseIndex + 1 < _definition.Phases.Count) StartPhase(phaseIndex + 1, activePlayers);
+                if (_phaseIndex + 1 < _definition.Phases.Count) StartPhase(_phaseIndex + 1, activePlayers);
                 else Complete();
             }
         }
 
         private void StartPhase(int index, int activePlayers)
         {
-            phaseIndex = index;
+            _phaseIndex = index;
             RitualPhaseEntry entry = _definition.Phases[index];
             RunsInParallel = activePlayers >= entry.MinPlayersForParallel;   // read at every phase start
 
-            step = entry.Step.CreateStep(clock);
-            step.Begin(clock.Tick);
+            _step = entry.Step.CreateStep(_clock);
+            _step.Begin(_clock.Tick);
             OnPhaseStarted?.Invoke(entry.Id);
         }
 
         private void Complete()
         {
-            phaseIndex = _definition.Phases.Count;
-            step = null;
+            _phaseIndex = _definition.Phases.Count;
+            _step = null;
             OnUberWeaponForged?.Invoke();   // victory screen, unlock Prestige mode, save
         }
     }

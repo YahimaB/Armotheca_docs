@@ -213,21 +213,21 @@ namespace Armotheca.Exploration
     /// <summary>Realm Pressure as a pure model: rises with occupied time and never resets within a realm instance.</summary>
     public sealed class PressureModel
     {
-        private readonly MobSpawnTable table;
-        private float occupiedSeconds;
+        private readonly MobSpawnTable _table;
+        private float _occupiedSeconds;
 
-        public PressureModel(MobSpawnTable table) => this.table = table;
+        public PressureModel(MobSpawnTable table) => _table = table;
 
         public int Level { get; private set; }
-        public float SpawnInterval => Mathf.Max(table.MinSpawnInterval, table.BaseSpawnInterval - table.SpawnIntervalStepPerLevel * Level);
-        public int MaxAlive => Mathf.Min(table.HardMaxAlive, table.BaseMaxAlive + table.MaxAlivePerLevel * Level);
-        public bool DeepAllowedInOuter => Level >= table.DeepInOuterFromLevel;
+        public float SpawnInterval => Mathf.Max(_table.MinSpawnInterval, _table.BaseSpawnInterval - _table.SpawnIntervalStepPerLevel * Level);
+        public int MaxAlive => Mathf.Min(_table.HardMaxAlive, _table.BaseMaxAlive + _table.MaxAlivePerLevel * Level);
+        public bool DeepAllowedInOuter => Level >= _table.DeepInOuterFromLevel;
 
         /// <summary>Call only while the realm is occupied. Returns true when the level changed.</summary>
         public bool Advance(float deltaSeconds)
         {
-            occupiedSeconds += deltaSeconds;
-            int level = Mathf.FloorToInt(occupiedSeconds / table.PressureLevelSeconds);
+            _occupiedSeconds += deltaSeconds;
+            int level = Mathf.FloorToInt(_occupiedSeconds / _table.PressureLevelSeconds);
             if (level == Level) return false;
             Level = level;
             return true;
@@ -349,64 +349,64 @@ namespace Armotheca.Exploration
 
         private const float RangeTolerance = 1.1f;   // rolling out of range at the moment of impact avoids the hit
 
-        private MobDefinition definition;
-        private IMobArchetype archetype;
-        private NavMeshAgent agent;
-        private Health health;
-        private uint telegraphTicks, attackTicks, recoverTicks;
-        private State state;
-        private uint stateStartTick;
-        private PlayerSnapshot target;
-        private ulong networkId;                      // set when the mob spawns
+        private MobDefinition _definition;
+        private IMobArchetype _archetype;
+        private NavMeshAgent _agent;
+        private Health _health;
+        private uint _telegraphTicks, _attackTicks, _recoverTicks;
+        private State _state;
+        private uint _stateStartTick;
+        private PlayerSnapshot _target;
+        private ulong _networkId;                      // set when the mob spawns
 
-        public MobDefinition Definition => definition;
-        public bool IsAlive => state != State.Dead;
+        public MobDefinition Definition => _definition;
+        public bool IsAlive => _state != State.Dead;
 
         public event Action<MobBrain> OnTelegraph;    // clients play wind-up VFX/SFX
         public event Action<MobBrain> OnDied;         // the director rolls drops and removes the mob
 
         public void Initialize(MobDefinition mobDefinition, IHostClock clock)
         {
-            definition = mobDefinition;
-            archetype = MobArchetypes.For(definition.Archetype);
-            telegraphTicks = clock.ToTicks(definition.Attack.TelegraphTime);
-            attackTicks = clock.ToTicks(definition.Attack.AttackTime);
-            recoverTicks = clock.ToTicks(definition.Attack.RecoverTime);
+            _definition = mobDefinition;
+            _archetype = MobArchetypes.For(_definition.Archetype);
+            _telegraphTicks = clock.ToTicks(_definition.Attack.TelegraphTime);
+            _attackTicks = clock.ToTicks(_definition.Attack.AttackTime);
+            _recoverTicks = clock.ToTicks(_definition.Attack.RecoverTime);
 
-            agent = GetComponent<NavMeshAgent>();
-            agent.speed = definition.MoveSpeed;
-            health = GetComponent<Health>();
-            health.SetMax(definition.MaxHealth);
-            health.OnDepleted += Die;
-            health.OnDamaged += HandleDamaged;
+            _agent = GetComponent<NavMeshAgent>();
+            _agent.speed = _definition.MoveSpeed;
+            _health = GetComponent<Health>();
+            _health.SetMax(_definition.MaxHealth);
+            _health.OnDepleted += Die;
+            _health.OnDamaged += HandleDamaged;
 
-            Enter(archetype.StartsDormant ? State.Dormant : State.Idle, clock.Tick);
+            Enter(_archetype.StartsDormant ? State.Dormant : State.Idle, clock.Tick);
         }
 
         /// <summary>Ambushers wake on the first strike of the node they guard, or when hit.</summary>
-        public void Wake(uint tick) { if (state == State.Dormant) Enter(State.Idle, tick); }
+        public void Wake(uint tick) { if (_state == State.Dormant) Enter(State.Idle, tick); }
 
         /// <summary>Decision step, run for a slice of the mobs each tick.</summary>
         public void Think(IReadOnlyList<PlayerSnapshot> players, uint tick)
         {
-            if (state is not (State.Idle or State.Chase)) return;
+            if (_state is not (State.Idle or State.Chase)) return;
 
-            MobIntent intent = archetype.Decide(definition, transform.position, players);
+            MobIntent intent = _archetype.Decide(_definition, transform.position, players);
             switch (intent.Kind)
             {
                 case MobIntentKind.Idle:
-                    agent.ResetPath();
+                    _agent.ResetPath();
                     Enter(State.Idle, tick);
                     break;
 
                 case MobIntentKind.MoveTo:
-                    agent.SetDestination(intent.Destination);
+                    _agent.SetDestination(intent.Destination);
                     Enter(State.Chase, tick);
                     break;
 
                 case MobIntentKind.Telegraph:
-                    target = players[intent.TargetIndex];
-                    agent.ResetPath();
+                    _target = players[intent.TargetIndex];
+                    _agent.ResetPath();
                     Enter(State.Telegraph, tick);
                     OnTelegraph?.Invoke(this);
                     break;
@@ -416,12 +416,12 @@ namespace Armotheca.Exploration
         /// <summary>Timer step, run for every mob each tick.</summary>
         public void Advance(uint tick)
         {
-            uint elapsed = tick - stateStartTick;
-            switch (state)
+            uint elapsed = tick - _stateStartTick;
+            switch (_state)
             {
-                case State.Telegraph when elapsed >= telegraphTicks: Enter(State.Attack, tick); break;
-                case State.Attack when elapsed >= attackTicks: ResolveAttack(tick); Enter(State.Recover, tick); break;
-                case State.Recover when elapsed >= recoverTicks: Enter(State.Idle, tick); break;
+                case State.Telegraph when elapsed >= _telegraphTicks: Enter(State.Attack, tick); break;
+                case State.Attack when elapsed >= _attackTicks: ResolveAttack(tick); Enter(State.Recover, tick); break;
+                case State.Recover when elapsed >= _recoverTicks: Enter(State.Idle, tick); break;
             }
         }
 
@@ -429,30 +429,30 @@ namespace Armotheca.Exploration
         {
             // Melee: the hit lands only if the target is still in range at the moment of impact.
             // Ranged archetypes launch a slow projectile here instead.
-            if (target.Target == null || !target.Target.IsAlive) return;
-            Vector3 to = target.Target.transform.position - transform.position;
-            if (to.magnitude > definition.Attack.Range * RangeTolerance) return;
+            if (_target.Target == null || !_target.Target.IsAlive) return;
+            Vector3 to = _target.Target.transform.position - transform.position;
+            if (to.magnitude > _definition.Attack.Range * RangeTolerance) return;
 
-            target.Target.ApplyDamage(new DamageInfo(definition.AttackDamage, transform.position + to, to.normalized,
-                                                     networkId, Team.Mob, tick));
+            _target.Target.ApplyDamage(new DamageInfo(_definition.AttackDamage, transform.position + to, to.normalized,
+                                                     _networkId, Team.Mob, tick));
         }
 
         private void HandleDamaged(DamageInfo info)
         {
-            if (state == State.Dormant) Wake(info.Tick);
-            else if (definition.Staggerable && state == State.Telegraph) Enter(State.Recover, info.Tick); // hits interrupt small mobs
+            if (_state == State.Dormant) Wake(info.Tick);
+            else if (_definition.Staggerable && _state == State.Telegraph) Enter(State.Recover, info.Tick); // hits interrupt small mobs
         }
 
         private void Die()
         {
-            state = State.Dead;
-            agent.enabled = false;
-            health.OnDepleted -= Die;
-            health.OnDamaged -= HandleDamaged;
+            _state = State.Dead;
+            _agent.enabled = false;
+            _health.OnDepleted -= Die;
+            _health.OnDamaged -= HandleDamaged;
             OnDied?.Invoke(this);
         }
 
-        private void Enter(State next, uint tick) { state = next; stateStartTick = tick; }
+        private void Enter(State next, uint tick) { _state = next; _stateStartTick = tick; }
     }
 
     /// <summary>
@@ -464,69 +464,69 @@ namespace Armotheca.Exploration
         private const int ThinkSlices = 3;            // 30 Hz tick, 10 Hz decisions: a third of the mobs think each tick
         private const float DeathLingerSeconds = 1.5f; // lets the death animation play before the despawn
 
-        [Inject] private IHostClock clock;
+        [Inject] private IHostClock _clock;
 
-        private readonly List<MobBrain> alive = new();
-        private readonly List<string> dropBuffer = new();
-        private MobSpawnTable table;
-        private IReadOnlyList<MobSpawnZone> zones;
-        private System.Random rng;
-        private System.Random dropRng;
-        private PressureModel pressure;
-        private float spawnTimer;
-        private bool occupied;
+        private readonly List<MobBrain> _alive = new();
+        private readonly List<string> _dropBuffer = new();
+        private MobSpawnTable _table;
+        private IReadOnlyList<MobSpawnZone> _zones;
+        private System.Random _rng;
+        private System.Random _dropRng;
+        private PressureModel _pressure;
+        private float _spawnTimer;
+        private bool _occupied;
 
-        public int PressureLevel => pressure?.Level ?? 0;
+        public int PressureLevel => _pressure?.Level ?? 0;
         public event Action<int> OnPressureLevelChanged;              // HUD distortion + audio cue
         public event Action<Vector3, List<string>> OnDropsRolled;     // the spawner creates WorldItem pickups
 
         public void Begin(MobSpawnTable spawnTable, IReadOnlyList<MobSpawnZone> spawnZones, System.Random mobRng,
                           System.Random dropStream, ISet<string> requiredMaterials)
         {
-            table = spawnTable;
-            zones = spawnZones;
-            rng = mobRng;
-            dropRng = dropStream;
-            pressure = new PressureModel(table);
+            _table = spawnTable;
+            _zones = spawnZones;
+            _rng = mobRng;
+            _dropRng = dropStream;
+            _pressure = new PressureModel(_table);
             InitialPopulate(requiredMaterials);
         }
 
-        public void SetOccupied(bool value) => occupied = value;
+        public void SetOccupied(bool value) => _occupied = value;
 
         /// <summary>Called every host tick with the players currently in this realm.</summary>
         public void HostTick(uint tick, IReadOnlyList<PlayerSnapshot> players)
         {
             // AI loop: every mob advances its timers; one slice of them decides.
-            for (int i = 0; i < alive.Count; i++) alive[i].Advance(tick);
-            for (int i = (int)(tick % ThinkSlices); i < alive.Count; i += ThinkSlices) alive[i].Think(players, tick);
+            for (int i = 0; i < _alive.Count; i++) _alive[i].Advance(tick);
+            for (int i = (int)(tick % ThinkSlices); i < _alive.Count; i += ThinkSlices) _alive[i].Think(players, tick);
 
-            if (!occupied) return; // pressure and wandering spawns pause while the realm is empty
+            if (!_occupied) return; // pressure and wandering spawns pause while the realm is empty
 
-            if (pressure.Advance(clock.TickSeconds)) OnPressureLevelChanged?.Invoke(pressure.Level);
+            if (_pressure.Advance(_clock.TickSeconds)) OnPressureLevelChanged?.Invoke(_pressure.Level);
 
-            spawnTimer += clock.TickSeconds;
-            if (spawnTimer < pressure.SpawnInterval) return;
-            spawnTimer = 0f;
-            if (alive.Count >= pressure.MaxAlive) return;
+            _spawnTimer += _clock.TickSeconds;
+            if (_spawnTimer < _pressure.SpawnInterval) return;
+            _spawnTimer = 0f;
+            if (_alive.Count >= _pressure.MaxAlive) return;
 
-            MobSpawnZone zone = zones[rng.Next(zones.Count)];
+            MobSpawnZone zone = _zones[_rng.Next(_zones.Count)];
             if (zone.Band == RealmBand.Apex) return;
 
-            bool deep = zone.Band == RealmBand.Deep || (pressure.DeepAllowedInOuter && rng.NextDouble() < 0.5);
-            SpawnGroup(PickWeighted(deep ? table.DeepGroups : table.OuterGroups), zone);
+            bool deep = zone.Band == RealmBand.Deep || (_pressure.DeepAllowedInOuter && _rng.NextDouble() < 0.5);
+            SpawnGroup(PickWeighted(deep ? _table.DeepGroups : _table.OuterGroups), zone);
         }
 
         private void InitialPopulate(ISet<string> required)
         {
             var missing = new HashSet<string>(required);
-            foreach (MobSpawnZone zone in zones)
+            foreach (MobSpawnZone zone in _zones)
             {
                 if (zone.Band == RealmBand.Apex) continue;
-                IReadOnlyList<MobGroupEntry> groups = zone.Band == RealmBand.Outer ? table.OuterGroups : table.DeepGroups;
+                IReadOnlyList<MobGroupEntry> groups = zone.Band == RealmBand.Outer ? _table.OuterGroups : _table.DeepGroups;
 
                 // Letter guarantee: force a group that provides a still-missing required material.
                 bool forced = TryFindProvider(groups, missing, out MobGroupEntry group);
-                if (!forced && rng.NextDouble() >= table.ActiveZoneFraction) continue;
+                if (!forced && _rng.NextDouble() >= _table.ActiveZoneFraction) continue;
                 if (!forced) group = PickWeighted(groups);
 
                 foreach (string id in group.Mob.ProvidesMaterialIds) missing.Remove(id);
@@ -536,25 +536,25 @@ namespace Armotheca.Exploration
 
         private void SpawnGroup(MobGroupEntry group, MobSpawnZone zone)
         {
-            int count = rng.Next(group.MinCount, group.MaxCount + 1);
-            for (int i = 0; i < count && alive.Count < pressure.MaxAlive; i++)
+            int count = _rng.Next(group.MinCount, group.MaxCount + 1);
+            for (int i = 0; i < count && _alive.Count < _pressure.MaxAlive; i++)
             {
                 // A host-side Instantiate of a networked prefab is a network spawn (ServerStrict); production pools it.
-                MobBrain mob = Instantiate(group.Mob.Prefab, zone.RandomPoint(rng), Quaternion.identity, zone.transform);
-                mob.Initialize(group.Mob, clock);
+                MobBrain mob = Instantiate(group.Mob.Prefab, zone.RandomPoint(_rng), Quaternion.identity, zone.transform);
+                mob.Initialize(group.Mob, _clock);
                 mob.OnDied += HandleMobDied;
-                alive.Add(mob);
+                _alive.Add(mob);
             }
         }
 
         private void HandleMobDied(MobBrain mob)
         {
             mob.OnDied -= HandleMobDied;
-            alive.Remove(mob);
+            _alive.Remove(mob);
 
-            dropBuffer.Clear();
-            DropRoller.Roll(mob.Definition.Drops, dropRng, dropBuffer);
-            OnDropsRolled?.Invoke(mob.transform.position, dropBuffer);
+            _dropBuffer.Clear();
+            DropRoller.Roll(mob.Definition.Drops, _dropRng, _dropBuffer);
+            OnDropsRolled?.Invoke(mob.transform.position, _dropBuffer);
 
             Destroy(mob.gameObject, DeathLingerSeconds);
         }
@@ -572,7 +572,7 @@ namespace Armotheca.Exploration
         {
             float total = 0f;
             foreach (MobGroupEntry g in groups) total += g.Weight;
-            double roll = rng.NextDouble() * total;
+            double roll = _rng.NextDouble() * total;
             foreach (MobGroupEntry g in groups) { roll -= g.Weight; if (roll <= 0d) return g; }
             return groups[groups.Count - 1];
         }

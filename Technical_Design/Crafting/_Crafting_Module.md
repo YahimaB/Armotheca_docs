@@ -343,7 +343,7 @@ namespace Armotheca.Crafting
         [SerializeField] private ItemSocket _outputSocket;
         [SerializeField] private string _nameKey = "station.assembly_bench";
 
-        [Inject] private ICraftingData data;
+        [Inject] private ICraftingData _data;
 
         public Transform Transform => transform;
         public string NameKey => _nameKey;
@@ -435,7 +435,7 @@ namespace Armotheca.Crafting
             weapon = null;
             if (_foundationSocket.IsEmpty || _payloadSocket.IsEmpty) return AssemblyError.MissingPart;
             return WeaponAssembler.TryAssemble(WeaponComponentData.FromPart(_foundationSocket.Content.First),
-                                               WeaponComponentData.FromPart(_payloadSocket.Content.First), data, out weapon);
+                                               WeaponComponentData.FromPart(_payloadSocket.Content.First), _data, out weapon);
         }
 
         private ItemSocket SocketFor(in ItemValue item)

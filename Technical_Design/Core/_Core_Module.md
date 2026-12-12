@@ -178,14 +178,14 @@ namespace Armotheca.Core
     /// </summary>
     public sealed class PlayerBindings
     {
-        private readonly List<IPlayerBound> owners = new();
+        private readonly List<IPlayerBound> _owners = new();
 
-        public void Register(IPlayerBound owner) => owners.Add(owner);
-        public void Unregister(IPlayerBound owner) => owners.Remove(owner);
+        public void Register(IPlayerBound owner) => _owners.Add(owner);
+        public void Unregister(IPlayerBound owner) => _owners.Remove(owner);
 
         public void ReleaseAll(ulong playerId)
         {
-            for (int i = owners.Count - 1; i >= 0; i--) owners[i].ReleasePlayer(playerId);
+            for (int i = _owners.Count - 1; i >= 0; i--) _owners[i].ReleasePlayer(playerId);
         }
     }
 }

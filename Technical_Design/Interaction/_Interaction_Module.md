@@ -245,50 +245,50 @@ namespace Armotheca.Interaction
     /// </summary>
     public sealed class HoldProgress
     {
-        private readonly float durationSeconds;
-        private readonly int maxHelpers;
-        private readonly float extraHelperSpeedBonus;
-        private readonly uint retentionTicks;
+        private readonly float _durationSeconds;
+        private readonly int _maxHelpers;
+        private readonly float _extraHelperSpeedBonus;
+        private readonly uint _retentionTicks;
 
-        private readonly List<ulong> helpers = new(4);
-        private float progress;
-        private uint lastAdvanceTick;
+        private readonly List<ulong> _helpers = new(4);
+        private float _progress;
+        private uint _lastAdvanceTick;
 
         public HoldProgress(float durationSeconds, int maxHelpers, float extraHelperSpeedBonus, uint retentionTicks)
         {
-            this.durationSeconds = durationSeconds;
-            this.maxHelpers = maxHelpers;
-            this.extraHelperSpeedBonus = extraHelperSpeedBonus;
-            this.retentionTicks = retentionTicks;
+            _durationSeconds = durationSeconds;
+            _maxHelpers = maxHelpers;
+            _extraHelperSpeedBonus = extraHelperSpeedBonus;
+            _retentionTicks = retentionTicks;
         }
 
-        public int HelperCount => helpers.Count;
-        public float Progress01 => Mathf.Clamp01(progress / durationSeconds);
+        public int HelperCount => _helpers.Count;
+        public float Progress01 => Mathf.Clamp01(_progress / _durationSeconds);
 
-        public bool Has(ulong playerId) => helpers.Contains(playerId);
-        public bool CanJoin(ulong playerId) => Has(playerId) || helpers.Count < maxHelpers;
+        public bool Has(ulong playerId) => _helpers.Contains(playerId);
+        public bool CanJoin(ulong playerId) => Has(playerId) || _helpers.Count < _maxHelpers;
 
         public bool Join(ulong playerId, uint tick)
         {
             if (!CanJoin(playerId)) return false;
-            if (helpers.Count == 0 && tick - lastAdvanceTick > retentionTicks) progress = 0f; // retention expired
-            if (!Has(playerId)) helpers.Add(playerId);
+            if (_helpers.Count == 0 && tick - _lastAdvanceTick > _retentionTicks) _progress = 0f; // retention expired
+            if (!Has(playerId)) _helpers.Add(playerId);
             return true;
         }
 
-        public void Leave(ulong playerId) => helpers.Remove(playerId);
-        public void ClearHelpers() => helpers.Clear();
+        public void Leave(ulong playerId) => _helpers.Remove(playerId);
+        public void ClearHelpers() => _helpers.Clear();
 
         /// <summary>Returns true each time the duration is reached; the remainder carries over for repeating holds.</summary>
         public bool Advance(float deltaSeconds, uint tick)
         {
-            if (helpers.Count == 0) return false;
+            if (_helpers.Count == 0) return false;
 
-            progress += deltaSeconds * (1f + (helpers.Count - 1) * extraHelperSpeedBonus);
-            lastAdvanceTick = tick;
-            if (progress < durationSeconds) return false;
+            _progress += deltaSeconds * (1f + (_helpers.Count - 1) * _extraHelperSpeedBonus);
+            _lastAdvanceTick = tick;
+            if (_progress < _durationSeconds) return false;
 
-            progress -= durationSeconds;
+            _progress -= _durationSeconds;
             return true;
         }
     }
@@ -299,20 +299,20 @@ namespace Armotheca.Interaction
     /// </summary>
     public class ItemSocket : MonoBehaviour
     {
-        private Predicate<ItemValue> accepts;
+        private Predicate<ItemValue> _accepts;
 
         public ItemValue Content { get; private set; }
         public bool IsEmpty => Content.IsNone;
         public event Action<ItemValue> OnContentChanged;
 
         /// <summary>Set once by the owning object (a station accepts only items one of its recipes can use).</summary>
-        public void SetFilter(Predicate<ItemValue> filter) => accepts = filter;
+        public void SetFilter(Predicate<ItemValue> filter) => _accepts = filter;
 
         public BlockedReason CanPlace(IInteractor interactor)
         {
             if (!IsEmpty) return BlockedReason.Occupied;
             if (interactor.HandsEmpty) return BlockedReason.HandsEmpty;
-            return accepts == null || accepts(interactor.Hands) ? BlockedReason.None : BlockedReason.WrongItem;
+            return _accepts == null || _accepts(interactor.Hands) ? BlockedReason.None : BlockedReason.WrongItem;
         }
 
         public BlockedReason CanTake(IInteractor interactor)
@@ -378,12 +378,12 @@ namespace Armotheca.Interaction
     {
         [SerializeField] private int _backpackCapacity;   // Interaction › Carry Model
 
-        private readonly List<ItemValue> backpack = new();
+        private readonly List<ItemValue> _backpack = new();
 
         public ulong PlayerId { get; private set; }      // set from the owning player when the character spawns
         public ItemValue Hands { get; private set; }
         public ItemValue EquippedWeapon { get; private set; }
-        public IReadOnlyList<ItemValue> Backpack => backpack;
+        public IReadOnlyList<ItemValue> Backpack => _backpack;
         public bool HandsEmpty => Hands.IsNone;
 
         public event Action OnCarryChanged;
@@ -417,8 +417,8 @@ namespace Armotheca.Interaction
 
         public bool TryAddToBackpack(in ItemValue item)
         {
-            if (backpack.Count >= _backpackCapacity) return false;
-            backpack.Add(item);
+            if (_backpack.Count >= _backpackCapacity) return false;
+            _backpack.Add(item);
             OnCarryChanged?.Invoke();
             return true;
         }
@@ -426,8 +426,8 @@ namespace Armotheca.Interaction
         /// <summary>Moves the backpack contents into the given list (drop-chute, ejection).</summary>
         public void EmptyBackpack(List<ItemValue> into)
         {
-            into.AddRange(backpack);
-            backpack.Clear();
+            into.AddRange(_backpack);
+            _backpack.Clear();
             OnCarryChanged?.Invoke();
         }
     }
@@ -440,50 +440,50 @@ namespace Armotheca.Interaction
         [SerializeField] private float _facingWeight = 2f;
         [SerializeField] private LayerMask _interactableMask;
 
-        private readonly Collider[] hits = new Collider[16];
-        private readonly InteractionOption[] options = new InteractionOption[8];
-        private PlayerCarrier carrier;
-        private IContinuousInteractable activeHold;
-        private InteractionOption? pressOption;
-        private InteractionOption? holdOption;
+        private readonly Collider[] _hits = new Collider[16];
+        private readonly InteractionOption[] _options = new InteractionOption[8];
+        private PlayerCarrier _carrier;
+        private IContinuousInteractable _activeHold;
+        private InteractionOption? _pressOption;
+        private InteractionOption? _holdOption;
 
         public IInteractable CurrentTarget { get; private set; }
-        public bool IsHolding => activeHold != null;
+        public bool IsHolding => _activeHold != null;
 
         public event Action<InteractionPrompt?> OnPromptChanged;
         public event Action<bool> OnContinuousStateChanged; // true = started (movement adds LockReason.Interaction)
 
-        private void Awake() => carrier = GetComponent<PlayerCarrier>();
+        private void Awake() => _carrier = GetComponent<PlayerCarrier>();
 
         /// <summary>Local client, 10 Hz: pick the target and build the prompt from its options.</summary>
         public void RefreshTarget()
         {
             CurrentTarget = FindBestTarget();
-            pressOption = holdOption = null;
+            _pressOption = _holdOption = null;
 
             if (CurrentTarget == null) { OnPromptChanged?.Invoke(null); return; }
 
-            int count = CurrentTarget.GetOptions(carrier, options);
+            int count = CurrentTarget.GetOptions(_carrier, _options);
             for (int i = 0; i < count; i++)
             {
                 // Options are ordered by importance; the first of each trigger is the one input reaches.
-                if (options[i].Trigger == InteractionTrigger.Press) pressOption ??= options[i];
-                else holdOption ??= options[i];
+                if (_options[i].Trigger == InteractionTrigger.Press) _pressOption ??= _options[i];
+                else _holdOption ??= _options[i];
             }
 
-            OnPromptChanged?.Invoke(new InteractionPrompt(CurrentTarget.NameKey, pressOption, holdOption));
+            OnPromptChanged?.Invoke(new InteractionPrompt(CurrentTarget.NameKey, _pressOption, _holdOption));
         }
 
         private IInteractable FindBestTarget()
         {
             Vector3 origin = transform.position + transform.forward * (_reach * 0.5f);
-            int count = Physics.OverlapSphereNonAlloc(origin, _reach * 0.5f, hits, _interactableMask);
+            int count = Physics.OverlapSphereNonAlloc(origin, _reach * 0.5f, _hits, _interactableMask);
 
             IInteractable best = null;
             float bestScore = float.MaxValue;
             for (int i = 0; i < count; i++)
             {
-                if (!hits[i].TryGetComponent(out IInteractable candidate)) continue;
+                if (!_hits[i].TryGetComponent(out IInteractable candidate)) continue;
                 Vector3 to = candidate.Transform.position - transform.position;
                 float score = to.magnitude + _facingWeight * (Vector3.Angle(transform.forward, to) / 180f);
                 if (score < bestScore) { bestScore = score; best = candidate; }
@@ -494,12 +494,12 @@ namespace Armotheca.Interaction
         // ---------- Host side: executed after the intent (target, option ID, phase) passed validation ----------
 
         public bool ExecutePress(IInstantInteractable target, byte optionId) =>
-            target.Interact(optionId, carrier);
+            target.Interact(optionId, _carrier);
 
         public bool BeginHold(IContinuousInteractable target, byte optionId)
         {
-            if (activeHold != null || !target.Begin(optionId, carrier)) return false;
-            activeHold = target;
+            if (_activeHold != null || !target.Begin(optionId, _carrier)) return false;
+            _activeHold = target;
             OnContinuousStateChanged?.Invoke(true);
             return true;
         }
@@ -507,20 +507,20 @@ namespace Armotheca.Interaction
         /// <summary>Called on button release, roll, hit taken, moving out of reach or disconnect.</summary>
         public void CancelHold()
         {
-            if (activeHold == null) return;
-            activeHold.End(carrier);
+            if (_activeHold == null) return;
+            _activeHold.End(_carrier);
             EndHold();
         }
 
         /// <summary>While holding: the object reports completion by no longer listing this player as a helper.</summary>
         public void HostTick()
         {
-            if (activeHold != null && !activeHold.IsHeldBy(carrier.PlayerId)) EndHold();
+            if (_activeHold != null && !_activeHold.IsHeldBy(_carrier.PlayerId)) EndHold();
         }
 
         private void EndHold()
         {
-            activeHold = null;
+            _activeHold = null;
             OnContinuousStateChanged?.Invoke(false);
         }
     }

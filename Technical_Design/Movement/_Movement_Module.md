@@ -267,65 +267,65 @@ namespace Armotheca.Movement
     /// <summary>Velocities, forgiveness timers and the helpers shared by all states. Plain C#.</summary>
     public sealed class CharacterMotor
     {
-        private readonly ICharacterBody body;
-        private readonly MovementSettings settings;
+        private readonly ICharacterBody _body;
+        private readonly MovementSettings _settings;
 
-        private float lastGroundedTime = float.NegativeInfinity;
-        private float lastJumpPressedTime = float.NegativeInfinity;
-        private float lastRollEndTime = float.NegativeInfinity;
+        private float _lastGroundedTime = float.NegativeInfinity;
+        private float _lastJumpPressedTime = float.NegativeInfinity;
+        private float _lastRollEndTime = float.NegativeInfinity;
 
         public Vector3 PlanarVelocity { get; private set; }
         public float VerticalVelocity { get; private set; }
-        public bool IsGrounded => body.IsGrounded;
+        public bool IsGrounded => _body.IsGrounded;
 
         public CharacterMotor(ICharacterBody body, MovementSettings settings)
         {
-            this.body = body;
-            this.settings = settings;
+            _body = body;
+            _settings = settings;
         }
 
         /// <summary>Called once per frame before the state ticks.</summary>
         public void BeginFrame(in MovementInput input, float now)
         {
-            if (body.IsGrounded) lastGroundedTime = now;
-            if (input.JumpPressed) lastJumpPressedTime = now;
+            if (_body.IsGrounded) _lastGroundedTime = now;
+            if (input.JumpPressed) _lastJumpPressedTime = now;
         }
 
         public float TopSpeed(bool sprinting, bool carrying)
         {
-            float speed = sprinting ? settings.SprintSpeed : settings.WalkSpeed;
-            return carrying ? speed * settings.CarryingSpeedMultiplier : speed;
+            float speed = sprinting ? _settings.SprintSpeed : _settings.WalkSpeed;
+            return carrying ? speed * _settings.CarryingSpeedMultiplier : speed;
         }
 
         public void ApplyLocomotion(Vector3 wish, float topSpeed, float control, float deltaTime)
         {
-            PlanarVelocity = Vector3.MoveTowards(PlanarVelocity, wish * topSpeed, settings.Acceleration * control * deltaTime);
-            if (wish.sqrMagnitude > 0.01f) body.Face(wish, settings.TurnSpeedDegrees * deltaTime);
+            PlanarVelocity = Vector3.MoveTowards(PlanarVelocity, wish * topSpeed, _settings.Acceleration * control * deltaTime);
+            if (wish.sqrMagnitude > 0.01f) _body.Face(wish, _settings.TurnSpeedDegrees * deltaTime);
         }
 
         public void ApplyGravityAndMove(float deltaTime)
         {
-            if (body.IsGrounded && VerticalVelocity < 0f) VerticalVelocity = -2f; // keep snapped to ground
-            VerticalVelocity += settings.Gravity * deltaTime;
-            body.Move((PlanarVelocity + Vector3.up * VerticalVelocity) * deltaTime);
+            if (_body.IsGrounded && VerticalVelocity < 0f) VerticalVelocity = -2f; // keep snapped to ground
+            VerticalVelocity += _settings.Gravity * deltaTime;
+            _body.Move((PlanarVelocity + Vector3.up * VerticalVelocity) * deltaTime);
         }
 
         /// <summary>Consumes a buffered jump if within coyote time. Returns true if a jump happened.</summary>
         public bool TryConsumeJump(float now)
         {
-            bool buffered = now - lastJumpPressedTime <= settings.JumpBufferTime;
-            bool coyote = now - lastGroundedTime <= settings.CoyoteTime;
+            bool buffered = now - _lastJumpPressedTime <= _settings.JumpBufferTime;
+            bool coyote = now - _lastGroundedTime <= _settings.CoyoteTime;
             if (!buffered || !coyote) return false;
 
-            VerticalVelocity = Mathf.Sqrt(-2f * settings.Gravity * settings.JumpHeight);
-            lastJumpPressedTime = float.NegativeInfinity;
-            lastGroundedTime = float.NegativeInfinity; // prevents a second coyote jump
+            VerticalVelocity = Mathf.Sqrt(-2f * _settings.Gravity * _settings.JumpHeight);
+            _lastJumpPressedTime = float.NegativeInfinity;
+            _lastGroundedTime = float.NegativeInfinity; // prevents a second coyote jump
             return true;
         }
 
-        public bool CoyoteExpired(float now) => now - lastGroundedTime > settings.CoyoteTime;
-        public bool RollOffCooldown(float now) => now - lastRollEndTime >= settings.RollCooldown;
-        public void MarkRollEnded(float now) => lastRollEndTime = now;
+        public bool CoyoteExpired(float now) => now - _lastGroundedTime > _settings.CoyoteTime;
+        public bool RollOffCooldown(float now) => now - _lastRollEndTime >= _settings.RollCooldown;
+        public void MarkRollEnded(float now) => _lastRollEndTime = now;
         public void SetPlanarVelocity(Vector3 velocity) => PlanarVelocity = velocity;
     }
 
@@ -415,20 +415,20 @@ namespace Armotheca.Movement
 
     public sealed class RollingState : MovementState
     {
-        private Vector3 direction;
-        private float startTime;
+        private Vector3 _direction;
+        private float _startTime;
 
         public RollingState(IMovementContext ctx) : base(ctx) { }
 
         public override MovementStateId Id => MovementStateId.Rolling;
-        public override bool IsInvulnerableAt(float now) => now - startTime <= Settings.RollInvulnerableTime;
+        public override bool IsInvulnerableAt(float now) => now - _startTime <= Settings.RollInvulnerableTime;
 
         public override void Enter(in MovementInput input, float now)
         {
             Vector3 wish = input.WishDirection;
-            direction = wish.sqrMagnitude > 0.01f ? wish.normalized : Ctx.Body.Forward;
-            startTime = now;
-            Ctx.Body.Face(direction, -1f);
+            _direction = wish.sqrMagnitude > 0.01f ? wish.normalized : Ctx.Body.Forward;
+            _startTime = now;
+            Ctx.Body.Face(_direction, -1f);
 
             Ctx.RemoveLock(LockReason.Interaction); // rolling cancels interactions
             Ctx.NotifyRollStarted();
@@ -436,13 +436,13 @@ namespace Armotheca.Movement
 
         public override MovementStateId Tick(in MovementInput input, float dt, float now)
         {
-            Motor.SetPlanarVelocity(direction * (Settings.RollDistance / Settings.RollDuration));
+            Motor.SetPlanarVelocity(_direction * (Settings.RollDistance / Settings.RollDuration));
             Motor.ApplyGravityAndMove(dt);
 
-            if (now - startTime < Settings.RollDuration) return Id;
+            if (now - _startTime < Settings.RollDuration) return Id;
 
             Motor.MarkRollEnded(now);
-            Motor.SetPlanarVelocity(direction * Settings.WalkSpeed);
+            Motor.SetPlanarVelocity(_direction * Settings.WalkSpeed);
             return GroundedOrAirborne();
         }
     }
@@ -489,18 +489,18 @@ namespace Armotheca.Movement
     {
         [SerializeField] private MovementSettings _settings;
 
-        private readonly Dictionary<MovementStateId, MovementState> states = new();
-        private CharacterController controller;
-        private MovementState current;
-        private MovementInput input;
-        private LockReason locks;
+        private readonly Dictionary<MovementStateId, MovementState> _states = new();
+        private CharacterController _controller;
+        private MovementState _current;
+        private MovementInput _input;
+        private LockReason _locks;
 
-        public MovementStateId State => current.Id;
+        public MovementStateId State => _current.Id;
 
         // Capability queries for other systems.
-        public bool IsInvulnerable => current.IsInvulnerableAt(Time.time);
-        public bool CanSprint => current.AllowsSprint && !IsLocked;
-        public bool CanRoll => current.AllowsRoll && !IsCarrying && controller.isGrounded && Motor.RollOffCooldown(Time.time);
+        public bool IsInvulnerable => _current.IsInvulnerableAt(Time.time);
+        public bool CanSprint => _current.AllowsSprint && !IsLocked;
+        public bool CanRoll => _current.AllowsRoll && !IsCarrying && _controller.isGrounded && Motor.RollOffCooldown(Time.time);
 
         public event Action<MovementStateId> OnStateChanged;
         public event Action OnJumped;
@@ -509,27 +509,27 @@ namespace Armotheca.Movement
         // ---------- Set by other systems ----------
 
         public bool IsCarrying { get; set; }
-        public void AddLock(LockReason reason) => locks |= reason;
-        public void RemoveLock(LockReason reason) => locks &= ~reason;
+        public void AddLock(LockReason reason) => _locks |= reason;
+        public void RemoveLock(LockReason reason) => _locks &= ~reason;
 
         /// <summary>Called by the owner's input reader once per frame.</summary>
-        public void SetInput(in MovementInput value) => input = value;
+        public void SetInput(in MovementInput value) => _input = value;
 
         // ---------- IMovementContext ----------
 
         public MovementSettings Settings => _settings;
         public CharacterMotor Motor { get; private set; }
         public ICharacterBody Body => this;
-        public bool IsLocked => locks != LockReason.None;
-        public bool HasLock(LockReason reason) => (locks & reason) != 0;
+        public bool IsLocked => _locks != LockReason.None;
+        public bool HasLock(LockReason reason) => (_locks & reason) != 0;
         public void NotifyJumped() => OnJumped?.Invoke();
         public void NotifyRollStarted() => OnRollStarted?.Invoke();
 
         // ---------- ICharacterBody ----------
 
-        public bool IsGrounded => controller.isGrounded;
+        public bool IsGrounded => _controller.isGrounded;
         public Vector3 Forward => transform.forward;
-        public void Move(Vector3 delta) => controller.Move(delta);
+        public void Move(Vector3 delta) => _controller.Move(delta);
 
         public void Face(Vector3 direction, float maxDegrees)
         {
@@ -541,10 +541,10 @@ namespace Armotheca.Movement
 
         private void Awake()
         {
-            controller = GetComponent<CharacterController>();
+            _controller = GetComponent<CharacterController>();
             Motor = new CharacterMotor(this, _settings);
             RegisterStates();
-            current = states[MovementStateId.Grounded];
+            _current = _states[MovementStateId.Grounded];
         }
 
         /// <summary>Extension point: new moves register their state here.</summary>
@@ -556,27 +556,27 @@ namespace Armotheca.Movement
             Register(new LockedState(this));
         }
 
-        protected void Register(MovementState state) => states[state.Id] = state;
+        protected void Register(MovementState state) => _states[state.Id] = state;
 
         private void Update()
         {
             float now = Time.time;
-            Motor.BeginFrame(input, now);
+            Motor.BeginFrame(_input, now);
 
             // A lock from outside pre-empts every state except an active roll.
             if (IsLocked && State != MovementStateId.Locked && State != MovementStateId.Rolling)
                 ChangeState(MovementStateId.Locked, now);
 
-            MovementStateId next = current.Tick(input, Time.deltaTime, now);
-            if (next != current.Id) ChangeState(next, now);
+            MovementStateId next = _current.Tick(_input, Time.deltaTime, now);
+            if (next != _current.Id) ChangeState(next, now);
         }
 
         /// <summary>The single transition point: exit, enter, notify (animation and state replication listen).</summary>
         private void ChangeState(MovementStateId id, float now)
         {
-            current.Exit(now);
-            current = states[id];
-            current.Enter(input, now);
+            _current.Exit(now);
+            _current = _states[id];
+            _current.Enter(_input, now);
             OnStateChanged?.Invoke(id);
         }
     }

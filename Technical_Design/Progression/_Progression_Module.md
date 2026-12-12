@@ -220,24 +220,24 @@ namespace Armotheca.Progression
     /// <summary>The ordered tiers. Hides the 1-based tier index from callers.</summary>
     public sealed class TierLadder
     {
-        private readonly IReadOnlyList<ShopTierDefinition> tiers;   // ordered by TierIndex
+        private readonly IReadOnlyList<ShopTierDefinition> _tiers;   // ordered by TierIndex
 
-        public TierLadder(IReadOnlyList<ShopTierDefinition> orderedTiers) => tiers = orderedTiers;
+        public TierLadder(IReadOnlyList<ShopTierDefinition> orderedTiers) => _tiers = orderedTiers;
 
-        public ShopTierDefinition Get(int tierIndex) => tiers[tierIndex - 1];
-        public bool HasNext(int tierIndex) => tierIndex < tiers.Count;
+        public ShopTierDefinition Get(int tierIndex) => _tiers[tierIndex - 1];
+        public bool HasNext(int tierIndex) => tierIndex < _tiers.Count;
 
         public Offer UpgradeOffer(int tierIndex)
         {
-            ShopTierDefinition next = tiers[tierIndex];
+            ShopTierDefinition next = _tiers[tierIndex];
             return new Offer(next.name, next.GoldCost, requiredReputation: next.ReputationThreshold);
         }
 
         /// <summary>True if a station or archetype ID is unlocked by any tier up to the given one.</summary>
         public bool Unlocks(int tierIndex, string id)
         {
-            for (int i = 0; i < tierIndex && i < tiers.Count; i++)
-                if (Contains(tiers[i].UnlockedStationIds, id) || Contains(tiers[i].UnlockedArchetypeIds, id)) return true;
+            for (int i = 0; i < tierIndex && i < _tiers.Count; i++)
+                if (Contains(_tiers[i].UnlockedStationIds, id) || Contains(_tiers[i].UnlockedArchetypeIds, id)) return true;
             return false;
         }
 
@@ -307,31 +307,31 @@ namespace Armotheca.Progression
     {
         [SerializeField] private List<ShopTierDefinition> _tiers;   // ordered by TierIndex
 
-        private readonly HashSet<string> ownedDoorIds = new();
-        private readonly HashSet<string> blueprints = new();
-        private TierLadder ladder;
-        private Wallet wallet = new();
-        private bool lastAffordable;
+        private readonly HashSet<string> _ownedDoorIds = new();
+        private readonly HashSet<string> _blueprints = new();
+        private TierLadder _ladder;
+        private Wallet _wallet = new();
+        private bool _lastAffordable;
 
         // ---------- Read-only view for other modules ----------
 
         public int TierIndex { get; private set; } = 1;
-        public int Gold => wallet.Gold;
-        public int Reputation => wallet.Reputation;
-        public ShopTierDefinition CurrentTier => ladder.Get(TierIndex);
+        public int Gold => _wallet.Gold;
+        public int Reputation => _wallet.Reputation;
+        public ShopTierDefinition CurrentTier => _ladder.Get(TierIndex);
 
-        public bool IsDoorOwned(string doorId) => ownedDoorIds.Contains(doorId);
+        public bool IsDoorOwned(string doorId) => _ownedDoorIds.Contains(doorId);
 
         /// <summary>One ownership query for doors, blueprints, stations and archetypes.</summary>
         public bool IsUnlocked(string id) =>
-            ownedDoorIds.Contains(id) || blueprints.Contains(id) || ladder.Unlocks(TierIndex, id);
+            _ownedDoorIds.Contains(id) || _blueprints.Contains(id) || _ladder.Unlocks(TierIndex, id);
 
         public event Action<ShopTierDefinition> OnTierUpgraded;
         public event Action<int, int> OnCurrencyChanged;            // gold, reputation
         public event Action<bool> OnUpgradeAffordabilityChanged;
         public event Action<string> OnDoorPurchased;
 
-        private void Awake() => ladder = new TierLadder(_tiers);
+        private void Awake() => _ladder = new TierLadder(_tiers);
 
         // ---------- Save (host) ----------
 
@@ -340,17 +340,17 @@ namespace Armotheca.Progression
         {
             Restore(new ProgressionSaveData());
             foreach (IDoorOffer door in doors)
-                if (door.OwnedAtStart) ownedDoorIds.Add(door.DoorId);
+                if (door.OwnedAtStart) _ownedDoorIds.Add(door.DoorId);
         }
 
         public ProgressionSaveData Capture() => new()
         {
             TierIndex = TierIndex,
-            Gold = wallet.Gold,
-            Reputation = wallet.Reputation,
-            EmergencyTokens = wallet.EmergencyTokens,
-            OwnedDoorIds = new List<string>(ownedDoorIds),
-            Blueprints = new List<string>(blueprints),
+            Gold = _wallet.Gold,
+            Reputation = _wallet.Reputation,
+            EmergencyTokens = _wallet.EmergencyTokens,
+            OwnedDoorIds = new List<string>(_ownedDoorIds),
+            Blueprints = new List<string>(_blueprints),
         };
 
         string ISaveSection.SectionId => "progression";
@@ -361,11 +361,11 @@ namespace Armotheca.Progression
         public void Restore(ProgressionSaveData state)
         {
             TierIndex = state.TierIndex;
-            wallet = new Wallet(state.Gold, state.Reputation, state.EmergencyTokens);
-            ownedDoorIds.Clear();
-            ownedDoorIds.UnionWith(state.OwnedDoorIds);
-            blueprints.Clear();
-            blueprints.UnionWith(state.Blueprints);
+            _wallet = new Wallet(state.Gold, state.Reputation, state.EmergencyTokens);
+            _ownedDoorIds.Clear();
+            _ownedDoorIds.UnionWith(state.OwnedDoorIds);
+            _blueprints.Clear();
+            _blueprints.UnionWith(state.Blueprints);
             RaiseCurrencyChanged();
         }
 
@@ -373,7 +373,7 @@ namespace Armotheca.Progression
 
         public void AddRewards(int gold, int reputation)
         {
-            wallet.Add(gold, reputation);
+            _wallet.Add(gold, reputation);
             RaiseCurrencyChanged();
         }
 
@@ -381,29 +381,29 @@ namespace Armotheca.Progression
         public bool IsDoorAvailable(IDoorOffer door) => !IsDoorOwned(door.DoorId) && TierIndex >= door.RequiredTier;
 
         public RefusalCode CheckDoor(IDoorOffer door) =>
-            PurchaseRules.CanBuy(Offer.ForDoor(door), TierIndex, wallet, IsDoorOwned(door.DoorId));
+            PurchaseRules.CanBuy(Offer.ForDoor(door), TierIndex, _wallet, IsDoorOwned(door.DoorId));
 
         public bool TryPurchaseDoor(IDoorOffer door)
         {
             if (CheckDoor(door) != RefusalCode.None) return false;
 
-            wallet.Spend(door.GoldPrice);
-            ownedDoorIds.Add(door.DoorId);
+            _wallet.Spend(door.GoldPrice);
+            _ownedDoorIds.Add(door.DoorId);
             RaiseCurrencyChanged();
             OnDoorPurchased?.Invoke(door.DoorId);
             return true;
         }
 
         public RefusalCode CheckUpgrade() =>
-            ladder.HasNext(TierIndex)
-                ? PurchaseRules.CanBuy(ladder.UpgradeOffer(TierIndex), TierIndex, wallet, alreadyOwned: false)
+            _ladder.HasNext(TierIndex)
+                ? PurchaseRules.CanBuy(_ladder.UpgradeOffer(TierIndex), TierIndex, _wallet, alreadyOwned: false)
                 : RefusalCode.MaximumTierReached;
 
         public bool TryUpgrade()
         {
             if (CheckUpgrade() != RefusalCode.None) return false;
 
-            wallet.Spend(ladder.UpgradeOffer(TierIndex).GoldCost);
+            _wallet.Spend(_ladder.UpgradeOffer(TierIndex).GoldCost);
             TierIndex++;
             OnTierUpgraded?.Invoke(CurrentTier);
             RaiseCurrencyChanged();
@@ -412,11 +412,11 @@ namespace Armotheca.Progression
 
         private void RaiseCurrencyChanged()
         {
-            OnCurrencyChanged?.Invoke(wallet.Gold, wallet.Reputation);
+            OnCurrencyChanged?.Invoke(_wallet.Gold, _wallet.Reputation);
 
             bool affordable = CheckUpgrade() == RefusalCode.None;
-            if (affordable == lastAffordable) return;
-            lastAffordable = affordable;
+            if (affordable == _lastAffordable) return;
+            _lastAffordable = affordable;
             OnUpgradeAffordabilityChanged?.Invoke(affordable);
         }
     }

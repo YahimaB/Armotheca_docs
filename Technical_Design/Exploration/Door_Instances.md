@@ -146,15 +146,15 @@ namespace Armotheca.Exploration
     /// </summary>
     public sealed class ExpeditionModel
     {
-        private readonly uint entryWindowTicks;
-        private readonly uint cooldownTicks;
-        private readonly HashSet<ulong> members = new();
-        private readonly HashSet<ulong> inside = new();
+        private readonly uint _entryWindowTicks;
+        private readonly uint _cooldownTicks;
+        private readonly HashSet<ulong> _members = new();
+        private readonly HashSet<ulong> _inside = new();
 
         public ExpeditionModel(uint entryWindowTicks, uint cooldownTicks, bool owned)
         {
-            this.entryWindowTicks = entryWindowTicks;
-            this.cooldownTicks = cooldownTicks;
+            _entryWindowTicks = entryWindowTicks;
+            _cooldownTicks = cooldownTicks;
             State = owned ? DoorState.Ready : DoorState.Locked;
         }
 
@@ -162,8 +162,8 @@ namespace Armotheca.Exploration
         public bool IsLoading { get; private set; }          // host-only; the realm is being loaded
         public uint EntryClosesAt { get; private set; }      // absolute host ticks, replicated
         public uint ReadyAt { get; private set; }
-        public IReadOnlyCollection<ulong> Members => members;
-        public bool IsOccupied => inside.Count > 0;
+        public IReadOnlyCollection<ulong> Members => _members;
+        public bool IsOccupied => _inside.Count > 0;
 
         /// <summary>The door was purchased.</summary>
         public void Unlock()
@@ -182,8 +182,8 @@ namespace Armotheca.Exploration
         public void RealmLoaded(uint tick)
         {
             IsLoading = false;
-            members.Clear();
-            EntryClosesAt = tick + entryWindowTicks;
+            _members.Clear();
+            EntryClosesAt = tick + _entryWindowTicks;
             State = DoorState.EntryOpen;
         }
 
@@ -191,13 +191,13 @@ namespace Armotheca.Exploration
 
         /// <summary>The single entry rule.</summary>
         public bool CanEnter(ulong playerId) =>
-            State == DoorState.EntryOpen || (State == DoorState.InProgress && members.Contains(playerId));
+            State == DoorState.EntryOpen || (State == DoorState.InProgress && _members.Contains(playerId));
 
         public bool Enter(ulong playerId)
         {
             if (!CanEnter(playerId)) return false;
-            inside.Add(playerId);
-            members.Add(playerId);
+            _inside.Add(playerId);
+            _members.Add(playerId);
             return true;
         }
 
@@ -206,8 +206,8 @@ namespace Armotheca.Exploration
         /// </summary>
         public bool Leave(ulong playerId, uint tick)
         {
-            if (!inside.Remove(playerId)) return false;
-            return inside.Count == 0 && State == DoorState.InProgress && End(tick);
+            if (!_inside.Remove(playerId)) return false;
+            return _inside.Count == 0 && State == DoorState.InProgress && End(tick);
         }
 
         /// <summary>Evaluates deadlines. Returns true if the expedition ended and the realm must be unloaded.</summary>
@@ -217,7 +217,7 @@ namespace Armotheca.Exploration
             {
                 case DoorState.EntryOpen when tick >= EntryClosesAt:
                     State = DoorState.InProgress;
-                    return inside.Count == 0 && End(tick);   // nobody went in
+                    return _inside.Count == 0 && End(tick);   // nobody went in
 
                 case DoorState.Cooldown when tick >= ReadyAt:
                     State = DoorState.Ready;
@@ -230,8 +230,8 @@ namespace Armotheca.Exploration
 
         private bool End(uint tick)
         {
-            members.Clear();
-            ReadyAt = tick + cooldownTicks;
+            _members.Clear();
+            ReadyAt = tick + _cooldownTicks;
             State = DoorState.Cooldown;
             return true;
         }
@@ -263,43 +263,43 @@ namespace Armotheca.Exploration
         [SerializeField] private Transform _workshopAnchor;
         [SerializeField] private ShopProgressionManager _progression;   // same scene, lower layer
 
-        [Inject] private IHostClock clock;
-        [Inject] private RealmInstanceService realmService;
-        [Inject] private PlayerBindings playerBindings;
+        [Inject] private IHostClock _clock;
+        [Inject] private RealmInstanceService _realmService;
+        [Inject] private PlayerBindings _playerBindings;
 
-        private readonly Dictionary<ulong, IRealmTraveler> travelers = new();   // players currently in the realm
-        private ExpeditionModel model;
-        private RealmInstance instance;
-        private DoorState lastState;
-        private int lastMemberCount;
+        private readonly Dictionary<ulong, IRealmTraveler> _travelers = new();   // players currently in the realm
+        private ExpeditionModel _model;
+        private RealmInstance _instance;
+        private DoorState _lastState;
+        private int _lastMemberCount;
 
         public DoorDefinition Definition => _definition;
-        public DoorState State => model.State;
-        public uint EntryClosesAt => model.EntryClosesAt;
-        public IReadOnlyCollection<ulong> Members => model.Members;
+        public DoorState State => _model.State;
+        public uint EntryClosesAt => _model.EntryClosesAt;
+        public IReadOnlyCollection<ulong> Members => _model.Members;
 
         public event Action<DoorState> OnStateChanged;
         public event Action<IReadOnlyCollection<ulong>> OnMembersChanged;
 
         private void Start()   // injected fields are not ready in Awake
         {
-            model = new ExpeditionModel(clock.ToTicks(_definition.EntryWindowSeconds), clock.ToTicks(_definition.CooldownSeconds),
+            _model = new ExpeditionModel(_clock.ToTicks(_definition.EntryWindowSeconds), _clock.ToTicks(_definition.CooldownSeconds),
                                         _progression.IsDoorOwned(_definition.DoorId));
-            lastState = model.State;
+            _lastState = _model.State;
             _progression.OnDoorPurchased += HandleDoorPurchased;
-            playerBindings.Register(this);
+            _playerBindings.Register(this);
         }
 
         private void OnDestroy()
         {
             _progression.OnDoorPurchased -= HandleDoorPurchased;
-            playerBindings.Unregister(this);
+            _playerBindings.Unregister(this);
         }
 
         private void HandleDoorPurchased(string doorId)
         {
             if (doorId != _definition.DoorId) return;
-            model.Unlock();
+            _model.Unlock();
             Publish();
         }
 
@@ -309,16 +309,16 @@ namespace Armotheca.Exploration
 
         private async UniTaskVoid OpenAsync(CancellationToken cancellation)
         {
-            if (!model.RequestOpen()) return;   // not Ready, or already loading
+            if (!_model.RequestOpen()) return;   // not Ready, or already loading
             try
             {
-                instance = await realmService.LoadAsync(_definition.Realm, cancellation);
-                instance.ExitPortal.OnUsed += Exit;
-                model.RealmLoaded(clock.Tick);
+                _instance = await _realmService.LoadAsync(_definition.Realm, cancellation);
+                _instance.ExitPortal.OnUsed += Exit;
+                _model.RealmLoaded(_clock.Tick);
             }
             catch (Exception) when (!cancellation.IsCancellationRequested)
             {
-                model.RealmLoadFailed();
+                _model.RealmLoadFailed();
                 throw;
             }
             Publish();
@@ -326,7 +326,7 @@ namespace Armotheca.Exploration
 
         public void HostTick(uint tick)
         {
-            if (model.Tick(tick)) UnloadRealm();
+            if (_model.Tick(tick)) UnloadRealm();
             Publish();
         }
 
@@ -334,12 +334,12 @@ namespace Armotheca.Exploration
 
         public bool Enter(IRealmTraveler traveler)
         {
-            if (!model.Enter(traveler.PlayerId)) return false;
+            if (!_model.Enter(traveler.PlayerId)) return false;
 
-            travelers[traveler.PlayerId] = traveler;
-            instance.SetOccupied(true);
+            _travelers[traveler.PlayerId] = traveler;
+            _instance.SetOccupied(true);
             // Production: add the player to the private scene first, teleport once the client has loaded it.
-            traveler.TeleportTo(instance.EntryAnchor.position, instance.EntryAnchor.rotation);
+            traveler.TeleportTo(_instance.EntryAnchor.position, _instance.EntryAnchor.rotation);
             Publish();
             return true;
         }
@@ -347,7 +347,7 @@ namespace Armotheca.Exploration
         /// <summary>Exit Portal, or stepping back through the door from the realm side.</summary>
         public void Exit(IRealmTraveler traveler)
         {
-            if (!travelers.Remove(traveler.PlayerId)) return;
+            if (!_travelers.Remove(traveler.PlayerId)) return;
             traveler.TeleportTo(_workshopAnchor.position, _workshopAnchor.rotation);
             Left(traveler.PlayerId);
         }
@@ -362,37 +362,37 @@ namespace Armotheca.Exploration
         /// <summary>The player left the session while inside. Called through PlayerBindings (the door's lease on its members).</summary>
         public void ReleasePlayer(ulong playerId)
         {
-            if (travelers.Remove(playerId)) Left(playerId);
+            if (_travelers.Remove(playerId)) Left(playerId);
         }
 
         private void Left(ulong playerId)
         {
-            bool ended = model.Leave(playerId, clock.Tick);
-            if (instance != null && !model.IsOccupied) instance.SetOccupied(false);   // Realm Pressure pauses while empty
+            bool ended = _model.Leave(playerId, _clock.Tick);
+            if (_instance != null && !_model.IsOccupied) _instance.SetOccupied(false);   // Realm Pressure pauses while empty
             if (ended) UnloadRealm();
             Publish();
         }
 
         private void UnloadRealm()
         {
-            if (instance == null) return;
-            instance.ExitPortal.OnUsed -= Exit;
-            realmService.Unload(instance);
-            instance = null;
-            travelers.Clear();
+            if (_instance == null) return;
+            _instance.ExitPortal.OnUsed -= Exit;
+            _realmService.Unload(_instance);
+            _instance = null;
+            _travelers.Clear();
         }
 
         /// <summary>Raises events for what changed. In production the same values are written to SyncVars here.</summary>
         private void Publish()
         {
-            if (model.Members.Count != lastMemberCount)
+            if (_model.Members.Count != _lastMemberCount)
             {
-                lastMemberCount = model.Members.Count;
-                OnMembersChanged?.Invoke(model.Members);
+                _lastMemberCount = _model.Members.Count;
+                OnMembersChanged?.Invoke(_model.Members);
             }
-            if (model.State == lastState) return;
-            lastState = model.State;
-            OnStateChanged?.Invoke(lastState);
+            if (_model.State == _lastState) return;
+            _lastState = _model.State;
+            OnStateChanged?.Invoke(_lastState);
         }
     }
 

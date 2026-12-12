@@ -227,19 +227,20 @@ Data asset names start with the short type name, followed by the identity. The i
 - **ScriptableObject classes** end with `Definition`, `Settings`, `Profile`, `Table` or `Recipe` (as in the tech docs).
 - **Namespaces** follow `Armotheca.<Area>` and match the `Scripts/` folder (see §3).
 - **UI view components** are named `<Name><ElementType>` ([UI Composition](UI_Composition.md)): `MainMenuScreen`, `ConfirmPopup`, `LetterWidget`, `LetterQueuePanel`, `LetterBoardWorldUI`.
-- **Inspector fields** (`[SerializeField] private`) `_camelCase`: `_outputSocket`; **other private fields** `camelCase`; **properties, methods, events** `PascalCase`; events start with `On`: `OnStateChanged`.
+- **Private fields** `_camelCase`, in the Inspector or not: `_outputSocket`. **Constants and static readonly fields** `PascalCase`: `MaxVoices`.
+- **Properties, methods, events** `PascalCase`; events start with `On`: `OnStateChanged`. **Parameters and locals** `camelCase`.
 - **Renaming an Inspector field** also renames the key in every prefab, scene and data asset that stores it. Rename both in one change or keep the old name with `[FormerlySerializedAs]`, or the stored values are lost.
 
 ### Formatting
 
-The rules are in `Armotheca_unity.sln.DotSettings` beside the solution. Rider applies them by itself; they win over personal settings. Run **Code › Reformat and Cleanup** with the profile **Built-in: Reformat & Apply Syntax Style** before a commit. What they ask for most often:
+The rules are in `Armotheca_unity/.editorconfig`, taken from the `ssb-client` project. Rider and VS Code apply them by themselves, and they win over personal settings. Before a commit, run **Code › Reformat and Cleanup** in Rider with the profile **Built-in: Reformat & Apply Syntax Style**. What they ask for most often:
 
+- **Braces always,** also around a single statement; never `if (x) return;` on one line.
+- **Methods and constructors** have a `{ }` body; `=>` only for properties, accessors and lambdas.
 - **`var`** for local variables.
-- **Block bodies** for methods and constructors; `=>` only for properties, accessors and lambdas.
-- **No braces** around a single-line statement, braces as soon as it spans several lines.
-- **Lines** up to 180 characters. Types in block-scoped namespaces. `internal` is not written out, `private` is.
-- **One attribute per pair of brackets:** `[field: SerializeField] [field: Min(0)]`.
-- No empty line at the end of a file.
+- **Lines** up to 180 characters. More than five parameters go one per line.
+- **Method attributes** on their own line.
+- **Access modifiers** written out. No empty line at the end of a file.
 
 Third-party code (`Assets/ThirdParty`, packages) is not reformatted.
 

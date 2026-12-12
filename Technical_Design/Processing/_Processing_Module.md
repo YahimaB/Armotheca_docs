@@ -183,14 +183,14 @@ namespace Armotheca.Processing
     /// <summary>Quality collected over the steps of one job. Plain C#.</summary>
     public sealed class QualityAccumulator
     {
-        private int value;
-        private bool skipped;
+        private int _value;
+        private bool _skipped;
 
-        public void Reset(int startingQuality) { value = startingQuality; skipped = false; }
-        public void Add(int delta) => value += delta;
-        public void MarkSkipped() => skipped = true;   // accessibility: the player skipped a mini-game
+        public void Reset(int startingQuality) { _value = startingQuality; _skipped = false; }
+        public void Add(int delta) => _value += delta;
+        public void MarkSkipped() => _skipped = true;   // accessibility: the player skipped a mini-game
 
-        public int Final(CraftingSettings settings) => skipped ? settings.Baseline : QualityRules.Clamp(value);
+        public int Final(CraftingSettings settings) => _skipped ? settings.Baseline : QualityRules.Clamp(_value);
     }
 
     public readonly struct StepResult
@@ -249,30 +249,30 @@ namespace Armotheca.Processing
 
     public sealed class TimingStrikeStep : IPressStep
     {
-        private readonly TimingStrikeSettings settings;
-        private int strikes;
+        private readonly TimingStrikeSettings _settings;
+        private int _strikes;
 
-        public TimingStrikeStep(TimingStrikeSettings settings) => this.settings = settings;
+        public TimingStrikeStep(TimingStrikeSettings settings) => _settings = settings;
 
         public string VerbKey => "verb.strike";
-        public float Progress01 => (float)strikes / settings.RequiredStrikes;
-        public void Begin(uint tick) => strikes = 0;
+        public float Progress01 => (float)_strikes / _settings.RequiredStrikes;
+        public void Begin(uint tick) => _strikes = 0;
 
         public StepResult Press(float normalizedTiming, QualityAccumulator quality)
         {
             float deviation = Mathf.Abs(normalizedTiming - 0.5f);
             float feedback;
-            if (deviation <= settings.SweetSpotWindow * 0.5f) { quality.Add(settings.PerfectBonus); feedback = 1f; }
-            else if (deviation <= settings.SweetSpotWindow) { quality.Add(settings.GoodBonus); feedback = 0.5f; }
+            if (deviation <= _settings.SweetSpotWindow * 0.5f) { quality.Add(_settings.PerfectBonus); feedback = 1f; }
+            else if (deviation <= _settings.SweetSpotWindow) { quality.Add(_settings.GoodBonus); feedback = 0.5f; }
             else
             {
-                if (settings.FailsOnOffBeat) return new StepResult(completed: false, failed: true, feedback: -1f);
-                quality.Add(-settings.OffBeatPenalty);
+                if (_settings.FailsOnOffBeat) return new StepResult(completed: false, failed: true, feedback: -1f);
+                quality.Add(-_settings.OffBeatPenalty);
                 feedback = -1f;
             }
 
-            strikes++;
-            return new StepResult(strikes >= settings.RequiredStrikes, feedback: feedback);
+            _strikes++;
+            return new StepResult(_strikes >= _settings.RequiredStrikes, feedback: feedback);
         }
     }
 
@@ -291,17 +291,17 @@ namespace Armotheca.Processing
 
     public sealed class HoldToWorkStep : IHoldStep
     {
-        private readonly HoldToWorkSettings settings;
+        private readonly HoldToWorkSettings _settings;
 
         public HoldToWorkStep(HoldToWorkSettings settings, IHostClock clock)
         {
-            this.settings = settings;
-            Hold = new HoldProgress(settings.DurationSeconds, settings.MaxHelpers, settings.ExtraHelperSpeedBonus,
-                                    clock.ToTicks(settings.ProgressRetentionSeconds));
+            _settings = settings;
+            Hold = new HoldProgress(_settings.DurationSeconds, _settings.MaxHelpers, _settings.ExtraHelperSpeedBonus,
+                                    clock.ToTicks(_settings.ProgressRetentionSeconds));
         }
 
         public HoldProgress Hold { get; }
-        public string VerbKey => settings.VerbKey;
+        public string VerbKey => _settings.VerbKey;
         public float Progress01 => Hold.Progress01;
         public void Begin(uint tick) { }
     }
@@ -336,15 +336,15 @@ namespace Armotheca.Processing
         [SerializeField] private ItemSocket _inputSocket;
         [SerializeField] private ItemSocket _outputSocket;
 
-        [Inject] private IHostClock clock;
-        [Inject] private ICraftingData craftingData;
-        [Inject] private PlayerBindings playerBindings;
+        [Inject] private IHostClock _clock;
+        [Inject] private ICraftingData _craftingData;
+        [Inject] private PlayerBindings _playerBindings;
 
-        private readonly List<IProcessStep> steps = new();
-        private readonly QualityAccumulator quality = new();
-        private ProcessingRecipe recipe;
-        private int stepIndex;
-        private ulong worker = NoWorker;   // exclusive lock for press steps; a lease (IPlayerBound)
+        private readonly List<IProcessStep> _steps = new();
+        private readonly QualityAccumulator _quality = new();
+        private ProcessingRecipe _recipe;
+        private int _stepIndex;
+        private ulong _worker = NoWorker;   // exclusive lock for press steps; a lease (IPlayerBound)
 
         public StationState State { get; private set; } = StationState.Empty;
         public Transform Transform => transform;
@@ -355,16 +355,16 @@ namespace Armotheca.Processing
         public event Action<float> OnStrikeFeedback;   // 1 perfect, 0.5 good, -1 off-beat
         public event Action<ItemValue> OnOutputReady;
 
-        private IProcessStep CurrentStep => steps[stepIndex];
+        private IProcessStep CurrentStep => _steps[_stepIndex];
 
         private void Start()   // injected fields are not ready in Awake
         {
-            foreach (ProcessStepSettings settings in _definition.Steps) steps.Add(settings.CreateStep(clock));
+            foreach (ProcessStepSettings settings in _definition.Steps) _steps.Add(settings.CreateStep(_clock));
             _inputSocket.SetFilter(item => item.Category == ItemCategory.Material && _definition.TryFindRecipe(item.ItemId, out _));
-            playerBindings.Register(this);
+            _playerBindings.Register(this);
         }
 
-        private void OnDestroy() => playerBindings.Unregister(this);
+        private void OnDestroy() => _playerBindings.Unregister(this);
 
         // ---------- Options ----------
 
@@ -396,7 +396,7 @@ namespace Armotheca.Processing
         {
             if (!interactor.HandsEmpty) return BlockedReason.HandsFull;
             if (CurrentStep is IHoldStep hold) return hold.Hold.CanJoin(interactor.PlayerId) ? BlockedReason.None : BlockedReason.Busy;
-            return worker == NoWorker || worker == interactor.PlayerId ? BlockedReason.None : BlockedReason.Busy;
+            return _worker == NoWorker || _worker == interactor.PlayerId ? BlockedReason.None : BlockedReason.Busy;
         }
 
         // ---------- Press options ----------
@@ -418,11 +418,11 @@ namespace Armotheca.Processing
             if (State is not (StationState.Loaded or StationState.Working)) return false;
             if (CurrentStep is not IPressStep step || CanWork(interactor) != BlockedReason.None) return false;
 
-            worker = interactor.PlayerId;
+            _worker = interactor.PlayerId;
             SetState(StationState.Working);
-            if (normalizedTiming == null) quality.MarkSkipped();
+            if (normalizedTiming == null) _quality.MarkSkipped();
 
-            StepResult result = step.Press(normalizedTiming ?? 0.5f, quality);
+            StepResult result = step.Press(normalizedTiming ?? 0.5f, _quality);
             if (result.Feedback != 0f) OnStrikeFeedback?.Invoke(result.Feedback);
             if (result.Completed) CompleteStep();
             return true;
@@ -432,10 +432,10 @@ namespace Armotheca.Processing
         {
             if (State != StationState.Empty || !_inputSocket.TryPlace(interactor)) return false;
 
-            _definition.TryFindRecipe(_inputSocket.Content.ItemId, out recipe);
-            quality.Reset(_definition.StartingQuality);
-            stepIndex = 0;
-            CurrentStep.Begin(clock.Tick);
+            _definition.TryFindRecipe(_inputSocket.Content.ItemId, out _recipe);
+            _quality.Reset(_definition.StartingQuality);
+            _stepIndex = 0;
+            CurrentStep.Begin(_clock.Tick);
             SetState(StationState.Loaded);
             return true;
         }
@@ -454,7 +454,7 @@ namespace Armotheca.Processing
             if (optionId != OptionWork || State is not (StationState.Loaded or StationState.Working)) return false;
             if (CurrentStep is not IHoldStep step || CanWork(interactor) != BlockedReason.None) return false;
 
-            step.Hold.Join(interactor.PlayerId, clock.Tick);
+            step.Hold.Join(interactor.PlayerId, _clock.Tick);
             SetState(StationState.Working);
             return true;
         }
@@ -468,7 +468,7 @@ namespace Armotheca.Processing
         public void HostTick(uint tick)
         {
             if (State != StationState.Working || CurrentStep is not IHoldStep step) return;
-            if (!step.Hold.Advance(clock.TickSeconds, tick)) return;
+            if (!step.Hold.Advance(_clock.TickSeconds, tick)) return;
 
             step.Hold.ClearHelpers();   // ends the hold for every helper
             CompleteStep();
@@ -477,7 +477,7 @@ namespace Armotheca.Processing
         /// <summary>Called by End, and through PlayerBindings when the player leaves the session, so a disconnect never leaves the station locked.</summary>
         public void ReleasePlayer(ulong playerId)
         {
-            if (worker == playerId) worker = NoWorker;
+            if (_worker == playerId) _worker = NoWorker;
             if (State == StationState.Working && CurrentStep is IHoldStep step) step.Hold.Leave(playerId);
         }
 
@@ -485,18 +485,18 @@ namespace Armotheca.Processing
 
         private void CompleteStep()
         {
-            worker = NoWorker;
-            if (++stepIndex < steps.Count)
+            _worker = NoWorker;
+            if (++_stepIndex < _steps.Count)
             {
-                CurrentStep.Begin(clock.Tick);
+                CurrentStep.Begin(_clock.Tick);
                 SetState(StationState.Loaded);
                 return;
             }
 
             _inputSocket.Remove();
-            ItemValue output = recipe.ProducesComponent
-                ? WeaponComponentData.Create(recipe.OutputMaterial, recipe.OutputKind, quality.Final(craftingData.Settings)).ToItem()
-                : ItemValue.Material(recipe.OutputItemId);
+            ItemValue output = _recipe.ProducesComponent
+                ? WeaponComponentData.Create(_recipe.OutputMaterial, _recipe.OutputKind, _quality.Final(_craftingData.Settings)).ToItem()
+                : ItemValue.Material(_recipe.OutputItemId);
             _outputSocket.TryInsert(output);
 
             SetState(StationState.Done);

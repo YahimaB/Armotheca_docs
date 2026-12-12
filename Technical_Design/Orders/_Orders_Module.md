@@ -340,13 +340,13 @@ namespace Armotheca.Orders
         [SerializeField] private List<ClientArchetypeDefinition> _archetypes;
         [SerializeField] private ShopProgressionManager _progression;   // same scene, lower layer
 
-        [Inject] private IHostClock clock;
+        [Inject] private IHostClock _clock;
 
-        private readonly List<CommissionOrder> activeOrders = new();
-        private int nextOrderId = 1;
+        private readonly List<CommissionOrder> _activeOrders = new();
+        private int _nextOrderId = 1;
 
-        public IReadOnlyList<CommissionOrder> ActiveOrders => activeOrders;
-        public bool HasFreeSlot => activeOrders.Count < _settings.MaxActiveLetters;
+        public IReadOnlyList<CommissionOrder> ActiveOrders => _activeOrders;
+        public bool HasFreeSlot => _activeOrders.Count < _settings.MaxActiveLetters;
 
         public event Action<CommissionOrder> OnOrderReceived;
         public event Action<CommissionOrder> OnOrderExpired;
@@ -358,20 +358,20 @@ namespace Armotheca.Orders
         {
             if (!HasFreeSlot) return false;
 
-            var order = OrderGenerator.Generate(nextOrderId++, _archetypes, _progression.TierIndex, obtainableMaterialIds, clock, rng);
-            activeOrders.Add(order);
+            var order = OrderGenerator.Generate(_nextOrderId++, _archetypes, _progression.TierIndex, obtainableMaterialIds, _clock, rng);
+            _activeOrders.Add(order);
             OnOrderReceived?.Invoke(order);
             return true;
         }
 
         public void HostTick(uint tick)
         {
-            for (int i = activeOrders.Count - 1; i >= 0; i--)
+            for (int i = _activeOrders.Count - 1; i >= 0; i--)
             {
-                CommissionOrder order = activeOrders[i];
+                CommissionOrder order = _activeOrders[i];
                 if (!order.IsExpired(tick)) continue;
 
-                activeOrders.RemoveAt(i);
+                _activeOrders.RemoveAt(i);
                 OnOrderExpired?.Invoke(order);
             }
         }
@@ -392,7 +392,7 @@ namespace Armotheca.Orders
             order.RegisterDelivery();
             if (!order.IsFulfilled) return true; // batch order: more units needed
 
-            activeOrders.Remove(order);
+            _activeOrders.Remove(order);
             int gold = RewardRules.Gold(order, weapon, _settings);
             _progression.AddRewards(gold, order.RewardReputation);   // state first, then the event
             OnOrderCompleted?.Invoke(order, gold, order.RewardReputation);
@@ -402,15 +402,15 @@ namespace Armotheca.Orders
         /// <summary>Port for Exploration: materials that active letters ask for (population guarantees).</summary>
         public void CollectRequiredMaterialIds(ISet<string> results)
         {
-            foreach (CommissionOrder order in activeOrders)
+            foreach (CommissionOrder order in _activeOrders)
                 foreach (Criterion criterion in order.Criteria)
                     if (criterion.Kind == CriterionKind.Material) results.Add(criterion.Id);
         }
 
         private CommissionOrder Find(int orderId)
         {
-            for (int i = 0; i < activeOrders.Count; i++)
-                if (activeOrders[i].OrderId == orderId) return activeOrders[i];
+            for (int i = 0; i < _activeOrders.Count; i++)
+                if (_activeOrders[i].OrderId == orderId) return _activeOrders[i];
             return null;
         }
 

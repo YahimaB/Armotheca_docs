@@ -87,26 +87,26 @@ namespace Armotheca.Processing
     // ---- Shell: guard, evaluate, apply, replicate ----------------------------------
     public sealed class Workstation : InjectedNetworkBehaviour, IInstantInteractable, IContinuousInteractable, IPlayerBound
     {
-        private readonly SyncVar<StationState> state = new();   // what every peer, including late joiners, must know
+        private readonly SyncVar<StationState> _state = new();   // what every peer, including late joiners, must know
 
-        [Inject] private PlayerBindings playerBindings;
+        [Inject] private PlayerBindings _playerBindings;
 
-        private readonly QualityAccumulator quality = new();    // host only
-        private ulong worker = NoWorker;                         // host only: the lease on this station
+        private readonly QualityAccumulator _quality = new();    // host only
+        private ulong _worker = NoWorker;                         // host only: the lease on this station
 
         public event Action<StationState> OnStateChanged;        // presentation subscribes
         public event Action<float> OnStrikeFeedback;
 
         protected override void OnSpawned(bool asServer)
         {
-            if (asServer) playerBindings.Register(this);         // the lease is released if its holder leaves
-            else state.onChanged += RaiseStateChanged;
+            if (asServer) _playerBindings.Register(this);         // the lease is released if its holder leaves
+            else _state.onChanged += RaiseStateChanged;
         }
 
         protected override void OnDespawned(bool asServer)
         {
-            if (asServer) playerBindings.Unregister(this);
-            else state.onChanged -= RaiseStateChanged;
+            if (asServer) _playerBindings.Unregister(this);
+            else _state.onChanged -= RaiseStateChanged;
         }
 
         /// <summary>Called by the local player's mini-game view.</summary>
@@ -119,10 +119,10 @@ namespace Armotheca.Processing
             if (CurrentStep is not IPressStep step) return;                               // 1 guard: state
             if (CanWork(interactor) != BlockedReason.None) return;                        // 1 guard: lease
 
-            worker = interactor.PlayerId;
-            StepResult result = step.Press(normalizedTiming, quality);                    // 2 evaluate, 3 apply
+            _worker = interactor.PlayerId;
+            StepResult result = step.Press(normalizedTiming, _quality);                    // 2 evaluate, 3 apply
             if (result.Completed) CompleteStep();                                         // 3 apply
-            state.value = State;                                                          // 4 replicate state
+            _state.value = State;                                                          // 4 replicate state
             ShowStrike(result.Feedback);                                                  // 4 replicate cosmetic event
         }
 
@@ -133,7 +133,7 @@ namespace Armotheca.Processing
 
         public void ReleasePlayer(ulong playerId)
         {
-            if (worker == playerId) worker = NoWorker;
+            if (_worker == playerId) _worker = NoWorker;
         }
 
         // State, CurrentStep, CanWork, CompleteStep, the options and the hold path: as in _Processing_Module.

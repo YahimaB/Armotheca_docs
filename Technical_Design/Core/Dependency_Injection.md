@@ -190,18 +190,18 @@ namespace Armotheca.Core
     /// <summary>On the root of the Workshop scene: the scene's lifetime is the session's lifetime.</summary>
     public sealed class SessionScope : SceneScope
     {
-        private Anchor<SessionScope> anchor;
+        private Anchor<SessionScope> _anchor;
 
         protected override void Awake()
         {
             base.Awake();
-            anchor = Container.Resolve<Anchor<SessionScope>>();
-            anchor.Bind(this);
+            _anchor = Container.Resolve<Anchor<SessionScope>>();
+            _anchor.Bind(this);
         }
 
         protected override void OnDestroy()
         {
-            anchor?.Unbind(this);
+            _anchor?.Unbind(this);
             base.OnDestroy();
         }
     }
@@ -240,7 +240,7 @@ namespace Armotheca.Core
 ```csharp
 public sealed class LocalPlayerScope : ModuleScope
 {
-    private Anchor<LocalPlayerScope> anchor;
+    private Anchor<LocalPlayerScope> _anchor;
 
     protected override void Awake() { }
     protected override LifetimeScope FindParent() => Scopes.For(gameObject);
@@ -249,14 +249,14 @@ public sealed class LocalPlayerScope : ModuleScope
     {
         if (Container != null) return;
         Build();
-        anchor = Container.Resolve<Anchor<LocalPlayerScope>>();
-        anchor.Bind(this);     // GameUiOpener creates GameUiScope
+        _anchor = Container.Resolve<Anchor<LocalPlayerScope>>();
+        _anchor.Bind(this);     // GameUiOpener creates GameUiScope
     }
 
     public void Close()
     {
         if (Container == null) return;
-        anchor.Unbind(this);   // GameUiScope closes first
+        _anchor.Unbind(this);   // GameUiScope closes first
         DisposeCore();         // LifetimeScope.Dispose would destroy the object as well
     }
 }

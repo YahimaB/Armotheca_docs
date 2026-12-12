@@ -194,25 +194,25 @@ namespace Armotheca.Combat
     {
         [SerializeField] private int _maxHealth;   // Combat › Health and Downed (players), MobDefinition (mobs)
 
-        private readonly List<IDamageGate> gates = new();
-        private TeamMember team;
+        private readonly List<IDamageGate> _gates = new();
+        private TeamMember _team;
 
         public int Current { get; private set; }
         public int Max => _maxHealth;
         public bool IsAlive => Current > 0;
-        public Team Team => team.Team;
+        public Team Team => _team.Team;
 
         public event Action<DamageInfo> OnDamaged;
         public event Action OnDepleted;
 
         private void Awake()
         {
-            team = GetComponent<TeamMember>();
+            _team = GetComponent<TeamMember>();
             Current = _maxHealth;
         }
 
-        public void AddGate(IDamageGate gate) => gates.Add(gate);
-        public void RemoveGate(IDamageGate gate) => gates.Remove(gate);
+        public void AddGate(IDamageGate gate) => _gates.Add(gate);
+        public void RemoveGate(IDamageGate gate) => _gates.Remove(gate);
 
         public void SetMax(int value, bool refill = true)
         {
@@ -223,8 +223,8 @@ namespace Armotheca.Combat
         public bool ApplyDamage(in DamageInfo info)
         {
             if (!IsAlive || info.SourceTeam == Team) return false;
-            for (int i = 0; i < gates.Count; i++)
-                if (gates[i].Blocks(info)) return false;
+            for (int i = 0; i < _gates.Count; i++)
+                if (_gates[i].Blocks(info)) return false;
 
             Current = Mathf.Max(0, Current - info.Amount);
             OnDamaged?.Invoke(info);
@@ -238,23 +238,23 @@ namespace Armotheca.Combat
     /// <summary>Short invulnerability after taking a hit. Subscribed to Health.OnDamaged by the player setup.</summary>
     public sealed class PostHitGate : IDamageGate
     {
-        private readonly uint windowTicks;
-        private uint lastHitTick;
-        private bool wasHit;
+        private readonly uint _windowTicks;
+        private uint _lastHitTick;
+        private bool _wasHit;
 
-        public PostHitGate(uint windowTicks) => this.windowTicks = windowTicks;
+        public PostHitGate(uint windowTicks) => _windowTicks = windowTicks;
 
-        public void RecordHit(DamageInfo info) { lastHitTick = info.Tick; wasHit = true; }
-        public bool Blocks(in DamageInfo info) => wasHit && info.Tick - lastHitTick < windowTicks;
+        public void RecordHit(DamageInfo info) { _lastHitTick = info.Tick; _wasHit = true; }
+        public bool Blocks(in DamageInfo info) => _wasHit && info.Tick - _lastHitTick < _windowTicks;
     }
 
     /// <summary>Roll i-frames. The host evaluates them from the replicated roll start tick (see Movement).</summary>
     public sealed class RollGate : IDamageGate
     {
-        private readonly Armotheca.Movement.PlayerMovementController movement;
+        private readonly Armotheca.Movement.PlayerMovementController _movement;
 
-        public RollGate(Armotheca.Movement.PlayerMovementController movement) => this.movement = movement;
-        public bool Blocks(in DamageInfo info) => movement.IsInvulnerable;
+        public RollGate(Armotheca.Movement.PlayerMovementController movement) => _movement = movement;
+        public bool Blocks(in DamageInfo info) => _movement.IsInvulnerable;
     }
 }
 ```
@@ -363,34 +363,34 @@ namespace Armotheca.Combat
 
     public sealed class SwordSwingAttack : IAttack
     {
-        private readonly SwordSwingProfile profile;
-        private readonly uint windupTicks, activeTicks, swingTicks, chainWindowTick;
-        private readonly HashSet<IDamageable> hitThisSwing = new();
+        private readonly SwordSwingProfile _profile;
+        private readonly uint _windupTicks, _activeTicks, _swingTicks, _chainWindowTick;
+        private readonly HashSet<IDamageable> _hitThisSwing = new();
 
-        private uint swingStart;
-        private bool swinging;
-        private bool queued;
+        private uint _swingStart;
+        private bool _swinging;
+        private bool _queued;
 
         public int ChainIndex { get; private set; }
 
         public SwordSwingAttack(SwordSwingProfile profile, IHostClock clock)
         {
-            this.profile = profile;
-            windupTicks = clock.ToTicks(profile.Windup);
-            activeTicks = clock.ToTicks(profile.Active);
-            swingTicks = windupTicks + activeTicks + clock.ToTicks(profile.Recovery);
-            chainWindowTick = (uint)(swingTicks * profile.ChainInputWindowStart);
+            _profile = profile;
+            _windupTicks = clock.ToTicks(_profile.Windup);
+            _activeTicks = clock.ToTicks(_profile.Active);
+            _swingTicks = _windupTicks + _activeTicks + clock.ToTicks(_profile.Recovery);
+            _chainWindowTick = (uint)(_swingTicks * _profile.ChainInputWindowStart);
         }
 
-        public bool IsBusy(uint tick) => swinging;   // cleared by Tick when the swing and its chain are over
+        public bool IsBusy(uint tick) => _swinging;   // cleared by Tick when the swing and its chain are over
 
         public bool TryStart(uint tick)
         {
             if (!IsBusy(tick)) { Begin(0, tick); return true; }
 
-            if (tick - swingStart >= chainWindowTick && ChainIndex + 1 < profile.ChainLength)
+            if (tick - _swingStart >= _chainWindowTick && ChainIndex + 1 < _profile.ChainLength)
             {
-                queued = true;
+                _queued = true;
                 return true;
             }
             return false;
@@ -398,92 +398,92 @@ namespace Armotheca.Combat
 
         public void Cancel(uint tick)
         {
-            if (swinging && tick - swingStart > windupTicks + activeTicks) swinging = false; // only recovery is cancellable
-            queued = false;
+            if (_swinging && tick - _swingStart > _windupTicks + _activeTicks) _swinging = false; // only recovery is cancellable
+            _queued = false;
         }
 
-        public float QueryRadius(uint tick) => InActiveWindow(tick) ? profile.Reach : 0f;
+        public float QueryRadius(uint tick) => InActiveWindow(tick) ? _profile.Reach : 0f;
 
         public void Tick(in AttackFrame frame)
         {
-            if (!swinging) return;
+            if (!_swinging) return;
 
             if (InActiveWindow(frame.Tick))
             {
                 foreach (HitCandidate candidate in frame.Candidates)
                 {
-                    if (!candidate.Target.IsAlive || hitThisSwing.Contains(candidate.Target)) continue;
+                    if (!candidate.Target.IsAlive || _hitThisSwing.Contains(candidate.Target)) continue;
 
                     Vector3 to = candidate.Position - frame.Origin;
-                    if (Vector3.Angle(frame.Forward, to) > profile.ArcAngle * 0.5f) continue;
+                    if (Vector3.Angle(frame.Forward, to) > _profile.ArcAngle * 0.5f) continue;
 
-                    hitThisSwing.Add(candidate.Target);
+                    _hitThisSwing.Add(candidate.Target);
                     candidate.Target.ApplyDamage(new DamageInfo(frame.BaseDamage, candidate.ClosestPoint, to.normalized,
                                                                 frame.SourceId, frame.SourceTeam, frame.Tick));
                 }
             }
 
-            if (frame.Tick - swingStart >= swingTicks)
+            if (frame.Tick - _swingStart >= _swingTicks)
             {
-                if (queued) Begin(ChainIndex + 1, frame.Tick);
-                else swinging = false;
+                if (_queued) Begin(ChainIndex + 1, frame.Tick);
+                else _swinging = false;
             }
         }
 
         private bool InActiveWindow(uint tick)
         {
-            uint t = tick - swingStart;
-            return swinging && t >= windupTicks && t <= windupTicks + activeTicks;
+            uint t = tick - _swingStart;
+            return _swinging && t >= _windupTicks && t <= _windupTicks + _activeTicks;
         }
 
         private void Begin(int chainIndex, uint tick)
         {
             ChainIndex = chainIndex;
-            queued = false;
-            swinging = true;
-            swingStart = tick;
-            hitThisSwing.Clear();
+            _queued = false;
+            _swinging = true;
+            _swingStart = tick;
+            _hitThisSwing.Clear();
         }
     }
 
     public sealed class MagicOrbAttack : IAttack
     {
-        private readonly MagicOrbProfile profile;
-        private readonly IOrbLauncher orbs;
-        private readonly uint castTicks, cooldownTicks;
+        private readonly MagicOrbProfile _profile;
+        private readonly IOrbLauncher _orbs;
+        private readonly uint _castTicks, _cooldownTicks;
 
-        private uint castStart;
-        private bool casting;
-        private bool onCooldown;
+        private uint _castStart;
+        private bool _casting;
+        private bool _onCooldown;
 
         public MagicOrbAttack(MagicOrbProfile profile, IHostClock clock, IOrbLauncher orbs)
         {
-            this.profile = profile;
-            this.orbs = orbs;
-            castTicks = clock.ToTicks(profile.CastTime);
-            cooldownTicks = clock.ToTicks(profile.Cooldown);
+            _profile = profile;
+            _orbs = orbs;
+            _castTicks = clock.ToTicks(_profile.CastTime);
+            _cooldownTicks = clock.ToTicks(_profile.Cooldown);
         }
 
-        public bool IsBusy(uint tick) => casting || (onCooldown && tick - castStart < castTicks + cooldownTicks);
+        public bool IsBusy(uint tick) => _casting || (_onCooldown && tick - _castStart < _castTicks + _cooldownTicks);
 
         public bool TryStart(uint tick)
         {
             if (IsBusy(tick)) return false;
-            casting = true;
-            castStart = tick;
+            _casting = true;
+            _castStart = tick;
             return true;
         }
 
-        public void Cancel(uint tick) => casting = false; // a cast interrupted before release launches nothing
+        public void Cancel(uint tick) => _casting = false; // a cast interrupted before release launches nothing
         public float QueryRadius(uint tick) => 0f;        // the orb finds its own target in flight
 
         public void Tick(in AttackFrame frame)
         {
-            if (!casting || frame.Tick - castStart < castTicks) return;
+            if (!_casting || frame.Tick - _castStart < _castTicks) return;
 
-            casting = false;
-            onCooldown = true;
-            orbs.Launch(profile, frame.Origin, frame.Forward, frame.BaseDamage, frame.SourceId, frame.SourceTeam, frame.Tick);
+            _casting = false;
+            _onCooldown = true;
+            _orbs.Launch(_profile, frame.Origin, frame.Forward, frame.BaseDamage, frame.SourceId, frame.SourceTeam, frame.Tick);
         }
     }
 }
@@ -506,50 +506,50 @@ namespace Armotheca.Combat
     {
         [SerializeField] private LayerMask _hitMask;
 
-        [Inject] private IHostClock clock;
-        [Inject] private IOrbLauncher orbs;        // the OrbSystem; the build has one per session, in SessionScope
+        [Inject] private IHostClock _clock;
+        [Inject] private IOrbLauncher _orbs;        // the OrbSystem; the build has one per session, in SessionScope
 
-        private readonly Collider[] colliders = new Collider[16];
-        private readonly HitCandidate[] candidates = new HitCandidate[16];
-        private TeamMember team;
-        private IAttack attack;
-        private int baseDamage;
-        private ulong networkId;                   // set when the character spawns
+        private readonly Collider[] _colliders = new Collider[16];
+        private readonly HitCandidate[] _candidates = new HitCandidate[16];
+        private TeamMember _team;
+        private IAttack _attack;
+        private int _baseDamage;
+        private ulong _networkId;                   // set when the character spawns
 
-        private void Awake() => team = GetComponent<TeamMember>();
+        private void Awake() => _team = GetComponent<TeamMember>();
 
         /// <summary>Called when the equipped weapon changes: the profile of its category and its base damage.</summary>
         public void Equip(AttackProfile profile, int weaponBaseDamage)
         {
-            attack = profile != null ? profile.CreateAttack(clock, orbs) : null;
-            baseDamage = weaponBaseDamage;
+            _attack = profile != null ? profile.CreateAttack(_clock, _orbs) : null;
+            _baseDamage = weaponBaseDamage;
         }
 
         /// <summary>Intent from the owner (RequestAttack). The aim direction is applied to the transform by the caller.</summary>
-        public bool TryAttack() => attack != null && attack.TryStart(clock.Tick);
+        public bool TryAttack() => _attack != null && _attack.TryStart(_clock.Tick);
 
         /// <summary>The player rolled.</summary>
-        public void CancelAttack() => attack?.Cancel(clock.Tick);
+        public void CancelAttack() => _attack?.Cancel(_clock.Tick);
 
         public void HostTick(uint tick)
         {
-            if (attack == null || !attack.IsBusy(tick)) return;
+            if (_attack == null || !_attack.IsBusy(tick)) return;
 
             int count = 0;
-            float radius = attack.QueryRadius(tick);
+            float radius = _attack.QueryRadius(tick);
             if (radius > 0f)
             {
-                int found = Physics.OverlapSphereNonAlloc(transform.position, radius, colliders, _hitMask);
+                int found = Physics.OverlapSphereNonAlloc(transform.position, radius, _colliders, _hitMask);
                 for (int i = 0; i < found; i++)
                 {
-                    if (!colliders[i].TryGetComponent(out IDamageable target) || target.Team == team.Team) continue;
-                    candidates[count++] = new HitCandidate(target, colliders[i].transform.position,
-                                                           colliders[i].ClosestPoint(transform.position));
+                    if (!_colliders[i].TryGetComponent(out IDamageable target) || target.Team == _team.Team) continue;
+                    _candidates[count++] = new HitCandidate(target, _colliders[i].transform.position,
+                                                           _colliders[i].ClosestPoint(transform.position));
                 }
             }
 
-            attack.Tick(new AttackFrame(tick, transform.position, transform.forward, baseDamage, networkId, team.Team,
-                                        new ArraySegment<HitCandidate>(candidates, 0, count)));
+            _attack.Tick(new AttackFrame(tick, transform.position, transform.forward, _baseDamage, _networkId, _team.Team,
+                                        new ArraySegment<HitCandidate>(_candidates, 0, count)));
         }
     }
 
@@ -574,18 +574,18 @@ namespace Armotheca.Combat
         [SerializeField] private LayerMask _hitMask;
         [SerializeField] private int _maxActiveOrbs = 40;   // performance cap, see Technical Specifications
 
-        [Inject] private IHostClock clock;
+        [Inject] private IHostClock _clock;
 
-        private readonly List<Orb> orbs = new(40);
-        private readonly Dictionary<MagicOrbProfile, Stack<Transform>> visualPools = new();
+        private readonly List<Orb> _orbs = new(40);
+        private readonly Dictionary<MagicOrbProfile, Stack<Transform>> _visualPools = new();
 
         public event Action<Vector3> OnOrbEnded;           // impact or fizzle VFX / SFX
 
         /// <summary>Host: called by MagicOrbAttack. Clients: called from the replicated spawn event.</summary>
         public void Launch(MagicOrbProfile profile, Vector3 origin, Vector3 direction, int damage, ulong sourceId, Team team, uint tick)
         {
-            if (orbs.Count >= _maxActiveOrbs) return;
-            orbs.Add(new Orb
+            if (_orbs.Count >= _maxActiveOrbs) return;
+            _orbs.Add(new Orb
             {
                 Profile = profile, Origin = origin, Direction = direction.normalized, SpawnTick = tick,
                 Damage = damage, SourceId = sourceId, Team = team, Visual = RentVisual(profile, origin)
@@ -595,10 +595,10 @@ namespace Armotheca.Combat
         /// <summary>Called on every peer; resolveHits is true on the host only.</summary>
         public void Tick(uint tick, bool resolveHits)
         {
-            for (int i = orbs.Count - 1; i >= 0; i--)
+            for (int i = _orbs.Count - 1; i >= 0; i--)
             {
-                Orb orb = orbs[i];
-                float distance = Mathf.Min(clock.ToSeconds(tick - orb.SpawnTick) * orb.Profile.Speed, orb.Profile.MaxRange);
+                Orb orb = _orbs[i];
+                float distance = Mathf.Min(_clock.ToSeconds(tick - orb.SpawnTick) * orb.Profile.Speed, orb.Profile.MaxRange);
                 Vector3 from = orb.Origin + orb.Direction * orb.Travelled;
                 bool ended = distance >= orb.Profile.MaxRange;
 
@@ -614,7 +614,7 @@ namespace Armotheca.Combat
                 orb.Visual.position = orb.Origin + orb.Direction * distance;
 
                 if (ended) End(i, orb);
-                else orbs[i] = orb;
+                else _orbs[i] = orb;
             }
         }
 
@@ -622,12 +622,12 @@ namespace Armotheca.Combat
         {
             OnOrbEnded?.Invoke(orb.Visual.position);
             ReturnVisual(orb.Profile, orb.Visual);
-            orbs.RemoveAt(index);
+            _orbs.RemoveAt(index);
         }
 
         private Transform RentVisual(MagicOrbProfile profile, Vector3 position)
         {
-            if (!visualPools.TryGetValue(profile, out var pool)) visualPools[profile] = pool = new Stack<Transform>();
+            if (!_visualPools.TryGetValue(profile, out var pool)) _visualPools[profile] = pool = new Stack<Transform>();
             Transform visual = pool.Count > 0 ? pool.Pop() : Instantiate(profile.OrbVisualPrefab, transform);
             visual.position = position;
             visual.gameObject.SetActive(true);
@@ -637,7 +637,7 @@ namespace Armotheca.Combat
         private void ReturnVisual(MagicOrbProfile profile, Transform visual)
         {
             visual.gameObject.SetActive(false);
-            visualPools[profile].Push(visual);
+            _visualPools[profile].Push(visual);
         }
     }
 }

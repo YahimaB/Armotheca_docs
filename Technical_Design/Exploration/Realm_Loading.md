@@ -200,16 +200,16 @@ namespace Armotheca.Exploration
     /// <summary>Fills a loaded realm on the host: nodes from a pure plan, then the mob director.</summary>
     public sealed class RealmPopulator
     {
-        private readonly List<NodePlacement> plan = new();
+        private readonly List<NodePlacement> _plan = new();
 
         public async UniTask PopulateAsync(RealmInstance realm, ISet<string> requiredMaterialIds, CancellationToken cancellation)
         {
             RealmDefinition definition = realm.Definition;
             RealmLayout layout = realm.Layout;
 
-            plan.Clear();
-            NodePlacementPlanner.Plan(definition.NodeTable, layout.NodeSpawnPoints, requiredMaterialIds, realm.NodeRng, plan);
-            await NodeSpawner.SpawnAsync(plan, layout.NodeSpawnPoints, realm.DropRng, cancellation);
+            _plan.Clear();
+            NodePlacementPlanner.Plan(definition.NodeTable, layout.NodeSpawnPoints, requiredMaterialIds, realm.NodeRng, _plan);
+            await NodeSpawner.SpawnAsync(_plan, layout.NodeSpawnPoints, realm.DropRng, cancellation);
 
             layout.MobDirector.Begin(definition.MobTable, layout.MobSpawnZones, realm.MobRng, realm.DropRng, requiredMaterialIds);
         }
@@ -218,11 +218,11 @@ namespace Armotheca.Exploration
     /// <summary>Loads and unloads realm scenes on the host. Registered in SessionScope.</summary>
     public class RealmInstanceService : MonoBehaviour
     {
-        [Inject] private IRequiredMaterialsSource requiredMaterials;   // the workshop's OrderManager
+        [Inject] private IRequiredMaterialsSource _requiredMaterials;   // the workshop's OrderManager
 
-        private readonly RealmPopulator populator = new();
-        private readonly HashSet<string> required = new();
-        private readonly System.Random seedSource = new();    // host only; every seed is logged with the build version
+        private readonly RealmPopulator _populator = new();
+        private readonly HashSet<string> _required = new();
+        private readonly System.Random _seedSource = new();    // host only; every seed is logged with the build version
 
         public async UniTask<RealmInstance> LoadAsync(RealmDefinition realm, CancellationToken cancellation)
         {
@@ -232,11 +232,11 @@ namespace Armotheca.Exploration
             Scene scene = SceneManager.GetSceneByName(realm.SceneName);
             RealmLayout layout = FindLayout(scene);
 
-            var instance = new RealmInstance(realm, layout, scene, seedSource.Next());
+            var instance = new RealmInstance(realm, layout, scene, _seedSource.Next());
 
-            required.Clear();
-            requiredMaterials.CollectRequiredMaterialIds(required);   // letter guarantees
-            await populator.PopulateAsync(instance, required, cancellation);
+            _required.Clear();
+            _requiredMaterials.CollectRequiredMaterialIds(_required);   // letter guarantees
+            await _populator.PopulateAsync(instance, _required, cancellation);
 
             return instance;
         }
