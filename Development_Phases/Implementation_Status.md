@@ -59,7 +59,7 @@ The reference code also shows members the build does without, because nothing us
 - EditMode tests cover the rules against the shipped data; PlayMode tests play the real game by key press, from the menu to Prestige.
 - Five tests run a second process as a client: late join, rejoin, disconnect, revive, and two realms at about 150 ms round trip with 2% loss.
 - Frame time of a development build on a development Mac at 1080p, with four realms open, 20 mobs and an awake guardian: 1.7 ms median on the main thread, 0.9 KB of garbage per frame. Steam Deck and minimum-spec PC are not measured.
-- The split of the gameplay classes above and the clean-up after it have only been compiled so far. The tests have not run on them yet.
+- Last full run: 2026-12-13, after the split of the gameplay classes above and two clean-ups. All 79 EditMode and 24 PlayMode tests pass.
 - Never tested: three or four real players, a real internet connection, a physical gamepad, balance.
 
 ## Working on It
