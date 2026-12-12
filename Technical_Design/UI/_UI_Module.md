@@ -28,6 +28,7 @@ Views only: every screen reads state from the module that owns it and listens to
 
 - **Framework:** uGUI only, with TextMeshPro. Screen Space canvases for menus and HUD, World Space canvases for diegetic UI; UI Toolkit is not used ([Technical Overview §1](../Technical_Overview.md#1-technology-stack-decided)).
 - **Navigation:** built-in uGUI navigation for gamepad.
+- **Containers:** `UiScope` holds the menus and the navigation, `GameUiScope` the presenters of the running game ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)).
 - **Naming and hierarchy:** element vocabulary, GameObject names and layers per [UI Composition](../../Guidelines/UI_Composition.md).
 
 ---

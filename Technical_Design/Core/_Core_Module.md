@@ -173,8 +173,8 @@ namespace Armotheca.Core
     }
 
     /// <summary>
-    /// Every IPlayerBound that is alive on the host. A root service: owners register while they exist,
-    /// and the session service calls ReleaseAll once when a player leaves.
+    /// Every IPlayerBound that is alive on the host. A session service: owners register while they exist,
+    /// and LeaseReleaser (Networking) calls ReleaseAll once when a player leaves.
     /// </summary>
     public sealed class PlayerBindings
     {

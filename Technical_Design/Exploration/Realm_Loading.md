@@ -215,10 +215,10 @@ namespace Armotheca.Exploration
         }
     }
 
-    /// <summary>Loads and unloads realm scenes on the host. Registered in RootScope.</summary>
+    /// <summary>Loads and unloads realm scenes on the host. Registered in SessionScope.</summary>
     public class RealmInstanceService : MonoBehaviour
     {
-        [Inject] private Anchor<IRequiredMaterialsSource> requiredMaterials;   // bound by Orders while a session runs
+        [Inject] private IRequiredMaterialsSource requiredMaterials;   // the workshop's OrderManager
 
         private readonly RealmPopulator populator = new();
         private readonly HashSet<string> required = new();
@@ -235,7 +235,7 @@ namespace Armotheca.Exploration
             var instance = new RealmInstance(realm, layout, scene, seedSource.Next());
 
             required.Clear();
-            requiredMaterials.Current?.CollectRequiredMaterialIds(required);   // letter guarantees
+            requiredMaterials.CollectRequiredMaterialIds(required);   // letter guarantees
             await populator.PopulateAsync(instance, required, cancellation);
 
             return instance;
@@ -260,7 +260,8 @@ namespace Armotheca.Exploration
 }
 ```
 
-- `Anchor<T>` is described in [Module_Architecture §5](../Architectures/Module_Architecture.md#binding-a-port-to-its-implementer); `IRequiredMaterialsSource` is a port in [Core](../Core/_Core_Module.md#shared-types) implemented by `OrderManager`.
+- **In the build,** what is rolled for one opening (definition, seed, streams, challenge, players inside) is a `RealmState` registered in the scene's `RealmScope`, so the director, nodes and creatures inject it instead of receiving it as arguments. The host fills it after loading; on clients it stays empty. `RealmInstance` is the door's handle: scene, layout and that state ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)).
+- `IRequiredMaterialsSource` is a port in [Core](../Core/_Core_Module.md#shared-types) implemented by `OrderManager`.
 - A data test checks every `RealmDefinition.AuthoredOrigin`: unique, separated from the workshop and from each other, inside the precision limit.
 
 ---

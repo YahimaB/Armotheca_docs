@@ -507,7 +507,7 @@ namespace Armotheca.Combat
         [SerializeField] private LayerMask hitMask;
 
         [Inject] private IHostClock clock;
-        [Inject] private IOrbLauncher orbs;        // the realm's OrbSystem (RootScope provides the workshop one)
+        [Inject] private IOrbLauncher orbs;        // the OrbSystem; the build has one per session, in SessionScope
 
         private readonly Collider[] colliders = new Collider[16];
         private readonly HitCandidate[] candidates = new HitCandidate[16];

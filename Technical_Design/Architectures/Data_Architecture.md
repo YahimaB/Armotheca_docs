@@ -161,7 +161,7 @@ classDiagram
 
 ## 6. Persistence
 
-Only the host saves ([_Progression_Module](../Progression/_Progression_Module.md#technical-specifications)). The save service lives in Progression and is the only code that touches the file system for game state (Repository pattern).
+Only the host saves ([_Progression_Module](../Progression/_Progression_Module.md#technical-specifications)). The save lives in Progression, in two parts: `SaveStore` (application) is the only code that touches the file system for game state (Repository pattern), so the menu can ask whether a save exists; `SessionSave` (session) collects the sections of the running game and decides when to write. The diagram shows both as one service.
 
 ```mermaid
 sequenceDiagram

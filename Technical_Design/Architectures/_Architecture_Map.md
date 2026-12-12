@@ -74,7 +74,7 @@ Patterns used across the code base, each with the one place that defines how it 
 | Modular monolith, layered | Assemblies | [Module §2](Module_Architecture.md#2-module-layers) |
 | Dependency Inversion (ports in Core) | Upward and sideways module communication | [Module §5](Module_Architecture.md#5-ports) |
 | Dependency Injection, composition root, installers | Services | [Dependency_Injection](../Core/Dependency_Injection.md), [Module §6](Module_Architecture.md#6-composition-root) |
-| Runtime Anchor | References to spawned networked objects | [Module §5](Module_Architecture.md#binding-a-port-to-its-implementer) |
+| Runtime Anchor | References from a longer to a shorter lifetime | [Module §5](Module_Architecture.md#binding-a-port-to-its-implementer) |
 | Observer (C# events) | Simulation → presentation, lower → higher module | [Gameplay §6](Gameplay_Architecture.md#6-cross-module-collaboration) |
 | State (class per state) | Movement, application flow | [Gameplay §5](Gameplay_Architecture.md#5-state-machines) |
 | Data-driven finite state machine | Mobs, doors, stations, ritual phases | [Gameplay §5](Gameplay_Architecture.md#5-state-machines) |
@@ -127,11 +127,11 @@ The architecture documents stay within the decisions of the [Technical Overview]
 | --- | --- | --- | --- |
 | 1 | Five module layers and downward-only dependencies. Already in [_Module_Map](../_Module_Map.md) and the reference code, including `Orders → Progression` | [Module §2–3](Module_Architecture.md#2-module-layers) | Orders, Progression |
 | 2 | Ports in Core for the listed module crossings. Already in the reference code, except `IObtainableMaterialsSource` | [Module §5](Module_Architecture.md#5-ports) | Core, Exploration, Orders, Progression |
-| 3 | Module installers on the `RootScope` prefab; `RootScope` stays in Core | [Module §6](Module_Architecture.md#6-composition-root) | Open question and rule 7 in [Dependency_Injection](../Core/Dependency_Injection.md) |
-| 4 | `Anchor<T>` for references to spawned networked objects across scenes and ports | [Module §5](Module_Architecture.md#binding-a-port-to-its-implementer) | Core; replaces cross-scene `[SerializeField]` in reference code |
+| 3 | **Approved 2026-12-12.** Six scopes that follow lifetime, one module installer per module and scope; `RootScope`, `SessionScope` and `LocalPlayerScope` stay in Core | [Module §6](Module_Architecture.md#6-composition-root), [Dependency_Injection](../Core/Dependency_Injection.md#scopes) | Every module |
+| 4 | **Approved 2026-12-12.** Networked objects placed in a scope's scene are registered in that scope; `Anchor<T>` only bridges to a shorter lifetime | [Module §5](Module_Architecture.md#binding-a-port-to-its-implementer) | Core, Orders, Progression, Endgame, Combat, Exploration, UI |
 | 5 | Folder layout inside a module (`Data`, `Domain`, `Runtime`, `View`) with one namespace | [Module §4](Module_Architecture.md#4-inside-a-module) | [Assets Naming §3](../../Guidelines/Assets_Naming.md#3-assets-folder-structure) |
 | 6 | Rule-free local services (input, audio, settings, definition catalog, logging) live in Core | [Module §2](Module_Architecture.md#2-module-layers), [Presentation §2](Presentation_Architecture.md#2-where-presentation-code-lives) | [_Core_Module](../Core/_Core_Module.md) scope |
-| 7 | `AppFlow` application state machine and `ISessionBound` reset contract; no session scope for now | [Application §3–4](Application_Architecture.md#3-scopes-and-lifetimes) | Networking, Core |
+| 7 | `AppFlow` application state machine. The `ISessionBound` reset contract is replaced by `SessionScope` (see 3) | [Application §3–4](Application_Architecture.md#3-scopes-and-lifetimes) | Networking, Core |
 | 8 | Leases for every host-side lock and membership: `IPlayerBound` owners registered with `PlayerBindings` | [Network §7](Network_Architecture.md#7-session-lifecycle) | Core, Networking, Processing, Exploration, Endgame |
 | 9 | Definition catalog with catalog hash; 16-bit wire IDs; build and catalog check on join | [Data §3](Data_Architecture.md#3-identity-and-the-definition-catalog), [Network §7–8](Network_Architecture.md#7-session-lifecycle) | Core, Networking; string IDs in replicated data |
 | 10 | Initial bandwidth and latency targets | [Network §8](Network_Architecture.md#8-wire-format-and-budgets) | Phase 1 spike acceptance |

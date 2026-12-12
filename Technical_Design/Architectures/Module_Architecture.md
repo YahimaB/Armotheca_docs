@@ -136,7 +136,7 @@ Scripts/<Module>/
 ├── Domain/          # rules (static, pure), runtime models, value objects, state machines
 ├── Runtime/         # NetworkBehaviours and MonoBehaviours: authority, local control
 ├── View/            # presentation attached to this module's prefabs (animation, VFX, audio hooks)
-└── <Module>Installer.cs   # container registrations, only if the module owns services (§6)
+└── <Module>Installer.cs, <Module>SessionInstaller.cs, <Module>PlayerInstaller.cs   # registrations per scope, only those the module needs (§6)
 ```
 
 ```mermaid
@@ -215,78 +215,43 @@ How the consumer obtains the implementer depends on what kind of object owns the
 
 | Implementer | Binding | Example |
 | --- | --- | --- |
-| Local service (plain C# or root `MonoBehaviour`) | VContainer registration `.As<IPort>()` in the module installer; consumer uses `[Inject]` | `IHostClock`, `PlayerBindings` |
-| Networked object in the **same scene**, lower layer | `[SerializeField]` reference to the concrete component | `DimensionalDoor` → `ShopProgressionManager` in the Workshop scene |
-| Networked object in **another scene**, or seen only through a port | `Anchor<T>`: an injected, late-bound reference (below) | Realm population reading `IRequiredMaterialsSource` from the workshop's `OrderManager` |
+| Local service (plain C# or root `MonoBehaviour`) | VContainer registration `.As<IPort>()` in the module installer; consumer uses `[Inject]` | `IHostClock`, `IItemPresenter` |
+| Networked object **placed in the scene of a scope** | `RegisterInstance(component).AsSelf().As<IPort>()` in that scope; consumers in the scope or below it inject it | Realm population injects `IRequiredMaterialsSource` and gets the workshop's `OrderManager` |
+| Networked object in the **same scene**, lower layer, needed before the consumer has spawned | `[SerializeField]` reference to the concrete component | `DimensionalDoor` → `ShopProgressionManager`: the door's marker asks for the price from the first frame |
+| Something with a **shorter lifetime** than the consumer | `Anchor<T>`: an injected, late-bound reference (below) | `GameUiOpener` in `UiScope` waits for the `LocalPlayerScope` |
+| Networked object **spawned at runtime** | Never registered. Ask its owner: a director, a directory, a door | Mobs through `MobDirector.Alive`, characters through `PlayerDirectory` |
 
-**`Anchor<T>` (Runtime Anchor pattern).** Networked objects are created by PurrNet, so the container cannot hand them out ([Dependency_Injection rule 1](../Core/Dependency_Injection.md#rules)). An anchor is a small container-registered holder that the networked owner fills when it spawns and clears when it despawns. Consumers inject the anchor, not the object.
+**`Anchor<T>` (Runtime Anchor pattern).** A small holder registered in an ancestor scope. The shorter-lived object binds itself when it appears and unbinds when it goes. Consumers inject the anchor, not the object. There are two, both in `RootScope`: `Anchor<SessionScope>` (finds the parent of realm and player scopes, and the container of pooled objects) and `Anchor<LocalPlayerScope>` (opens the in-game interface). A new one is a sign that the consumer may sit in too long-lived a scope; check that first.
 
-- The dependency stays visible in an `[Inject]` field; no static access, no `FindObjectOfType`, no `InstanceHandler` lookups for game objects.
-- Lifetime is explicit: the anchor is empty outside a session, so stale references to a previous session cannot survive.
-- The anchor is not networked state. It holds a local reference to an object that PurrNet spawned on this peer.
+- The dependency stays visible in an `[Inject]` field or constructor; no static access, no `FindObjectOfType`, no `InstanceHandler` lookups for game objects.
+- Lifetime is explicit: the anchor is empty while its object does not exist, so stale references to a previous session cannot survive.
 
 ---
 
 ## 6. Composition Root
 
-All wiring happens in one place per scope. Modules contribute their registrations through installers, so the root never needs a compile-time reference to every module and a module's registrations live next to its code.
+All wiring happens in one place per scope. Modules contribute their registrations through installers, so a scope never needs a compile-time reference to every module and a module's registrations live next to its code. Scopes and their content: [Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes).
 
-```mermaid
-flowchart TB
-    subgraph ROOT["RootScope prefab (application lifetime)"]
-        RS["RootScope : LifetimeScope<br/>Armotheca.Core"]
-        I1["NetworkingInstaller"]
-        I2["ProgressionInstaller"]
-        I3["ExplorationInstaller"]
-        I4["OrdersInstaller"]
-        I5["UIInstaller"]
-        RS --> I1
-        RS --> I2
-        RS --> I3
-        RS --> I4
-        RS --> I5
-    end
-    subgraph REALM["Realm scene (one per realm instance)"]
-        RLS["RealmScope : LifetimeScope<br/>Armotheca.Exploration"]
-    end
-    ROOT -->|parent scope| REALM
-    NETOBJ["Networked objects<br/>InjectedNetworkBehaviour"]
-    REALM -. "inject in OnEarlySpawn" .-> NETOBJ
-    ROOT -. "inject in OnEarlySpawn" .-> NETOBJ
-```
+| Scope | Installers |
+| --- | --- |
+| `RootScope` | Core, Networking, Movement, Progression, Feedback: `<Module>Installer` |
+| `UiScope` | `UiInstaller` |
+| `SessionScope` | Core, Networking, Interaction, Crafting, Combat, Progression, Orders, Exploration, Endgame: `<Module>SessionInstaller` |
+| `LocalPlayerScope` | Movement, Interaction, Combat, Exploration, Feedback: `<Module>PlayerInstaller` |
+| `RealmScope` | None: registers the realm's layout, director and state itself |
+| `GameUiScope` | None: filled by `GameUiOpener`, which creates it |
 
-- **Installers** are `MonoBehaviour`s on the `RootScope` prefab, one per module that owns root services. `RootScope` holds them as a serialized list and calls each in order. This resolves the "home of `RootScope`" question in [Dependency_Injection](../Core/Dependency_Injection.md#open-technical-questions) without a new module: `RootScope` stays in Core and references no module.
-- Rule 7 of [Dependency_Injection](../Core/Dependency_Injection.md#rules) ("registration happens in two places only") still holds in spirit: registrations are reachable only from `RootScope.Configure` and `RealmScope.Configure`, now through installers.
-- The prefab's installer list is the readable inventory of what the application is made of.
+- **Installers** are `MonoBehaviour`s listed on their scope, ordered by layer. `RootScope`, `SessionScope` and `LocalPlayerScope` stay in Core and reference no module.
+- The installer lists are the readable inventory of what each lifetime is made of.
 - No registration is conditional on host or client ([Dependency_Injection rule 3](../Core/Dependency_Injection.md#rules)).
+- In the white-block build the lists are written by **Armotheca › Rebuild Greybox**; change them in `Scripts/Editor/Greybox`.
 
-### Reference Code
+Reference code of the scopes and an installer: [Dependency_Injection › Unity C# Reference Code](../Core/Dependency_Injection.md#unity-c-reference-code). The anchor:
 
 ```csharp
-using System;
-using UnityEngine;
-using VContainer;
-using VContainer.Unity;
-
 namespace Armotheca.Core
 {
-    /// <summary>A module's container registrations. Lives on the RootScope prefab.</summary>
-    public abstract class ModuleInstaller : MonoBehaviour, IInstaller
-    {
-        public abstract void Install(IContainerBuilder builder);
-    }
-
-    public sealed class RootScope : LifetimeScope
-    {
-        [SerializeField] private ModuleInstaller[] installers; // ordered by layer, L0 first
-
-        protected override void Configure(IContainerBuilder builder)
-        {
-            foreach (ModuleInstaller installer in installers) installer.Install(builder);
-        }
-    }
-
-    /// <summary>Late-bound reference to an object the container does not create (a spawned networked object).</summary>
+    /// <summary>Late-bound reference to something that appears and disappears while its holder lives on.</summary>
     public sealed class Anchor<T> where T : class
     {
         public T Current { get; private set; }
@@ -312,42 +277,6 @@ namespace Armotheca.Core
 }
 ```
 
-```csharp
-using Armotheca.Core;
-using VContainer;
-
-namespace Armotheca.Orders
-{
-    public sealed class OrdersInstaller : ModuleInstaller
-    {
-        public override void Install(IContainerBuilder builder)
-        {
-            builder.Register<Anchor<IRequiredMaterialsSource>>(Lifetime.Singleton);
-        }
-    }
-
-    /// <summary>Host-authoritative order book. Fills the anchor while it is spawned.</summary>
-    public sealed class OrderManager : InjectedNetworkBehaviour, IRequiredMaterialsSource
-    {
-        [Inject] private Anchor<IRequiredMaterialsSource> requiredMaterials;
-
-        protected override void OnSpawned(bool asServer)
-        {
-            if (asServer) requiredMaterials.Bind(this);
-        }
-
-        protected override void OnDespawned(bool asServer)
-        {
-            if (asServer) requiredMaterials.Unbind(this);
-        }
-
-        // IRequiredMaterialsSource members and order logic omitted.
-    }
-}
-```
-
-The Exploration consumer injects `Anchor<IRequiredMaterialsSource>` and reads `Current` on the host when it populates a realm; it has no reference to `Armotheca.Orders`.
-
 ---
 
 ## 7. Enforcement
@@ -369,12 +298,11 @@ If domain purity is violated repeatedly, the fallback is a second assembly per m
 ## Testing Notes
 
 - **EditMode:** layer test over `.asmdef` files; static-state test; `Anchor<T>` bind / unbind / double-bind assertion.
-- **PlayMode, host + client:** an anchor bound by a workshop object is readable from a realm object's `OnSpawned` on the host; after leaving the session every anchor is unbound.
+- **PlayMode:** after leaving the session every anchor is unbound.
 
 ---
 
 ## Open Technical Questions
 
 - `IObtainableMaterialsSource` (§5): add the port to Core, or keep passing the list in from the caller.
-- Approve installers as the answer to the `RootScope` home question, then reword rule 7 in [Dependency_Injection](../Core/Dependency_Injection.md#rules).
 - Port members in Core are reference code; they are final when the first consumer is implemented.

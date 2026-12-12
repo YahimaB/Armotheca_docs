@@ -2,7 +2,7 @@
 
 > Part of the [Development Roadmap](Development_Roadmap.md) · Values: [Balancing](../GDD/06_Balancing/Combat.md) · Modules: [_Module_Map](../Technical_Design/_Module_Map.md)
 
-**State of:** 2026-12-12, branch `0.04.00`. The whole campaign can be played in white blocks, from the first letter to the Uber-Weapon and Prestige. No final art, no Steam, no playtests yet.
+**State of:** 2026-12-12, `master`: version 0.04.00 plus the six dependency-injection containers (structure only, no change in play). The whole campaign can be played in white blocks, from the first letter to the Uber-Weapon and Prestige. No final art, no Steam, no playtests yet.
 
 ## Versions
 
@@ -26,6 +26,8 @@
 | Player leaves during the ritual | Open question | The phase goes on with whoever is left | Player count is read at every phase start and strike |
 | Wielding the Uber-Weapon | Open question | No; it floats above the crucible | Left for design |
 | Emergency Tokens | Earned from SOS letters | Counted and saved, no use yet | The docs give them none |
+| Orb systems | One per realm | One for the whole session, so its cap is shared | Moving it changes replication ([Dependency_Injection](../Technical_Design/Core/Dependency_Injection.md#open-technical-questions)) |
+| Start from any scene in the Editor | Every gameplay scene | Boot, MainMenu and Workshop; a realm scene reports an error | A realm needs a session and a door |
 
 ## Not Built
 

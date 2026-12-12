@@ -261,7 +261,7 @@ namespace Armotheca.Progression
     }
 
     /// <summary>
-    /// A module's part of the save file. Declared here because the save service lives in this module;
+    /// A module's part of the save file. Declared here because SessionSave lives in this module;
     /// modules above Progression (Endgame) implement it for their own data.
     /// </summary>
     public interface ISaveSection
@@ -453,5 +453,5 @@ Values come from [Progression › Doors](../../GDD/06_Balancing/Progression.md#d
 
 ## Open Technical Questions
 
-- Save format (JSON or binary): [Technical Overview §8](../Technical_Overview.md#8-open-technical-decisions). The save service that collects `ISaveSection`s, writes the file and runs migrations ([Data_Architecture §6](../Architectures/Data_Architecture.md#6-persistence)) is not written yet.
+- Save format (JSON or binary): [Technical Overview §8](../Technical_Overview.md#8-open-technical-decisions). `SaveStore` writes the file and `SessionSave` collects the `ISaveSection`s ([Data_Architecture §6](../Architectures/Data_Architecture.md#6-persistence)); migrations are written with the first schema change.
 - Whether blueprints and emergency tokens (fields of `ProgressionSaveData`) are offers from the start or added when their GDD rules exist.

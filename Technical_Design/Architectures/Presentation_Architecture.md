@@ -107,12 +107,12 @@ classDiagram
 | **Presenter** | Subscribes to module events, maps state to display data (text, icons, enabled flags), handles view gestures by calling module actions | Touch `GameObject`s or uGUI types, hold game state |
 | **Module** | Raises events, exposes read-only state and action methods | Know that a UI exists |
 
-- **Presenters are created with their view** and disposed with it. A screen's presenter is constructed through the container so it receives services and anchors; it implements `IDisposable` and unsubscribes there.
+- **Presenters are created with their view** and disposed with it. A screen's presenter is constructed through the container so it receives everything it shows; it implements `IDisposable` and unsubscribes there.
 - **Display data is a small struct** per view (already formatted or ready to format), so a view can be shown in a test scene with fake data and no session.
 - **Threshold for skipping the presenter:** a widget that shows one value from one event with no formatting or logic may subscribe directly (an interaction prompt label). The moment it needs a condition or a second source, it gets a presenter.
 - **Initial state is pulled, changes are pushed.** On creation the presenter reads current state once, then relies on events. This is what makes a view correct for late joiners and after re-enabling.
 
-Anchors ([Module_Architecture §5](Module_Architecture.md#binding-a-port-to-its-implementer)) give presenters access to networked session objects: a HUD presenter injects the anchor, binds when the object spawns, and clears the view when it unbinds.
+**Two scopes, two kinds of presenters** ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)). Presenters of menu, join, lobby, settings and controls live in `UiScope` for as long as the application. Presenters of the game live in `GameUiScope`, which opens with the local player's character: they get the character and the workshop's managers through their constructor and never ask whether a session exists. Views outlive both, so a presenter takes back every subscription in `Dispose`, those to its view included.
 
 ---
 
@@ -182,7 +182,7 @@ All three follow the same listener shape: a view component on the prefab subscri
 - **Animation events are cosmetic only** (footstep sound, trail on / off). Hit windows and gameplay timing come from tick-based profile data on the host ([Combat](../Combat/_Combat_Module.md#architecture--implementation-approaches)); an Animator is never the clock for a rule.
 - **Animator parameters are set from one view component per prefab**, using cached hashes. Gameplay components do not touch the Animator.
 - **One-shot VFX and audio go through pooled services**: `Play(cue, position)` returns immediately, the service recycles the instance. Views do not `Instantiate` or `Destroy` effects.
-- **Audio routing** uses mixer groups under `MIX_Master`; volume settings write mixer parameters. Music and ambience are owned by one audio director that follows the local player's location (workshop or a realm), not by scene objects that would overlap when several realms are loaded on the host.
+- **Audio routing** uses mixer groups under `MIX_Master`; volume settings write mixer parameters. Music has one player in `RootScope`, because the menu has music too; what it plays is chosen by a selector in `LocalPlayerScope` that follows the local player's location (workshop or a realm), not by scene objects that would overlap when several realms are loaded on the host.
 - **Relevance gating.** A view does nothing for objects the local player cannot perceive. This matters most on the host, which has every active realm loaded: realm presentation is disabled for realms the host player is not in ([Performance_Architecture §3](Performance_Architecture.md#3-the-host-is-the-bottleneck)).
 - **Camera** is local: one rig that follows the owned character, updated in `LateUpdate`, with realm teleports handled as a cut.
 

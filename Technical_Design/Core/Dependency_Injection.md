@@ -21,23 +21,56 @@ Behaviours need services that live outside their own scene: an object in a realm
 
 ### Scopes
 
-| Scope | Where it lives | Lifetime | Registers |
-| --- | --- | --- | --- |
-| `RootScope` | Prefab set as **Root Lifetime Scope** in `VContainerSettings`; VContainer creates it before the first scene and keeps it across scene loads | Application | App and session services: session/lobby, save, settings, audio, input, [RealmInstanceService](../Exploration/Realm_Loading.md), definition lookups |
-| `RealmScope` | One `LifetimeScope` on the root of each realm scene; parent is `RootScope` (automatic when no parent is set) | One realm instance; disposed when the scene unloads | Realm-local objects only: the scene's `RealmInstance`, spawn zones, anchors |
+Six containers. Each has one job and one lifetime.
 
-No other scopes. A new scope needs the same review as a new module.
+```mermaid
+flowchart TB
+    ROOT["RootScope<br/>the application"]
+    UI["UiScope<br/>interface outside of the game"]
+    SES["SessionScope<br/>the team's shared game"]
+    REALM["RealmScope<br/>one expedition"]
+    ME["LocalPlayerScope<br/>what only this player perceives"]
+    GUI["GameUiScope<br/>in-game interface"]
+    ROOT --> UI
+    ROOT --> SES
+    SES --> REALM
+    SES --> ME
+    ME --> GUI
+    UI -. "opens it, hands over UiRoot and UiNavigator" .-> GUI
+```
+
+| Scope | Module | Where it lives | Lifetime | Holds |
+| --- | --- | --- | --- | --- |
+| `RootScope` | Core | Prefab set as **Root Lifetime Scope** in `VContainerSettings`; VContainer creates it before the first scene | Application | Network manager, session and lobby services, `AppFlow`, settings, input, camera, playback of sounds and music, `SaveStore` (the save file) |
+| `UiScope` | UI | On the UI root prefab, inside the root prefab | Application | `UiRoot`, `UiNavigator`, the presenters of menu, join, lobby, settings and controls |
+| `SessionScope` | Core | Root object of the `Workshop` scene | The session: the scene is loaded on entering the workshop and unloaded on leaving | Host clock, leases, game data, the workshop's managers (orders, progression, pedestal, ritual, orbs), player, door, realm and place lists, realm loading, `SessionSave` |
+| `RealmScope` | Exploration | Root object of every realm scene | One realm instance: up to four on the host, one on a client | `RealmLayout`, `MobDirector`, `RealmState` (seed, random streams, challenge, players inside) |
+| `LocalPlayerScope` | Core | Child of the character prefab; opened for the local player's own character only | That character | Its `NetworkPlayer`, `PlayerCarrier`, `PlayerInteractor`, `PlayerVitals`; the place they stand in, the music for it, announcement sounds |
+| `GameUiScope` | UI | Created under `LocalPlayerScope` by `GameUiOpener` in `UiScope` | Same as its parent | HUD, letters, ledger, ritual, pause presenters |
+
+**Visibility follows the tree.** A container resolves from itself and its ancestors. It never sees its children or siblings. So the interface may ask for anything in the game, and the game cannot ask for the interface. When something below has to reach up:
+
+- **It only notifies:** it raises a C# event and the higher side subscribes.
+- **It needs an answer:** it declares a port in Core, and an ancestor holds an [`Anchor<T>`](../Architectures/Module_Architecture.md#binding-a-port-to-its-implementer) that the higher side fills.
+
+**`GameUiScope` is a child of the player, not of `UiScope`,** because a container has one parent and this one needs the game. `UiScope` creates it and passes the two objects both share.
+
+**There is no scope for** the lobby (it decides whether a session exists, so it lives in root), for teammates' characters (a character is one prefab whose parts reference each other), or per module (assemblies already separate modules; scopes separate lifetimes).
+
+A new scope needs the same review as a new module.
 
 ### Rules
 
-1. **Local services only.** The container holds things every peer builds for itself. **Networked state is never injected:** it lives in `SyncVar<T>` / `SyncList<T>` and other networked objects are found through PurrNet (`NetworkID`s, `NetworkIdentity` references in RPCs and SyncVars).
+1. **No spawned objects.** The container holds local services and objects that are **placed in the scene or on the prefab of the scope**: the workshop's managers in `SessionScope`, a realm's director in `RealmScope`, the own character in `LocalPlayerScope`. PurrNet keeps these instances, so a reference to them is valid for the whole life of the scope. They are registered with `RegisterInstance`: the container hands them out but neither creates, injects nor disposes them. Objects spawned at runtime (mobs, nodes, drops, teammates) are never registered; they are found through their director, a directory or PurrNet. `SyncVar<T>` / `SyncList<T>` values are never registered either.
 2. **PurrNet's own access stays.** Networking managers and modules are reached through PurrNet (`networkManager.sceneModule`, `tickModule`, `InstanceHandler.GetInstance<T>()`); do not mirror them in the container.
-3. **Same registrations on every peer.** Host and clients build identical scopes. Server-only behaviour is guarded inside the service (`isServer`), never by registering different types per peer, or injection fails on clients.
+3. **Same registrations on every peer.** Host and clients build identical scopes. Server-only behaviour is guarded inside the service (`isServer`), never by registering different types per peer, or injection fails on clients. State only the host has is an object that stays empty on clients (`RealmState`).
 4. **Plain C# first.** Domain logic (order validation, weapon assembly, [DropRoller](_Core_Module.md#shared-types)) takes its inputs as parameters or constructor arguments and never references VContainer.
 5. **Field or method injection in Unity objects.** `MonoBehaviour`s and `NetworkBehaviour`s use `[Inject]` fields or an `[Inject]` method; constructor injection is for plain C# services.
-6. **Injected fields are not ready in `Awake` / `OnEnable`.** Use them from `OnInjected` / `OnSpawned` (networked) or `Start` (plain, scope-registered).
-7. **Registration happens in two places only:** `RootScope.Configure` and `RealmScope.Configure`.
+6. **Injected fields are not ready in `Awake` / `OnEnable`.** Use them from `OnInjected` / `OnSpawned` (networked) or `OnReady` (`InjectedView`). An `Update` of a networked component can run before its first spawn, so it checks the field.
+7. **Registration happens in installers only.** One `ModuleInstaller` per module and scope, listed on the scope's prefab or scene: `<Module>Installer` (root), `<Module>SessionInstaller`, `<Module>PlayerInstaller`. Exceptions: `RealmScope` registers its three objects itself, and `GameUiOpener` fills `GameUiScope`. See [Module_Architecture §6](../Architectures/Module_Architecture.md#6-composition-root).
 8. **Async entry points** use VContainer's UniTask integration (`IAsyncStartable`), enabled automatically because UniTask is installed.
+9. **Put a registration in the shortest-lived scope that covers all its users.** A service that has to clear itself between sessions is in the wrong scope.
+10. **Subscribe in `Start`, unsubscribe in `Dispose`.** Whatever a presenter or service of a shorter scope subscribes to may outlive it. The container calls `Dispose` when the scope closes.
 
 ---
 
@@ -51,7 +84,7 @@ PurrNet instantiates every networked object itself on clients, and on every peer
 - Networked components that need services derive from `InjectedNetworkBehaviour`.
 - Its sealed `OnEarlySpawn()` injects the component from its scene's scope, then calls `OnInjected`.
 - PurrNet calls the parameterless `OnEarlySpawn()` once per spawn (also in host mode) and always before that component's `OnSpawned`.
-- Scope choice: the `LifetimeScope` in the object's scene (`RealmScope` in a realm), or `RootScope` if the scene has none.
+- Scope choice: the `SceneScope` of the object's scene (`SessionScope` in the workshop, `RealmScope` in a realm); the running session's scope for a pooled object that PurrNet wakes outside of any scene; `RootScope` in the menus.
 - PurrNet spawns objects per scene and moves runtime spawns into their scene on clients too, so a mob spawned into a realm is in that realm scene on every peer.
 - Ordering limit: PurrNet does not promise that all components of one object finish `OnEarlySpawn` before any of them runs `OnSpawned`.
 - A component uses only its **own** injected fields in `OnSpawned`, never another component's.
@@ -126,115 +159,156 @@ PurrNet instantiates every networked object itself on clients, and on every peer
 ## Networking
 
 - Injection is purely local and runs on every peer in `OnEarlySpawn`; nothing about the container is replicated.
-- **Late join:** a joining client builds `RootScope` at startup and each realm scene's `RealmScope` when PurrNet loads the private scene for it; objects then spawn and inject as usual.
-- **Disconnect / despawn:** pooled objects are re-injected on their next spawn (`OnEarlySpawn` runs again), so a pooled object reused in another realm gets that realm's services. A realm unload disposes `RealmScope` and its registered disposables.
+- **Late join:** a joining client builds `RootScope` at startup, `SessionScope` when PurrNet loads the workshop and `RealmScope` when it loads a realm for it. The scopes sit on scene objects and run before every other `Awake`, so objects then spawn and inject as usual.
+- **Own character:** `NetworkPlayer` opens its `LocalPlayerScope` when this peer becomes its owner and closes it when the character is lost. On teammates' characters the scope exists and stays closed.
+- **Disconnect / despawn:** pooled objects are re-injected on their next spawn (`OnEarlySpawn` runs again), so a pooled object reused in another realm gets that realm's services. Unloading a scene disposes its scope; the next session or realm starts with new services.
+- **A leaving player's leases** are freed by `LeaseReleaser` in `SessionScope`, which listens to `ISessionService.OnPlayerLeaving`.
 
 ---
 
 ## Unity C# Reference Code
 
 ```csharp
-using PurrNet;
-using VContainer;
-using VContainer.Unity;
-
 namespace Armotheca.Core
 {
+    /// <summary>A container whose content is the list of module installers on its prefab or scene. Knows no module itself.</summary>
+    public abstract class ModuleScope : LifetimeScope
+    {
+        [SerializeField] private ModuleInstaller[] installers = { };   // ordered by layer, L0 first
+
+        protected override void Configure(IContainerBuilder builder)
+        {
+            foreach (ModuleInstaller installer in installers) installer.Install(builder);
+        }
+    }
+
+    public sealed class RootScope : ModuleScope { }
+
+    /// <summary>The container of a scene. Objects spawned or placed in that scene are injected from it.</summary>
+    public abstract class SceneScope : ModuleScope { }
+
+    /// <summary>On the root of the Workshop scene: the scene's lifetime is the session's lifetime.</summary>
+    public sealed class SessionScope : SceneScope
+    {
+        private Anchor<SessionScope> anchor;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            anchor = Container.Resolve<Anchor<SessionScope>>();
+            anchor.Bind(this);
+        }
+
+        protected override void OnDestroy()
+        {
+            anchor?.Unbind(this);
+            base.OnDestroy();
+        }
+    }
+
+    /// <summary>Finds the container an object belongs to. Only for what the container cannot build.</summary>
+    public static class Scopes
+    {
+        private static LifetimeScope Root => VContainerSettings.Instance.GetOrCreateRootLifetimeScopeInstance();
+        public static SessionScope Session => Root.Container.Resolve<Anchor<SessionScope>>().Current;
+
+        public static LifetimeScope For(GameObject target)
+        {
+            LifetimeScope scope = LifetimeScope.Find<SceneScope>(target.scene);
+            if (scope && scope.Container != null) return scope;
+            SessionScope session = Session;   // PurrNet wakes pooled objects outside of any scene
+            return session ? session : Root;
+        }
+    }
+
     /// <summary>Base for networked components that need services. Use OnInjected instead of OnEarlySpawn.</summary>
     public abstract class InjectedNetworkBehaviour : NetworkBehaviour
     {
         protected sealed override void OnEarlySpawn()
         {
-            ScopeFor(this).Container.Inject(this);
+            Scopes.For(gameObject).Container.Inject(this);
             OnInjected();
         }
 
-        /// <summary>Runs where OnEarlySpawn would; this component's [Inject] fields are set.</summary>
         protected virtual void OnInjected() { }
+    }
+}
+```
 
-        private static LifetimeScope ScopeFor(NetworkBehaviour behaviour)
+`LocalPlayerScope` does not build itself on `Awake`, because whose character it is arrives later:
+
+```csharp
+public sealed class LocalPlayerScope : ModuleScope
+{
+    private Anchor<LocalPlayerScope> anchor;
+
+    protected override void Awake() { }
+    protected override LifetimeScope FindParent() => Scopes.For(gameObject);
+
+    public void Open()    // NetworkPlayer: this peer owns the character
+    {
+        if (Container != null) return;
+        Build();
+        anchor = Container.Resolve<Anchor<LocalPlayerScope>>();
+        anchor.Bind(this);     // GameUiOpener creates GameUiScope
+    }
+
+    public void Close()
+    {
+        if (Container == null) return;
+        anchor.Unbind(this);   // GameUiScope closes first
+        DisposeCore();         // LifetimeScope.Dispose would destroy the object as well
+    }
+}
+```
+
+An installer, and a consumer that gets everything it needs through its constructor:
+
+```csharp
+namespace Armotheca.Orders
+{
+    /// <summary>Session: the letters.</summary>
+    public sealed class OrdersSessionInstaller : ModuleInstaller
+    {
+        [SerializeField] private OrderSettings settings;
+        [SerializeField] private OrderManager orders;   // placed in the same scene
+
+        public override void Install(IContainerBuilder builder)
         {
-            // PurrNet places every networked object in its scene on all peers.
-            LifetimeScope sceneScope = LifetimeScope.Find<LifetimeScope>(behaviour.gameObject.scene);
-            return sceneScope != null
-                ? sceneScope
-                : VContainerSettings.Instance.GetOrCreateRootLifetimeScopeInstance();
+            builder.RegisterInstance(settings);
+            builder.RegisterInstance(orders).AsSelf().As<IRequiredMaterialsSource>();
         }
     }
 }
 ```
 
 ```csharp
-using VContainer;
-using VContainer.Unity;
-using Armotheca.Exploration;
-
-namespace Armotheca.Core
+namespace Armotheca.UI
 {
-    /// <summary>Root Lifetime Scope prefab referenced by VContainerSettings.</summary>
-    public class RootScope : LifetimeScope
+    public sealed class LetterPresenter : IStartable, ITickable, IDisposable   // lives in GameUiScope
     {
-        protected override void Configure(IContainerBuilder builder)
-        {
-            builder.RegisterComponentInHierarchy<RealmInstanceService>();
-            // Session, save, settings, audio, input services are registered here as they are built.
-        }
+        public LetterPresenter(UiRoot root, UiNavigator navigator,   // handed over by UiScope
+                               OrderManager orders,                  // SessionScope
+                               PlayerCarrier carrier,                // LocalPlayerScope
+                               LetterFormatter formatter) { }        // GameUiScope
     }
 }
 ```
-
-```csharp
-using VContainer;
-using VContainer.Unity;
-
-namespace Armotheca.Exploration
-{
-    /// <summary>On the root of every realm scene. Parent defaults to RootScope.</summary>
-    public class RealmScope : LifetimeScope
-    {
-        protected override void Configure(IContainerBuilder builder)
-        {
-            builder.RegisterComponentInHierarchy<RealmInstance>();
-        }
-    }
-}
-```
-
-Consumer, replacing the `[SerializeField] RealmInstanceService` in [Door_Instances](../Exploration/Door_Instances.md):
-
-```csharp
-using Armotheca.Core;
-using VContainer;
-
-namespace Armotheca.Exploration
-{
-    public class DoorController : InjectedNetworkBehaviour
-    {
-        [Inject] private RealmInstanceService realmService;
-
-        protected override void OnSpawned()
-        {
-            // realmService is set on host and clients.
-        }
-    }
-}
-```
-
-Only `InjectedNetworkBehaviour` sits in Core. `RootScope` references every module that registers a service (here `Armotheca.Exploration`), so it cannot live in Core, which depends on no other module; where it goes is an open question below. `RealmScope` belongs to Exploration.
 
 ---
 
 ## Testing Notes
 
 - **EditMode:** plain C# services and domain logic are built with `new` and fake arguments; no container involved.
-- **PlayMode, host + client:** load a realm as a private scene with a `RealmScope`, add the client to it, spawn a scene object and a runtime object into the realm; assert on host and client that both have their `[Inject]` fields set by `OnSpawned`, from `RealmScope`.
-- **PlayMode, pooled reuse:** despawn a pooled object and respawn it into another realm scene; assert it was re-injected from the new scope.
-- **Registration check:** a test builds `RootScope` and resolves every registered type, so a missing registration fails in CI rather than at spawn time.
+- **EditMode:** game code contains no scene searches (`ContentTests`).
+- **PlayMode, containers (`ContainerTests`):** every registration of every scope resolves; each scope sees its ancestors and is hidden from them; two open realms share neither state, director nor creatures; leaving closes the session, player and game UI scopes, and the next session gets new services.
+- **PlayMode, host + client (`TwoPlayerTests`):** a second process joins, works in the workshop and enters realms, so its objects are injected from the same scopes as the host's.
+- **Not tested:** a pooled object that is reused in another realm.
 
 ---
 
 ## Open Technical Questions
 
-- **Home of `RootScope`:** it depends on every module that registers services. Options: a composition-root assembly (`Armotheca.App`, a new module that needs approval and a `_Module_Map` entry), or `RootScope` in Core with each module contributing an `IInstaller` asset assigned in the prefab's inspector so Core keeps no module references. The second option is worked out as the recommended design in [Module_Architecture §6](../Architectures/Module_Architecture.md#6-composition-root).
 - Cache scope lookups by scene handle if spawn bursts show up in profiling.
-- Exact list of root services once the Networking, Progression (save) and UI modules define them.
+- One `OrbSystem` per realm ([_Combat_Module](../Combat/_Combat_Module.md)) instead of one per session: it would move from `SessionScope` to `RealmScope`, and a player's attack would have to reach the system of the place they stand in. It changes replication, not only wiring.
+- Pressing Play in a realm scene is refused with an error: a realm needs a session.

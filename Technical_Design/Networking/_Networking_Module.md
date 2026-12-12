@@ -63,12 +63,12 @@ Session, lobby and transport bootstrap: hosting, joining through Steam lobbies, 
 ### Approach B: Session facade with a lobby provider
 
 **Key statements**
-- `ISessionService` is the only entry point for hosting, joining and leaving: `HostAsync`, `JoinAsync`, `LeaveAsync`, the current state, `OnPlayerJoined`, `OnPlayerLeft`, `OnSessionEnded`.
+- `ISessionService` is the only entry point for hosting, joining and leaving: `HostAsync`, `JoinAsync`, `LeaveAsync`, the current state, `OnPlayerJoined`, `OnPlayerLeaving`, `OnPlayerLeft`, `OnSessionEnded`.
 - The interface is declared in Core; the implementation lives in `Armotheca.Networking` and is registered by its installer.
 - `ILobbyProvider` hides where lobbies come from: Steam (either API), or none for local `UDPTransport` tests.
 - Transport selection stays in `Settings_Network`; the facade applies it.
 - The facade owns timeouts, the build and catalog version check, and the player-left signal other modules rely on.
-- When a player leaves, the host-side facade first calls `PlayerBindings.ReleaseAll(playerId)` ([Core](../Core/_Core_Module.md#shared-types)), then raises `OnPlayerLeft`, so subscribers never see a lock still held by that player.
+- When a player leaves, the host-side facade raises `OnPlayerLeaving` and then `OnPlayerLeft`. `LeaseReleaser`, a service of `SessionScope`, calls `PlayerBindings.ReleaseAll(playerId)` ([Core](../Core/_Core_Module.md#shared-types)) on the first, so subscribers of the second never see a lock still held by that player.
 
 **Pros**
 - One place for failure, timeout and cancellation handling.

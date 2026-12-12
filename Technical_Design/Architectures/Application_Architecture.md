@@ -20,7 +20,7 @@ Scenes are composition units with a lifetime, not levels in a sequence. Names fo
 ```mermaid
 flowchart TB
     subgraph PERSIST["Persistent objects (DontDestroyOnLoad)"]
-        ROOT["RootScope prefab<br/>services and installers"]
+        ROOT["RootScope prefab<br/>application services, UiScope"]
         NM["NetworkManager prefab<br/>PurrNet, transport"]
     end
     BOOT["Boot<br/>entry point only"]
@@ -44,7 +44,7 @@ flowchart TB
 | --- | --- | --- | --- | --- |
 | `Boot` | Unity (build index 0) | Single | Until `MainMenu` is loaded | Nothing but the entry point trigger; kept empty so startup cost is the root scope |
 | `MainMenu` | Application flow | Single | Until a session starts | Menu, lobby, settings screens |
-| `Workshop` | PurrNet `ScenesModule`, **public** | Single | The session | Stations, doors, mailbox, session managers (`OrderManager`, `ShopProgressionManager`) |
+| `Workshop` | PurrNet `ScenesModule`, **public** | Single | The session | `SessionScope`, stations, doors, mailbox, session managers (`OrderManager`, `ShopProgressionManager`) |
 | `Realm_<Name>` | PurrNet `ScenesModule`, **private**, additive | Additive | One expedition ([Realm_Loading](../Exploration/Realm_Loading.md)) | Realm layout, `RealmScope`, spawned nodes and mobs |
 | `Sandbox/<Person>/*` | Developer | — | — | Never referenced by the game |
 
@@ -88,23 +88,31 @@ sequenceDiagram
 
 ## 3. Scopes and Lifetimes
 
-The two approved scopes ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)) and what lives beside them.
+The six scopes, their content and who sees whom are in [Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes). This section is about when they exist.
 
 | Lifetime | Holder | Created | Destroyed | Examples |
 | --- | --- | --- | --- | --- |
-| Application | `RootScope` | Before the first scene | Process exit | Settings, input, audio, definition catalog, save service, session service, `RealmInstanceService`, anchors |
-| Session | Networked objects in `Workshop`; session data inside root services | Host starts or client joins | Leave, host lost | Order book, shop progression, door states, player characters |
-| Realm instance | `RealmScope` + networked objects in the realm scene | Door opens | Expedition ends | Realm layout, `MobDirector`, nodes, mobs, drops |
+| Application | `RootScope`, `UiScope` | Before the first scene | Process exit | Network manager, session service, settings, input, playback, save file; menus and navigation |
+| Session | `SessionScope` on the root of `Workshop` | Workshop scene loads | Workshop scene unloads: leave, host lost | Order book, shop progression, door states, leases, host clock, `RealmInstanceService` |
+| Realm instance | `RealmScope` on the root of the realm scene | Door opens | Expedition ends | Realm layout and state, `MobDirector`, nodes, mobs, drops |
+| Own character | `LocalPlayerScope` and `GameUiScope` under it | This peer becomes the owner of its character | The character is gone | Character parts, current place, music choice, HUD and game screens |
 | Interaction | Plain objects owned by a component | Action starts | Action ends or is cancelled | A swing in progress, a continuous interaction, a mini-game round |
 
-**Session state must not leak.** There is no session scope, so a root service that keeps per-session data is the one place stale state can survive from one session into the next. Rules:
+```mermaid
+flowchart LR
+    M1["Main menu<br/>RootScope, UiScope"] -->|"workshop loads"| W["Session<br/>+ SessionScope"]
+    W -->|"own character spawns"| P["Playing<br/>+ LocalPlayerScope, GameUiScope"]
+    P -->|"a door opens"| R["Expedition<br/>+ RealmScope"]
+    R -->|"realm unloads"| P
+    P -->|"leave or host lost"| M1
+```
 
-1. Prefer keeping session data on networked objects in `Workshop`; they are destroyed with the scene.
-2. A root service that must hold session data implements `ISessionBound` (`OnSessionStarted`, `OnSessionEnded`) and clears itself in `OnSessionEnded`. `AppFlow` calls every registered `ISessionBound` on each transition.
-3. Anchors ([Module_Architecture §5](Module_Architecture.md#binding-a-port-to-its-implementer)) are empty outside a session by construction.
-4. A PlayMode test hosts, leaves and hosts again, and asserts that every `ISessionBound` service reports a clean state.
+**Session state cannot leak.** Whatever belongs to a session is registered in `SessionScope` or below, and the scope is disposed with the Workshop scene. The next session gets new instances, so no service needs a reset. Rules:
 
-If more than a handful of root services end up session-bound, introduce a `SessionScope` (child of `RootScope`, parent of `RealmScope`) so that lifetime is enforced by disposal instead of by convention. That is a new scope and needs the review required by [Dependency_Injection](../Core/Dependency_Injection.md#scopes).
+1. A service that would have to clear itself between sessions belongs in `SessionScope`.
+2. Two root services do hold connection state, because they decide whether a session exists: `SessionService` and `LobbyService`. `SessionService` resets both at the end of its teardown.
+3. A longer-lived service reaches into a shorter scope only through an [`Anchor<T>`](Module_Architecture.md#binding-a-port-to-its-implementer), which is empty while that scope does not exist.
+4. A PlayMode test plays, leaves and plays again, and asserts that the scopes are gone and the services are new.
 
 ---
 
@@ -134,8 +142,8 @@ stateDiagram-v2
 | `MainMenu` | Show menu; listen for Steam invites | Host or join requested |
 | `Hosting` | Create Steam lobby, start PurrNet host, load `Workshop` as public scene, load save and apply it to session managers | Workshop ready, or failure |
 | `Joining` | Join lobby, check build and catalog version ([Network_Architecture §7](Network_Architecture.md#7-session-lifecycle)), start PurrNet client, wait for scene and initial state | Workshop ready, or failure / timeout |
-| `InSession` | Notify `ISessionBound` services; enable gameplay input | Leave requested, connection lost |
-| `Leaving` | Host: save. Stop PurrNet, leave lobby, notify `ISessionBound`, unload session scenes | Teardown complete |
+| `InSession` | `SessionScope` exists; enable gameplay input | Leave requested, connection lost |
+| `Leaving` | Host: save. Stop PurrNet, leave lobby, unload session scenes (disposes `SessionScope`) | Teardown complete |
 
 - **Each state is a class** with `EnterAsync(CancellationToken)` and `ExitAsync()`. A transition cancels the token of the state being left, so a half-finished join cannot complete after the player pressed "Cancel".
 - **Transitions are serialized.** A request arriving during a transition is queued or rejected; two transitions never interleave.
@@ -217,13 +225,11 @@ Budgets and the frame pipeline: [Performance_Architecture](Performance_Architect
 ## Testing Notes
 
 - **EditMode:** `AppFlow` with fake services: every transition in §4, including failure and cancel during `Joining`; transitions are serialized.
-- **PlayMode:** boot to `MainMenu` with no errors and no missing registrations; host → leave → host again leaves every `ISessionBound` clean and every anchor unbound; open and close a realm twice and assert no object or subscription from the first instance remains.
+- **PlayMode:** boot to `MainMenu` with no errors and no missing registrations; host → leave → host again gives new session services and leaves every anchor unbound in the menu; open and close a realm twice and assert no object or subscription from the first instance remains.
 - **Editor:** entering Play Mode from `Workshop` or a realm scene reaches a playable host session.
 
 ---
 
 ## Open Technical Questions
 
-- Placement of the `NetworkManager` prefab: child of the `RootScope` prefab or its own persistent prefab instantiated by the Networking installer.
-- `SessionScope`: revisit after Phase 1 once the number of session-bound root services is known (§3).
 - Loading screen ownership between `AppFlow` and UI for `Hosting` / `Joining` (the realm load is hidden by the door animation, [Realm_Loading](../Exploration/Realm_Loading.md)).
