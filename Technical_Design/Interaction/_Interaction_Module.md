@@ -527,7 +527,7 @@ namespace Armotheca.Interaction
 }
 ```
 
-- `OnContinuousStateChanged(true)` calls `PlayerMovementController.AddLock(LockReason.Interaction)` and `false` removes it; `PlayerCarrier.OnCarryChanged` updates `IsCarrying`. `PlayerMovementController.OnRollStarted` calls `CancelHold()` (see [Movement](../Movement/_Movement_Module.md)).
+- `OnContinuousStateChanged(true)` calls `PlayerMovementController.SetLock(LockReason.Interaction, true)` and `false` removes it; `PlayerCarrier.OnCarryChanged` updates `IsCarrying`. `PlayerMovementController.OnRollStarted` calls `CancelHold()` (see [Movement](../Movement/_Movement_Module.md)).
 - An object lists its options in order of importance. A forge offers "place ore" as a press option while the player carries ore, and "pump" as a hold option when the forge is loaded and the player's hands are empty; the first press option and the first hold option are the ones input reaches.
 - An object that offers a hold option owns a `HoldProgress`, advances it in its own `HostTick`, and clears the helpers when the hold completes; that is what ends the hold for every helper.
 

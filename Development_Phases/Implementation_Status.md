@@ -36,14 +36,14 @@ The reference code in the module docs shows one class per mechanic. The build sp
 | Class in the docs | In the build |
 | --- | --- |
 | `Workstation` | `Workstation` (items, recipe, options) and `StationWork` (steps, workers, mini-game); the ritual stations use `StationWork` too |
-| `DimensionalDoor` | `DimensionalDoor` (state, options), `DoorPurchase` and `Expedition` (the open realm and its travelers) |
+| `DimensionalDoor` | `DimensionalDoor` (state, options), `DoorPurchase` (a one-player hold, like emptying a backpack: `AbstractConfirmHold`) and `Expedition` (the open realm) |
 | `PlayerInteractor` | `PlayerInteractor` (owner: target, prompt, button), `InteractionScanner` and `InteractionExecutor` (host: checks and executes) |
 | `PlayerCarrier` | `PlayerCarrier` (what is carried), `CarrierControls` (owner's buttons) and `LootCollector` (walking over drops) |
 | `PlayerVitals` | `PlayerVitals` (health rules, downed) and `PlayerRevive` (help from teammates) |
 | `MobDirector` | `MobDirector` (AI loop, drops), `MobPopulation` (who spawns where and when) and `GuardianEncounter` |
-| `MobBrain`, `GuardianBrain` | The brain (states, movement) and `MobStrike` or `GuardianStrike` (one attack) |
+| `MobBrain`, `GuardianBrain` | The brain (states, movement) and `MobStrike` or `GuardianStrike` (one attack); both derive from `AbstractCreature` (body, agent) |
 
-The reference code also shows members the build does without, because nothing used them: `ICraftingData` (the rules read `CraftingCatalog`), `IRealmTraveler`, `DownedGate`, the capability flags of movement states except `AllowsRoll`, `OnJumped`, `OnPlayerLeft`, `OnPressureLevelChanged` and the `bool` result of `Interact`. Registration with `PlayerBindings` is done by `AbstractInjectedNetworkBehaviour`.
+The reference code also shows members the build does without, because nothing used them: `ICraftingData` (the rules read `CraftingCatalog`), `IRealmTraveler`, `DownedGate`, the capability flags of movement states except `AllowsRoll`, `OnJumped`, `OnPlayerLeft`, `OnPressureLevelChanged` and the `bool` result of `Interact`. `DamageInfo` carries no hit point and no source, `WindowGate` also covers the moment after a hit, and ambushers are chasers that are spawned dormant. Registration with `PlayerBindings` is done by `AbstractInjectedNetworkBehaviour`.
 
 ---
 

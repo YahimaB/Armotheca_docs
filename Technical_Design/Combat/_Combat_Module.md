@@ -644,6 +644,6 @@ namespace Armotheca.Combat
 ```
 
 ### Player Downed Flow (host)
-1. `Health.OnDepleted` on a player → `PlayerMovementController.AddLock(LockReason.Downed)`, add a downed gate to `Health`, start the bleed-out timer ([Combat › Health and Downed](../../GDD/06_Balancing/Combat.md#health-and-downed)), enable a `ReviveInteractable` (an `IContinuousInteractable` with a `HoldProgress` set to the revive duration from the same table, see [Object Interaction](../Interaction/_Interaction_Module.md)).
+1. `Health.OnDepleted` on a player → `PlayerMovementController.SetLock(LockReason.Downed, true)`, add a downed gate to `Health`, start the bleed-out timer ([Combat › Health and Downed](../../GDD/06_Balancing/Combat.md#health-and-downed)), enable a `ReviveInteractable` (an `IContinuousInteractable` with a `HoldProgress` set to the revive duration from the same table, see [Object Interaction](../Interaction/_Interaction_Module.md)).
 2. Revive completed → `Health.Restore(reviveHealth)`, `RemoveLock(LockReason.Downed)`, remove the downed gate.
 3. Timer expired or no other living player in the realm → eject to workshop (see [Magic Doors](../Exploration/Door_Instances.md)): drop backpack + hands at the downed position, keep the equipped weapon, `Health.Restore(1f)`.
