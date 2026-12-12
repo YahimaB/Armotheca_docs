@@ -29,6 +29,22 @@
 | Orb systems | One per realm | One for the whole session, so its cap is shared | Moving it changes replication ([Dependency_Injection](../Technical_Design/Core/Dependency_Injection.md#open-technical-questions)) |
 | Start from any scene in the Editor | Every gameplay scene | Boot, MainMenu and Workshop; a realm scene reports an error | A realm needs a session and a door |
 
+## How the Reference Classes Are Split
+
+The reference code in the module docs shows one class per mechanic. The build splits the larger ones, one job each:
+
+| Class in the docs | In the build |
+| --- | --- |
+| `Workstation` | `Workstation` (items, recipe, options) and `StationWork` (steps, workers, mini-game); the ritual stations use `StationWork` too |
+| `DimensionalDoor` | `DimensionalDoor` (state, options), `DoorPurchase` and `Expedition` (the open realm and its travelers) |
+| `PlayerInteractor` | `PlayerInteractor` (owner: target, prompt, button), `InteractionScanner` and `InteractionExecutor` (host: checks and executes) |
+| `PlayerCarrier` | `PlayerCarrier` (what is carried), `CarrierControls` (owner's buttons) and `LootCollector` (walking over drops) |
+| `PlayerVitals` | `PlayerVitals` (health rules, downed) and `PlayerRevive` (help from teammates) |
+| `MobDirector` | `MobDirector` (AI loop, drops), `MobPopulation` (who spawns where and when) and `GuardianEncounter` |
+| `MobBrain`, `GuardianBrain` | The brain (states, movement) and `MobStrike` or `GuardianStrike` (one attack) |
+
+---
+
 ## Not Built
 
 - Steam lobby, invites and friends; global high-score ladders (both need a Steam app).
@@ -41,6 +57,7 @@
 - EditMode tests cover the rules against the shipped data; PlayMode tests play the real game by key press, from the menu to Prestige.
 - Five tests run a second process as a client: late join, rejoin, disconnect, revive, and two realms at about 150 ms round trip with 2% loss.
 - Frame time of a development build on a development Mac at 1080p, with four realms open, 20 mobs and an awake guardian: 1.7 ms median on the main thread, 0.9 KB of garbage per frame. Steam Deck and minimum-spec PC are not measured.
+- The split of the gameplay classes above has only been compiled so far. The tests have not run on it yet.
 - Never tested: three or four real players, a real internet connection, a physical gamepad, balance.
 
 ## Working on It

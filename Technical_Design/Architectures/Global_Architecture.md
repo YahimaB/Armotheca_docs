@@ -91,7 +91,7 @@ The responsibility layers inside every module. Dependencies point downwards only
 ```mermaid
 flowchart TB
     subgraph PRES["Presentation: every peer"]
-        PR["Presenters and listeners"]
+        PR["UI components and listeners"]
         V["Views: uGUI, Animator, VFX, audio"]
     end
     subgraph SHELL["Simulation shell: MonoBehaviour and NetworkBehaviour"]

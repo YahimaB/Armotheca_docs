@@ -20,7 +20,7 @@
 
 ## 2. Categories
 
-UI design docs (`GDD/05_UI/<Category>/`) and UI prefabs (`Assets/_Project/Prefabs/UI/<Category>/`) use the same categories. A doc or prefab goes into the category of its **root object's element type**.
+UI design docs (`GDD/05_UI/<Category>/`) and UI prefabs (`Assets/_Project/Prefabs/UI/<Category>/`) use the same categories. A doc or prefab goes into the category of its **root object's element type**. A Panel, Section, Bar or Overlay that is a prefab of its own goes to the Hud, Screen or Window it belongs to.
 
 | Category | Root element types | Contains |
 |---|---|---|

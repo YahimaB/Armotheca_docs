@@ -25,7 +25,7 @@ flowchart LR
     end
     AUTH["Module components<br/>raise C# events, expose actions"]
     subgraph PRES["Presentation (local to each peer)"]
-        PRS["Presenters<br/>plain C#"]
+        PRS["UI services<br/>plain C#"]
         LIS["View components<br/>animation, VFX, audio"]
         VW["uGUI views"]
     end
@@ -63,56 +63,53 @@ The split follows one question: does the view belong to a 3D object's prefab (mo
 
 ## 3. UI Pattern
 
-**Passive View with a presenter** (a Model-View-Presenter variant). The view is a `MonoBehaviour` that knows uGUI and nothing else; the presenter is plain C# that knows the module and nothing about uGUI.
+**Injected components and services.** A UI component is a `MonoBehaviour` that shows one thing and gets its services through `[Inject]`; a service is plain C# that holds what several components share. There are no presenters. The full rules are in [_UI_Module › Rules](../UI/_UI_Module.md#rules).
 
 ```mermaid
 classDiagram
     direction LR
     class OrderManager {
         <<Orders authority>>
-        +ActiveOrders IReadOnlyList
-        +OnOrderReceived event
-        +OnOrderExpired event
-        +action methods send intents
+        +Letters IReadOnlyList
+        +OnLettersChanged event
+        +RequestDispatch(letterId)
     }
-    class LetterBoardPresenter {
-        <<UI plain C# IDisposable>>
-        +Initialize()
-        +Dispose()
-        -HandleOrderReceived(order)
-        -HandleLetterSelected(orderId)
+    class LetterSelection {
+        <<UI service>>
+        +Selected int
+        +Pinned int
+        +OnChanged event
+        +Select(letterId)
+        +TogglePin()
     }
-    class ILetterBoardView {
-        <<interface>>
-        +ShowLetters(items)
-        +SetTimer(orderId, text)
-        +OnLetterSelected event
-    }
-    class LetterBoardWorldUI {
+    class LetterListPanel {
         <<UI MonoBehaviour>>
-        TextMeshPro and widget references
+    }
+    class LetterDossierPanel {
+        <<UI MonoBehaviour>>
+    }
+    class PinnedLetterPanel {
+        <<UI MonoBehaviour>>
     }
     class LetterWidget {
-        <<UI pooled Widget>>
+        <<row, not injected>>
     }
-    LetterBoardPresenter --> OrderManager : subscribes, calls actions
-    LetterBoardPresenter --> ILetterBoardView : pushes display data
-    LetterBoardWorldUI ..|> ILetterBoardView
-    LetterBoardWorldUI o-- LetterWidget
+    LetterSelection --> OrderManager : listens
+    LetterListPanel --> LetterSelection
+    LetterDossierPanel --> LetterSelection
+    PinnedLetterPanel --> LetterSelection
+    LetterDossierPanel --> OrderManager : calls actions
+    LetterListPanel o-- LetterWidget
 ```
 
 | Part | Does | Does not |
 | --- | --- | --- |
-| **View** (`<Name><ElementType>`, [Assets Naming §6](../../Guidelines/Assets_Naming.md#6-code)) | Holds serialized uGUI references, exposes setters for display data, raises C# events for gestures | Reference a gameplay module, format values, decide anything |
-| **Presenter** | Subscribes to module events, maps state to display data (text, icons, enabled flags), handles view gestures by calling module actions | Touch `GameObject`s or uGUI types, hold game state |
+| **UI component** (`<Name><ElementType>`, [Assets Naming §6](../../Guidelines/Assets_Naming.md#6-code)) | Holds uGUI references, shows state, passes on clicks | Decide game rules, reference another UI component beside it |
+| **Service** | Holds shared state, raises events, offers actions | Touch `GameObject`s or uGUI types |
 | **Module** | Raises events, exposes read-only state and action methods | Know that a UI exists |
 
-- **Presenters are created with their view** and disposed with it. A screen's presenter is constructed through the container so it receives everything it shows; it implements `IDisposable` and unsubscribes there.
-- **Display data is a small struct** per view (already formatted or ready to format), so a view can be shown in a test scene with fake data and no session.
-- **Threshold for skipping the presenter:** a widget that shows one value from one event with no formatting or logic may subscribe directly (an interaction prompt label). The moment it needs a condition or a second source, it gets a presenter.
-- **Initial state is pulled, changes are pushed.** On creation the presenter reads current state once, then relies on events. This is what makes a view correct for late joiners and after re-enabling.
-
-**Two scopes, two kinds of presenters** ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)). Presenters of menu, join, lobby, settings and controls live in `UiScope` for as long as the application. Presenters of the game live in `GameUiScope`, which opens with the local player's character: they get the character and the workshop's managers through their constructor and never ask whether a session exists. Views outlive both, so a presenter takes back every subscription in `Dispose`, those to its view included.
+- **State is read on enable, changes arrive as events.** This is what makes a component correct for late joiners and after re-opening.
+- **Two containers** ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)). Menus live in `UiScope` as long as the application. The in-game interface is a prefab that `GameUiScope` sits on; it exists only while the local player's character does, so its components never ask whether a session exists.
 
 ---
 
@@ -135,7 +132,7 @@ stateDiagram-v2
 ```
 
 - **A stack per modal level.** Screens replace each other, windows stack, a popup blocks everything below until answered. Back / Cancel pops the top entry; the service is the only code that knows what "back" means.
-- **Opening is a request with a typed argument**, awaited with UniTask when the caller needs the result (a confirmation popup returns the choice). No caller instantiates a UI prefab itself.
+- **Screens are opened by their class** (`Open<LedgerScreen>()`) and read what they show from services. A question that needs an answer goes through `NoticeService`. No caller instantiates a UI prefab itself.
 - **The service sets the input context** (§5) when the top entry changes, so input routing cannot disagree with what is visible.
 - **Application-level screens** (main menu, lobby, loading) are opened by the application flow ([Application_Architecture §4](Application_Architecture.md#4-application-state-machine)); gameplay code never opens them.
 - **Pausing does not stop the simulation** in a session. A pause screen changes the local input context only; `Time.timeScale` is not used as a gameplay mechanism in a networked game.
@@ -206,7 +203,7 @@ Architecture-level rules that keep UI cost flat; budgets are in [Performance_Arc
 
 ## Testing Notes
 
-- **EditMode:** presenters with a fake view and a fake module: initial pull, each event, each gesture mapped to the right action call, dispose unsubscribes everything.
+- **EditMode:** every UI component has its references and every screen its place on a UI prefab (`ContentTests`). Rules shared by components are tested on their service.
 - **PlayMode:** a late-joining client and a client re-entering a realm see correct state on every state-driven view; closing and reopening each interface restores the correct input context.
 - **Manual / automated UI pass:** every interface is fully operable with a gamepad (Steam Deck path) and with keyboard and mouse.
 
@@ -214,7 +211,7 @@ Architecture-level rules that keep UI cost flat; budgets are in [Performance_Arc
 
 ## Open Technical Questions
 
-- Localisation is not in the stack. Until it is decided, definitions and rules hold text keys (`DisplayNameKey`, `verb.place`) and codes (`BlockedReason`, `RejectionCode`), never display text; presenters resolve them through one text-lookup seam, so a string table can be introduced without touching rules. The naming rule for keys is open ([_Interaction_Module](../Interaction/_Interaction_Module.md#open-technical-questions)).
+- Localisation is not in the stack. Until it is decided, definitions and rules hold text keys (`DisplayNameKey`, `verb.place`) and codes (`BlockedReason`, `RejectionCode`), never display text; the UI resolves them through one text-lookup seam, so a string table can be introduced without touching rules. The naming rule for keys is open ([_Interaction_Module](../Interaction/_Interaction_Module.md#open-technical-questions)).
 - Tweening: Animator and hand-written UniTask tweens are sufficient for now; adding a tween library would be a stack decision for [Overview §1](../Technical_Overview.md#1-technology-stack-decided).
 - Audio cue asset type (a `ScriptableObject` describing clips, variation and mixer group) and its prefix need an entry in [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects) before the first cue is authored.
 - UI docs still to be designed are listed in [_UI_Flow › Planned](../../GDD/05_UI/_UI_Flow.md#planned).

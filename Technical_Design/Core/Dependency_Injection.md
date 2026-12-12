@@ -36,17 +36,17 @@ flowchart TB
     SES --> REALM
     SES --> ME
     ME --> GUI
-    UI -. "opens it, hands over UiRoot and UiNavigator" .-> GUI
+    UI -. "creates it, hands over UiNavigator and MessageFeed" .-> GUI
 ```
 
 | Scope | Module | Where it lives | Lifetime | Holds |
 | --- | --- | --- | --- | --- |
 | `RootScope` | Core | Prefab set as **Root Lifetime Scope** in `VContainerSettings`; VContainer creates it before the first scene | Application | Network manager, session and lobby services, `AppFlow`, settings, input, camera, playback of sounds and music, `SaveStore` (the save file) |
-| `UiScope` | UI | On the UI root prefab, inside the root prefab | Application | `UiRoot`, `UiNavigator`, the presenters of menu, join, lobby, settings and controls |
+| `UiScope` | UI | On the UI root prefab, inside the root prefab | Application | `UiNavigator`, `MessageFeed`, `NoticeService`, hosting and joining, the lobby search; injects the menu screens |
 | `SessionScope` | Core | Root object of the `Workshop` scene | The session: the scene is loaded on entering the workshop and unloaded on leaving | Host clock, leases, game data, the workshop's managers (orders, progression, pedestal, ritual, orbs), player, door, realm and place lists, realm loading, `SessionSave` |
 | `RealmScope` | Exploration | Root object of every realm scene | One realm instance: up to four on the host, one on a client | `RealmLayout`, `MobDirector`, `RealmState` (seed, random streams, challenge, players inside) |
 | `LocalPlayerScope` | Core | Child of the character prefab; opened for the local player's own character only | That character | Its `NetworkPlayer`, `PlayerCarrier`, `PlayerInteractor`, `PlayerVitals`; the place they stand in, the music for it, announcement sounds |
-| `GameUiScope` | UI | Created under `LocalPlayerScope` by `GameUiOpener` in `UiScope` | Same as its parent | HUD, letters, ledger, ritual, pause presenters |
+| `GameUiScope` | UI | On the in-game UI prefab, created by `GameUiOpener` in `UiScope` when `LocalPlayerScope` opens | Same as its parent | `LetterSelection`, `PlayerSurroundings`, `GameScreens`, the announcers; injects the HUD and the in-game screens |
 
 **Visibility follows the tree.** A container resolves from itself and its ancestors. It never sees its children or siblings. So the interface may ask for anything in the game, and the game cannot ask for the interface. When something below has to reach up:
 
@@ -66,11 +66,11 @@ A new scope needs the same review as a new module.
 3. **Same registrations on every peer.** Host and clients build identical scopes. Server-only behaviour is guarded inside the service (`isServer`), never by registering different types per peer, or injection fails on clients. State only the host has is an object that stays empty on clients (`RealmState`).
 4. **Plain C# first.** Domain logic (order validation, weapon assembly, [DropRoller](_Core_Module.md#shared-types)) takes its inputs as parameters or constructor arguments and never references VContainer.
 5. **Field or method injection in Unity objects.** `MonoBehaviour`s and `NetworkBehaviour`s use `[Inject]` fields or an `[Inject]` method; constructor injection is for plain C# services.
-6. **Injected fields are not ready in `Awake` / `OnEnable`.** Use them from `OnInjected` / `OnSpawned` (networked) or `OnReady` (`AbstractInjectedView`). An `Update` of a networked component can run before its first spawn, so it checks the field.
-7. **Registration happens in installers only.** One `AbstractModuleInstaller` per module and scope, listed on the scope's prefab or scene: `<Module>Installer` (root), `<Module>SessionInstaller`, `<Module>PlayerInstaller`. Exceptions: `RealmScope` registers its three objects itself, and `GameUiOpener` fills `GameUiScope`. See [Module_Architecture §6](../Architectures/Module_Architecture.md#6-composition-root).
+6. **Injected fields are not ready in `Awake` / `OnEnable`** of objects in the world. Use them from `OnInjected` / `OnSpawned` (networked) or `OnReady` (`AbstractInjectedView`). An `Update` of a networked component can run before its first spawn, so it checks the field. On UI prefabs they are ready: the container sits on the root (`AbstractUiScope`) and fills everything below it first.
+7. **Registration happens in installers only.** One `AbstractModuleInstaller` per module and scope, listed on the scope's prefab or scene: `<Module>Installer` (root), `<Module>SessionInstaller`, `<Module>PlayerInstaller`. Exceptions: `RealmScope` registers its three objects itself, and `GameUiOpener` adds the two objects `UiScope` shares with `GameUiScope`. See [Module_Architecture §6](../Architectures/Module_Architecture.md#6-composition-root).
 8. **Async entry points** use VContainer's UniTask integration (`IAsyncStartable`), enabled automatically because UniTask is installed.
 9. **Put a registration in the shortest-lived scope that covers all its users.** A service that has to clear itself between sessions is in the wrong scope.
-10. **Subscribe in `Start`, unsubscribe in `Dispose`.** Whatever a presenter or service of a shorter scope subscribes to may outlive it. The container calls `Dispose` when the scope closes.
+10. **Subscribe in `Start`, unsubscribe in `Dispose`.** Whatever a service of a shorter scope subscribes to may outlive it. The container calls `Dispose` when the scope closes. UI components subscribe in `OnEnable` and unsubscribe in `OnDisable` instead.
 
 ---
 
@@ -285,12 +285,18 @@ namespace Armotheca.Orders
 ```csharp
 namespace Armotheca.UI
 {
-    public sealed class LetterPresenter : IStartable, ITickable, IDisposable   // lives in GameUiScope
+    public sealed class LetterAnnouncer : IStartable, IDisposable   // lives in GameUiScope
     {
-        public LetterPresenter(UiRoot root, UiNavigator navigator,   // handed over by UiScope
-                               OrderManager orders,                  // SessionScope
-                               PlayerCarrier carrier,                // LocalPlayerScope
-                               LetterFormatter formatter) { }        // GameUiScope
+        public LetterAnnouncer(OrderManager orders,          // SessionScope
+                               LetterFormatter formatter,    // GameUiScope
+                               MessageFeed messages) { }     // handed over by UiScope
+    }
+
+    public class LetterDossierPanel : MonoBehaviour   // on the in-game UI prefab, filled by GameUiScope
+    {
+        [Inject] private OrderManager _orders;         // SessionScope
+        [Inject] private PlayerCarrier _carrier;       // LocalPlayerScope
+        [Inject] private LetterSelection _selection;   // GameUiScope
     }
 }
 ```

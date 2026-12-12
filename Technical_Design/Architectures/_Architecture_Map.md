@@ -89,7 +89,7 @@ Patterns used across the code base, each with the one place that defines how it 
 | Registry | Definition catalog | [Data §3](Data_Architecture.md#3-identity-and-the-definition-catalog) |
 | Repository, Memento, versioned migration | Saves | [Data §6](Data_Architecture.md#6-persistence) |
 | Lease (`IPlayerBound`) | Locks and memberships released on disconnect | [Network §7](Network_Architecture.md#7-session-lifecycle) |
-| Passive View with presenter | UI | [Presentation §3](Presentation_Architecture.md#3-ui-pattern) |
+| Injected UI components and services | UI | [Presentation §3](Presentation_Architecture.md#3-ui-pattern) |
 | Object Pool | Networked objects, VFX, audio, widgets | [Performance §5](Performance_Architecture.md#5-memory-and-allocation) |
 | Time-slicing | Mob AI per realm, realm population | [Performance §4](Performance_Architecture.md#4-update-and-scheduling-rules) |
 
@@ -137,7 +137,7 @@ The architecture documents stay within the decisions of the [Technical Overview]
 | 10 | Initial bandwidth and latency targets | [Network §8](Network_Architecture.md#8-wire-format-and-budgets) | Phase 1 spike acceptance |
 | 11 | Save sections per module (`ISaveSection`), schema version with migrations, atomic write off the main thread | [Data §6](Data_Architecture.md#6-persistence) | Progression, Endgame |
 | 12 | Separate random streams per concern | [Data §7](Data_Architecture.md#7-randomness) | Exploration, Orders |
-| 13 | Passive View with presenter for UI; navigation service; input context stack | [Presentation §3–5](Presentation_Architecture.md#3-ui-pattern) | UI, Core |
+| 13 | Injected components and services for UI; navigation service; input context stack | [Presentation §3–5](Presentation_Architecture.md#3-ui-pattern) | UI, Core |
 | 14 | Realm scenes split into Simulation and Presentation roots; presentation gating on the host | [Performance §3](Performance_Architecture.md#3-the-host-is-the-bottleneck) | Realm scene authoring, Exploration |
 | 15 | Initial frame budget split; AI time-slicing per realm; allocation tests and milestone gates | [Performance §1, §4, §8](Performance_Architecture.md#1-budgets) | All modules, production process |
 

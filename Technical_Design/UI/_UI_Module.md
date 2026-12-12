@@ -12,7 +12,7 @@ status: Draft
 
 ## Scope
 
-Views only: every screen reads state from the module that owns it and listens to that module's events; no game rules live here.
+Every screen reads state from the module that owns it and listens to that module's events; no game rules live here.
 
 | GDD doc | Implemented in |
 | --- | --- |
@@ -28,14 +28,15 @@ Views only: every screen reads state from the module that owns it and listens to
 
 - **Framework:** uGUI only, with TextMeshPro. Screen Space canvases for menus and HUD, World Space canvases for diegetic UI; UI Toolkit is not used ([Technical Overview §1](../Technical_Overview.md#1-technology-stack-decided)).
 - **Navigation:** built-in uGUI navigation for gamepad.
-- **Containers:** `UiScope` holds the menus and the navigation, `GameUiScope` the presenters of the running game ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)).
+- **Containers:** `UiScope` holds the menus and the navigation, `GameUiScope` the interface of the running game ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)).
+- **Prefabs:** `PF_UI_Root` (menus, popup, messages) and `PF_UI_Game` (HUD and in-game screens). Each has its container on its root.
 - **Naming and hierarchy:** element vocabulary, GameObject names and layers per [UI Composition](../../Guidelines/UI_Composition.md).
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Views Subscribe Directly to Module Events
+### Approach A: Views Find Their Module and Manage Themselves
 
 **Key statements**
 - Each view component references the component of the module it displays and handles its events itself.
@@ -72,13 +73,89 @@ Views only: every screen reads state from the module that owns it and listens to
 - Presenters must be disposed with their views or they leak subscriptions.
 - The direct-binding exception needs discipline to stay small.
 
-### Selected: Approach B
+### Approach C: Injected Components and Services
+
+**Key statements**
+- A UI component is a `MonoBehaviour` that shows one thing. It gets the services it needs through `[Inject]` fields.
+- A service is plain C#. It holds state that several components need, raises events and offers methods for player actions.
+- The container that creates a UI prefab fills the fields of all its components, closed screens included, before any of them wakes up.
+- The in-game interface is a prefab of its own, created when the local player's character exists, so its fields always have real services.
+- One navigation service opens and closes screens and sets the input context.
+
+**Pros**
+- One class per interface, readable in one go.
+- A large screen becomes several small prefabs that can be moved and restyled on their own.
+- Late joiners and re-opened interfaces show correct state, because a component reads it whenever it is enabled.
+
+**Cons**
+- A component needs its container, so it cannot be shown in an empty test scene.
+- Logic in a component cannot be tested in EditMode. It belongs in a service.
+
+### Selected: Approach C
 
 **Key decisions**
-- The module holds views only; no game rules may live here (Scope).
-- Most interfaces are diegetic and world-space, so focus and input context need one owner.
-- Every interface must be correct for a late joiner, which requires pulling state on creation.
-- Player-facing text must be produced in one layer so localisation can be added later.
+- Presenters (Approach B) mostly passed values along, and splitting a screen into small components solves the size problem they were meant to solve.
+- Containers already give every service the right lifetime, so a component can ask for what it shows.
+- State that parts share has one owner, a service, instead of parts that reference each other.
+
+---
+
+## Rules
+
+1. **Two kinds of classes.**
+   - **Service:** plain C#. Holds state that more than one place needs, raises events when it changes, has methods for player actions. Knows nothing about uGUI.
+   - **UI component:** a `MonoBehaviour` on a prefab. Shows state and passes on clicks. No game rules; keeps only what nobody else needs, such as a running animation.
+2. **Injection.** Components use `[Inject]` fields, services their constructor. A UI prefab is created by the container that has the services it needs:
+
+   | Interface | Container |
+   | --- | --- |
+   | Menus, lobby, settings, popup, messages | `UiScope` |
+   | HUD, letters, ledger, pause, victory | `GameUiScope` |
+   | Markers on 3D objects | The container of their scene (`AbstractInjectedView`, `AbstractInjectedNetworkBehaviour`) |
+
+   If a component needs a service its container cannot see, the prefab is in the wrong container.
+3. **Showing state.** Subscribe in `OnEnable` and refresh at once, unsubscribe in `OnDisable`. Refresh on events; use `Update` only for timers, animation and values without an event.
+4. **What must react while hidden** stays active and hides a child named `Panel`, like `NoticePopup` and `InteractPrompt`.
+5. **Player actions.** A click calls one service method. The component does not change its own display to match; it waits for the event, because the host may refuse.
+6. **Size.** One component shows one thing. If it cannot be read in one go, split the prefab. Parts never reference each other sideways, they share a service.
+7. **List rows do not inject.** The list calls `Show(data)` and the row raises `OnClicked`.
+8. **Screens are opened by their class:** `_navigator.Open<LedgerScreen>()`. Only the navigator calls `SetOpen`. What the game opens is listed in one place, `GameScreens`; what the session opens in `SessionScreens`.
+9. **Messages** go into the `MessageFeed`. An announcer (`LetterAnnouncer`, `RealmAnnouncer`…) listens to one module and adds them.
+10. **Text.** Simple text is built in the component through `GameTexts`. Formatting used in several places goes into a formatter (`LetterFormatter`).
+
+```csharp
+public class TreasuryPanel : MonoBehaviour
+{
+    [SerializeField] private TMP_Text _goldValue;
+
+    [Inject] private ShopProgressionManager _progression;
+
+    private void OnEnable()
+    {
+        _progression.OnCurrencyChanged += Refresh;
+        Refresh();
+    }
+
+    private void OnDisable()
+    {
+        _progression.OnCurrencyChanged -= Refresh;
+    }
+
+    private void Refresh()
+    {
+        _goldValue.text = _progression.Gold.ToString();
+    }
+}
+```
+
+| Shared service | Container | Holds |
+| --- | --- | --- |
+| `UiNavigator` | `UiScope` | The open screens and the way back |
+| `MessageFeed` | `UiScope` | Messages waiting for their turn |
+| `NoticeService` | `UiScope` | The notice over everything else |
+| `SessionConnector`, `LobbySearch` | `UiScope` | Hosting and joining; the lobbies found |
+| `LetterSelection` | `GameUiScope` | The selected and the pinned letter of this player |
+| `PlayerSurroundings` | `GameUiScope` | The realm around the player and its pressure |
 
 ---
 
@@ -92,7 +169,7 @@ Views run on every client and only read replicated state; actions go through the
 
 - **Board:** uGUI World Space Canvas on the board (TextMeshPro text, built-in uGUI navigation for gamepad).
 - **Pinned-letter HUD widget:** uGUI Screen Space Overlay canvas.
-- Both views only listen to `OrderManager` events ([_Orders_Module › Events](../Orders/_Orders_Module.md#events)).
+- `LetterListPanel`, `LetterDossierPanel` and `PinnedLetterPanel` share `LetterSelection`, which listens to `OrderManager` ([_Orders_Module › Events](../Orders/_Orders_Module.md#events)).
 
 ## Assembly Bench
 
@@ -101,11 +178,11 @@ Views run on every client and only read replicated state; actions go through the
 
 ## Interaction Prompt
 
-- Reads the current `InteractionPrompt` (target name, press option, hold option, each with its verb key and blocked-reason code) and continuous progress through events from `PlayerInteractor` ([_Interaction_Module › Events](../Interaction/_Interaction_Module.md#events)).
+- `InteractPrompt` reads the current `InteractionPrompt` (target name, press option, hold option, each with its verb key and blocked-reason code) and continuous progress from `PlayerInteractor` ([_Interaction_Module › Events](../Interaction/_Interaction_Module.md#events)).
 
 ## Realm Pressure
 
-- Screen-edge distortion and the level-up audio cue react to `MobDirector.OnPressureLevelChanged` ([_Exploration_Module › Events](../Exploration/_Exploration_Module.md#events)).
+- `PressureOverlay` reads the level from `PlayerSurroundings`; the level-up audio cue reacts to `MobDirector.OnPressureLevelChanged` ([_Exploration_Module › Events](../Exploration/_Exploration_Module.md#events)).
 
 ---
 
