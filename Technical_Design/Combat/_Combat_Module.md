@@ -37,7 +37,7 @@ status: Draft
 ### Approach A: Profile ScriptableObjects + Attack Executors
 
 **Key statements**
-- `AttackProfile` subclasses hold timing data.
+- `AbstractAttackProfile` subclasses hold timing data.
 - `PlayerCombatController` picks the executor from the equipped weapon's category.
 - Animations follow the profile timings; animation events are used only for VFX/SFX.
 
@@ -69,7 +69,7 @@ status: Draft
 ### Approach C: Profiles as Attack Factories, Damage Gates and One Orb System
 
 **Key statements**
-- Each `AttackProfile` creates its own attack object through `CreateAttack`.
+- Each `AbstractAttackProfile` creates its own attack object through `CreateAttack`.
 - Every attack implements `IAttack` (`Begin`, `Tick`, `Cancel`) and runs on host ticks.
 - `PlayerCombatController` holds the current `IAttack` and never branches on weapon category.
 - The component gathers hit candidates with non-allocating queries and passes them to the attack; the attack decides who is hit.
@@ -325,13 +325,13 @@ namespace Armotheca.Combat
     }
 
     /// <summary>Timing data per weapon category. Each profile creates the attack that uses it (Factory Method).</summary>
-    public abstract class AttackProfile : ScriptableObject
+    public abstract class AbstractAttackProfile : ScriptableObject
     {
         public abstract IAttack CreateAttack(IHostClock clock, IOrbLauncher orbs);
     }
 
     [CreateAssetMenu(menuName = "Armotheca/Combat/Sword Swing Profile")]
-    public class SwordSwingProfile : AttackProfile
+    public class SwordSwingProfile : AbstractAttackProfile
     {
         // Combat › Sword Swing
         [field: SerializeField] public float Windup { get; private set; }
@@ -347,7 +347,7 @@ namespace Armotheca.Combat
     }
 
     [CreateAssetMenu(menuName = "Armotheca/Combat/Magic Orb Profile")]
-    public class MagicOrbProfile : AttackProfile
+    public class MagicOrbProfile : AbstractAttackProfile
     {
         // Combat › Magic Orb
         [field: SerializeField] public float CastTime { get; private set; }
@@ -519,7 +519,7 @@ namespace Armotheca.Combat
         private void Awake() => _team = GetComponent<TeamMember>();
 
         /// <summary>Called when the equipped weapon changes: the profile of its category and its base damage.</summary>
-        public void Equip(AttackProfile profile, int weaponBaseDamage)
+        public void Equip(AbstractAttackProfile profile, int weaponBaseDamage)
         {
             _attack = profile != null ? profile.CreateAttack(_clock, _orbs) : null;
             _baseDamage = weaponBaseDamage;

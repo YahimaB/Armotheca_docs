@@ -80,7 +80,7 @@ Rejected styles and why:
 - **ECS / data-oriented design.** No performance need at these entity counts ([Overview §1](../Technical_Overview.md#why-these-choices-summary)). The discipline it brings (data separate from behaviour) is kept through the definition / model split.
 - **Global event bus or message broker.** Hides who talks to whom and makes ordering implicit. Events are raised by the object that owns the state and subscribed to explicitly.
 - **Singleton managers / service locator.** Hidden dependencies, undefined initialisation order, state that survives a session. Replaced by constructor and field injection ([Dependency_Injection](../Core/Dependency_Injection.md)).
-- **Deep `MonoBehaviour` inheritance.** Behaviour is composed from components on a prefab; inheritance is limited to one technical base (`InjectedNetworkBehaviour`) and small abstract contracts.
+- **Deep `MonoBehaviour` inheritance.** Behaviour is composed from components on a prefab; inheritance is limited to one technical base (`AbstractInjectedNetworkBehaviour`) and small abstract contracts.
 
 ---
 
@@ -196,7 +196,7 @@ How the architecture absorbs the changes that are already foreseeable.
 | --- | --- | --- |
 | New realm, mob, node, material, recipe, archetype, tier | Data assets, one scene, the definition catalog | Code |
 | New workstation or new move | One class implementing an existing contract in its module | Other modules |
-| PurrNet upgrade or replacement | Simulation shell of each module, `Armotheca.Networking`, `InjectedNetworkBehaviour` | Domain, data, presentation views |
+| PurrNet upgrade or replacement | Simulation shell of each module, `Armotheca.Networking`, `AbstractInjectedNetworkBehaviour` | Domain, data, presentation views |
 | Client-side prediction for combat | Combat and Movement shells | Rules (already deterministic and tick-driven) |
 | Host migration | `Armotheca.Networking`, save / snapshot path | Rules; depends on models being serializable, which the data architecture already requires |
 | Unity 6.7 LTS upgrade | Engine layer, package versions ([Overview §6](../Technical_Overview.md#6-engine-upgrade-plan)) | Module structure |

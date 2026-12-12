@@ -264,7 +264,7 @@ PurrNet is kept behind a boundary so that upgrading or replacing it is a contain
 | `Domain/`, `Data/` of every module | None | Rules, models, definitions. Players are identified by a plain Core value, as `Door_Instances` already does with `ulong`. |
 | `Runtime/` of every module | `NetworkBehaviour`, `SyncVar`, `SyncList`, RPC attributes, `PlayerID`, `RPCInfo` | Thin adapters: guard, call rules, replicate |
 | `Armotheca.Networking` | Everything, plus Steamworks.NET | Session, lobby, transport selection, version check, the call that releases a leaving player's leases |
-| `Armotheca.Core` | `NetworkBehaviour` (for `InjectedNetworkBehaviour`), the tick module inside the `IHostClock` implementation | Injection hook, host clock |
+| `Armotheca.Core` | `NetworkBehaviour` (for `AbstractInjectedNetworkBehaviour`), the tick module inside the `IHostClock` implementation | Injection hook, host clock |
 
 Trust model: sessions are private, between invited players, and PvE. Validation exists to keep one consistent world and to contain bugs, not to defeat a determined cheater. Every intent is still validated, because an unvalidated intent is also how an honest client with a bug corrupts the session.
 

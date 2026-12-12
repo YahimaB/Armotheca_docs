@@ -54,7 +54,7 @@
 - **Injected services, not singletons:** Behaviours get local services (session, save, audio, input, realm loading) through VContainer `[Inject]` fields, never static singletons or `FindObjectOfType`. Plain C# logic takes constructor arguments and does not know the container. See [Dependency_Injection](Core/Dependency_Injection.md).
 - **Small, testable domain logic:** Rules such as weapon assembly, order validation and quality tiers are pure functions with no `MonoBehaviour` or networking dependency. Switching the network layer would not touch them.
 - **Architecture documents:** How these principles are applied across modules (layers, dependency rules, network pipeline, data, presentation, performance) is described in [Architectures/](Architectures/_Architecture_Map.md). Additions those documents make beyond this overview are listed there as [Proposed Decisions](Architectures/_Architecture_Map.md#proposed-decisions).
-- **Reference code convention:** Code samples in the technical docs are written as plain `MonoBehaviour`s for readability. In production, networked components derive from PurrNet's `NetworkBehaviour` (through `InjectedNetworkBehaviour` when they need services), server-only logic is guarded with `isServer` / `[ServerOnly]`, players are identified by `PlayerID`, and the "host RPCs" described in each doc are `[ServerRpc]` methods.
+- **Reference code convention:** Code samples in the technical docs are written as plain `MonoBehaviour`s for readability. In production, networked components derive from PurrNet's `NetworkBehaviour` (through `AbstractInjectedNetworkBehaviour` when they need services), server-only logic is guarded with `isServer` / `[ServerOnly]`, players are identified by `PlayerID`, and the "host RPCs" described in each doc are `[ServerRpc]` methods.
 
 ---
 
@@ -66,7 +66,7 @@ Player-hosted PurrNet host mode over PurrNet's `SteamTransport` (Steam relay, St
 
 ## 5. Shared Types (`Armotheca.Core`)
 
-Types used by several modules (`ElementType`, `DropEntry`, `DropRoller`) live in [_Core_Module](Core/_Core_Module.md), along with the dependency-injection base `InjectedNetworkBehaviour` ([Dependency_Injection](Core/Dependency_Injection.md)).
+Types used by several modules (`ElementType`, `DropEntry`, `DropRoller`) live in [_Core_Module](Core/_Core_Module.md), along with the dependency-injection base `AbstractInjectedNetworkBehaviour` ([Dependency_Injection](Core/Dependency_Injection.md)).
 
 ---
 

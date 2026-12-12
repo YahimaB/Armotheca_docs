@@ -224,11 +224,17 @@ Data asset names start with the short type name, followed by the identity. The i
 
 - **File name = class name**, PascalCase, one public type per file: `AssemblyBench.cs`.
 - **Interfaces** start with `I`: `IDamageable`, `IContinuousInteractable`.
+- **Abstract classes** start with `Abstract`: `AbstractMovementState`, `AbstractUiScreen`. Other classes have no prefix.
+- **Structs** are nouns without a prefix: `ItemValue`, `DamageInfo`.
+- **Enums** are singular, without an `E` prefix: `DoorState`, `WeaponType`. Only a `[Flags]` enum may be plural. Values are `PascalCase`.
 - **ScriptableObject classes** end with `Definition`, `Settings`, `Profile`, `Table` or `Recipe` (as in the tech docs).
 - **Namespaces** follow `Armotheca.<Area>` and match the `Scripts/` folder (see §3).
 - **UI view components** are named `<Name><ElementType>` ([UI Composition](UI_Composition.md)): `MainMenuScreen`, `ConfirmPopup`, `LetterWidget`, `LetterQueuePanel`, `LetterBoardWorldUI`.
 - **Private fields** `_camelCase`, in the Inspector or not: `_outputSocket`. **Constants and static readonly fields** `PascalCase`: `MaxVoices`.
-- **Properties, methods, events** `PascalCase`; events start with `On`: `OnStateChanged`. **Parameters and locals** `camelCase`.
+- **Properties and methods** `PascalCase`; **parameters and locals** `camelCase`.
+- **Events** start with `On` and say what happened: `OnStateChanged`, `OnLetterExpired`.
+- **`Action` fields and parameters** that report something are named like an event: `_onClicked`, `onConfirmed`, not `callback` or `action`. One that carries out work is a verb: `build`, `edit`.
+- **Methods that handle an event** do not start with `On`, so they are not mistaken for it: `HandleLetterExpired`, or what they do, `Refresh`. Methods that Unity, PurrNet or a base class calls keep their given names: `OnDestroy`, `OnSpawned`.
 - **Renaming an Inspector field** also renames the key in every prefab, scene and data asset that stores it. Rename both in one change or keep the old name with `[FormerlySerializedAs]`, or the stored values are lost.
 
 ### Formatting

@@ -22,7 +22,7 @@ Types and helpers referenced by several modules, defined once. Every other modul
 | [_Interaction_Module](../Interaction/_Interaction_Module.md), [_Crafting_Module](../Crafting/_Crafting_Module.md), [_Processing_Module](../Processing/_Processing_Module.md), [Door_Instances](../Exploration/Door_Instances.md) | `ItemValue`, `ItemPart` |
 | [_Progression_Module](../Progression/_Progression_Module.md) ↔ [Door_Instances](../Exploration/Door_Instances.md); [_Orders_Module](../Orders/_Orders_Module.md) ↔ [Realm_Loading](../Exploration/Realm_Loading.md); player prefab ↔ [Door_Instances](../Exploration/Door_Instances.md) | Ports: `IDoorOffer`, `IRequiredMaterialsSource`, `IRealmTraveler` |
 | [_Processing_Module](../Processing/_Processing_Module.md), [Door_Instances](../Exploration/Door_Instances.md), [Resource_Nodes](../Exploration/Resource_Nodes.md), [_Networking_Module](../Networking/_Networking_Module.md) | `IPlayerBound`, `PlayerBindings` (leases) |
-| Every module with networked components that need services | `InjectedNetworkBehaviour`: see [Dependency_Injection](Dependency_Injection.md) |
+| Every module with networked components that need services | `AbstractInjectedNetworkBehaviour`: see [Dependency_Injection](Dependency_Injection.md) |
 
 **Topics**
 - [Dependency_Injection](Dependency_Injection.md): VContainer scopes, injecting PurrNet-spawned objects, rules.

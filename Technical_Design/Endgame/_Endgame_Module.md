@@ -141,7 +141,7 @@ namespace Armotheca.Endgame
     public class RitualPhaseEntry
     {
         [field: SerializeField] public RitualPhaseId Id { get; private set; }
-        [field: SerializeField] public ProcessStepSettings Step { get; private set; }      // a ritual-mode settings asset
+        [field: SerializeField] public AbstractProcessStepSettings Step { get; private set; }      // a ritual-mode settings asset
         [field: SerializeField] public int MinPlayersForParallel { get; private set; }     // below this the phase runs in sequence
     }
 
@@ -289,7 +289,7 @@ namespace Armotheca.Endgame
 }
 ```
 
-- A phase is a `ProcessStepSettings` asset from [Processing](../Processing/_Processing_Module.md#unity-c-reference-code): the ritual's Harmonic Smelting is a `HoldToWorkSettings` asset, its timed phases are `TimingStrikeSettings` assets with `FailsOnOffBeat` set.
+- A phase is a `AbstractProcessStepSettings` asset from [Processing](../Processing/_Processing_Module.md#unity-c-reference-code): the ritual's Harmonic Smelting is a `HoldToWorkSettings` asset, its timed phases are `TimingStrikeSettings` assets with `FailsOnOffBeat` set.
 - Final Binding (simultaneous mallet strikes inside a window, see Networking) has no station equivalent; it is one more step class with its own settings type, written when the phase is built.
 
 ---

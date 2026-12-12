@@ -163,13 +163,13 @@ namespace Armotheca.Processing
     public class StationDefinition : ScriptableObject
     {
         [SerializeField] private List<ProcessingRecipe> _recipes = new();
-        [SerializeField] private List<ProcessStepSettings> _steps = new();
+        [SerializeField] private List<AbstractProcessStepSettings> _steps = new();
 
         [field: SerializeField] public string NameKey { get; private set; }
         [field: SerializeField] public int StartingQuality { get; private set; }   // Processing balancing sheet
 
         public IReadOnlyList<ProcessingRecipe> Recipes => _recipes;
-        public IReadOnlyList<ProcessStepSettings> Steps => _steps;
+        public IReadOnlyList<AbstractProcessStepSettings> Steps => _steps;
 
         public bool TryFindRecipe(string inputItemId, out ProcessingRecipe recipe)
         {
@@ -228,13 +228,13 @@ namespace Armotheca.Processing
     }
 
     /// <summary>Settings asset of one step. Each concrete settings type creates its step (Factory Method).</summary>
-    public abstract class ProcessStepSettings : ScriptableObject
+    public abstract class AbstractProcessStepSettings : ScriptableObject
     {
         public abstract IProcessStep CreateStep(IHostClock clock);
     }
 
     [CreateAssetMenu(menuName = "Armotheca/Processing/Steps/Timing Strike")]
-    public class TimingStrikeSettings : ProcessStepSettings
+    public class TimingStrikeSettings : AbstractProcessStepSettings
     {
         // Processing › Anvil Strike
         [field: SerializeField] public int RequiredStrikes { get; private set; }
@@ -277,7 +277,7 @@ namespace Armotheca.Processing
     }
 
     [CreateAssetMenu(menuName = "Armotheca/Processing/Steps/Hold To Work")]
-    public class HoldToWorkSettings : ProcessStepSettings
+    public class HoldToWorkSettings : AbstractProcessStepSettings
     {
         // Processing › Stations, Interaction › Continuous Interaction
         [field: SerializeField] public string VerbKey { get; private set; }             // "verb.pump", "verb.turn"
@@ -359,7 +359,7 @@ namespace Armotheca.Processing
 
         private void Start()   // injected fields are not ready in Awake
         {
-            foreach (ProcessStepSettings settings in _definition.Steps) _steps.Add(settings.CreateStep(_clock));
+            foreach (AbstractProcessStepSettings settings in _definition.Steps) _steps.Add(settings.CreateStep(_clock));
             _inputSocket.SetFilter(item => item.Category == ItemCategory.Material && _definition.TryFindRecipe(item.ItemId, out _));
             _playerBindings.Register(this);
         }

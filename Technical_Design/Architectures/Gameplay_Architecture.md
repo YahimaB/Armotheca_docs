@@ -85,7 +85,7 @@ namespace Armotheca.Processing
     //   QualityAccumulator     model: the quality gathered so far
 
     // ---- Shell: guard, evaluate, apply, replicate ----------------------------------
-    public sealed class Workstation : InjectedNetworkBehaviour, IInstantInteractable, IContinuousInteractable, IPlayerBound
+    public sealed class Workstation : AbstractInjectedNetworkBehaviour, IInstantInteractable, IContinuousInteractable, IPlayerBound
     {
         private readonly SyncVar<StationState> _state = new();   // what every peer, including late joiners, must know
 
@@ -333,7 +333,7 @@ What a typical content or feature addition touches. Anything larger than this ta
 | New workstation | `StationDefinition`, step settings assets, `ProcessingRecipe` assets, prefab | None; one `IProcessStep` class if the work is of a new kind | UI only if it has an interface |
 | New ritual phase | Entry in `RitualDefinition`, ritual step settings | None; one step class if no station has that work | None |
 | New movement state | Settings fields | One state class ([recipe](../Movement/_Movement_Module.md#adding-a-new-move-eg-climbing)) | None |
-| New weapon category | `WeaponTypeDefinition`, component materials, attack profile asset | None if an existing attack fits; otherwise one `AttackProfile` and `IAttack` pair in Combat | Orders reads it through existing fields |
+| New weapon category | `WeaponTypeDefinition`, component materials, attack profile asset | None if an existing attack fits; otherwise one `AbstractAttackProfile` and `IAttack` pair in Combat | Orders reads it through existing fields |
 | New commission criterion | — | One `CriterionKind` entry and its evaluator in Orders | None |
 | New weapon stat | — | Crafting model, every reader | **GDD revision first** ([Crafting](../Crafting/_Crafting_Module.md#weapon-stat-model-locked)) |
 

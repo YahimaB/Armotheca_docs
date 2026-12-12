@@ -56,7 +56,7 @@ status: Draft
 **Key statements**
 - `PlayerMovementController` is the **context**: it owns the motor (velocities, timers, `CharacterController`), inputs and flags.
 - The controller exposes shared helpers (locomotion, gravity, jump consumption).
-- Each `MovementState` subclass owns its `Enter` / `Tick` / `Exit` logic and its outgoing transitions.
+- Each `AbstractMovementState` subclass owns its `Enter` / `Tick` / `Exit` logic and its outgoing transitions.
 - Each state declares its **capability flags** (`AllowsSprint`, `AllowsRoll`, `IsInvulnerable`).
 - Other systems never read state internals; they query `CanRoll`, `CanSprint`, `IsInvulnerable` and set `Lock` / `IsCarrying`.
 
@@ -106,7 +106,7 @@ status: Draft
 
 ### Adding a New Move (e.g. Climbing)
 1. Add an entry to `MovementStateId` (keep values stable — they are sent over the network).
-2. Create `ClimbingState : MovementState` with its `Enter` / `Tick` / `Exit` and capability flags.
+2. Create `ClimbingState : AbstractMovementState` with its `Enter` / `Tick` / `Exit` and capability flags.
 3. Register it in `PlayerMovementController.RegisterStates()`.
 4. Add the entry transition in the state(s) it starts from (e.g. `AirborneState` detects a climbable surface) and the exit transition inside `ClimbingState`.
 5. Add tuning fields to `MovementSettings` and update the state table in the [GDD](../../GDD/02_Systems/Movement/_Movement_System.md).
@@ -329,13 +329,13 @@ namespace Armotheca.Movement
         public void SetPlanarVelocity(Vector3 velocity) => PlanarVelocity = velocity;
     }
 
-    public abstract class MovementState
+    public abstract class AbstractMovementState
     {
         protected readonly IMovementContext Ctx;
         protected MovementSettings Settings => Ctx.Settings;
         protected CharacterMotor Motor => Ctx.Motor;
 
-        protected MovementState(IMovementContext context) => Ctx = context;
+        protected AbstractMovementState(IMovementContext context) => Ctx = context;
 
         public abstract MovementStateId Id { get; }
 
@@ -366,7 +366,7 @@ using UnityEngine;
 
 namespace Armotheca.Movement
 {
-    public sealed class GroundedState : MovementState
+    public sealed class GroundedState : AbstractMovementState
     {
         public GroundedState(IMovementContext ctx) : base(ctx) { }
 
@@ -394,7 +394,7 @@ namespace Armotheca.Movement
         }
     }
 
-    public sealed class AirborneState : MovementState
+    public sealed class AirborneState : AbstractMovementState
     {
         public AirborneState(IMovementContext ctx) : base(ctx) { }
 
@@ -413,7 +413,7 @@ namespace Armotheca.Movement
         }
     }
 
-    public sealed class RollingState : MovementState
+    public sealed class RollingState : AbstractMovementState
     {
         private Vector3 _direction;
         private float _startTime;
@@ -448,7 +448,7 @@ namespace Armotheca.Movement
     }
 
     /// <summary>Rooted by an interaction or by being downed.</summary>
-    public sealed class LockedState : MovementState
+    public sealed class LockedState : AbstractMovementState
     {
         public LockedState(IMovementContext ctx) : base(ctx) { }
 
@@ -489,9 +489,9 @@ namespace Armotheca.Movement
     {
         [SerializeField] private MovementSettings _settings;
 
-        private readonly Dictionary<MovementStateId, MovementState> _states = new();
+        private readonly Dictionary<MovementStateId, AbstractMovementState> _states = new();
         private CharacterController _controller;
-        private MovementState _current;
+        private AbstractMovementState _current;
         private MovementInput _input;
         private LockReason _locks;
 
@@ -556,7 +556,7 @@ namespace Armotheca.Movement
             Register(new LockedState(this));
         }
 
-        protected void Register(MovementState state) => _states[state.Id] = state;
+        protected void Register(AbstractMovementState state) => _states[state.Id] = state;
 
         private void Update()
         {

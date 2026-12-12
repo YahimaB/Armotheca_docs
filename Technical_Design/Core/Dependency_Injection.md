@@ -66,8 +66,8 @@ A new scope needs the same review as a new module.
 3. **Same registrations on every peer.** Host and clients build identical scopes. Server-only behaviour is guarded inside the service (`isServer`), never by registering different types per peer, or injection fails on clients. State only the host has is an object that stays empty on clients (`RealmState`).
 4. **Plain C# first.** Domain logic (order validation, weapon assembly, [DropRoller](_Core_Module.md#shared-types)) takes its inputs as parameters or constructor arguments and never references VContainer.
 5. **Field or method injection in Unity objects.** `MonoBehaviour`s and `NetworkBehaviour`s use `[Inject]` fields or an `[Inject]` method; constructor injection is for plain C# services.
-6. **Injected fields are not ready in `Awake` / `OnEnable`.** Use them from `OnInjected` / `OnSpawned` (networked) or `OnReady` (`InjectedView`). An `Update` of a networked component can run before its first spawn, so it checks the field.
-7. **Registration happens in installers only.** One `ModuleInstaller` per module and scope, listed on the scope's prefab or scene: `<Module>Installer` (root), `<Module>SessionInstaller`, `<Module>PlayerInstaller`. Exceptions: `RealmScope` registers its three objects itself, and `GameUiOpener` fills `GameUiScope`. See [Module_Architecture §6](../Architectures/Module_Architecture.md#6-composition-root).
+6. **Injected fields are not ready in `Awake` / `OnEnable`.** Use them from `OnInjected` / `OnSpawned` (networked) or `OnReady` (`AbstractInjectedView`). An `Update` of a networked component can run before its first spawn, so it checks the field.
+7. **Registration happens in installers only.** One `AbstractModuleInstaller` per module and scope, listed on the scope's prefab or scene: `<Module>Installer` (root), `<Module>SessionInstaller`, `<Module>PlayerInstaller`. Exceptions: `RealmScope` registers its three objects itself, and `GameUiOpener` fills `GameUiScope`. See [Module_Architecture §6](../Architectures/Module_Architecture.md#6-composition-root).
 8. **Async entry points** use VContainer's UniTask integration (`IAsyncStartable`), enabled automatically because UniTask is installed.
 9. **Put a registration in the shortest-lived scope that covers all its users.** A service that has to clear itself between sessions is in the wrong scope.
 10. **Subscribe in `Start`, unsubscribe in `Dispose`.** Whatever a presenter or service of a shorter scope subscribes to may outlive it. The container calls `Dispose` when the scope closes.
@@ -81,10 +81,10 @@ PurrNet instantiates every networked object itself on clients, and on every peer
 ### Approach A: Inject in `OnEarlySpawn` from the object's scene scope
 
 **Key statements**
-- Networked components that need services derive from `InjectedNetworkBehaviour`.
+- Networked components that need services derive from `AbstractInjectedNetworkBehaviour`.
 - Its sealed `OnEarlySpawn()` injects the component from its scene's scope, then calls `OnInjected`.
 - PurrNet calls the parameterless `OnEarlySpawn()` once per spawn (also in host mode) and always before that component's `OnSpawned`.
-- Scope choice: the `SceneScope` of the object's scene (`SessionScope` in the workshop, `RealmScope` in a realm); the running session's scope for a pooled object that PurrNet wakes outside of any scene; `RootScope` in the menus.
+- Scope choice: the `AbstractSceneScope` of the object's scene (`SessionScope` in the workshop, `RealmScope` in a realm); the running session's scope for a pooled object that PurrNet wakes outside of any scene; `RootScope` in the menus.
 - PurrNet spawns objects per scene and moves runtime spawns into their scene on clients too, so a mob spawned into a realm is in that realm scene on every peer.
 - Ordering limit: PurrNet does not promise that all components of one object finish `OnEarlySpawn` before any of them runs `OnSpawned`.
 - A component uses only its **own** injected fields in `OnSpawned`, never another component's.
@@ -96,7 +96,7 @@ PurrNet instantiates every networked object itself on clients, and on every peer
 - No change to PurrNet's pooling.
 
 **Cons**
-- Components must derive from `InjectedNetworkBehaviour` and use `OnInjected` instead of `OnEarlySpawn`.
+- Components must derive from `AbstractInjectedNetworkBehaviour` and use `OnInjected` instead of `OnEarlySpawn`.
 - The base class takes the single inheritance slot of every networked component that needs a service.
 - A scope lookup per spawn (cheap at ≤20 mobs; cache by scene handle if profiling says otherwise).
 
@@ -172,23 +172,23 @@ PurrNet instantiates every networked object itself on clients, and on every peer
 namespace Armotheca.Core
 {
     /// <summary>A container whose content is the list of module installers on its prefab or scene. Knows no module itself.</summary>
-    public abstract class ModuleScope : LifetimeScope
+    public abstract class AbstractModuleScope : LifetimeScope
     {
-        [SerializeField] private ModuleInstaller[] _installers = { };   // ordered by layer, L0 first
+        [SerializeField] private AbstractModuleInstaller[] _installers = { };   // ordered by layer, L0 first
 
         protected override void Configure(IContainerBuilder builder)
         {
-            foreach (ModuleInstaller installer in _installers) installer.Install(builder);
+            foreach (AbstractModuleInstaller installer in _installers) installer.Install(builder);
         }
     }
 
-    public sealed class RootScope : ModuleScope { }
+    public sealed class RootScope : AbstractModuleScope { }
 
     /// <summary>The container of a scene. Objects spawned or placed in that scene are injected from it.</summary>
-    public abstract class SceneScope : ModuleScope { }
+    public abstract class AbstractSceneScope : AbstractModuleScope { }
 
     /// <summary>On the root of the Workshop scene: the scene's lifetime is the session's lifetime.</summary>
-    public sealed class SessionScope : SceneScope
+    public sealed class SessionScope : AbstractSceneScope
     {
         private Anchor<SessionScope> _anchor;
 
@@ -214,7 +214,7 @@ namespace Armotheca.Core
 
         public static LifetimeScope For(GameObject target)
         {
-            LifetimeScope scope = LifetimeScope.Find<SceneScope>(target.scene);
+            LifetimeScope scope = LifetimeScope.Find<AbstractSceneScope>(target.scene);
             if (scope && scope.Container != null) return scope;
             SessionScope session = Session;   // PurrNet wakes pooled objects outside of any scene
             return session ? session : Root;
@@ -222,7 +222,7 @@ namespace Armotheca.Core
     }
 
     /// <summary>Base for networked components that need services. Use OnInjected instead of OnEarlySpawn.</summary>
-    public abstract class InjectedNetworkBehaviour : NetworkBehaviour
+    public abstract class AbstractInjectedNetworkBehaviour : NetworkBehaviour
     {
         protected sealed override void OnEarlySpawn()
         {
@@ -238,7 +238,7 @@ namespace Armotheca.Core
 `LocalPlayerScope` does not build itself on `Awake`, because whose character it is arrives later:
 
 ```csharp
-public sealed class LocalPlayerScope : ModuleScope
+public sealed class LocalPlayerScope : AbstractModuleScope
 {
     private Anchor<LocalPlayerScope> _anchor;
 
@@ -268,7 +268,7 @@ An installer, and a consumer that gets everything it needs through its construct
 namespace Armotheca.Orders
 {
     /// <summary>Session: the letters.</summary>
-    public sealed class OrdersSessionInstaller : ModuleInstaller
+    public sealed class OrdersSessionInstaller : AbstractModuleInstaller
     {
         [SerializeField] private OrderSettings _settings;
         [SerializeField] private OrderManager _orders;   // placed in the same scene
