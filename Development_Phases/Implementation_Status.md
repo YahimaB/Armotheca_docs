@@ -2,17 +2,17 @@
 
 > Part of the [Development Roadmap](Development_Roadmap.md) · Values: [Balancing](../GDD/06_Balancing/Combat.md) · Modules: [_Module_Map](../Technical_Design/_Module_Map.md)
 
-**State of:** 2026-12-12, `master`: version 0.04.00 plus the six dependency-injection containers (structure only, no change in play). The whole campaign can be played in white blocks, from the first letter to the Uber-Weapon and Prestige. No final art, no Steam, no playtests yet.
+**State of:** 2026-12-13, `master`: version 0.04.00 plus the six dependency-injection containers, the UI without presenters and the split gameplay classes (structure only, no change in play intended). The whole campaign can be played in white blocks, from the first letter to the Uber-Weapon and Prestige. No final art, no Steam, no playtests yet.
 
 ## Versions
 
-| Version | Branch or tag | Content |
+| Version | Marked by | Content |
 | --- | --- | --- |
-| 0.00.01 | tag, `master` | Main menu, settings, lobby, two portal worlds, gathering, crafting |
-| 0.01.00 | branch | Combat, magic, mobs, core crafting, letters and gold |
-| 0.02.00 | branch | Realm pressure, drop-chute, five clients, co-op hardening |
-| 0.03.00 | branch | Four realms, Apex Guardians, workshop tiers, door purchases, saving |
-| 0.04.00 | branch | Ritual, victory, Prestige, sound, particles, remapping, colour options |
+| 0.00.01 | tag | Main menu, settings, lobby, two portal worlds, gathering, crafting |
+| 0.01.00 | tag | Combat, magic, mobs, core crafting, letters and gold |
+| 0.02.00 | tag | Realm pressure, drop-chute, five clients, co-op hardening |
+| 0.03.00 | tag | Four realms, Apex Guardians, workshop tiers, door purchases, saving |
+| 0.04.00 | tag | Ritual, victory, Prestige, sound, particles, remapping, colour options |
 
 ## Where the Build Differs From the Docs
 
