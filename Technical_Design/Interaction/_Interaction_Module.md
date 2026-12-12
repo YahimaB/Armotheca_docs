@@ -376,7 +376,7 @@ namespace Armotheca.Interaction
     /// <summary>What a player is holding: hands, equipped weapon, expedition backpack. Host-authoritative.</summary>
     public class PlayerCarrier : MonoBehaviour, IInteractor
     {
-        [SerializeField] private int backpackCapacity;   // Interaction › Carry Model
+        [SerializeField] private int _backpackCapacity;   // Interaction › Carry Model
 
         private readonly List<ItemValue> backpack = new();
 
@@ -417,7 +417,7 @@ namespace Armotheca.Interaction
 
         public bool TryAddToBackpack(in ItemValue item)
         {
-            if (backpack.Count >= backpackCapacity) return false;
+            if (backpack.Count >= _backpackCapacity) return false;
             backpack.Add(item);
             OnCarryChanged?.Invoke();
             return true;
@@ -436,9 +436,9 @@ namespace Armotheca.Interaction
     [RequireComponent(typeof(PlayerCarrier))]
     public class PlayerInteractor : MonoBehaviour
     {
-        [SerializeField] private float reach;            // Interaction › Targeting
-        [SerializeField] private float facingWeight = 2f;
-        [SerializeField] private LayerMask interactableMask;
+        [SerializeField] private float _reach;            // Interaction › Targeting
+        [SerializeField] private float _facingWeight = 2f;
+        [SerializeField] private LayerMask _interactableMask;
 
         private readonly Collider[] hits = new Collider[16];
         private readonly InteractionOption[] options = new InteractionOption[8];
@@ -476,8 +476,8 @@ namespace Armotheca.Interaction
 
         private IInteractable FindBestTarget()
         {
-            Vector3 origin = transform.position + transform.forward * (reach * 0.5f);
-            int count = Physics.OverlapSphereNonAlloc(origin, reach * 0.5f, hits, interactableMask);
+            Vector3 origin = transform.position + transform.forward * (_reach * 0.5f);
+            int count = Physics.OverlapSphereNonAlloc(origin, _reach * 0.5f, hits, _interactableMask);
 
             IInteractable best = null;
             float bestScore = float.MaxValue;
@@ -485,7 +485,7 @@ namespace Armotheca.Interaction
             {
                 if (!hits[i].TryGetComponent(out IInteractable candidate)) continue;
                 Vector3 to = candidate.Transform.position - transform.position;
-                float score = to.magnitude + facingWeight * (Vector3.Angle(transform.forward, to) / 180f);
+                float score = to.magnitude + _facingWeight * (Vector3.Angle(transform.forward, to) / 180f);
                 if (score < bestScore) { bestScore = score; best = candidate; }
             }
             return best;

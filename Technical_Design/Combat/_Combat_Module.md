@@ -149,8 +149,8 @@ namespace Armotheca.Combat
     /// <summary>Which side an object fights for. Friendly fire is off: only different teams are hostile.</summary>
     public class TeamMember : MonoBehaviour
     {
-        [SerializeField] private Team team;
-        public Team Team => team;
+        [SerializeField] private Team _team;
+        public Team Team => _team;
     }
 
     public readonly struct DamageInfo
@@ -192,13 +192,13 @@ namespace Armotheca.Combat
     [RequireComponent(typeof(TeamMember))]
     public class Health : MonoBehaviour, IDamageable
     {
-        [SerializeField] private int maxHealth;   // Combat › Health and Downed (players), MobDefinition (mobs)
+        [SerializeField] private int _maxHealth;   // Combat › Health and Downed (players), MobDefinition (mobs)
 
         private readonly List<IDamageGate> gates = new();
         private TeamMember team;
 
         public int Current { get; private set; }
-        public int Max => maxHealth;
+        public int Max => _maxHealth;
         public bool IsAlive => Current > 0;
         public Team Team => team.Team;
 
@@ -208,7 +208,7 @@ namespace Armotheca.Combat
         private void Awake()
         {
             team = GetComponent<TeamMember>();
-            Current = maxHealth;
+            Current = _maxHealth;
         }
 
         public void AddGate(IDamageGate gate) => gates.Add(gate);
@@ -216,8 +216,8 @@ namespace Armotheca.Combat
 
         public void SetMax(int value, bool refill = true)
         {
-            maxHealth = value;
-            if (refill) Current = maxHealth;
+            _maxHealth = value;
+            if (refill) Current = _maxHealth;
         }
 
         public bool ApplyDamage(in DamageInfo info)
@@ -232,7 +232,7 @@ namespace Armotheca.Combat
             return true;
         }
 
-        public void Restore(float fraction) => Current = Mathf.Clamp(Mathf.RoundToInt(maxHealth * fraction), 1, maxHealth);
+        public void Restore(float fraction) => Current = Mathf.Clamp(Mathf.RoundToInt(_maxHealth * fraction), 1, _maxHealth);
     }
 
     /// <summary>Short invulnerability after taking a hit. Subscribed to Health.OnDamaged by the player setup.</summary>
@@ -504,7 +504,7 @@ namespace Armotheca.Combat
     [RequireComponent(typeof(TeamMember))]
     public class PlayerCombatController : MonoBehaviour
     {
-        [SerializeField] private LayerMask hitMask;
+        [SerializeField] private LayerMask _hitMask;
 
         [Inject] private IHostClock clock;
         [Inject] private IOrbLauncher orbs;        // the OrbSystem; the build has one per session, in SessionScope
@@ -539,7 +539,7 @@ namespace Armotheca.Combat
             float radius = attack.QueryRadius(tick);
             if (radius > 0f)
             {
-                int found = Physics.OverlapSphereNonAlloc(transform.position, radius, colliders, hitMask);
+                int found = Physics.OverlapSphereNonAlloc(transform.position, radius, colliders, _hitMask);
                 for (int i = 0; i < found; i++)
                 {
                     if (!colliders[i].TryGetComponent(out IDamageable target) || target.Team == team.Team) continue;
@@ -571,8 +571,8 @@ namespace Armotheca.Combat
             public Transform Visual;
         }
 
-        [SerializeField] private LayerMask hitMask;
-        [SerializeField] private int maxActiveOrbs = 40;   // performance cap, see Technical Specifications
+        [SerializeField] private LayerMask _hitMask;
+        [SerializeField] private int _maxActiveOrbs = 40;   // performance cap, see Technical Specifications
 
         [Inject] private IHostClock clock;
 
@@ -584,7 +584,7 @@ namespace Armotheca.Combat
         /// <summary>Host: called by MagicOrbAttack. Clients: called from the replicated spawn event.</summary>
         public void Launch(MagicOrbProfile profile, Vector3 origin, Vector3 direction, int damage, ulong sourceId, Team team, uint tick)
         {
-            if (orbs.Count >= maxActiveOrbs) return;
+            if (orbs.Count >= _maxActiveOrbs) return;
             orbs.Add(new Orb
             {
                 Profile = profile, Origin = origin, Direction = direction.normalized, SpawnTick = tick,
@@ -603,7 +603,7 @@ namespace Armotheca.Combat
                 bool ended = distance >= orb.Profile.MaxRange;
 
                 if (resolveHits && Physics.SphereCast(from, orb.Profile.Radius, orb.Direction, out RaycastHit hit,
-                                                      distance - orb.Travelled, hitMask))
+                                                      distance - orb.Travelled, _hitMask))
                 {
                     if (hit.collider.TryGetComponent(out IDamageable target) && target.IsAlive)
                         target.ApplyDamage(new DamageInfo(orb.Damage, hit.point, orb.Direction, orb.SourceId, orb.Team, tick));

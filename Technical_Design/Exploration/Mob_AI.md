@@ -137,8 +137,8 @@ namespace Armotheca.Exploration
     [CreateAssetMenu(menuName = "Armotheca/Exploration/Mob Definition")]
     public class MobDefinition : ScriptableObject
     {
-        [SerializeField] private List<DropEntry> drops = new();
-        [SerializeField] private List<string> providesMaterialIds = new();
+        [SerializeField] private List<DropEntry> _drops = new();
+        [SerializeField] private List<string> _providesMaterialIds = new();
 
         [field: SerializeField] public string MobId { get; private set; }               // "BrambleStalker"
         [field: SerializeField] public MobBrain Prefab { get; private set; }
@@ -151,8 +151,8 @@ namespace Armotheca.Exploration
         [field: SerializeField] public bool Staggerable { get; private set; }
         [field: SerializeField] public AttackPatternDefinition Attack { get; private set; }
 
-        public IReadOnlyList<DropEntry> Drops => drops;
-        public IReadOnlyList<string> ProvidesMaterialIds => providesMaterialIds;
+        public IReadOnlyList<DropEntry> Drops => _drops;
+        public IReadOnlyList<string> ProvidesMaterialIds => _providesMaterialIds;
     }
 
     [Serializable]
@@ -168,8 +168,8 @@ namespace Armotheca.Exploration
     [CreateAssetMenu(menuName = "Armotheca/Exploration/Mob Spawn Table")]
     public class MobSpawnTable : ScriptableObject
     {
-        [SerializeField] private List<MobGroupEntry> outerGroups = new();
-        [SerializeField] private List<MobGroupEntry> deepGroups = new();
+        [SerializeField] private List<MobGroupEntry> _outerGroups = new();
+        [SerializeField] private List<MobGroupEntry> _deepGroups = new();
 
         [field: SerializeField, Range(0f, 1f)] public float ActiveZoneFraction { get; private set; }
 
@@ -183,8 +183,8 @@ namespace Armotheca.Exploration
         [field: SerializeField] public int HardMaxAlive { get; private set; }             // performance cap
         [field: SerializeField] public int DeepInOuterFromLevel { get; private set; }
 
-        public IReadOnlyList<MobGroupEntry> OuterGroups => outerGroups;
-        public IReadOnlyList<MobGroupEntry> DeepGroups => deepGroups;
+        public IReadOnlyList<MobGroupEntry> OuterGroups => _outerGroups;
+        public IReadOnlyList<MobGroupEntry> DeepGroups => _deepGroups;
     }
 
     public class MobSpawnZone : MonoBehaviour

@@ -134,7 +134,7 @@ namespace Armotheca.Exploration
     [CreateAssetMenu(menuName = "Armotheca/Exploration/Realm Definition")]
     public class RealmDefinition : ScriptableObject
     {
-        [SerializeField] private ElementType[] mainElements;
+        [SerializeField] private ElementType[] _mainElements;
 
         [field: SerializeField] public string RealmId { get; private set; }            // "VerdantCorruption"
         [field: SerializeField] public string DisplayNameKey { get; private set; }
@@ -145,7 +145,7 @@ namespace Armotheca.Exploration
         [field: SerializeField] public string ApexGuardianId { get; private set; }
         [field: SerializeField] public string CatalystId { get; private set; }
 
-        public IReadOnlyList<ElementType> MainElements => mainElements;
+        public IReadOnlyList<ElementType> MainElements => _mainElements;
     }
 
     /// <summary>Placed in each realm scene, which is built at its AuthoredOrigin and never moved. Collects the scene's anchors.</summary>

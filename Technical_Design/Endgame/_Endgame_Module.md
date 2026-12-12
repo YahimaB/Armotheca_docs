@@ -149,11 +149,11 @@ namespace Armotheca.Endgame
     [CreateAssetMenu(menuName = "Armotheca/Endgame/Ritual")]
     public class RitualDefinition : ScriptableObject
     {
-        [SerializeField] private List<RitualPhaseEntry> phases = new();
+        [SerializeField] private List<RitualPhaseEntry> _phases = new();
 
         [field: SerializeField] public int RequiredShopTier { get; private set; }
 
-        public IReadOnlyList<RitualPhaseEntry> Phases => phases;
+        public IReadOnlyList<RitualPhaseEntry> Phases => _phases;
     }
 
     /// <summary>Catalysts brought home. Persisted as this module's save section (Progression's ISaveSection).</summary>
@@ -188,8 +188,8 @@ namespace Armotheca.Endgame
     /// </summary>
     public class UberRitualDirector : MonoBehaviour
     {
-        [SerializeField] private RitualDefinition definition;
-        [SerializeField] private ShopProgressionManager progression;   // same scene, lower layer
+        [SerializeField] private RitualDefinition _definition;
+        [SerializeField] private ShopProgressionManager _progression;   // same scene, lower layer
 
         [Inject] private IHostClock clock;
 
@@ -202,8 +202,8 @@ namespace Armotheca.Endgame
 
         public RitualPhaseId CurrentPhase =>
             phaseIndex < 0 ? RitualPhaseId.Idle
-            : phaseIndex >= definition.Phases.Count ? RitualPhaseId.Completed
-            : definition.Phases[phaseIndex].Id;
+            : phaseIndex >= _definition.Phases.Count ? RitualPhaseId.Completed
+            : _definition.Phases[phaseIndex].Id;
 
         public float PhaseProgress01 => step?.Progress01 ?? 0f;
         public bool RunsInParallel { get; private set; }
@@ -223,7 +223,7 @@ namespace Armotheca.Endgame
 
         public RitualRefusal CheckBegin()
         {
-            if (progression.TierIndex < definition.RequiredShopTier) return RitualRefusal.TierTooLow;
+            if (_progression.TierIndex < _definition.RequiredShopTier) return RitualRefusal.TierTooLow;
             if (!Progress.HasAll(requiredCatalystIds)) return RitualRefusal.CatalystsMissing;
             return CurrentPhase == RitualPhaseId.Idle ? RitualRefusal.None : RitualRefusal.AlreadyRunning;
         }
@@ -263,7 +263,7 @@ namespace Armotheca.Endgame
             }
             else if (result.Completed)
             {
-                if (phaseIndex + 1 < definition.Phases.Count) StartPhase(phaseIndex + 1, activePlayers);
+                if (phaseIndex + 1 < _definition.Phases.Count) StartPhase(phaseIndex + 1, activePlayers);
                 else Complete();
             }
         }
@@ -271,7 +271,7 @@ namespace Armotheca.Endgame
         private void StartPhase(int index, int activePlayers)
         {
             phaseIndex = index;
-            RitualPhaseEntry entry = definition.Phases[index];
+            RitualPhaseEntry entry = _definition.Phases[index];
             RunsInParallel = activePlayers >= entry.MinPlayersForParallel;   // read at every phase start
 
             step = entry.Step.CreateStep(clock);
@@ -281,7 +281,7 @@ namespace Armotheca.Endgame
 
         private void Complete()
         {
-            phaseIndex = definition.Phases.Count;
+            phaseIndex = _definition.Phases.Count;
             step = null;
             OnUberWeaponForged?.Invoke();   // victory screen, unlock Prestige mode, save
         }

@@ -147,8 +147,8 @@ namespace Armotheca.Orders
     [CreateAssetMenu(menuName = "Armotheca/Orders/Client Archetype")]
     public class ClientArchetypeDefinition : ScriptableObject
     {
-        [SerializeField] private List<WeaponType> allowedWeaponTypes = new();
-        [SerializeField] private List<string> clientNameKeys = new();
+        [SerializeField] private List<WeaponType> _allowedWeaponTypes = new();
+        [SerializeField] private List<string> _clientNameKeys = new();
 
         // Orders › Client Archetypes
         [field: SerializeField] public string ArchetypeId { get; private set; }
@@ -165,8 +165,8 @@ namespace Armotheca.Orders
         [field: SerializeField] public int FailurePenaltyReputation { get; private set; }
         [field: SerializeField] public bool RejectionCostsReputation { get; private set; }
 
-        public IReadOnlyList<WeaponType> AllowedWeaponTypes => allowedWeaponTypes;
-        public IReadOnlyList<string> ClientNameKeys => clientNameKeys;
+        public IReadOnlyList<WeaponType> AllowedWeaponTypes => _allowedWeaponTypes;
+        public IReadOnlyList<string> ClientNameKeys => _clientNameKeys;
     }
 
     [CreateAssetMenu(menuName = "Armotheca/Orders/Order Settings")]
@@ -336,9 +336,9 @@ namespace Armotheca.Orders
     /// <summary>Host-side owner of the letter queue, deadlines and submissions.</summary>
     public class OrderManager : MonoBehaviour, IRequiredMaterialsSource
     {
-        [SerializeField] private OrderSettings settings;
-        [SerializeField] private List<ClientArchetypeDefinition> archetypes;
-        [SerializeField] private ShopProgressionManager progression;   // same scene, lower layer
+        [SerializeField] private OrderSettings _settings;
+        [SerializeField] private List<ClientArchetypeDefinition> _archetypes;
+        [SerializeField] private ShopProgressionManager _progression;   // same scene, lower layer
 
         [Inject] private IHostClock clock;
 
@@ -346,7 +346,7 @@ namespace Armotheca.Orders
         private int nextOrderId = 1;
 
         public IReadOnlyList<CommissionOrder> ActiveOrders => activeOrders;
-        public bool HasFreeSlot => activeOrders.Count < settings.MaxActiveLetters;
+        public bool HasFreeSlot => activeOrders.Count < _settings.MaxActiveLetters;
 
         public event Action<CommissionOrder> OnOrderReceived;
         public event Action<CommissionOrder> OnOrderExpired;
@@ -358,7 +358,7 @@ namespace Armotheca.Orders
         {
             if (!HasFreeSlot) return false;
 
-            var order = OrderGenerator.Generate(nextOrderId++, archetypes, progression.TierIndex, obtainableMaterialIds, clock, rng);
+            var order = OrderGenerator.Generate(nextOrderId++, _archetypes, _progression.TierIndex, obtainableMaterialIds, clock, rng);
             activeOrders.Add(order);
             OnOrderReceived?.Invoke(order);
             return true;
@@ -393,8 +393,8 @@ namespace Armotheca.Orders
             if (!order.IsFulfilled) return true; // batch order: more units needed
 
             activeOrders.Remove(order);
-            int gold = RewardRules.Gold(order, weapon, settings);
-            progression.AddRewards(gold, order.RewardReputation);   // state first, then the event
+            int gold = RewardRules.Gold(order, weapon, _settings);
+            _progression.AddRewards(gold, order.RewardReputation);   // state first, then the event
             OnOrderCompleted?.Invoke(order, gold, order.RewardReputation);
             return true;
         }
@@ -416,8 +416,8 @@ namespace Armotheca.Orders
 
         private ClientArchetypeDefinition FindArchetype(string archetypeId)
         {
-            for (int i = 0; i < archetypes.Count; i++)
-                if (archetypes[i].ArchetypeId == archetypeId) return archetypes[i];
+            for (int i = 0; i < _archetypes.Count; i++)
+                if (_archetypes[i].ArchetypeId == archetypeId) return _archetypes[i];
             return null;
         }
     }

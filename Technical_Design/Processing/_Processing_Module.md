@@ -162,19 +162,19 @@ namespace Armotheca.Processing
     [CreateAssetMenu(menuName = "Armotheca/Processing/Station")]
     public class StationDefinition : ScriptableObject
     {
-        [SerializeField] private List<ProcessingRecipe> recipes = new();
-        [SerializeField] private List<ProcessStepSettings> steps = new();
+        [SerializeField] private List<ProcessingRecipe> _recipes = new();
+        [SerializeField] private List<ProcessStepSettings> _steps = new();
 
         [field: SerializeField] public string NameKey { get; private set; }
         [field: SerializeField] public int StartingQuality { get; private set; }   // Processing balancing sheet
 
-        public IReadOnlyList<ProcessingRecipe> Recipes => recipes;
-        public IReadOnlyList<ProcessStepSettings> Steps => steps;
+        public IReadOnlyList<ProcessingRecipe> Recipes => _recipes;
+        public IReadOnlyList<ProcessStepSettings> Steps => _steps;
 
         public bool TryFindRecipe(string inputItemId, out ProcessingRecipe recipe)
         {
-            for (int i = 0; i < recipes.Count; i++)
-                if (recipes[i].InputItemId == inputItemId) { recipe = recipes[i]; return true; }
+            for (int i = 0; i < _recipes.Count; i++)
+                if (_recipes[i].InputItemId == inputItemId) { recipe = _recipes[i]; return true; }
             recipe = null;
             return false;
         }
@@ -332,9 +332,9 @@ namespace Armotheca.Processing
         private const byte OptionTake = 2;
         private const ulong NoWorker = ulong.MaxValue;
 
-        [SerializeField] private StationDefinition definition;
-        [SerializeField] private ItemSocket inputSocket;
-        [SerializeField] private ItemSocket outputSocket;
+        [SerializeField] private StationDefinition _definition;
+        [SerializeField] private ItemSocket _inputSocket;
+        [SerializeField] private ItemSocket _outputSocket;
 
         [Inject] private IHostClock clock;
         [Inject] private ICraftingData craftingData;
@@ -348,7 +348,7 @@ namespace Armotheca.Processing
 
         public StationState State { get; private set; } = StationState.Empty;
         public Transform Transform => transform;
-        public string NameKey => definition.NameKey;
+        public string NameKey => _definition.NameKey;
         public float Progress01 => State == StationState.Working ? CurrentStep.Progress01 : 0f;
 
         public event Action<StationState> OnStateChanged;
@@ -359,8 +359,8 @@ namespace Armotheca.Processing
 
         private void Start()   // injected fields are not ready in Awake
         {
-            foreach (ProcessStepSettings settings in definition.Steps) steps.Add(settings.CreateStep(clock));
-            inputSocket.SetFilter(item => item.Category == ItemCategory.Material && definition.TryFindRecipe(item.ItemId, out _));
+            foreach (ProcessStepSettings settings in _definition.Steps) steps.Add(settings.CreateStep(clock));
+            _inputSocket.SetFilter(item => item.Category == ItemCategory.Material && _definition.TryFindRecipe(item.ItemId, out _));
             playerBindings.Register(this);
         }
 
@@ -375,7 +375,7 @@ namespace Armotheca.Processing
             {
                 case StationState.Empty:
                     buffer[count++] = new InteractionOption(OptionPlace, InteractionTrigger.Press, "verb.place",
-                                                            inputSocket.CanPlace(interactor));
+                                                            _inputSocket.CanPlace(interactor));
                     break;
 
                 case StationState.Loaded:
@@ -386,7 +386,7 @@ namespace Armotheca.Processing
 
                 case StationState.Done:
                     buffer[count++] = new InteractionOption(OptionTake, InteractionTrigger.Press, "verb.take",
-                                                            outputSocket.CanTake(interactor));
+                                                            _outputSocket.CanTake(interactor));
                     break;
             }
             return count;
@@ -430,10 +430,10 @@ namespace Armotheca.Processing
 
         private bool Load(IInteractor interactor)
         {
-            if (State != StationState.Empty || !inputSocket.TryPlace(interactor)) return false;
+            if (State != StationState.Empty || !_inputSocket.TryPlace(interactor)) return false;
 
-            definition.TryFindRecipe(inputSocket.Content.ItemId, out recipe);
-            quality.Reset(definition.StartingQuality);
+            _definition.TryFindRecipe(_inputSocket.Content.ItemId, out recipe);
+            quality.Reset(_definition.StartingQuality);
             stepIndex = 0;
             CurrentStep.Begin(clock.Tick);
             SetState(StationState.Loaded);
@@ -442,7 +442,7 @@ namespace Armotheca.Processing
 
         private bool Take(IInteractor interactor)
         {
-            if (State != StationState.Done || !outputSocket.TryTake(interactor)) return false;
+            if (State != StationState.Done || !_outputSocket.TryTake(interactor)) return false;
             SetState(StationState.Empty);
             return true;
         }
@@ -493,11 +493,11 @@ namespace Armotheca.Processing
                 return;
             }
 
-            inputSocket.Remove();
+            _inputSocket.Remove();
             ItemValue output = recipe.ProducesComponent
                 ? WeaponComponentData.Create(recipe.OutputMaterial, recipe.OutputKind, quality.Final(craftingData.Settings)).ToItem()
                 : ItemValue.Material(recipe.OutputItemId);
-            outputSocket.TryInsert(output);
+            _outputSocket.TryInsert(output);
 
             SetState(StationState.Done);
             OnOutputReady?.Invoke(output);

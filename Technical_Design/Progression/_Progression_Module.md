@@ -142,8 +142,8 @@ namespace Armotheca.Progression
     [CreateAssetMenu(menuName = "Armotheca/Progression/Shop Tier")]
     public class ShopTierDefinition : ScriptableObject
     {
-        [SerializeField] private List<string> unlockedStationIds = new();
-        [SerializeField] private List<string> unlockedArchetypeIds = new();
+        [SerializeField] private List<string> _unlockedStationIds = new();
+        [SerializeField] private List<string> _unlockedArchetypeIds = new();
 
         // Progression › Workshop Tiers
         [field: SerializeField] public int TierIndex { get; private set; }             // 1, 2, 3
@@ -152,8 +152,8 @@ namespace Armotheca.Progression
         [field: SerializeField] public int ReputationThreshold { get; private set; }   // not spent
         [field: SerializeField] public string WorkshopSectionId { get; private set; }
 
-        public IReadOnlyList<string> UnlockedStationIds => unlockedStationIds;
-        public IReadOnlyList<string> UnlockedArchetypeIds => unlockedArchetypeIds;
+        public IReadOnlyList<string> UnlockedStationIds => _unlockedStationIds;
+        public IReadOnlyList<string> UnlockedArchetypeIds => _unlockedArchetypeIds;
         // Doors are not listed here: each door declares its own required tier and price (IDoorOffer).
     }
 
@@ -305,7 +305,7 @@ namespace Armotheca.Progression
     /// </summary>
     public class ShopProgressionManager : MonoBehaviour, ISaveSection
     {
-        [SerializeField] private List<ShopTierDefinition> tiers;   // ordered by TierIndex
+        [SerializeField] private List<ShopTierDefinition> _tiers;   // ordered by TierIndex
 
         private readonly HashSet<string> ownedDoorIds = new();
         private readonly HashSet<string> blueprints = new();
@@ -331,7 +331,7 @@ namespace Armotheca.Progression
         public event Action<bool> OnUpgradeAffordabilityChanged;
         public event Action<string> OnDoorPurchased;
 
-        private void Awake() => ladder = new TierLadder(tiers);
+        private void Awake() => ladder = new TierLadder(_tiers);
 
         // ---------- Save (host) ----------
 

@@ -259,9 +259,9 @@ namespace Armotheca.Exploration
     /// </summary>
     public class DimensionalDoor : MonoBehaviour, IPlayerBound
     {
-        [SerializeField] private DoorDefinition definition;
-        [SerializeField] private Transform workshopAnchor;
-        [SerializeField] private ShopProgressionManager progression;   // same scene, lower layer
+        [SerializeField] private DoorDefinition _definition;
+        [SerializeField] private Transform _workshopAnchor;
+        [SerializeField] private ShopProgressionManager _progression;   // same scene, lower layer
 
         [Inject] private IHostClock clock;
         [Inject] private RealmInstanceService realmService;
@@ -273,7 +273,7 @@ namespace Armotheca.Exploration
         private DoorState lastState;
         private int lastMemberCount;
 
-        public DoorDefinition Definition => definition;
+        public DoorDefinition Definition => _definition;
         public DoorState State => model.State;
         public uint EntryClosesAt => model.EntryClosesAt;
         public IReadOnlyCollection<ulong> Members => model.Members;
@@ -283,22 +283,22 @@ namespace Armotheca.Exploration
 
         private void Start()   // injected fields are not ready in Awake
         {
-            model = new ExpeditionModel(clock.ToTicks(definition.EntryWindowSeconds), clock.ToTicks(definition.CooldownSeconds),
-                                        progression.IsDoorOwned(definition.DoorId));
+            model = new ExpeditionModel(clock.ToTicks(_definition.EntryWindowSeconds), clock.ToTicks(_definition.CooldownSeconds),
+                                        _progression.IsDoorOwned(_definition.DoorId));
             lastState = model.State;
-            progression.OnDoorPurchased += HandleDoorPurchased;
+            _progression.OnDoorPurchased += HandleDoorPurchased;
             playerBindings.Register(this);
         }
 
         private void OnDestroy()
         {
-            progression.OnDoorPurchased -= HandleDoorPurchased;
+            _progression.OnDoorPurchased -= HandleDoorPurchased;
             playerBindings.Unregister(this);
         }
 
         private void HandleDoorPurchased(string doorId)
         {
-            if (doorId != definition.DoorId) return;
+            if (doorId != _definition.DoorId) return;
             model.Unlock();
             Publish();
         }
@@ -312,7 +312,7 @@ namespace Armotheca.Exploration
             if (!model.RequestOpen()) return;   // not Ready, or already loading
             try
             {
-                instance = await realmService.LoadAsync(definition.Realm, cancellation);
+                instance = await realmService.LoadAsync(_definition.Realm, cancellation);
                 instance.ExitPortal.OnUsed += Exit;
                 model.RealmLoaded(clock.Tick);
             }
@@ -348,7 +348,7 @@ namespace Armotheca.Exploration
         public void Exit(IRealmTraveler traveler)
         {
             if (!travelers.Remove(traveler.PlayerId)) return;
-            traveler.TeleportTo(workshopAnchor.position, workshopAnchor.rotation);
+            traveler.TeleportTo(_workshopAnchor.position, _workshopAnchor.rotation);
             Left(traveler.PlayerId);
         }
 

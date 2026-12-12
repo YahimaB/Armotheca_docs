@@ -135,9 +135,9 @@ namespace Armotheca.Exploration
     [CreateAssetMenu(menuName = "Armotheca/Exploration/Resource Node")]
     public class ResourceNodeDefinition : ScriptableObject
     {
-        [SerializeField] private List<DropEntry> drops = new();
-        [SerializeField] private List<DropEntry> rareVariantDrops = new();
-        [SerializeField] private List<string> providesMaterialIds = new();   // for letter guarantees
+        [SerializeField] private List<DropEntry> _drops = new();
+        [SerializeField] private List<DropEntry> _rareVariantDrops = new();
+        [SerializeField] private List<string> _providesMaterialIds = new();   // for letter guarantees
 
         [field: SerializeField] public string NodeId { get; private set; }             // "IronVein"
         [field: SerializeField] public string DisplayNameKey { get; private set; }
@@ -149,9 +149,9 @@ namespace Armotheca.Exploration
         [field: SerializeField] public float StrikeInterval { get; private set; }
         [field: SerializeField, Min(1)] public int MaxHelpers { get; private set; }
 
-        public IReadOnlyList<DropEntry> Drops => drops;
-        public IReadOnlyList<DropEntry> RareVariantDrops => rareVariantDrops;
-        public IReadOnlyList<string> ProvidesMaterialIds => providesMaterialIds;
+        public IReadOnlyList<DropEntry> Drops => _drops;
+        public IReadOnlyList<DropEntry> RareVariantDrops => _rareVariantDrops;
+        public IReadOnlyList<string> ProvidesMaterialIds => _providesMaterialIds;
     }
 
     [Serializable]
@@ -173,11 +173,11 @@ namespace Armotheca.Exploration
     [CreateAssetMenu(menuName = "Armotheca/Exploration/Node Spawn Table")]
     public class NodeSpawnTable : ScriptableObject
     {
-        [SerializeField] private List<BandNodeTable> bands = new();
+        [SerializeField] private List<BandNodeTable> _bands = new();
 
         [field: SerializeField, Range(0f, 1f)] public float RareVariantChance { get; private set; }
 
-        public IReadOnlyList<BandNodeTable> Bands => bands;
+        public IReadOnlyList<BandNodeTable> Bands => _bands;
     }
 
     public class NodeSpawnPoint : MonoBehaviour

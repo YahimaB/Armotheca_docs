@@ -174,11 +174,11 @@ namespace Armotheca.Core
     /// <summary>A container whose content is the list of module installers on its prefab or scene. Knows no module itself.</summary>
     public abstract class ModuleScope : LifetimeScope
     {
-        [SerializeField] private ModuleInstaller[] installers = { };   // ordered by layer, L0 first
+        [SerializeField] private ModuleInstaller[] _installers = { };   // ordered by layer, L0 first
 
         protected override void Configure(IContainerBuilder builder)
         {
-            foreach (ModuleInstaller installer in installers) installer.Install(builder);
+            foreach (ModuleInstaller installer in _installers) installer.Install(builder);
         }
     }
 
@@ -270,13 +270,13 @@ namespace Armotheca.Orders
     /// <summary>Session: the letters.</summary>
     public sealed class OrdersSessionInstaller : ModuleInstaller
     {
-        [SerializeField] private OrderSettings settings;
-        [SerializeField] private OrderManager orders;   // placed in the same scene
+        [SerializeField] private OrderSettings _settings;
+        [SerializeField] private OrderManager _orders;   // placed in the same scene
 
         public override void Install(IContainerBuilder builder)
         {
-            builder.RegisterInstance(settings);
-            builder.RegisterInstance(orders).AsSelf().As<IRequiredMaterialsSource>();
+            builder.RegisterInstance(_settings);
+            builder.RegisterInstance(_orders).AsSelf().As<IRequiredMaterialsSource>();
         }
     }
 }

@@ -487,7 +487,7 @@ namespace Armotheca.Movement
     [RequireComponent(typeof(CharacterController))]
     public class PlayerMovementController : MonoBehaviour, IMovementContext, ICharacterBody
     {
-        [SerializeField] private MovementSettings settings;
+        [SerializeField] private MovementSettings _settings;
 
         private readonly Dictionary<MovementStateId, MovementState> states = new();
         private CharacterController controller;
@@ -517,7 +517,7 @@ namespace Armotheca.Movement
 
         // ---------- IMovementContext ----------
 
-        public MovementSettings Settings => settings;
+        public MovementSettings Settings => _settings;
         public CharacterMotor Motor { get; private set; }
         public ICharacterBody Body => this;
         public bool IsLocked => locks != LockReason.None;
@@ -542,7 +542,7 @@ namespace Armotheca.Movement
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
-            Motor = new CharacterMotor(this, settings);
+            Motor = new CharacterMotor(this, _settings);
             RegisterStates();
             current = states[MovementStateId.Grounded];
         }

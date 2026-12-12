@@ -227,7 +227,8 @@ Data asset names start with the short type name, followed by the identity. The i
 - **ScriptableObject classes** end with `Definition`, `Settings`, `Profile`, `Table` or `Recipe` (as in the tech docs).
 - **Namespaces** follow `Armotheca.<Area>` and match the `Scripts/` folder (see §3).
 - **UI view components** are named `<Name><ElementType>` ([UI Composition](UI_Composition.md)): `MainMenuScreen`, `ConfirmPopup`, `LetterWidget`, `LetterQueuePanel`, `LetterBoardWorldUI`.
-- **Private fields** `camelCase`; **properties, methods, events** `PascalCase`; events start with `On`: `OnStateChanged`.
+- **Inspector fields** (`[SerializeField] private`) `_camelCase`: `_outputSocket`; **other private fields** `camelCase`; **properties, methods, events** `PascalCase`; events start with `On`: `OnStateChanged`.
+- **Renaming an Inspector field** also renames the key in every prefab, scene and data asset that stores it. Rename both in one change or keep the old name with `[FormerlySerializedAs]`, or the stored values are lost.
 
 ### Formatting
 

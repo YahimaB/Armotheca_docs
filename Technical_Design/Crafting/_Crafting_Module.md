@@ -177,7 +177,7 @@ namespace Armotheca.Crafting
     [CreateAssetMenu(menuName = "Armotheca/Crafting/Component Material")]
     public class ComponentMaterialDefinition : ScriptableObject
     {
-        [SerializeField] private List<ComponentKind> allowedKinds = new();
+        [SerializeField] private List<ComponentKind> _allowedKinds = new();
 
         [field: SerializeField] public string MaterialId { get; private set; }
         [field: SerializeField] public string DisplayNameKey { get; private set; }
@@ -185,7 +185,7 @@ namespace Armotheca.Crafting
         [field: SerializeField, Min(0), Tooltip("Only used when this material becomes a Blade or Core.")]
         public int BaseDamage { get; private set; }
 
-        public IReadOnlyList<ComponentKind> AllowedKinds => allowedKinds;
+        public IReadOnlyList<ComponentKind> AllowedKinds => _allowedKinds;
     }
 
     /// <summary>One weapon category: which foundation and payload make which weapon (the Category Resolution table).</summary>
@@ -338,15 +338,15 @@ namespace Armotheca.Crafting
         private const byte OptionTakeWeapon = 2;
         private const byte OptionTakeBack = 3;
 
-        [SerializeField] private ItemSocket foundationSocket;
-        [SerializeField] private ItemSocket payloadSocket;
-        [SerializeField] private ItemSocket outputSocket;
-        [SerializeField] private string nameKey = "station.assembly_bench";
+        [SerializeField] private ItemSocket _foundationSocket;
+        [SerializeField] private ItemSocket _payloadSocket;
+        [SerializeField] private ItemSocket _outputSocket;
+        [SerializeField] private string _nameKey = "station.assembly_bench";
 
         [Inject] private ICraftingData data;
 
         public Transform Transform => transform;
-        public string NameKey => nameKey;
+        public string NameKey => _nameKey;
 
         public event Action<AssembledWeapon> OnPreviewChanged;   // null when not assemblable
         public event Action<AssemblyError> OnIncompatible;
@@ -354,17 +354,17 @@ namespace Armotheca.Crafting
 
         private void Awake()
         {
-            foundationSocket.SetFilter(item => IsPart(item, payload: false));
-            payloadSocket.SetFilter(item => IsPart(item, payload: true));
+            _foundationSocket.SetFilter(item => IsPart(item, payload: false));
+            _payloadSocket.SetFilter(item => IsPart(item, payload: true));
         }
 
         public int GetOptions(IInteractor interactor, InteractionOption[] buffer)
         {
             int count = 0;
-            if (!outputSocket.IsEmpty)
+            if (!_outputSocket.IsEmpty)
             {
                 buffer[count++] = new InteractionOption(OptionTakeWeapon, InteractionTrigger.Press, "verb.take",
-                                                        outputSocket.CanTake(interactor));
+                                                        _outputSocket.CanTake(interactor));
                 return count;
             }
 
@@ -373,7 +373,7 @@ namespace Armotheca.Crafting
                                                         SocketFor(interactor.Hands)?.CanPlace(interactor) ?? BlockedReason.WrongItem);
             else if (Preview(out _) == AssemblyError.None)
                 buffer[count++] = new InteractionOption(OptionStrike, InteractionTrigger.Press, "verb.strike");
-            else if (!foundationSocket.IsEmpty || !payloadSocket.IsEmpty)
+            else if (!_foundationSocket.IsEmpty || !_payloadSocket.IsEmpty)
                 buffer[count++] = new InteractionOption(OptionTakeBack, InteractionTrigger.Press, "verb.take");
 
             return count;
@@ -385,7 +385,7 @@ namespace Armotheca.Crafting
             {
                 case OptionPlace: return Place(interactor);
                 case OptionStrike: return StrikeMallet();
-                case OptionTakeWeapon: return outputSocket.TryTake(interactor);
+                case OptionTakeWeapon: return _outputSocket.TryTake(interactor);
                 case OptionTakeBack: return TakeBack(interactor);
                 default: return false;
             }
@@ -411,7 +411,7 @@ namespace Armotheca.Crafting
 
         private bool TakeBack(IInteractor interactor)
         {
-            bool taken = payloadSocket.TryTake(interactor) || foundationSocket.TryTake(interactor);
+            bool taken = _payloadSocket.TryTake(interactor) || _foundationSocket.TryTake(interactor);
             if (taken) OnPreviewChanged?.Invoke(null);
             return taken;
         }
@@ -419,11 +419,11 @@ namespace Armotheca.Crafting
         /// <summary>Strike the runed mallet: both parts become one weapon in the output socket.</summary>
         private bool StrikeMallet()
         {
-            if (!outputSocket.IsEmpty || Preview(out AssembledWeapon weapon) != AssemblyError.None) return false;
+            if (!_outputSocket.IsEmpty || Preview(out AssembledWeapon weapon) != AssemblyError.None) return false;
 
-            foundationSocket.Remove();
-            payloadSocket.Remove();
-            outputSocket.TryInsert(weapon.ToItem());
+            _foundationSocket.Remove();
+            _payloadSocket.Remove();
+            _outputSocket.TryInsert(weapon.ToItem());
 
             OnPreviewChanged?.Invoke(null);
             OnWeaponAssembled?.Invoke(weapon);
@@ -433,15 +433,15 @@ namespace Armotheca.Crafting
         private AssemblyError Preview(out AssembledWeapon weapon)
         {
             weapon = null;
-            if (foundationSocket.IsEmpty || payloadSocket.IsEmpty) return AssemblyError.MissingPart;
-            return WeaponAssembler.TryAssemble(WeaponComponentData.FromPart(foundationSocket.Content.First),
-                                               WeaponComponentData.FromPart(payloadSocket.Content.First), data, out weapon);
+            if (_foundationSocket.IsEmpty || _payloadSocket.IsEmpty) return AssemblyError.MissingPart;
+            return WeaponAssembler.TryAssemble(WeaponComponentData.FromPart(_foundationSocket.Content.First),
+                                               WeaponComponentData.FromPart(_payloadSocket.Content.First), data, out weapon);
         }
 
         private ItemSocket SocketFor(in ItemValue item)
         {
             if (item.Category != ItemCategory.Component) return null;
-            return WeaponComponentData.FromPart(item.First).IsPayload ? payloadSocket : foundationSocket;
+            return WeaponComponentData.FromPart(item.First).IsPayload ? _payloadSocket : _foundationSocket;
         }
 
         private static bool IsPart(in ItemValue item, bool payload) =>
