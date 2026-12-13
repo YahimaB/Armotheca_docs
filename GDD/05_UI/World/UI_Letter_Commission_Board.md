@@ -11,13 +11,13 @@ status: Draft
 
 ## Purpose
 
-The informational and commercial hub of the workshop. Beside the incoming pneumatic tube, this physical board / diegetic screen lets players review pending letters, inspect requirements, track deadlines, pin priority commissions and dispatch finished weapons ([M_Letter_Flow](../../02_Systems/Orders/M_Letter_Flow.md)).
+A physical board beside the incoming pneumatic tube that lets players review pending letters, inspect requirements, track deadlines, pin priority commissions and dispatch finished weapons ([M_Letter_Flow](../../02_Systems/Orders/M_Letter_Flow.md)).
 
 ## Mockup
 
 ```
 +-------------------------------------------------------------------------------+
-| [NEXUS DISPATCH MAILBOX]                [SHOP REPUTATION: LVL 2 (340/500)]    |
+| [NEXUS DISPATCH MAILBOX]                [REPUTATION: 340]                     |
 +-------------------------------------------------------------------------------+
 |  PENDING LETTERS (Max 5)       |           ACTIVE COMMISSION DETAILS          |
 |                                |                                              |
@@ -32,7 +32,7 @@ The informational and commercial hub of the workshop. Beside the incoming pneuma
 |                                |                                              |
 |  [#04] Garrison: 3x Iron Swords| REWARD:                                      |
 |        [Time: 08:00]           | - Gold: 450 G                                |
-|                                | - Rep: +35 Academy Standing                  |
+|                                | - Rep: +35                                   |
 |  [ + Empty Slot ]              | - Bonus: Blueprint "Glacial Conduit"         |
 |                                |                                              |
 |                                | PENALTY ON FAILURE: -50 Rep, Contract Void   |
@@ -49,8 +49,8 @@ Values in the mockup are illustrative.
 | --- | --- | --- | --- |
 | Letter queue | Panel | Up to the board capacity of ticket cards | [M_Letter_Flow](../../02_Systems/Orders/M_Letter_Flow.md) |
 | Ticket | Widget | Faction trim colour, urgency bar, weapon silhouette and element badge, batch counter (`1/3`) | [M_Commission_Criteria](../../02_Systems/Orders/M_Commission_Criteria.md), [_Client_Roster](../../03_Entities/NPCs/Clients/_Client_Roster.md) |
-| Commission dossier | Panel | Flavour text; criteria (type, foundation material, payload element/material, minimum tier with its numeric threshold); gold (with Flawless bonus), faction reputation, special unlocks; penalty | [M_Commission_Criteria](../../02_Systems/Orders/M_Commission_Criteria.md), [M_Quality](../../02_Systems/Crafting/M_Quality.md), [M_Currencies](../../02_Systems/Progression/M_Currencies.md) |
-| Reputation header | Label | Shop reputation level and progress | [M_Currencies](../../02_Systems/Progression/M_Currencies.md) |
+| Commission dossier | Panel | Flavour text; criteria (type, foundation material, payload element/material, minimum tier with its numeric threshold); gold (with Flawless bonus), reputation, special unlocks; penalty | [M_Commission_Criteria](../../02_Systems/Orders/M_Commission_Criteria.md), [M_Quality](../../02_Systems/Crafting/M_Quality.md), [M_Currencies](../../02_Systems/Progression/M_Currencies.md) |
+| Reputation header | Label | The team's reputation | [M_Currencies](../../02_Systems/Progression/M_Currencies.md) |
 | Action bar | Panel | Pin to HUD, Dispatch | [M_Letter_Flow](../../02_Systems/Orders/M_Letter_Flow.md) |
 
 Each ticket's faction trim colour is set in its client's entity doc ([_Client_Roster](../../03_Entities/NPCs/Clients/_Client_Roster.md)).
@@ -63,7 +63,7 @@ Each ticket's faction trim colour is set in its client's entity doc ([_Client_Ro
 
 ## Input & Navigation
 
-- **Pin to HUD:** Space / controller A — pins criteria to [UI_Pinned_Letter](../Hud/UI_Pinned_Letter.md) so players at the forge or in realms can check requirements without returning.
+- **Pin to HUD:** Space / controller A — pins or unpins the focused letter ([UI_Pinned_Letter](../Hud/UI_Pinned_Letter.md)).
 - **Dispatch:** E / controller X — validates and delivers the weapon in the player's hands.
 - Gamepad navigation across tickets.
 
@@ -77,7 +77,3 @@ Each ticket's faction trim colour is set in its client's entity doc ([_Client_Ro
 ## Used By
 
 - [F01_Commissions](../../01_Features/F01_Commissions.md), [E_Mailbox_Nexus](../../03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md)
-
-## Open Questions
-
--

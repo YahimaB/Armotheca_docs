@@ -26,7 +26,3 @@ A realm-wide audio cue on every level-up.
 ## Used By
 
 - [F03_Expeditions](../../01_Features/F03_Expeditions.md)
-
-## Open Questions
-
--

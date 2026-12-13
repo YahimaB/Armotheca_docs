@@ -27,11 +27,7 @@ Values: [Exploration › Realm Pressure](../../06_Balancing/Exploration.md#realm
 
 ## Feedback
 
-A growing distortion around the screen edges and a realm-wide audio cue on every level-up, so players feel danger rising without a countdown.
-
-## UI
-
-- [UI_Realm_Pressure](../../05_UI/Hud/UI_Realm_Pressure.md)
+How players see and hear it: [UI_Realm_Pressure](../../05_UI/Hud/UI_Realm_Pressure.md).
 
 ## Used By
 

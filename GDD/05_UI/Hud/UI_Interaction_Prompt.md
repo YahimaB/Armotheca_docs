@@ -22,18 +22,10 @@ Names the action before it happens, for whatever the player is facing ([M_Target
 
 ## States
 
-- **Instant** and **hold** prompts.
+- **Press** and **hold:** one line each; an object that offers both shows both, e.g. the [E_Aether_Chute](../../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md).
 - **Busy** on exclusive stations in use.
 - **Invalid** with a short reason (`Wrong part for this socket`, `Hands full`).
-
-## Input & Navigation
-
-Only one prompt is shown at a time.
 
 ## Used By
 
 - Every interaction; see [_Interaction_System](../../02_Systems/Interaction/_Interaction_System.md).
-
-## Open Questions
-
--

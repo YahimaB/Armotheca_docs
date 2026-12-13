@@ -29,6 +29,9 @@ Each version is a git tag.
 | Wielding the Uber-Weapon | Open question | No; it floats above the crucible | Left for design |
 | Emergency Tokens | Spent on instant workshop buffs ([M_Currencies](../GDD/02_Systems/Progression/M_Currencies.md)) | Counted and saved, no use yet | The docs don't say which buffs |
 | Letter Commission Board | A World Space interface on the 3D board ([UI_Letter_Commission_Board](../GDD/05_UI/World/UI_Letter_Commission_Board.md)) | A full screen, `PF_UI_LetterBoard_Screen` | Not recorded |
+| Letter board keys | Space or A pins, E or X dispatches ([UI_Letter_Commission_Board](../GDD/05_UI/World/UI_Letter_Commission_Board.md)) | On-screen buttons only | Not recorded |
+| Letter dossier | Shows the penalty, the number behind the quality tier and the Flawless bonus | None of the three | Not recorded |
+| Rejection messages | Name the required and the delivered quality; the bench says why parts don't fit ([UI_Assembly_Bench](../GDD/05_UI/World/UI_Assembly_Bench.md)) | Short general messages; the bench only plays a sound | Not recorded |
 | Letter alert | A sound and a screen effect for SOS letters that run out ([UI_Letter_Commission_Board](../GDD/05_UI/World/UI_Letter_Commission_Board.md)) | The timer of every letter turns red | Not recorded |
 | Flux | A chance-based extra of ore veins ([M_Harvesting](../GDD/02_Systems/Exploration/M_Harvesting.md)) | No such item | Not recorded |
 | Handing items over | Directly to a teammate ([M_Instant_Interaction](../GDD/02_Systems/Interaction/M_Instant_Interaction.md)) | Only by dropping or placing them | Not recorded |

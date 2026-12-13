@@ -31,17 +31,17 @@ flowchart LR
 
 ## Screens
 
-| ID | Category | Shows | Status |
-| --- | --- | --- | --- |
-| [UI_Letter_Commission_Board](World/UI_Letter_Commission_Board.md) | Screens | Letter queue, dossier, pin and dispatch | Draft |
-| [UI_Pinned_Letter](Hud/UI_Pinned_Letter.md) | Hud | Pinned letter criteria | Draft |
-| [UI_Realm_Pressure](Hud/UI_Realm_Pressure.md) | Hud | Current Realm Pressure level | Draft |
-| [UI_Assembly_Bench](World/UI_Assembly_Bench.md) | World | Sockets, preview, incompatibility | Draft |
-| [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | World | Button, verb, object, hold progress | Draft |
+| ID | Shows | Status |
+| --- | --- | --- |
+| [UI_Letter_Commission_Board](World/UI_Letter_Commission_Board.md) | Letter queue, dossier, pin and dispatch | Draft |
+| [UI_Pinned_Letter](Hud/UI_Pinned_Letter.md) | Pinned letter criteria | Draft |
+| [UI_Realm_Pressure](Hud/UI_Realm_Pressure.md) | Current Realm Pressure level | Draft |
+| [UI_Assembly_Bench](World/UI_Assembly_Bench.md) | Sockets, preview, incompatibility | Draft |
+| [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | Button, verb, object, hold progress | Draft |
 
 ## Built Without a Doc
 
-These exist in the white-block build and still need their own UI docs:
+These exist in the white-block build and still need their own UI docs. The category of messages and overlays is an open question in [UI Composition §9](../../Guidelines/UI_Composition.md#9-open-questions).
 
 | Element | Category | Shows |
 | --- | --- | --- |
@@ -52,6 +52,9 @@ These exist in the white-block build and still need their own UI docs:
 | Objective bar | Hud | Guardian name and health, or the running ritual phases |
 | Upgrade Ledger | Screens | Current tier, next tier, price and what is missing |
 | Victory | Screens | Recap of the campaign and the new Prestige rank |
-| Object markers | World | Station progress, door state and price, mob health, player names |
+| Object markers | World | Station progress, door state and price, mob health, player names, stock on shelves, number of letters at the mailbox, the tier a closed room needs |
+| Messages | Undecided | Short notices: letters, deliveries, rejections, rising pressure, chaos modifiers |
+| Location name and controls hint | Hud | Where the player is; the most important keys |
+| Hurt and fade overlays | Undecided | A hit taken; hiding a change of place |
 
 The UI visual style (fonts, colours, icons) is set in [Visual Style](../../Guidelines/Art_Direction/Visual_Style.md).

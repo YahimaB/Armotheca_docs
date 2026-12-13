@@ -24,7 +24,7 @@ Values: [Orders › Client Archetypes](../../../../06_Balancing/Orders.md#client
 
 ## Outputs
 
-Steady gold and Guild reputation. Failure costs negligible reputation.
+Steady gold and reputation. Failure costs negligible reputation.
 
 ## UI
 

@@ -16,17 +16,13 @@ The game picks one best target in front of the player and names the action befor
 ## Rules
 
 1. The best target is chosen within a short reach, favouring the object closest to the facing direction.
-2. Only one prompt is shown at a time: button, verb and object name (`[E] Pick up Iron Ore`, `[Hold E] Pump Bellows`).
+2. Only this target gets a prompt. It names the object and what a press and a hold would do ([UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md)).
 3. Context changes the verb: facing a bench socket with a blade in hand shows `Place Blade`; with empty hands it shows `Take Blade`.
-4. Invalid actions show a short reason instead of failing silently (`Wrong part for this socket`, `Hands full`).
+4. Invalid actions show a short reason instead of failing silently.
 
 ## Tunable Parameters
 
 Values: [Interaction › Targeting](../../06_Balancing/Interaction.md#targeting)
-
-## UI
-
-- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md)
 
 ## Used By
 

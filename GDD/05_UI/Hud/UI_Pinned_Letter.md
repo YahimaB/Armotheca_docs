@@ -11,22 +11,20 @@ status: Draft
 
 ## Purpose
 
-Shows a pinned letter's criteria in a corner of the HUD, so players at the forge or in realms can check requirements without returning to the board.
+Shows the pinned letter in a corner of the HUD, so players at the forge or in realms can check requirements without returning to the board.
 
 ## Elements
 
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
-| Pinned letter | Panel | Letter criteria | [M_Commission_Criteria](../../02_Systems/Orders/M_Commission_Criteria.md) |
+| Pinned letter | Panel | Client in its faction colour, criteria, time left | [M_Commission_Criteria](../../02_Systems/Orders/M_Commission_Criteria.md), [_Client_Roster](../../03_Entities/NPCs/Clients/_Client_Roster.md) |
 
 ## Input & Navigation
 
-Pinned from [UI_Letter_Commission_Board](../World/UI_Letter_Commission_Board.md).
+- Each player pins one letter for themselves on the [UI_Letter_Commission_Board](../World/UI_Letter_Commission_Board.md); pinning another one replaces it.
+- The same button unpins it.
+- It disappears when the letter is delivered or expires.
 
 ## Used By
 
 - [F01_Commissions](../../01_Features/F01_Commissions.md)
-
-## Open Questions
-
-- How many letters can be pinned at once, and how is a letter unpinned?

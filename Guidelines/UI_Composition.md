@@ -154,8 +154,8 @@ The Letter Commission Board ([UI_Letter_Commission_Board](../GDD/05_UI/World/UI_
 LetterBoard_WorldUI                      (World Space canvas on the board)
 ├── Header
 │   ├── Title                            "Nexus Dispatch Mailbox"
-│   ├── Reputation_Label                 "Shop Reputation"
-│   └── Reputation_Value                 "Lvl 2 (340/500)"
+│   ├── Reputation_Label                 "Reputation"
+│   └── Reputation_Value                 "340"
 ├── Body
 │   ├── LetterQueue_Panel
 │   │   ├── Title                        "Pending Letters"
