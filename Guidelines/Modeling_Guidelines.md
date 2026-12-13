@@ -1,7 +1,9 @@
 # 3D Modeling Guidelines
 
-> Requirements for 3D artists so that every model in *Armotheca* matches the same style, complexity and technical budget.
-> **Visual references:** `Art_Direction/References/` (see §2) · **Concept art:** [Concept Art Workflow](Art_Direction/Concept_Art_Workflow.md) · **Naming:** [Assets Naming](Assets_Naming.md) · **Game context:** [Vision](../GDD/00_Overview/Vision.md) · **Tech stack:** [Technical Overview](../Technical_Design/Technical_Overview.md)
+> Who makes a 3D model for *Armotheca* follows this, so that every model matches the same style, complexity and technical budget.
+> **Visual references:** `Art_Direction/References/` (see §2) · **Concept art:** [Concept Art Workflow](Art_Direction/Concept_Art_Workflow.md) · **Names, folders and delivery:** [Assets Naming](Assets_Naming.md) · **Game context:** [Vision](../GDD/00_Overview/Vision.md) · **Tech stack:** [Technical Overview](../Technical_Design/Technical_Overview.md)
+
+**Contents:** [1. Target Look in One Paragraph](#1-target-look-in-one-paragraph) · [2. Reference Breakdown](#2-reference-breakdown) · [3. Shape Language](#3-shape-language) · [4. Polygon and Rig Budgets](#4-polygon-and-rig-budgets) · [5. LODs](#5-lods) · [6. Textures & Materials](#6-textures--materials) · [7. Scale, Pivots & Export](#7-scale-pivots--export) · [8. Parts, States and Effects](#8-parts-states-and-effects) · [9. Delivery Checklist](#9-delivery-checklist) · [10. Open Questions](#10-open-questions)
 
 ---
 
@@ -19,8 +21,6 @@ Two shipped games define the target. Use them for **complexity and style**, not 
 |---|---|---|
 | **Alchemy Factory** | Workshop architecture, props, workstations, daylight palette, foliage, the portal frame | HUD/UI style (ours is set in [Visual Style](Art_Direction/Visual_Style.md)) |
 | **Goblin Cleanup** | Realm (dungeon) environments, dark mood lighting, magical devices, creature/mob tone, character readability | First-person hands, gore decals, specific character costume designs |
-
-Character style (Alchemy Factory's semi-realistic people vs Goblin Cleanup's more cartoony proportions) is still open — see §11.
 
 ### Per-image notes
 
@@ -40,7 +40,7 @@ Character style (Alchemy Factory's semi-realistic people vs Goblin Cleanup's mor
 
 ## 3. Shape Language
 
-1. **Silhouette first.** Every model must be recognizable as a flat black shape from the gameplay camera (third person, roughly 4–8 m away).
+1. **Silhouette first.** Every model must be recognizable as a flat black shape, and by its colour blocking, from the gameplay camera (third person, roughly 4–8 m away).
 2. **Chunky proportions.** Make things 20–40% thicker than real life: planks, beams, iron bands, handles, rims. Thin parts disappear at gameplay distance.
 3. **No sharp edges.** Every hard edge gets a visible bevel/chamfer. Rule of thumb: bevel width ≈ 5–10% of the smaller dimension of the part (a 10 cm beam gets a 0.5–1 cm chamfer, 1–2 segments).
 4. **Hand-made imperfection.** Slight warps, uneven plank lengths, stones that are not perfect boxes, edges that lean a few degrees. Avoid CAD-perfect symmetry on environment and props (weapons and stations may be more regular).
@@ -81,7 +81,7 @@ Triangle counts are for the final in-engine mesh (triangulated), LOD0. These are
 | **Modular architecture piece** | Wall 2 m / 4 m, floor tile, beam, arch, stairs | 300 – 2,500 |
 | **Foliage** | Grass clump / bush / tree | 50 – 300 / 1,000 – 4,000 / 5,000 – 12,000 |
 
-Scene budgets per platform: [Technical Overview §2](../Technical_Design/Technical_Overview.md#2-target-specifications).
+Scene budgets per platform: Technical Overview §2.
 
 ### Rig budgets
 
@@ -109,7 +109,7 @@ Scene budgets per platform: [Technical Overview §2](../Technical_Design/Technic
 
 ## 6. Textures & Materials
 
-The project targets **URP with the standard Lit shader (metallic workflow)**; stylization comes from the painted textures and lighting, not from a toon shader. ([Technical Overview §1](../Technical_Design/Technical_Overview.md#1-technology-stack-decided))
+Materials use the standard URP Lit shader ([Technical Overview §1](../Technical_Design/Technical_Overview.md#1-technology-stack-decided)).
 
 ### Texel density
 
@@ -143,7 +143,7 @@ Channel packing:
 - Maps from generators and bakers often come in another convention. Before packing, Smoothness = 1 − Roughness; a DirectX (Y−) normal map gets its green channel inverted.
 - `Sources/<ID>/Results/` keeps the separate Metallic, AO and Smoothness or Roughness maps next to the packed texture, so it can be repacked.
 
-File suffixes: [Assets Naming §4](Assets_Naming.md#4-asset-prefixes).
+File suffixes: Assets Naming §4.
 
 ### Resolutions
 
@@ -186,26 +186,19 @@ File suffixes: [Assets Naming §4](Assets_Naming.md#4-asset-prefixes).
 
 ## 8. Parts, States and Effects
 
-Requirements for one entity or a group of entities live in its Art doc in the GDD: `E_<Name>_Art.md` next to the entity, `_<Folder>_Art.md` in its category or group folder (e.g. [_Workstations_Art](../GDD/03_Entities/Props/Workstations/_Workstations_Art.md), [_Components_Art](../GDD/03_Entities/Items/Components/_Components_Art.md)). This section holds only the principles they build on.
+The principles that the Art docs of entities and groups build on (e.g. [_Workstations_Art](../GDD/03_Entities/Props/Workstations/_Workstations_Art.md), [_Components_Art](../GDD/03_Entities/Items/Components/_Components_Art.md)).
 
 - **Attachment and interaction points** are named empties in the model, never offsets in code.
 - **Moving parts** are separate objects, each with its own pivot, so they can be animated.
 - **Visual states** of one asset (intact, broken, open) share one pivot; damage that VFX can show is not modelled.
 - **Gameplay effects** (quality glow, portal surfaces, element auras) are VFX or shader work, not geometry. Leave room and emission masks for them.
-- **Readability** comes first: an entity must be recognisable by silhouette and colour blocking at gameplay distance (§3).
 
 ---
 
-## 9. Naming and Delivery
-
-Asset, folder and in-model names, where delivered files go and where source files stay follow [Assets Structure & Naming](Assets_Naming.md): §3 for folders and sources, §4 for prefixes, texture suffixes and object names inside the FBX.
-
----
-
-## 10. Delivery Checklist
+## 9. Delivery Checklist
 
 - [ ] Triangle count within the category budget (§4)
-- [ ] Silhouette readable from 6–8 m; bevels on all hard edges
+- [ ] Silhouette readable from 4–8 m; bevels on all hard edges
 - [ ] LODs present and named per §5
 - [ ] Texel density within ±20% of target (§6); maps named with correct suffixes
 - [ ] ≤ 2 materials (≤ 3 for characters, one per part for composite characters, §6); trim sheets used where possible
@@ -217,7 +210,7 @@ Asset, folder and in-model names, where delivered files go and where source file
 
 ---
 
-## 11. Open Questions
+## 10. Open Questions
 
 - Camera: final third-person distance and angle affect detail budgets; revisit §3–§4 once the camera is locked in the prototype.
 - Character style: closer to Alchemy Factory's semi-realistic people or Goblin Cleanup's more cartoony proportions? Lock this with a character style test.

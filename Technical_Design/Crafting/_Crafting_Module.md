@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Crafting_System](../../GDD/02_Systems/Crafting/_Crafting_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Open Technical Questions](#open-technical-questions)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes)
 
 ## Scope
 
@@ -399,9 +399,3 @@ namespace Armotheca.Crafting
 - Unit-test every `(foundation, payload)` pair for correct resolution / rejection.
 - Quality averaging rounds half up and stays within 1–100 for all input pairs.
 - `BaseDamage` of an assembled weapon always equals its payload's base damage, regardless of quality.
-
----
-
-## Open Technical Questions
-
-- Prefix and folder for `WeaponTypeDefinition` and the crafting settings asset in [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects).

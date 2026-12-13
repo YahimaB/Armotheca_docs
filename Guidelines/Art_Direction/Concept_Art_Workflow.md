@@ -1,6 +1,6 @@
 # Concept Art Workflow
 
-> How every contributor makes the concept art of an entity: the image that best shows how it should look in game, and where the results are recorded.
+> Who makes concept art of an entity follows this, so that concepts are made the same way and can be traced.
 > **Style:** [3D Modeling Guidelines](../Modeling_Guidelines.md) §1, §3, §6, §8 and the entity's Art doc · **References:** `Art_Direction/References/` · **Example:** [E_Player_Art](../../GDD/03_Entities/Player/E_Player/E_Player_Art.md)
 
 ## 1. Scope and Tools
@@ -10,7 +10,7 @@
 - Tools:
   - Concept: `Gemini` {Argon -> Medium}.
   - Reference sheets: `Tripo3D` {Generate Image -> T-Pose -> Nano Banana Pro}, or the providers in `character-sheet-pipeline`.
-- AI agents use two skills from the Armotheca project repository (`.claude/skills/`):
+- AI agents use three skills, in `.claude/skills/` of the Armotheca repository unless noted:
   - `image-reference-workflow`: concept exploration and faithful edits of an accepted image.
   - `character-sheet-pipeline`: reference sheets for modeling from the approved concept, with `{CHARACTER_POSE}` set to T-pose or A-pose.
   - `multiview-sheet-pipeline` (in `Sources/.claude/skills/`): 2×2 turnaround sheets made from those references, split into four views (front, left, back, right) for Tripo3D Multi View.
@@ -20,7 +20,7 @@
 - Record every image you keep, concepts and reference sheets alike, in the History of the entity's Art doc (`E_<Name>_Art.md`), with its AI model and prompt. Rejected variants are not recorded.
 - A generated image records its full prompt. An edited image (a reference sheet, a view, or a fix to an earlier version) records only the prompt that changed the version it was made from.
 - The concept prompt is written for each entity and lives only in that History.
-- Every generation request is also logged next to its images, in a `prompts.json` in the last-level folder of `Sources/E_<Name>/Art/` ([Assets Naming › Sources folder](../Assets_Naming.md#sources-folder)). The file is an array with one object per request, oldest first; `request_id` is `null` when the tool shows none. Rejected images stay in that folder and are not copied into the Art doc.
+- Every generation request is also logged next to its images, in a `prompts.json` in the last-level folder of `_Concepts/` or `Art/` ([Assets Naming › Sources folder](../Assets_Naming.md#sources-folder)). The file is an array with one object per request, oldest first; `request_id` is `null` when the tool shows none. Rejected images stay in that folder.
 
   ```json
   [
@@ -62,7 +62,3 @@ Fixes found on the Player's concept; reuse the wording when the same failure app
 - The coat grows to the thighs or knees → `the coat is short and ends at the hips, with the trousers visible from the hips down`.
 - Hands vanish inside the sleeves → `the sleeves end at the wrists and the whole hand is visible`.
 - Trying another player accent colour → change only `cobalt-blue` (e.g. `forest-green`, `crimson`, `mustard-yellow`); the grey hood and leather stay shared (GC_1 colour blocking).
-
-## 5. Open Questions
-
--

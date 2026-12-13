@@ -4,7 +4,7 @@
 
 **State of:** 2026-12-13, `master`: version 0.04.00 plus the six dependency-injection containers, the UI without presenters and the split gameplay classes (structure only, no change in play intended). The whole campaign can be played in white blocks, from the first letter to the Uber-Weapon and Prestige. No final art, no Steam, no playtests yet.
 
-**Contents:** [Versions](#versions) · [Where the Build Differs From the Docs](#where-the-build-differs-from-the-docs) · [Architecture Not Followed Yet](#architecture-not-followed-yet) · [How the Reference Classes Are Split](#how-the-reference-classes-are-split) · [Not Built](#not-built) · [Verified](#verified)
+**Contents:** [Versions](#versions) · [Where the Build Differs From the Docs](#where-the-build-differs-from-the-docs) · [Architecture Not Followed Yet](#architecture-not-followed-yet) · [How the Reference Classes Are Split](#how-the-reference-classes-are-split) · [Assets That Don't Follow the Naming Rules](#assets-that-dont-follow-the-naming-rules) · [Not Built](#not-built) · [Verified](#verified)
 
 ## Versions
 
@@ -29,6 +29,7 @@ Each version is a git tag.
 | Player leaves during the ritual | Open question | The phase goes on with whoever is left | Player count is read at every phase start and strike |
 | Wielding the Uber-Weapon | Open question | No; it floats above the crucible | Left for design |
 | Emergency Tokens | Spent on instant workshop buffs ([M_Currencies](../GDD/02_Systems/Progression/M_Currencies.md)) | Counted and saved, no use yet | The docs don't say which buffs |
+| Letter Commission Board | A World Space interface on the 3D board ([UI_Letter_Commission_Board](../GDD/05_UI/World/UI_Letter_Commission_Board.md)) | A full screen, `PF_UI_LetterBoard_Screen` | Not recorded |
 | Bleed-out during a revive | Not stated | The timer waits while a teammate is reviving | Not recorded |
 | Orb systems | One per realm, up to 40 orbs each | One for the whole session, up to 60 orbs | Moving it changes replication ([Dependency_Injection](../Technical_Design/Core/Dependency_Injection.md#open-technical-questions)) |
 
@@ -44,6 +45,7 @@ Each version is a git tag.
 | Writing the save | Off the main thread ([Data_Architecture §6](../Technical_Design/Architectures/Data_Architecture.md#6-persistence)) | On the main thread |
 | Input contexts | A context stack in a Core service ([Presentation_Architecture §3](../Technical_Design/Architectures/Presentation_Architecture.md#3-input)) | `GameplayInput` in Movement counts how many interfaces are open |
 | Obtainable materials | A proposed port ([Module_Architecture §5](../Technical_Design/Architectures/Module_Architecture.md#5-ports)) | The port exists; `DoorRegistry` implements it and `OrderManager` uses it |
+| UI layers | Six ([UI Composition §7](../Guidelines/UI_Composition.md#7-layers-and-sort-order)) | Four: no Window and no Overlay layer |
 | Test assemblies | Two per module ([Module_Architecture §1](../Technical_Design/Architectures/Module_Architecture.md#1-assemblies)) | One for EditMode, one for PlayMode |
 | Scripts without an assembly | None ([Module_Architecture §1](../Technical_Design/Architectures/Module_Architecture.md#1-assemblies)) | `Scripts/Character` and `Scripts/Physics` |
 | Profiler markers | One per system ([Performance_Architecture §7](../Technical_Design/Architectures/Performance_Architecture.md#7-process)) | None |
@@ -78,6 +80,17 @@ Others are merged or named differently:
 - **In the reference code, but not in the build, because nothing used them:** `ICraftingData` (the rules read `CraftingCatalog`), `IRealmTraveler` (Exploration already references Combat and Movement, so doors and portals pass the player's `PlayerVitals`), `DownedGate`, the capability flags of movement states except `AllowsRoll`, `OnJumped`, `OnPressureLevelChanged` and the `bool` result of `Interact`. `DamageInfo` carries no hit point and no source.
 - **`PlayerBindings`:** `AbstractInjectedNetworkBehaviour` does the registration.
 - **`RealmState`:** holds what is rolled for one door opening (definition, seed, streams, challenge, players inside). It is registered in the scene's `RealmScope`, so the director, nodes and creatures inject it instead of receiving it as arguments. The host fills it after loading; on clients it stays empty. `RealmInstance` is the door's handle: scene, layout and that state.
+
+## Assets That Don't Follow the Naming Rules
+
+Rules: [Assets Naming](../Guidelines/Assets_Naming.md).
+
+| Asset | Should be |
+| --- | --- |
+| `Data/Progression/Tier_01` to `Tier_03` | `ShopTier_<Name>` |
+| `Characters/MainCharacter/MainCharacter.fbx` | `SK_Character_<Name>` in `Art/Characters/<Name>/` |
+| Placeholder sounds in `Audio/Cues`, `Loops` and `Music` (`hurt.wav`) | `SFX_`, `MUS_` or `AMB_` names in `SFX/<Zone>/`, `Music/` and `Ambience/` |
+| `PF_Player`, `PF_RootScope` | `PF_<Zone>_<Name>` |
 
 ## Not Built
 

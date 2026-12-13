@@ -1,7 +1,9 @@
 # Assets Structure & Naming
 
-> Single source of truth for how the Unity project's `Assets/` folder is organized and how every asset and GameObject is named. UI elements and their hierarchy follow [UI Composition](UI_Composition.md).
-> **Modeling:** [3D Modeling Guidelines](Modeling_Guidelines.md) · **UI:** [UI Composition](UI_Composition.md) · **Tech stack:** [Technical Overview](../Technical_Design/Technical_Overview.md)
+> Who adds a file to the Unity project or to `Sources/` follows this: where the file goes and what it is called.
+> **Modeling:** [3D Modeling Guidelines](Modeling_Guidelines.md) · **UI:** [UI Composition](UI_Composition.md) · **Code:** [Code Style](Code_Style.md)
+
+**Contents:** [1. General Rules](#1-general-rules) · [2. Zones](#2-zones) · [3. Assets Folder Structure](#3-assets-folder-structure) · [4. Asset Prefixes](#4-asset-prefixes) · [5. Data Assets (ScriptableObjects)](#5-data-assets-scriptableobjects) · [6. Code](#6-code)
 
 ---
 
@@ -19,7 +21,7 @@
 
 ## 2. Zones
 
-The same zones are used in the docs, in folders and in asset names.
+The same zones are used in folders and in asset names.
 
 | Zone token | Meaning | Docs counterpart |
 |---|---|---|
@@ -70,12 +72,16 @@ Assets/
 │   │   ├── Music/  Ambience/
 │   │   └── SFX/<Zone>/
 │   ├── Data/                                   # ScriptableObject instances (design data)
-│   │   ├── Crafting/                           # CraftMaterial_, Recipe_
+│   │   ├── Items/                              # Item_
+│   │   ├── Crafting/                           # CraftMaterial_, WeaponType_
+│   │   ├── Processing/                         # Station_, Recipe_, Step_
 │   │   ├── Orders/                             # Archetype_
 │   │   ├── Progression/                        # ShopTier_
 │   │   ├── Realms/                             # Realm_, Door_, NodeTable_, MobTable_
 │   │   ├── Nodes/                              # Node_
-│   │   ├── Mobs/                               # Mob_
+│   │   ├── Mobs/                               # Mob_, AttackPattern_
+│   │   ├── Guardians/                          # Guardian_, GuardianAttack_
+│   │   ├── Endgame/                            # Ritual_, Step_Ritual_
 │   │   ├── Combat/                             # AttackProfile_
 │   │   └── Settings/                           # Settings_
 │   ├── Prefabs/
@@ -87,10 +93,9 @@ Assets/
 │   │   ├── Boot.unity  MainMenu.unity  Workshop.unity
 │   │   ├── Realms/                             # Realm_VerdantCorruption.unity, ...
 │   │   └── Sandbox/<PersonName>/               # personal test scenes, never referenced by the game
-│   ├── Scripts/                                # one folder + .asmdef per namespace
-│   │   ├── Core/  Networking/  Movement/  Interaction/  Combat/
-│   │   ├── Crafting/  Processing/  Orders/  Progression/  Endgame/  Exploration/  UI/
-│   │   └── Editor/
+│   ├── Scripts/                                # one folder + .asmdef per module of _Module_Map
+│   │   ├── <Module>/
+│   │   └── Editor/  DevTools/
 │   ├── Settings/                               # URP assets, Input Actions, Volume profiles, Physics
 │   └── Tests/
 │       ├── EditMode/  PlayMode/
@@ -110,28 +115,27 @@ Assets/
 
 ### Sources folder
 
-Art source files live in `Sources/` at the root of the Armotheca repository, one folder per GDD thing that has art, named by its GDD ID:
+Art source files live in `Sources/` at the root of the Armotheca repository: one folder per kind of source, then one per GDD thing that has art, named by its GDD ID.
 
 ```
 Sources/
-├── E_<Name>/                   # an entity (E_Player)
-├── L<NN>_<Name>/               # a location or level (L01_Verdant_Corruption)
-├── UI_<Name>/                  # a UI doc's art (UI_Assembly_Bench)
+├── Models/  Sprites/  Audio/  VFX/
+│   └── <ID>/                   # E_<Name>, L<NN>_<Name>, UI_<Name>, M_<Name>
+├── Materials/                  # procedural materials shared by several models
 └── _Shared/                    # project-wide work: music, ambience, mixer, shared VFX
 ```
 
-Each folder uses the parts of this layout it needs:
+Each `<ID>` folder uses the parts of this layout it needs:
 
 ```
 <ID>/
-├── Art/                        # generated images
-│   ├── _Concept/<NN>/          # one folder per concept version (01, 02, ...)
+├── Requirements.json           # what this resource must be, taken from the docs
+├── _References/                # files made outside the project
+├── _Concepts/<NN>/             # concept images, one folder per concept version (01, 02, ...)
+├── Art/                        # generated working images
 │   ├── _Character_Sheet/       # full-figure reference sheets
 │   └── <PartName>_Sheet/       # reference sheets of one part (Hood_Sheet)
-├── External/                   # inputs and outputs of external services
-│   ├── Tripo/
-│   ├── Mixamo/
-│   └── Moddif/
+├── External/                   # inputs and outputs of external services, one folder each (Tripo, Mixamo, Moddif)
 ├── Blender/                    # Blender working scenes and the helper scripts run inside them
 ├── Results/                    # final exports ready for Unity, the separate channel maps packed into _MAS,
 │                               # and the manifests describing them (Animation_Manifest.json, Audio_Manifest.json,
@@ -139,7 +143,7 @@ Each folder uses the parts of this layout it needs:
 └── Review/                     # captures and evidence records: OFF/ON comparisons, listening captures, verdicts
 ```
 
-Each last-level folder in `Art/` may hold a `prompts.json` that logs its generation requests ([Concept Art Workflow §2](Art_Direction/Concept_Art_Workflow.md#2-recording-results)).
+Each last-level folder in `_Concepts/` and `Art/` may hold a `prompts.json` that logs its generation requests ([Concept Art Workflow §2](Art_Direction/Concept_Art_Workflow.md#2-recording-results)).
 
 ---
 
@@ -164,8 +168,8 @@ Each last-level folder in `Art/` may hold a `prompts.json` that logs its generat
 | Sound effect | `SFX_` | `SFX_<Zone>_<Source>_<Action>_<Variant>` | `SFX_Shop_Anvil_Strike_01` |
 | Music / Ambience | `MUS_` / `AMB_` | `MUS_<Context>` | `MUS_Workshop_Day`, `AMB_Frost_Cave` |
 | Audio Mixer | `MIX_` | `MIX_<Name>` | `MIX_Master` |
-| UI prefab | `PF_UI_` | `PF_UI_<Name>_<ElementType>` ([UI Composition §1](UI_Composition.md#1-general-rules)) | `PF_UI_Letter_Widget` |
-| UI sprite | `UI_` | `UI_<ElementType>_<Name>` ([UI Composition §1](UI_Composition.md#1-general-rules)) | `UI_Icon_Element_Frost` |
+| UI prefab | `PF_UI_` | `PF_UI_<Name>_<ElementType>` (element types: [UI Composition §3–6](UI_Composition.md#3-structural-elements)) | `PF_UI_Letter_Widget` |
+| UI sprite | `UI_` | `UI_<ElementType>_<Name>`, so sprites of one kind sort together | `UI_Icon_Element_Frost` |
 | Font asset (TextMeshPro) | `FNT_` | `FNT_<Family>_<Weight>` | `FNT_Parchment_Bold` |
 | Physics material | `PM_` | `PM_<Surface>` | `PM_Ice` |
 | Render texture | `RT_` | `RT_<Purpose>` | `RT_CharacterPreview` |
@@ -206,7 +210,11 @@ Data asset names start with the short type name, followed by the identity. The i
 | ScriptableObject type | Prefix | Example |
 |---|---|---|
 | `ComponentMaterialDefinition` | `CraftMaterial_` | `CraftMaterial_StarMetal` |
+| `WeaponTypeDefinition` | `WeaponType_` | `WeaponType_Sword` |
+| `ItemDefinition` | `Item_` | `Item_IronOre` |
+| `StationDefinition` | `Station_` | `Station_Anvil` |
 | `ProcessingRecipe` | `Recipe_<Station>_` | `Recipe_Anvil_IronBlade` |
+| Settings of one process step | `Step_<Station>_` | `Step_Anvil_Strike` |
 | `ClientArchetypeDefinition` | `Archetype_` | `Archetype_ArcaneAcademy` |
 | `ShopTierDefinition` | `ShopTier_` | `ShopTier_RusticForge` |
 | `DoorDefinition` | `Door_` | `Door_PyroclasticTrench` |
@@ -214,8 +222,12 @@ Data asset names start with the short type name, followed by the identity. The i
 | `NodeSpawnTable` / `MobSpawnTable` | `NodeTable_` / `MobTable_` | `NodeTable_PyroclasticTrench` |
 | `ResourceNodeDefinition` | `Node_` | `Node_IronVein` |
 | `MobDefinition` | `Mob_` | `Mob_BrambleStalker` |
+| `AttackPatternDefinition` | `AttackPattern_` | `AttackPattern_Lunge` |
+| `GuardianDefinition` / `GuardianAttackDefinition` | `Guardian_` / `GuardianAttack_` | `Guardian_VerdantElder` |
+| `RitualDefinition` | `Ritual_` | `Ritual_PrimordialArmament` |
 | `SwordSwingProfile` / `MagicOrbProfile` | `AttackProfile_` | `AttackProfile_SwordSwing` |
-| `MovementSettings` and other settings | `Settings_` | `Settings_Movement` |
+| `MovementSettings`, `OrderSettings` and other settings | `Settings_` | `Settings_Movement` |
+| Catalogs: the list of all assets of one kind | `Catalog_` | `Catalog_Items` |
 
 `CraftMaterial_` is used instead of `Material_` so crafting materials are never confused with Unity rendering materials (`M_`).
 
@@ -223,53 +235,4 @@ Data asset names start with the short type name, followed by the identity. The i
 
 ## 6. Code
 
-- **File name = class name**, PascalCase, one public type per file: `AssemblyBench.cs`.
-- **Interfaces** start with `I`: `IDamageable`, `IContinuousInteractable`.
-- **Abstract classes** start with `Abstract`: `AbstractMovementState`, `AbstractUiScreen`. Other classes have no prefix.
-- **Structs** are nouns without a prefix: `ItemValue`, `DamageInfo`.
-- **Enums** are singular, without an `E` prefix: `DoorState`, `WeaponType`. Only a `[Flags]` enum may be plural. Values are `PascalCase`.
-- **ScriptableObject classes** end with `Definition`, `Settings`, `Profile`, `Table` or `Recipe` (as in the tech docs).
-- **Namespaces** follow `Armotheca.<Area>` and match the `Scripts/` folder (see §3).
-- **UI view components** are named `<Name><ElementType>` ([UI Composition](UI_Composition.md)): `MainMenuScreen`, `ConfirmPopup`, `LetterWidget`, `LetterQueuePanel`, `LetterBoardWorldUI`.
-- **Private fields** `_camelCase`, in the Inspector or not: `_outputSocket`. **Constants and static readonly fields** `PascalCase`: `MaxVoices`.
-- **Properties and methods** `PascalCase`; **parameters and locals** `camelCase`.
-- **Events** start with `On` and say what happened: `OnStateChanged`, `OnLetterExpired`.
-- **`Action` fields and parameters** that report something are named like an event: `_onClicked`, `onConfirmed`, not `callback` or `action`. One that carries out work is a verb: `build`, `edit`.
-- **Methods that handle an event** do not start with `On`, so they are not mistaken for it: `HandleLetterExpired`, or what they do, `Refresh`. Methods that Unity, PurrNet or a base class calls keep their given names: `OnDestroy`, `OnSpawned`.
-- **Renaming an Inspector field** also renames the key in every prefab, scene and data asset that stores it. Rename both in one change or keep the old name with `[FormerlySerializedAs]`, or the stored values are lost.
-
-### Formatting
-
-The rules are in `Armotheca_unity/.editorconfig`, taken from the `ssb-client` project. Rider and VS Code apply them by themselves, and they win over personal settings. Before a commit, run **Code › Reformat and Cleanup** in Rider with the profile **Built-in: Reformat & Apply Syntax Style**. What they ask for most often:
-
-- **Braces always,** also around a single statement; never `if (x) return;` on one line.
-- **Methods and constructors** have a `{ }` body; `=>` only for properties, accessors and lambdas.
-- **`var`** for local variables.
-- **Lines** up to 180 characters. More than five parameters go one per line.
-- **Method attributes** on their own line.
-- **Access modifiers** written out. No empty line at the end of a file.
-
-Third-party code (`Assets/ThirdParty`, packages) is not reformatted.
-
----
-
-## 7. Quick Reference
-
-```
-Mesh        SM_Shop_AssemblyBench          SK_Mob_BrambleStalker
-Texture     T_Shop_AssemblyBench_BC        T_Trim_WoodPlanks_N
-Material    M_Shop_AssemblyBench
-Prefab      PF_Shop_AssemblyBench          PF_UI_Letter_Widget
-Animation   A_Player_Roll                  AC_Player
-VFX         VFX_Element_Fire_Orb
-Audio       SFX_Shop_Anvil_Strike_01       MUS_Workshop_Day
-Data        Door_PyroclasticTrench         CraftMaterial_StarMetal
-Scene       Workshop                       Realm_VerdantCorruption
-UI object   LetterQueue_Panel              Dispatch_Button    Timer_Value
-```
-
----
-
-## 8. Open Questions
-
--
+Names and formatting of code: [Code Style](Code_Style.md).

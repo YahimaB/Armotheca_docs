@@ -1,20 +1,18 @@
 # UI Composition
 
-> How every interface is put together: the UI element vocabulary, the categories that sort UI docs and prefabs, the GameObject hierarchy and the canvas layers.
+> Who builds or describes an interface follows this, so that every screen uses the same elements, hierarchy and layers.
 > **Naming:** [Assets Naming](Assets_Naming.md) · **Game context:** [UI Flow](../GDD/05_UI/_UI_Flow.md) · **Tech stack:** [Technical Overview](../Technical_Design/Technical_Overview.md) · **Code:** [_UI_Module](../Technical_Design/UI/_UI_Module.md)
+
+**Contents:** [1. General Rules](#1-general-rules) · [2. Categories](#2-categories) · [3. Structural Elements](#3-structural-elements) · [4. Repeatable Items](#4-repeatable-items) · [5. Atomic Elements](#5-atomic-elements) · [6. Overlays and World-Space Elements](#6-overlays-and-world-space-elements) · [7. Layers and Sort Order](#7-layers-and-sort-order) · [8. Example Hierarchy](#8-example-hierarchy) · [9. Open Questions](#9-open-questions)
 
 ---
 
 ## 1. General Rules
 
-1. All interfaces are built with **uGUI** (+ TextMeshPro).
-2. **Every UI GameObject is named `<Name>_<ElementType>`**, using the element types in §3–§6, so the hierarchy reads the same way in every screen: `LetterQueue_Panel`, `Dispatch_Button`, `Timer_Value`. The name part is PascalCase, as in [Assets Naming §1](Assets_Naming.md#1-general-rules).
-3. **A two-digit index**, when needed, goes last: `Backpack_Slot_01`.
-4. **Children whose type already says everything** (`Title`, `Label`, `Fill`, `Content`, `Header`) drop the `<Name>_` part when there is only one of them under the parent.
-5. **Assets follow the same element types:**
-   - UI prefabs: `PF_UI_<Name>_<ElementType>`, e.g. `PF_UI_Letter_Widget`.
-   - UI sprites: `UI_<ElementType>_<Name>`, e.g. `UI_Icon_Element_Frost`, so sprites of one kind sort together.
-   - View components (C#): `<Name><ElementType>`, e.g. `LetterWidget` ([Assets Naming §6](Assets_Naming.md#6-code)).
+1. **Every UI GameObject is named `<Name>_<ElementType>`**, using the element types in §3–§6, so the hierarchy reads the same way in every screen: `LetterQueue_Panel`, `Dispatch_Button`, `Timer_Value`. The name part is PascalCase, as in [Assets Naming §1](Assets_Naming.md#1-general-rules).
+2. **A two-digit index**, when needed, goes last: `Backpack_Slot_01`.
+3. **Children whose type already says everything** (`Title`, `Label`, `Fill`, `Content`, `Header`) drop the `<Name>_` part when there is only one of them under the parent.
+4. **Assets and classes use the same element types:** prefabs and sprites per [Assets Naming §4](Assets_Naming.md#4-asset-prefixes), view components per [Code Style §1](Code_Style.md#1-names).
 
 ---
 
@@ -126,7 +124,7 @@ From largest to smallest.
 |---|---|---|
 | **Tooltip** | Hover/focus information next to an element; no interaction. | `Item_Tooltip` |
 | **Toast** | A short, auto-dismissing notification that does not block input. | `LetterArrived_Toast` |
-| **Prompt** | The interaction hint shown for the current target (`[E] Pick up Iron Ore`, see [Object Interaction](../GDD/02_Systems/Interaction/_Interaction_System.md)). | `Interact_Prompt` |
+| **Prompt** | The interaction hint shown for the current target (`[E] Pick up Iron Ore`, see [M_Targeting](../GDD/02_Systems/Interaction/M_Targeting.md)). | `Interact_Prompt` |
 | **WorldUI** | Root of a World Space canvas that hosts a **full interface on a 3D object** (Letter Board, Assembly Bench hologram). Inside it, the normal structure applies (Header, Panels, Widgets…). | `LetterBoard_WorldUI`, `AssemblyBench_WorldUI` |
 | **Marker** | A small world-space indicator above a 3D object or character: nameplate, health above mobs, door price plaque, expedition member list. | `PlayerName_Marker`, `DoorPrice_Marker` |
 | **Overlay** | A full-screen non-interactive effect layer (fades, vignettes, loading curtain). | `Fade_Overlay` |
@@ -150,7 +148,7 @@ Each layer is a root Screen Space Canvas with a fixed sort order. World Space ca
 
 ## 8. Example Hierarchy
 
-The Letter Commission Board (see [UI Design](../GDD/05_UI/World/UI_Letter_Commission_Board.md)):
+The Letter Commission Board ([UI_Letter_Commission_Board](../GDD/05_UI/World/UI_Letter_Commission_Board.md)):
 
 ```
 LetterBoard_WorldUI                      (World Space canvas on the board)

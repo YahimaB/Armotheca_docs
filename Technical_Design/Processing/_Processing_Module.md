@@ -489,5 +489,4 @@ namespace Armotheca.Processing
 
 ## Open Technical Questions
 
-- Prefix and folder for `StationDefinition` and the step settings assets in [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects).
 - The temperature-hold step (Heat Regulation) is listed in Data but not in the reference code yet; it is a third step class beside `TimingStrikeStep` and `HoldToWorkStep`.

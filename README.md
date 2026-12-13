@@ -35,7 +35,8 @@ Armotheca_docs/
 │   │                             # Orders, Progression, Endgame, Exploration, UI — _<Module>_Module.md each
 │   └── Exploration/              # + topics: Door_Instances, Realm_Loading, Resource_Nodes, Mob_AI
 ├── Guidelines/
-│   ├── Assets_Naming.md          # Unity Assets folder structure, asset prefixes, code naming
+│   ├── Assets_Naming.md          # Assets/ and Sources/ folder structure, asset names
+│   ├── Code_Style.md             # C# names and formatting
 │   ├── UI_Composition.md         # UI categories, element vocabulary, GameObject hierarchy, layers
 │   ├── Modeling_Guidelines.md    # 3D style, poly budgets, textures, export rules for artists
 │   └── Art_Direction/            # Visual_Style, Concept_Art_Workflow + References/ (AF_, GC_ screenshots)
@@ -90,7 +91,8 @@ Full list with priorities: [_Feature_List](GDD/01_Features/_Feature_List.md).
 Tech stack (Unity 6.3 LTS · GameObjects, no ECS · PurrNet over Steam, player-hosted · UniTask · VContainer · uGUI), performance targets, architecture principles, engine upgrade plan. Modules: [_Module_Map](Technical_Design/_Module_Map.md) · architecture by level: [_Architecture_Map](Technical_Design/Architectures/_Architecture_Map.md) ([Global](Technical_Design/Architectures/Global_Architecture.md), [Module](Technical_Design/Architectures/Module_Architecture.md), [Application](Technical_Design/Architectures/Application_Architecture.md), [Network](Technical_Design/Architectures/Network_Architecture.md), [Gameplay](Technical_Design/Architectures/Gameplay_Architecture.md), [Data](Technical_Design/Architectures/Data_Architecture.md), [Presentation](Technical_Design/Architectures/Presentation_Architecture.md), [Performance](Technical_Design/Architectures/Performance_Architecture.md)) · technical-only modules: [Core](Technical_Design/Core/_Core_Module.md), [Networking](Technical_Design/Networking/_Networking_Module.md), [UI](Technical_Design/UI/_UI_Module.md).
 
 ### 📐 Guidelines
-- **[Assets Structure & Naming](Guidelines/Assets_Naming.md)** - `Assets/` folder layout, zone tokens, asset and data-asset prefixes, code naming.
+- **[Assets Structure & Naming](Guidelines/Assets_Naming.md)** - `Assets/` and `Sources/` folder layout, zone tokens, asset and data-asset prefixes.
+- **[Code Style](Guidelines/Code_Style.md)** - C# names and formatting.
 - **[UI Composition](Guidelines/UI_Composition.md)** - the categories of `GDD/05_UI`, the feature folders of UI prefabs and scripts, element vocabulary (Screen, Window, Panel, Container, Widget, Label, Value...), `<Name>_<ElementType>` GameObject names, UI layers and an example hierarchy.
 - **[3D Modeling Guidelines](Guidelines/Modeling_Guidelines.md)** - Target look, reference breakdown (`Guidelines/Art_Direction/References`), polygon and rig budgets, LODs, textures, pivots, principles for parts, states and effects, and delivery checklist; per-entity requirements live in the GDD Art docs.
 - **[Visual Style](Guidelines/Art_Direction/Visual_Style.md)** - Element colours shared by models, VFX and UI; home of the UI visual style (fonts, frames, icons).

@@ -267,4 +267,3 @@ namespace Armotheca.Endgame
 ## Open Technical Questions
 
 - What happens to a running phase when a player leaves or joins: fail and retry, or continue with the new count (needs a rule in [M_Forging_Ritual](../../GDD/02_Systems/Endgame/M_Forging_Ritual.md)).
-- Prefix and folder for `RitualDefinition` in [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects).

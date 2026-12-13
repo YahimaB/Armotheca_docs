@@ -1,6 +1,6 @@
 # Visual Style
 
-> Colour and UI look standards shared by models, VFX and interfaces.
+> Who colours a model, an effect or an interface follows this, so that an element looks the same everywhere.
 > **Modeling:** [3D Modeling Guidelines](../Modeling_Guidelines.md) · **UI structure:** [UI Composition](../UI_Composition.md) · **Game context:** [Vision](../../GDD/00_Overview/Vision.md)
 
 ---

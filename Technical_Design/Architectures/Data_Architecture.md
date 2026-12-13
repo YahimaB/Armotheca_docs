@@ -60,7 +60,7 @@ flowchart LR
 
 ## 2. Definitions
 
-`*Definition`, `*Settings`, `*Profile`, `*Table` and `*Recipe` ScriptableObjects ([Assets Naming §5–6](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects)).
+`*Definition`, `*Settings`, `*Profile`, `*Table` and `*Recipe` ScriptableObjects ([Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects)).
 
 - **Immutable at runtime.** Code never writes to a definition. In the Editor a write to a ScriptableObject persists to disk after Play Mode, which turns a gameplay bug into corrupted design data. Fields are private and serialized, exposed through read-only properties; collections are exposed as `IReadOnlyList<T>`.
 - **Values come only from balancing sheets.** A definition field maps to one balancing table column, recorded in the module doc's Data section. No tuning literal in code ([docs rule 2](../../.claude/skills/docs-technical-design/SKILL.md)).

@@ -399,4 +399,3 @@ namespace Armotheca.Orders
 ## Open Technical Questions
 
 - How `OrderGenerator` obtains the materials obtainable through owned doors without referencing Exploration: the proposed `IObtainableMaterialsSource` port ([Module_Architecture §5](../Architectures/Module_Architecture.md#5-ports)).
-- Prefix and folder for `OrderSettings` in [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects).

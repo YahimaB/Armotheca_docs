@@ -90,7 +90,7 @@ Specs: [_Movement_System](../GDD/02_Systems/Movement/_Movement_System.md) · [_M
 | `SK_Character_<Name>` player mesh, Humanoid rig | Skeletal mesh | *Placeholder OK* (capsule or a free Humanoid such as Unity's starter character). |
 | Locomotion clips: `A_Player_Idle`, `A_Player_Walk`, `A_Player_Sprint`, `A_Player_JumpStart`, `A_Player_JumpLoop`, `A_Player_Land`, `A_Player_Roll` | Animations | *Placeholder OK* (free Humanoid clips, e.g. Mixamo). |
 | 4 distinct player tint colors | Decision | So players are distinguishable before final characters exist. |
-| Camera reference: distance, height, angle, follow behaviour | Decision | Third person; affects art budgets (Modeling Guidelines §11). A short video or screenshot from a reference game is enough. |
+| Camera reference: distance, height, angle, follow behaviour | Decision | Third person; affects art budgets (Modeling Guidelines §10). A short video or screenshot from a reference game is enough. |
 | Gamepad (Xbox or PlayStation) | Hardware | For input testing. |
 
 ### Work this week
