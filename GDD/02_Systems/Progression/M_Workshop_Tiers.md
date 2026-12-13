@@ -18,12 +18,12 @@ Three workshop tiers, each bought with gold once the reputation threshold is met
 | Workshop Tier | Unlocked Capabilities |
 |---|---|
 | **Tier 1: Rustic Forge** | Basic Anvil, Basic Smelter, Guild commissions |
-| **Tier 2: Arcane Atelier** | Woodworking Lathe, Arcane Extractor, Academy commissions |
-| **Tier 3: Astral Armotheca** | Quenching Basins, **The Great Crucible** (Uber-Weapon), Apex Arena gates |
+| **Tier 2: Arcane Atelier** | Woodworking Lathe, Arcane Extractor, Academy commissions, the East Wing with more storage |
+| **Tier 3: Astral Armotheca** | Quenching Basins, the Crucible Hall with **The Great Crucible** (Uber-Weapon), Apex Arena gates in every realm |
 
 1. Upgrading costs gold and needs enough reputation ([M_Currencies](M_Currencies.md)).
 2. Each tier also makes new doors available ([M_Door_Purchase](../Exploration/M_Door_Purchase.md)); which ones: [Progression › Doors](../../06_Balancing/Progression.md#doors).
-3. Each upgrade physically expands the workshop: new rooms, more station slots, a larger Threshold of Portals ([L00_Workshop](../../04_Locations/L00_Workshop/L00_Workshop.md)).
+3. Each upgrade opens a new room ([L00_Workshop](../../04_Locations/L00_Workshop/L00_Workshop.md)).
 4. The game signals when an upgrade becomes affordable: a HUD hint and a glow on the upgrade ledger in the workshop.
 
 ## Tunable Parameters

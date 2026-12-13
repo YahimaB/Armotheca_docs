@@ -38,6 +38,15 @@ Owner: [M_Node_Spawning](../02_Systems/Exploration/M_Node_Spawning.md), [M_Harve
 | Yield per node | 2–3 of its material* |  |
 | Extra yield of a rare variant | 2 of its material* | On top of the normal yield |
 
+Weight of each node type among the active points of a band:
+
+| Realm | Outer Grounds | Deep Grounds |
+| --- | --- | --- |
+| [L01_Verdant_Corruption](../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) | Bog Oak 3, Iron Vein 2* | Ironwood 2, Iron Vein 2, Bog Oak 1* |
+| [L02_Pyroclastic_Trench](../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) | Obsidian Vein 3, Iron Vein 1* | Brimstone Vein 3, Obsidian Vein 1* |
+| [L03_Astral_Quarry](../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md) | Quartz Cluster only | Star Metal Vein 3, Quartz Cluster 1* |
+| [L04_Frostbite_Cavern](../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) | Glacial Vein 2, Iron Vein 1* | Glacial Vein only |
+
 ## Mobs
 
 Owner: [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md)

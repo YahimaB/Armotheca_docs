@@ -15,7 +15,7 @@ Mobs are placed in hand-made spawn zones when the realm is created, then keep ar
 
 ## Rules
 
-1. Each realm layout has hand-placed **mob spawn zones** by band (Outer / Deep). No mobs spawn in the Entry area.
+1. Each realm layout has hand-placed **mob spawn zones** by band (Outer / Deep). No mobs spawn in the Entry area, but they can chase players into it.
 2. **On door open:** each zone rolls whether it is active and which mob group (from the band's weighted table) it spawns.
 3. **Ambushers** spawn hidden next to some nodes and wake when harvesting starts ([M_Harvesting](M_Harvesting.md)).
 4. **Letter guarantee:** if an active letter needs a mob drop available in this realm, at least one group containing that mob spawns.

@@ -12,36 +12,27 @@ status: Draft
 
 The workshop floats in the ethereal void; its Threshold of Portals holds Magic Doors, each opening onto one **separate realm** — a compact, hand-crafted pocket dimension with its own look, resources and monsters. Variety comes from four strongly themed realms, each with a fresh resource and mob arrangement every time its door opens ([M_Realm_Instancing](../02_Systems/Exploration/M_Realm_Instancing.md)).
 
-| ID | Location | Theme | Main Materials | Main Elements | Apex Guardian → Catalyst | Unlock |
-|---|---|---|---|---|---|---|
-| [L00_Workshop](L00_Workshop/L00_Workshop.md) | The Armotheca workshop | Extradimensional emporium | — | — | — | Start |
-| [L01_Verdant_Corruption](L01_Verdant_Corruption/L01_Verdant_Corruption.md) | Verdant Corruption | Overgrown corrupted grove | Timber (Bog Oak, Ironwood), Iron Vein, beast parts | Physical, Arcane | Verdant Elder → *Sylvan Spire* | Owned at start |
-| [L02_Pyroclastic_Trench](L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) | Pyroclastic Trench | Volcanic chasm | Obsidian, Brimstone, salamander essence | Fire | Pyroclastic Apex → *Ignis Core* | Tier 2 + gold |
-| [L03_Astral_Quarry](L03_Astral_Quarry/L03_Astral_Quarry.md) | Astral Quarry | Floating starlit rock | Quartz, Star Metal, void essence | Arcane, Lightning | Astral Sovereign → *Astral Prism* | Tier 3 + gold |
-| [L04_Frostbite_Cavern](L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) | Frostbite Cavern | Ice caves | Glacial Ice-Ore, wraith essence | Frost | Frost Wyrm → *Glacial Heart* | Tier 3 + gold |
+| ID | Location | Main Elements |
+|---|---|---|
+| [L00_Workshop](L00_Workshop/L00_Workshop.md) | The Armotheca workshop | — |
+| [L01_Verdant_Corruption](L01_Verdant_Corruption/L01_Verdant_Corruption.md) | Verdant Corruption | Physical, Arcane |
+| [L02_Pyroclastic_Trench](L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) | Pyroclastic Trench | Fire |
+| [L03_Astral_Quarry](L03_Astral_Quarry/L03_Astral_Quarry.md) | Astral Quarry | Arcane, Lightning |
+| [L04_Frostbite_Cavern](L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) | Frostbite Cavern | Frost |
 
-Unlock rules: [M_Door_Purchase](../02_Systems/Exploration/M_Door_Purchase.md). Each realm is the main source of specific materials, so active letters dictate which door to open.
+Each realm is the main source of specific materials ([_Item_List › Materials](../03_Entities/Items/_Item_List.md#materials)), so active letters dictate which door to open. How doors unlock: [M_Door_Purchase](../02_Systems/Exploration/M_Door_Purchase.md), [Progression › Doors](../06_Balancing/Progression.md#doors).
 
 ## Realm Bands
 
-Every realm follows the same layout:
+Every realm has the same four bands, one behind the other:
 
-```
- [ENTRY]  ----->  [OUTER GROUNDS]  ----->  [DEEP GROUNDS]  ----->  [APEX ARENA]
- Arrival point,   Common nodes,            Rare nodes,             Apex Guardian,
- Exit Portal,     weak mobs                stronger mobs           catalyst
- Aether Chute
- (safe zone)
-```
+1. **Entry:** arrival point with the [E_Exit_Portal](../03_Entities/Props/Interactive/E_Exit_Portal/E_Exit_Portal.md) and the [E_Aether_Chute](../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md). It is free of mob spawns, but not safe from chasing mobs ([M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md)).
+2. **Outer Grounds:** close to the Entry, with the more common nodes and, in some realms, Minor Fauna. Suited to short supply runs and kept small enough to cross quickly.
+3. **Deep Grounds:** further away, with the rarer nodes and the stronger mobs or larger groups. Reaching them means staying longer under rising Realm Pressure ([M_Realm_Pressure](../02_Systems/Exploration/M_Realm_Pressure.md)).
+4. **Apex Arena:** holds the realm's Apex Guardian behind a gate that opens with a workshop tier ([M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md)). Since realms have no time limit, the fight fits in a normal expedition.
 
-- **Entry:** arrival point, the always-open [E_Exit_Portal](../03_Entities/Props/Interactive/E_Exit_Portal/E_Exit_Portal.md) and the [E_Aether_Chute](../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md). No mobs spawn here.
-- **Outer Grounds:** close to the entry; common nodes and minor fauna. Suited to short supply runs and kept small enough to cross quickly.
-- **Deep Grounds:** further away; rare nodes and elemental beasts that drop cores. Reaching them means staying longer under rising Realm Pressure ([M_Realm_Pressure](../02_Systems/Exploration/M_Realm_Pressure.md)).
-- **Apex Arena:** gated area holding the realm's Apex Guardian. Since realms have no time limit, the fight fits in a normal expedition; the gate opens once the shop reaches Tier 3.
-
-Layout targets (crossing time) are in [Exploration › Targets](../06_Balancing/Exploration.md#targets).
+Players enter a realm through its [E_Magic_Door](../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md) in the workshop and see [UI_Realm_Pressure](../05_UI/Hud/UI_Realm_Pressure.md) while inside. The shared lighting of realms: [Modeling Guidelines §1](../../Guidelines/Modeling_Guidelines.md#1-target-look-in-one-paragraph). Layout targets (crossing time): [Exploration › Targets](../06_Balancing/Exploration.md#targets).
 
 ## Open Questions
 
-- Should the Apex Arena gate open with Tier 3 for every realm, or require a per-realm key (e.g. an Academy portal stabiliser formula)?
 - Should element-specific hazards exist (lava floors, slippery ice) and interact with movement?

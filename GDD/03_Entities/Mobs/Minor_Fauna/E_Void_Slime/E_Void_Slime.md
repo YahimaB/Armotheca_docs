@@ -11,7 +11,7 @@ status: Draft
 
 ## Description & Role
 
-Minor Fauna of [L03_Astral_Quarry](../../../../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md), found mainly in the Outer Grounds.
+Minor Fauna of [L03_Astral_Quarry](../../../../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md), found in the Outer and Deep Grounds.
 
 ## Behaviour & States
 

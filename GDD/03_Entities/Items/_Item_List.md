@@ -32,7 +32,7 @@ Every material has an identity that letters, names and looks use. Payload materi
 
 | Material | Kind | Source | Becomes |
 | --- | --- | --- | --- |
-| Iron Ore (+ Flux) | Ore | Iron Vein, [L01](../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) | Blade |
+| Iron Ore (+ Flux) | Ore | Iron Vein, [L01](../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md), [L02](../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md), [L04](../../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) | Blade |
 | Obsidian, Brimstone | Ore | Veins, [L02](../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) | Blade |
 | Quartz, Star Metal | Ore / crystal | Veins, [L03](../../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md) | Blade |
 | Glacial Ice-Ore | Ore | Veins, [L04](../../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) | Blade |

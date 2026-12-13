@@ -11,7 +11,7 @@ status: Draft
 
 ## Description & Role
 
-Minor Fauna of [L01_Verdant_Corruption](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md), found mainly in the Outer Grounds.
+Minor Fauna of [L01_Verdant_Corruption](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md), found in the Outer and Deep Grounds.
 
 ## Behaviour & States
 

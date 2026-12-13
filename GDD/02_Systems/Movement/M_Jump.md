@@ -18,7 +18,7 @@ A single jump with a fixed height and forgiving timing.
 1. Single jump with a fixed height; no double jump.
 2. Limited air control: players can correct a jump but not change direction completely.
 3. **Coyote time** and **jump buffering** make edge jumps and early presses forgiving.
-4. Used for small ledges, gaps and obstacles in realms. The workshop layout never *requires* jumping to reach a station.
+4. Used for small ledges, gaps and obstacles in realms.
 
 ## Tunable Parameters
 

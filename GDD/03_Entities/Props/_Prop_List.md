@@ -42,7 +42,7 @@ Mentioned in the design or in the build, but without a doc yet:
 
 - Storage crate (workshop backpack drop-off, [M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md)); shelves, one per item, in the build.
 - Weapon Rack (keeps finished weapons), Void Bin (destroys items) and Training Dummy (in the build only).
-- Receiving basket for the Aether Chute.
+- Receiving baskets for the Aether Chute, one beside each door.
 - Catalyst display pedestal ([E_Primordial_Catalyst](../Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md)).
 - Upgrade ledger ([M_Workshop_Tiers](../../02_Systems/Progression/M_Workshop_Tiers.md)).
 - Grand Assembly Bench and high-speed lathe used by the ritual ([M_Forging_Ritual](../../02_Systems/Endgame/M_Forging_Ritual.md)).

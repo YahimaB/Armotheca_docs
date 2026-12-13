@@ -28,7 +28,7 @@ status: Draft
 - **Currencies:** `Wallet` owns gold, reputation and emergency tokens; blueprints are stored as owned IDs.
 - **Door purchase:** [M_Door_Purchase](../../GDD/02_Systems/Exploration/M_Door_Purchase.md) sets the rule. `PurchaseDoor` checks the door's `IDoorOffer` with `PurchaseRules` and stores the door ID.
 - **Persistence:** Saved as JSON after every reward or penalty, tier upgrade, door purchase, placed catalyst and completed ritual, and after a change of the stored stock (with a short delay). Leaving the session does not save. Only the host saves; clients receive state on join. Migrations are written with the first schema change ([Data_Architecture §6](../Architectures/Data_Architecture.md#6-persistence)).
-- **Workshop expansion:** Each tier enables a pre-built section of the workshop scene (rooms, station slots, door frames) rather than spawning geometry at runtime.
+- **Workshop expansion:** Each tier enables a pre-built section of the workshop scene (the rooms of [L00_Workshop](../../GDD/04_Locations/L00_Workshop/L00_Workshop.md#layout)) rather than spawning geometry at runtime.
 
 ---
 

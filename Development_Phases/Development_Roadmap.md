@@ -77,7 +77,7 @@ Weeks, required sources and acceptance checks: [Phase 1 Weekly Plan](Phase_1_Cor
 1. **Full Realm Suite:** the 4 realms of [_World_Map](../GDD/04_Locations/_World_Map.md) with their materials and mobs, and per-opening spawning with letter guarantees.
 2. **Apex Creature Encounters:** a unique Apex Guardian in each realm guarding one of the 4 Primordial Catalysts.
 3. **Workshop Tier Evolution:**
-   - The three tiers of [M_Workshop_Tiers](../GDD/02_Systems/Progression/M_Workshop_Tiers.md), with visual shop expansions, new station slots and enhanced capacity.
+   - The three tiers of [M_Workshop_Tiers](../GDD/02_Systems/Progression/M_Workshop_Tiers.md), with visual shop expansions, new rooms and more storage.
    - [Magic Door purchases](../GDD/02_Systems/Exploration/M_Door_Purchase.md) at the Threshold of Portals.
 4. **Economy & Reputation Balancing:** tuning gold sinks, upgrade costs, and commission pricing curves.
 

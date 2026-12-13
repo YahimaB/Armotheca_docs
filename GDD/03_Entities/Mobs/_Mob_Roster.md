@@ -16,7 +16,7 @@ Mobs are the danger and the second resource source of every realm. They threaten
 
 | Category | Role | Where | Folder |
 |---|---|---|---|
-| **Minor Fauna** | Weak, often in groups | Outer Grounds | `Minor_Fauna/` |
+| **Minor Fauna** | Weak, often in groups | Outer and Deep Grounds | `Minor_Fauna/` |
 | **Elemental Beasts** | Tougher, elemental attacks | Deep Grounds | `Elemental_Beasts/` |
 | **Apex Guardian** | Boss, one per realm | Apex Arena | `Apex_Guardians/` |
 
@@ -65,6 +65,7 @@ Mobs are the danger and the second resource source of every realm. They threaten
 ## Gaps
 
 - This roster is the minimum per realm; additional mobs per realm are expected.
+- [L02](../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) and [L04](../../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) have no mob for their Outer Grounds, so they start empty there.
 
 ## Open Questions
 
