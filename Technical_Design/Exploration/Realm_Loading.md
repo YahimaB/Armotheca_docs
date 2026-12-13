@@ -221,5 +221,5 @@ namespace Armotheca.Exploration
 
 ## Open Technical Questions
 
-- Does any design need two instances of one realm layout at the same time? Step 2 of the [Phase 1 spike](../Networking/_Networking_Module.md#phase-1-spike-must-pass-before-committing-further) tests that case; with Approach D it only has to prove that two different realms stay separate.
+- Does any design need two instances of one realm layout at the same time?
 - Reserved offset per realm and the minimum separation between realms.

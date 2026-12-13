@@ -27,6 +27,7 @@ Two attacks, one per weapon family — a sword swing chain and a magic orb — p
 - **Quality does not change damage at this stage.** A Crude and a Flawless sword with the same blade material hit equally hard; Quality matters for commissions and payouts.
 - **Element has no combat effect at this stage.** It is a material identity used by orders and visuals (a fire core makes an orange orb).
 - **Wand and staff share the orb attack**; their difference is handedness and visuals ([E_Wand](../../03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../../03_Entities/Items/Weapons/E_Staff/E_Staff.md)).
+- **Starter weapon:** every player starts with a Crude Iron Bog Oak Sword, so nobody enters a realm unarmed.
 - **Friendly fire:** off.
 - **Workshop safety:** no combat happens inside the workshop.
 - Mob health, damage, drops and stagger rules: [_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md).
@@ -43,4 +44,4 @@ Two attacks, one per weapon family — a sword swing chain and a magic orb — p
 
 - Should wands and staves diverge (e.g. staff orb pierces or is larger) once the weapon stat lock is lifted?
 - Should Quality or Element ever influence combat, or remain purely commercial?
-- Do players get a starter sword and wand that cannot be sold, so they never enter a realm unarmed?
+- Should the starter sword be impossible to sell?

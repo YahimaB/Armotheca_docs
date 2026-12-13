@@ -59,6 +59,8 @@ status: Draft
 
 - Host owns station state, inserted items and accumulated quality; they replicate on change as `SyncVar` / `SyncList`.
 - Strike requests carry `normalizedTiming` (0–1); the host validates it was sent while a strike was allowed and applies the quality delta.
+- Where a station offers several outputs (the lathe), the choice is a `[ServerRpc]` the host validates.
+- The distiller's temperature is simulated on the host and replicated, so every player sees the gauge and anyone can take over.
 - Accessibility "auto mini-game" is a per-player setting sent with the interaction request. A skipped mini-game gives `CraftingSettings.Baseline` ([_Crafting_Module › Data](../Crafting/_Crafting_Module.md#data)).
 
 ---

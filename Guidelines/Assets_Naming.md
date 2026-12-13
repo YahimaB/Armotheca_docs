@@ -102,6 +102,7 @@ Assets/
 ### Folder rules
 - Folder names are PascalCase. **Category folders are plural** (`Props`, `Mobs`, `Workstations`); **a folder for one asset is singular** and named after it (`AssemblyBench`, `BrambleStalker`).
 - **One folder per asset** in `Art/`: mesh, textures and materials of the asset live together. Add `Textures/` and `Materials/` subfolders only when an asset has more than ~10 files.
+- **Generated greybox content is changed in code.** **Armotheca › Rebuild Greybox** writes data assets, prefabs and scenes from `Scripts/Editor/Greybox` and overwrites edits to them.
 - **Third-party content is never edited.** To modify an Asset Store asset, copy it into `_Project/` and rename it to our conventions.
 - **Source files stay outside `Assets/`** (`.blend`, `.spp`, `.psd`, `.kra`, audio projects), in `Sources/` (see below). Only exported FBX, PNG/TGA and WAV/OGG files enter `Assets/`.
 - **Script folders match namespaces** from the [Module Map](../Technical_Design/_Module_Map.md). Each has an assembly definition named after the namespace: `Scripts/Combat/Armotheca.Combat.asmdef`. Inside, modules use `Data/`, `Domain/`, `Runtime/` and `View/`; `Scripts/UI/` is sorted by feature ([UI Composition §2](UI_Composition.md#2-categories)).

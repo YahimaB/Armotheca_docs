@@ -198,7 +198,7 @@ stateDiagram-v2
 | **Version check** | Peers must run the same build and the same definition catalog. The lobby advertises build version and catalog hash so mismatched players are stopped before connecting; the host verifies again on connect. |
 | **Late join** | Correct by construction when §4 is followed: the joiner receives scene membership, spawned objects and `SyncVar` / `SyncList` contents. A feature that needs a "send state to new player" RPC is using the wrong primitive. |
 | **Disconnect mid-action** | Every host-side claim on a shared resource is a **lease** tied to a player: a station's worker lock, a helper slot in a hold (`HoldProgress`), a door's record of who is inside, a ritual role. The owner of the claim implements `IPlayerBound`; its base class `AbstractInjectedNetworkBehaviour` registers it with `PlayerBindings` ([Core](../Core/_Core_Module.md#shared-types)) while it is spawned. When a player leaves, the session service raises `OnPlayerLeaving`, on which the session's `LeaseReleaser` calls `PlayerBindings.ReleaseAll(playerId)` once. A lock that is not a lease is a stuck-state bug. |
-| **Rejoin** | PurrNet cookie identity returns the same player ID, so membership and ownership can be restored ([_Networking_Module](../Networking/_Networking_Module.md#setup)). Whether the character and held items stay in the world is a GDD rule still open there. |
+| **Rejoin** | PurrNet cookie identity returns the same player ID, so membership and ownership can be restored ([_Networking_Module](../Networking/_Networking_Module.md#setup)). The character and the items they held do not stay with them. |
 | **Host lost** | The session ends for everyone; clients go to the main menu with a reason ([Overview §5](../Technical_Overview.md#5-open-technical-decisions)). Progression since the last save on the host is lost, which is why saves follow every milestone ([Data_Architecture §6](Data_Architecture.md#6-persistence)). |
 
 ---
@@ -214,7 +214,7 @@ stateDiagram-v2
 | Budget | Initial target | Status |
 | --- | --- | --- |
 | Tick rate | 30 Hz | Decided ([Overview §2](../Technical_Overview.md#2-target-specifications)) |
-| Host upload, 4 players, worst case (all realms occupied, hard caps reached) | ≤ 256 kbit/s total | Proposed; validate in the Phase 1 spike, step 3 ([_Networking_Module](../Networking/_Networking_Module.md#phase-1-spike-must-pass-before-committing-further)) |
+| Host upload, 4 players, worst case (all realms occupied, hard caps reached) | ≤ 256 kbit/s total | Proposed; validate in the Phase 1 spike, step 3 ([Phase 1](../../Development_Phases/Phase_1_Core_Loop.md#spike-checklist)) |
 | Client upload | ≤ 32 kbit/s | Proposed; same validation |
 | Playable round-trip time | Up to 150 ms without gameplay-affecting artefacts | Proposed; drives the decision on prediction and lag compensation |
 
@@ -252,5 +252,4 @@ Trust model: sessions are private, between invited players, and PvE. Validation 
 
 - Confirm or replace the proposed bandwidth and latency budgets after the Phase 1 spike.
 - Where the version check runs: Steam lobby metadata only, or lobby metadata plus a PurrNet authentication step on connect.
-- Disconnect rule for characters and held items: [_Networking_Module › Open Technical Questions](../Networking/_Networking_Module.md#open-technical-questions).
 - Prediction and lag compensation remain off; the trigger for revisiting is the latency test above making combat timing ([M_Sword_Swing](../../GDD/02_Systems/Combat/M_Sword_Swing.md), [M_Magic_Orb](../../GDD/02_Systems/Combat/M_Magic_Orb.md)) feel unfair to remote players.

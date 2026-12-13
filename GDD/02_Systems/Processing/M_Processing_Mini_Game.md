@@ -22,6 +22,7 @@ Optional, lightweight timing interactions at stations that set a component's Qua
 5. Engaging with the mini-game lets players reach **Masterwork** and **Flawless**, which top-paying Collector and Academy commissions require.
 6. **Forgiving failure:** botched mini-games never destroy materials; they yield Crude or Standard items.
 7. Final Quality is always clamped to **1–100**.
+8. **Lathe:** a pure hold without a mini-game. A foundation gets its Quality at the Carving Bench ([Processing › Carving](../../06_Balancing/Processing.md#carving)).
 
 ## Player Input
 
@@ -50,4 +51,3 @@ Timed presses during the station's continuous interaction.
 ## Open Questions
 
 - Should raw materials have their own quality that caps the result, or is quality purely a product of player skill?
-- Does the lathe have a mini-game, or is it a pure hold interaction with fixed quality?

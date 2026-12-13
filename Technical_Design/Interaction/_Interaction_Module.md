@@ -65,6 +65,7 @@ status: Draft
 
 - Clients send intents: `RequestPress` and `RequestHold` carry the target and the option ID; `RequestStopHold` ends the hold.
 - The **host** checks the option again (distance, line of sight, busy state) and executes it; item ownership changes are host-authoritative.
+- When two players grab the same item, the first request the host processes wins; the other player gets a reason.
 - Carried items, the backpack and the equipped weapon replicate on change as `SyncVar` / `SyncList`.
 - Continuous progress is **ticked on the host** and replicated as a normalized value (≤ 10 Hz) for progress bars, which read `Progress01` of the current target. Clients predict the bar locally and correct on update.
 - Busy/exclusive locks (one player per anvil) live on the host to prevent double use.

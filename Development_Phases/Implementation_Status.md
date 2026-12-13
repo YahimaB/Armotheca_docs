@@ -4,15 +4,19 @@
 
 **State of:** 2026-12-13, `master`: version 0.04.00 plus the six dependency-injection containers, the UI without presenters and the split gameplay classes (structure only, no change in play intended). The whole campaign can be played in white blocks, from the first letter to the Uber-Weapon and Prestige. No final art, no Steam, no playtests yet.
 
+**Contents:** [Versions](#versions) · [Where the Build Differs From the Docs](#where-the-build-differs-from-the-docs) · [Architecture Not Followed Yet](#architecture-not-followed-yet) · [How the Reference Classes Are Split](#how-the-reference-classes-are-split) · [Not Built](#not-built) · [Verified](#verified)
+
 ## Versions
 
-| Version | Marked by | Content |
-| --- | --- | --- |
-| 0.00.01 | tag | Main menu, settings, lobby, two portal worlds, gathering, crafting |
-| 0.01.00 | tag | Combat, magic, mobs, core crafting, letters and gold |
-| 0.02.00 | tag | Realm pressure, drop-chute, five clients, co-op hardening |
-| 0.03.00 | tag | Four realms, Apex Guardians, workshop tiers, door purchases, saving |
-| 0.04.00 | tag | Ritual, victory, Prestige, sound, particles, remapping, colour options |
+Each version is a git tag.
+
+| Version | Content |
+| --- | --- |
+| 0.00.01 | Main menu, settings, lobby, two portal worlds, gathering, crafting |
+| 0.01.00 | Combat, magic, mobs, core crafting, letters and gold |
+| 0.02.00 | Realm pressure, drop-chute, five clients, co-op hardening |
+| 0.03.00 | Four realms, Apex Guardians, workshop tiers, door purchases, saving |
+| 0.04.00 | Ritual, victory, Prestige, sound, particles, remapping, colour options |
 
 ## Where the Build Differs From the Docs
 
@@ -22,11 +26,27 @@
 | Stations by tier | Lathe and Extractor at Tier 2, Basins at Tier 3 | All stations from the start | [Phase 1](Phase_1_Core_Loop.md) needs the full crafting loop at Tier 1 |
 | What tiers unlock | Stations, doors, rooms | Doors, side wings, clients, arena gates, the crucible | Follows from the row above |
 | Apex Arena gate | Open question | Opens at Tier 3 in every realm | Simplest reading of [_World_Map](../GDD/04_Locations/_World_Map.md) |
-| First weapon | Not stated | Every player starts with an Iron Bog Oak Sword | Nobody can fight before the first craft otherwise |
 | Player leaves during the ritual | Open question | The phase goes on with whoever is left | Player count is read at every phase start and strike |
 | Wielding the Uber-Weapon | Open question | No; it floats above the crucible | Left for design |
-| Emergency Tokens | Earned from SOS letters | Counted and saved, no use yet | The docs give them none |
-| Orb systems | One per realm | One for the whole session, so its cap is shared | Moving it changes replication ([Dependency_Injection](../Technical_Design/Core/Dependency_Injection.md#open-technical-questions)) |
+| Emergency Tokens | Spent on instant workshop buffs ([M_Currencies](../GDD/02_Systems/Progression/M_Currencies.md)) | Counted and saved, no use yet | The docs don't say which buffs |
+| Bleed-out during a revive | Not stated | The timer waits while a teammate is reviving | Not recorded |
+| Orb systems | One per realm, up to 40 orbs each | One for the whole session, up to 60 orbs | Moving it changes replication ([Dependency_Injection](../Technical_Design/Core/Dependency_Injection.md#open-technical-questions)) |
+
+## Architecture Not Followed Yet
+
+| Topic | Docs | Build |
+| --- | --- | --- |
+| Application flow | A state machine with a class per state ([Application_Architecture §4](../Technical_Design/Architectures/Application_Architecture.md#4-application-state-machine)) | `AppFlow` is one short entry point; `ISessionService` holds the session state |
+| Quitting | Runs the `Leaving` work first ([Application_Architecture §7](../Technical_Design/Architectures/Application_Architecture.md#7-errors-logging-and-teardown)) | Nothing handles a quit |
+| `ISessionService` | Declared in Core, with `OnPlayerJoined` ([_Networking_Module](../Technical_Design/Networking/_Networking_Module.md#architecture--implementation-approaches)) | Declared in Networking, without it |
+| Version check on join | Build version and catalog hash ([Network_Architecture §7](../Technical_Design/Architectures/Network_Architecture.md#7-session-lifecycle)) | Build version only |
+| Definition IDs on the wire | 16-bit index into the definition catalog ([Data_Architecture §3](../Technical_Design/Architectures/Data_Architecture.md#3-identity-and-the-definition-catalog)) | String IDs; no catalog of all definitions |
+| Writing the save | Off the main thread ([Data_Architecture §6](../Technical_Design/Architectures/Data_Architecture.md#6-persistence)) | On the main thread |
+| Input contexts | A context stack in a Core service ([Presentation_Architecture §3](../Technical_Design/Architectures/Presentation_Architecture.md#3-input)) | `GameplayInput` in Movement counts how many interfaces are open |
+| Obtainable materials | A proposed port ([Module_Architecture §5](../Technical_Design/Architectures/Module_Architecture.md#5-ports)) | The port exists; `DoorRegistry` implements it and `OrderManager` uses it |
+| Test assemblies | Two per module ([Module_Architecture §1](../Technical_Design/Architectures/Module_Architecture.md#1-assemblies)) | One for EditMode, one for PlayMode |
+| Scripts without an assembly | None ([Module_Architecture §1](../Technical_Design/Architectures/Module_Architecture.md#1-assemblies)) | `Scripts/Character` and `Scripts/Physics` |
+| Profiler markers | One per system ([Performance_Architecture §7](../Technical_Design/Architectures/Performance_Architecture.md#7-process)) | None |
 
 ## How the Reference Classes Are Split
 
@@ -42,11 +62,22 @@ The reference code in the module docs shows one class per mechanic. The build sp
 | `MobDirector` | `MobDirector` (AI loop, drops), `MobPopulation` (who spawns where and when) and `GuardianEncounter` |
 | `MobBrain`, `GuardianBrain` | The brain (states, movement) and `MobStrike` or `GuardianStrike` (one attack); both derive from `AbstractCreature` (body, agent) |
 
-The reference code also shows members the build does without, because nothing used them: `ICraftingData` (the rules read `CraftingCatalog`), `IRealmTraveler` (Exploration already references Combat and Movement, so doors and portals pass the player's `PlayerVitals`), `DownedGate`, the capability flags of movement states except `AllowsRoll`, `OnJumped`, `OnPlayerLeft`, `OnPressureLevelChanged` and the `bool` result of `Interact`. `DamageInfo` carries no hit point and no source, `WindowGate` also covers the moment after a hit, and ambushers are chasers that are spawned dormant. Registration with `PlayerBindings` is done by `AbstractInjectedNetworkBehaviour`.
+Others are merged or named differently:
 
-What is rolled for one door opening (definition, seed, streams, challenge, players inside) is a `RealmState` registered in the scene's `RealmScope`, so the director, nodes and creatures inject it instead of receiving it as arguments. The host fills it after loading; on clients it stays empty. `RealmInstance` is the door's handle: scene, layout and that state.
+| Class in the docs | In the build |
+| --- | --- |
+| `PlayerCombatController` | `PlayerCombat` |
+| `TeamMember` | A field of `Health` |
+| `RollGate`, `PostHitGate` | `WindowGate` |
+| `CommissionOrder` | `Letter`, a struct that replicates as it is |
+| `RealmPopulator`, `NodeSpawner` | Part of `RealmInstanceService` |
+| `AetherDropChute` | `AetherChute` |
+| `AmbusherArchetype` | Chasers that are spawned dormant |
 
----
+- **Not in the reference code:** the temperature-hold step, the simultaneous-strike step of the ritual, and the guardian classes.
+- **In the reference code, but not in the build, because nothing used them:** `ICraftingData` (the rules read `CraftingCatalog`), `IRealmTraveler` (Exploration already references Combat and Movement, so doors and portals pass the player's `PlayerVitals`), `DownedGate`, the capability flags of movement states except `AllowsRoll`, `OnJumped`, `OnPressureLevelChanged` and the `bool` result of `Interact`. `DamageInfo` carries no hit point and no source.
+- **`PlayerBindings`:** `AbstractInjectedNetworkBehaviour` does the registration.
+- **`RealmState`:** holds what is rolled for one door opening (definition, seed, streams, challenge, players inside). It is registered in the scene's `RealmScope`, so the director, nodes and creatures inject it instead of receiving it as arguments. The host fills it after loading; on clients it stays empty. `RealmInstance` is the door's handle: scene, layout and that state.
 
 ## Not Built
 
@@ -56,15 +87,10 @@ What is rolled for one door opening (definition, seed, streams, challenge, playe
 - Final models, animation, art direction and recorded sound. Every sound and track is a synthesised placeholder in `Assets/_Project/Audio`; replacing a file and keeping its name is enough.
 - Weapons on the rack and in players' hands are not saved; gold, tiers, doors, stock, catalysts and Prestige are.
 
-## Checks
+## Verified
 
 - EditMode tests cover the rules against the shipped data; PlayMode tests play the real game by key press, from the menu to Prestige.
 - Five tests run a second process as a client: late join, rejoin, disconnect, revive, and two realms at about 150 ms round trip with 2% loss.
-- Frame time of a development build on a development Mac at 1080p, with four realms open, 20 mobs and an awake guardian: 1.7 ms median on the main thread, 0.9 KB of garbage per frame. Steam Deck and minimum-spec PC are not measured.
-- Last full run: 2026-12-13, after the split of the gameplay classes above, two clean-ups and the switch to field injection. All 79 EditMode and 24 PlayMode tests pass.
-- Never tested: three or four real players, a real internet connection, a physical gamepad, balance.
-
-## Working on It
-
-- **Armotheca › Rebuild Greybox** writes data assets, prefabs and scenes from code in `Scripts/Editor/Greybox`. Change greybox content there; edits to the generated assets are overwritten.
-- **Armotheca › Build Test Client** builds the second player. Start it with `-join 127.0.0.1` to play along, or with `-bot perf` to measure the frame time.
+- Frame time of a development build on a development Mac at 1080p, with four realms open, 20 mobs and an awake guardian: 1.7 ms median on the main thread, 0.9 KB of garbage per frame.
+- **Not measured:** Steam Deck and minimum-spec PC.
+- **Never tested:** three or four real players, a real internet connection, a physical gamepad, balance.
