@@ -15,13 +15,12 @@ Elitist scholars and archmages researching planar anomalies. Relaxed timing but 
 
 ## Behaviour & States
 
-- **Demand pattern:** staves and wands only; strict demand for Masterwork or Flawless and specific arcane cores.
+- **Demand pattern:** staves and wands only; strict demand for Masterwork or Flawless and a certain element.
 - **Tolerance:** **zero tolerance for Crude components.** Delivering anything below the requested tier results in immediate contract rejection and a severe reputation penalty.
-- **Available from:** Tier 2 ([M_Workshop_Tiers](../../../../02_Systems/Progression/M_Workshop_Tiers.md)).
 
 ## Stats
 
-Lifespan, rewards and penalty: [Orders › Client Archetypes](../../../../06_Balancing/Orders.md#client-archetypes).
+Values: [Orders › Client Archetypes](../../../../06_Balancing/Orders.md#client-archetypes), [Client Demands](../../../../06_Balancing/Orders.md#client-demands).
 
 ## Outputs
 
@@ -34,7 +33,3 @@ High gold; unlocks rare research blueprints and portal stabiliser formulas ([M_C
 ## Appears In
 
 - [F01_Commissions](../../../../01_Features/F01_Commissions.md)
-
-## Open Questions
-
--

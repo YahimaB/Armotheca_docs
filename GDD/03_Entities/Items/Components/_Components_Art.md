@@ -11,7 +11,7 @@ status: Draft
 
 ## Modeling Requirements
 
-A weapon is built in game from one foundation and one payload ([M_Assembly](../../../02_Systems/Crafting/M_Assembly.md)), so every part must fit every compatible counterpart.
+A weapon is built in game from one foundation and one payload, so every part must fit every compatible counterpart.
 
 | Weapon | Total length (foundation + payload) |
 |---|---|
@@ -24,7 +24,3 @@ A weapon is built in game from one foundation and one payload ([M_Assembly](../.
 - Connection areas use a standard connector size per weapon type: a hilt collar and blade tang, or a shaft tip and core cradle, that match across all materials.
 - The material of a part reads from colour and silhouette alone (iron vs star metal blade, oak vs bog-wood shaft). The element shows through the emissive core or blade accents.
 - Quality tiers are not modelled; the Flawless glow is VFX ([M_Quality](../../../02_Systems/Crafting/M_Quality.md)).
-
-## Open Questions
-
--

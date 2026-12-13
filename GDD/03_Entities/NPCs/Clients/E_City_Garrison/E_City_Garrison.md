@@ -15,11 +15,11 @@ Quartermasters supplying frontline battalions. Pushes the workshop into an assem
 
 ## Behaviour & States
 
-- **Demand pattern:** batch orders of identical weapons (e.g. *3x Iron Swords, Fire element, Standard+*), using the Quantity criterion ([M_Commission_Criteria](../../../../02_Systems/Orders/M_Commission_Criteria.md)).
+- **Demand pattern:** batch orders of identical weapons (e.g. *3x Iron Swords, Standard+*), using the Quantity criterion ([M_Commission_Criteria](../../../../02_Systems/Orders/M_Commission_Criteria.md)).
 
 ## Stats
 
-Batch size, lifespan, rewards and penalty: [Orders › Client Archetypes](../../../../06_Balancing/Orders.md#client-archetypes).
+Values: [Orders › Client Archetypes](../../../../06_Balancing/Orders.md#client-archetypes), [Client Demands](../../../../06_Balancing/Orders.md#client-demands).
 
 ## Outputs
 
@@ -32,7 +32,3 @@ Large lump-sum gold payouts (bulk gold bonus).
 ## Appears In
 
 - [F01_Commissions](../../../../01_Features/F01_Commissions.md)
-
-## Open Questions
-
--

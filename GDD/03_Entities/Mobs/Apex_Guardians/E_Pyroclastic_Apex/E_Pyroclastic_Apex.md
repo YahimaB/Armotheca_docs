@@ -11,15 +11,21 @@ status: Draft
 
 ## Description & Role
 
-Apex Guardian of [L02_Pyroclastic_Trench](../../../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md), in its Apex Arena. Guards the **Ignis Core**. Shared Apex Guardian rules: [_Mob_Roster › Apex Guardians](../../_Mob_Roster.md#apex-guardians).
+Apex Guardian of [L02_Pyroclastic_Trench](../../../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md), in its Apex Arena. Guards the **Ignis Core**.
 
 ## Behaviour & States
 
-Multi-phase fight with telegraphed area attacks; phases not yet designed.
+| Phase | Attacks | Calls for help |
+| --- | --- | --- |
+| First | **Fire Breath** (line), **Embers** (volley) | No |
+| Second | **Meteors** (circles), **Fire Breath**, **Embers** | A Fire Salamander |
+| Third | **Eruption** (ring), **Fire Breath**, **Embers** | Fire Salamanders |
+
+What ring, circles, line and volley mean: [_Mob_Roster › Apex Guardians](../../_Mob_Roster.md#apex-guardians).
 
 ## Stats
 
-Health scales with player count. Values: [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs).
+Values: [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs), [Combat › Apex Guardians](../../../../06_Balancing/Combat.md#apex-guardians).
 
 ## Outputs
 
@@ -27,13 +33,9 @@ Drops the [Ignis Core](../../../Items/Catalysts/E_Primordial_Catalyst/E_Primordi
 
 ## UI
 
-None yet; a boss health display is planned in [_UI_Flow](../../../../05_UI/_UI_Flow.md).
+Name and health bar: [_UI_Flow › Built Without a Doc](../../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
 ## Appears In
 
 - [L02_Pyroclastic_Trench](../../../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) (Apex Arena)
 - [F06_Uber_Weapon](../../../../01_Features/F06_Uber_Weapon.md)
-
-## Open Questions
-
--

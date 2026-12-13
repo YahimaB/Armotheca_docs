@@ -28,23 +28,22 @@ Everything a player can hold: weapons, weapon components, raw materials and cata
 
 ## Materials
 
-Material identity is non-numeric except for Base Damage on payload materials ([M_Quality](../../02_Systems/Crafting/M_Quality.md)). Elements: Physical, Fire, Frost, Lightning, Arcane, Holy.
+Every material has an identity that letters, names and looks use. Payload materials also have an Element (Physical, Fire, Frost, Lightning, Arcane or Holy) and a Base Damage: [Crafting › Payload Damage](../../06_Balancing/Crafting.md#payload-damage).
 
-| Material | Kind | Source | Element | Becomes |
-| --- | --- | --- | --- | --- |
-| Iron Ore (+ Flux) | Ore | Iron Vein, [L01](../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) | — | Blade |
-| Obsidian, Brimstone | Ore | Veins, [L02](../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) | — | Blade |
-| Quartz, Star Metal | Ore / crystal | Veins, [L03](../../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md) | — | Blade |
-| Glacial Ice-Ore | Ore | Veins, [L04](../../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) | — | Blade |
-| Bog Oak, Ironwood (Heartwood, Ancient Bark) | Timber | Arcane Flora, [L01](../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) | — | Hilt, Short Shaft, Long Shaft |
-| Thorned Pelt, Verdant Essence | Mob drop | [E_Bramble_Stalker](../Mobs/Minor_Fauna/E_Bramble_Stalker/E_Bramble_Stalker.md) | — | Hilt grips, Collector requests, Core |
-| Salamander Ichor | Mob drop | [E_Fire_Salamander](../Mobs/Elemental_Beasts/E_Fire_Salamander/E_Fire_Salamander.md) | Fire | Core |
-| Void Slime Core | Mob drop | [E_Void_Slime](../Mobs/Minor_Fauna/E_Void_Slime/E_Void_Slime.md) | Arcane | Core |
-| Wraith Essence | Mob drop | [E_Frost_Wraith](../Mobs/Elemental_Beasts/E_Frost_Wraith/E_Frost_Wraith.md) | Frost | Core |
-
-Elements are listed only where the source states them; each realm's main elements are in [_World_Map](../../04_Locations/_World_Map.md).
+| Material | Kind | Source | Becomes |
+| --- | --- | --- | --- |
+| Iron Ore (+ Flux) | Ore | Iron Vein, [L01](../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) | Blade |
+| Obsidian, Brimstone | Ore | Veins, [L02](../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) | Blade |
+| Quartz, Star Metal | Ore / crystal | Veins, [L03](../../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md) | Blade |
+| Glacial Ice-Ore | Ore | Veins, [L04](../../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) | Blade |
+| Bog Oak, Ironwood | Timber | Arcane Flora, [L01](../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) | Hilt, Short Shaft, Long Shaft |
+| Thorned Pelt | Mob drop | [E_Bramble_Stalker](../Mobs/Minor_Fauna/E_Bramble_Stalker/E_Bramble_Stalker.md) | Hilt |
+| Verdant Essence | Mob drop | [E_Bramble_Stalker](../Mobs/Minor_Fauna/E_Bramble_Stalker/E_Bramble_Stalker.md) | Core |
+| Salamander Ichor | Mob drop | [E_Fire_Salamander](../Mobs/Elemental_Beasts/E_Fire_Salamander/E_Fire_Salamander.md) | Core |
+| Void Slime Core | Mob drop | [E_Void_Slime](../Mobs/Minor_Fauna/E_Void_Slime/E_Void_Slime.md) | Core |
+| Wraith Essence | Mob drop | [E_Frost_Wraith](../Mobs/Elemental_Beasts/E_Frost_Wraith/E_Frost_Wraith.md) | Core |
 
 ## Gaps
 
-- Base Damage and Element per payload material.
+- No material has the Holy element yet.
 - Materials named in examples but not tied to a realm: Ancient Bog-Wood, Willow, Ebony, Ash Wood, Sun-Forged metal, Phoenix Feather, Acid (blade element).

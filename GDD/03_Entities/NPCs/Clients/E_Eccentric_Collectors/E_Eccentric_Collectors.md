@@ -20,7 +20,7 @@ Interdimensional oligarchs seeking bizarre vanity weapons (also called Collector
 
 ## Stats
 
-Lifespan, rewards and penalty: [Orders › Client Archetypes](../../../../06_Balancing/Orders.md#client-archetypes).
+Values: [Orders › Client Archetypes](../../../../06_Balancing/Orders.md#client-archetypes), [Client Demands](../../../../06_Balancing/Orders.md#client-demands).
 
 ## Outputs
 

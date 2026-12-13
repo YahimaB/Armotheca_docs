@@ -13,13 +13,10 @@ status: Draft
 
 Payload for swords ([M_Assembly](../../../../02_Systems/Crafting/M_Assembly.md)).
 
-## Stats
-
-Carries Quality (from processing) + Base Damage and Element (from the ore material).
-
 ## Mechanics
 
-- Produced by Smelting Forge → Anvil → Quenching Basin ([M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md)).
+- Production: [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md).
+- Materials: [_Item_List › Materials](../../_Item_List.md#materials).
 - Snapped into the [E_Assembly_Bench](../../../Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md).
 
 ## UI
@@ -30,7 +27,3 @@ Carries Quality (from processing) + Base Damage and Element (from the ore materi
 
 - [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md)
 - [F02_Weapon_Crafting](../../../../01_Features/F02_Weapon_Crafting.md)
-
-## Open Questions
-
--

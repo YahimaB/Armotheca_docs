@@ -22,7 +22,7 @@ After the campaign, the team keeps playing in a harder and richer world, and can
    - **Swarming:** mobs arrive faster.
    - **Frenzied:** mobs move faster.
    - **Bountiful:** rare node variants appear more often.
-5. The Celestial Court starts sending letters ([Orders › Client Archetypes](../../06_Balancing/Orders.md#client-archetypes)).
+5. The Celestial Court starts sending letters ([E_Celestial_Court](../../03_Entities/NPCs/Clients/E_Celestial_Court/E_Celestial_Court.md)).
 
 ## Tunable Parameters
 

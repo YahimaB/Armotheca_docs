@@ -15,13 +15,13 @@ Desperate distress calls magically intercepted from ongoing battles. High-urgenc
 
 ## Behaviour & States
 
-- **Demand pattern:** any weapon, often an elemental counter: *"A cave troll is breaking our line! Send an Acid Blade within 90 seconds!"*
+- **Demand pattern:** any weapon, often an elemental counter: *"A cave troll is breaking our line! Send something that burns, now!"*
 - **Timing:** extreme time pressure.
 - **Expiry:** no penalty — they perished or fled; only the opportunity is lost.
 
 ## Stats
 
-Lifespan and reward multiplier: [Orders › Client Archetypes](../../../../06_Balancing/Orders.md#client-archetypes).
+Values: [Orders › Client Archetypes](../../../../06_Balancing/Orders.md#client-archetypes), [Client Demands](../../../../06_Balancing/Orders.md#client-demands).
 
 ## Outputs
 
@@ -34,7 +34,3 @@ A gold multiplier over standard pay and Emergency Tokens, used for instant works
 ## Appears In
 
 - [F01_Commissions](../../../../01_Features/F01_Commissions.md)
-
-## Open Questions
-
--

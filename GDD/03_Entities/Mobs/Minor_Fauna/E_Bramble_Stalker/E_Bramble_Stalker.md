@@ -11,32 +11,26 @@ status: Draft
 
 ## Description & Role
 
-Minor Fauna of [L01_Verdant_Corruption](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md), found mainly in the Outer Grounds. Staggered by sword hits. Shared mob rules: [_Mob_Roster](../../_Mob_Roster.md).
+Minor Fauna of [L01_Verdant_Corruption](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md), found mainly in the Outer Grounds.
 
 ## Behaviour & States
 
-- **Chaser:** Closes distance and attacks with a telegraphed lunge or bite. Counter: roll through the lunge, then swing.
-- **Ambusher:** Hides near nodes and wakes when a node is harvested. Counter: guard harvesters.
-
-Can spawn as an ambusher hidden next to nodes ([M_Mob_Spawning](../../../../02_Systems/Exploration/M_Mob_Spawning.md)).
+- **Archetype:** Chaser and Ambusher ([_Mob_Roster › Behaviour Archetypes](../../_Mob_Roster.md#behaviour-archetypes)).
+- Attacks with a short lunge.
 
 ## Stats
 
-Health, damage, speed, attack timing and drops: [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs).
+Health, damage, speed and attack timing: [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs).
 
 ## Outputs
 
-Notable drop: **Thorned Pelt, Verdant Essence**. Drops are a guaranteed main drop plus chance-based extras; essences feed cores ([M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md)).
+Drops: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops). Its essence becomes a core, its pelt a hilt ([M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md)).
 
 ## UI
 
-None yet; mob health display is planned in [_UI_Flow](../../../../05_UI/_UI_Flow.md).
+Health display: [_UI_Flow › Built Without a Doc](../../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
 ## Appears In
 
 - [L01_Verdant_Corruption](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md)
 - [F04_Combat](../../../../01_Features/F04_Combat.md)
-
-## Open Questions
-
--

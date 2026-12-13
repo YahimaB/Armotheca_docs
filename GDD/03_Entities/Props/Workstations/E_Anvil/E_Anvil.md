@@ -11,26 +11,24 @@ status: Draft
 
 ## Description & Role
 
-Shapes the hot ingot into a blade with the anvil-strike mini-game. Exclusive: one player at a time.
+Shapes hot metal into a blade. One player at a time.
 
 ## Behaviour & States
 
 - **Input → output:** Hot ingot → unquenched blade
-- **Unlocked at:** Tier 1 (Basic Anvil)
+- Unlock tier: [M_Workshop_Tiers](../../../../02_Systems/Progression/M_Workshop_Tiers.md).
 
 ## Mechanics
 
-- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md), [M_Instant_Interaction](../../../../02_Systems/Interaction/M_Instant_Interaction.md), [M_Continuous_Interaction](../../../../02_Systems/Interaction/M_Continuous_Interaction.md)
+- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md): hammering.
+- [M_Processing_Mini_Game](../../../../02_Systems/Processing/M_Processing_Mini_Game.md): the anvil strikes.
 
 ## UI
 
-[UI_Interaction_Prompt](../../../../05_UI/Hud/UI_Interaction_Prompt.md)
+- [UI_Interaction_Prompt](../../../../05_UI/Hud/UI_Interaction_Prompt.md)
+- Timing bar and gauge: [_UI_Flow › Built Without a Doc](../../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
 ## Appears In
 
 - [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md)
 - [F02_Weapon_Crafting](../../../../01_Features/F02_Weapon_Crafting.md)
-
-## Open Questions
-
--

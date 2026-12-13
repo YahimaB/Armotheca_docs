@@ -38,7 +38,7 @@ Values: [Exploration › Doors](../../06_Balancing/Exploration.md#doors)
 
 ## Feedback
 
-Sealed doors show a shimmering surface and the names of the members inside.
+How a door looks in each state: [E_Magic_Door › Behaviour & States](../../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md#behaviour--states).
 
 ## UI
 

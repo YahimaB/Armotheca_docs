@@ -15,17 +15,16 @@ Pragmatic monster hunters needing dependable gear. The steady, high-volume clien
 
 ## Behaviour & States
 
-- **Demand pattern:** 1 Sword or 1 Wand; accepts Standard or Masterwork; general elements.
+- **Demand pattern:** 1 Sword or 1 Wand of Standard quality or better; no element or material.
 - **Timing:** relaxed.
-- **Available from:** Tier 1 ([M_Workshop_Tiers](../../../../02_Systems/Progression/M_Workshop_Tiers.md)).
 
 ## Stats
 
-Lifespan, rewards and penalty: [Orders › Client Archetypes](../../../../06_Balancing/Orders.md#client-archetypes).
+Values: [Orders › Client Archetypes](../../../../06_Balancing/Orders.md#client-archetypes), [Client Demands](../../../../06_Balancing/Orders.md#client-demands).
 
 ## Outputs
 
-Steady gold and Guild reputation. Masterwork deliveries are eligible for Guild bonuses ([M_Quality](../../../../02_Systems/Crafting/M_Quality.md)). Failure costs negligible reputation.
+Steady gold and Guild reputation. Failure costs negligible reputation.
 
 ## UI
 
@@ -34,7 +33,3 @@ Steady gold and Guild reputation. Masterwork deliveries are eligible for Guild b
 ## Appears In
 
 - [F01_Commissions](../../../../01_Features/F01_Commissions.md)
-
-## Open Questions
-
--

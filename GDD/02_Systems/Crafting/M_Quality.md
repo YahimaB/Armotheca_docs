@@ -21,8 +21,8 @@ Every weapon has exactly two stats, Quality and Base Damage. Quality is grouped 
 | **Base Damage** | Constant per payload material | Payload material data (Blade or Core) | Not modified by Quality or by the foundation at this stage. |
 
 1. **Quality tiers** are named bands of the single Quality stat: **Crude**, **Standard**, **Masterwork**, **Flawless**. They are used by commissions and by the UI and add **no hidden stat bonuses**.
-2. Typical use: Crude is accepted only by undemanding clients and rejected by the Academy; Standard is the default result of processing without mini-games; Masterwork is required by demanding clients and eligible for Guild bonuses; Flawless gets top payouts.
-3. **Material attributes are not stats.** Each component carries a material identity (e.g. Ironwood, Star Metal) and payloads carry an **Element** (Physical, Fire, Frost, Lightning, Arcane, Holy). These are used by commission criteria, naming and visuals only, with no numeric effect in combat ([_Combat_System](../Combat/_Combat_System.md)).
+2. Typical use: Crude is accepted only by undemanding clients and rejected by the Academy; Standard is the default result of processing without mini-games; Masterwork is required by demanding clients; Flawless gets top payouts.
+3. **Material attributes are not stats.** Each component carries a material identity (e.g. Ironwood, Star Metal) and payloads carry an **Element** ([_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials)). These are used by commission criteria, naming and visuals only, with no numeric effect in combat ([_Combat_System](../Combat/_Combat_System.md)).
 
 ## Tunable Parameters
 

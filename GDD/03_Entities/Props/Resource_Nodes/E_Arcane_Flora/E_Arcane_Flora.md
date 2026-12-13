@@ -15,15 +15,15 @@ Arcane trees. Harvested with an axe. Each node type has a distinct silhouette an
 
 ## Behaviour & States
 
-Intact → struck (visible damage per hit) → broken (drops yield, does not regrow this expedition). See [M_Harvesting](../../../../02_Systems/Exploration/M_Harvesting.md).
+Intact → struck (visible damage per hit) → broken (drops its yield). Rules: [M_Harvesting](../../../../02_Systems/Exploration/M_Harvesting.md).
 
 ## Stats
 
-Hits per node: [Exploration › Nodes](../../../../06_Balancing/Exploration.md#nodes).
+Hits and yield: [Exploration › Nodes](../../../../06_Balancing/Exploration.md#nodes).
 
 ## Outputs
 
-Primary yield: Heartwood, Ancient Bark. Used for: Hilts, wand and staff shafts.
+Yields Bog Oak or Ironwood ([_Item_List › Materials](../../../Items/_Item_List.md#materials)). Used for: Hilts, wand and staff shafts.
 
 ## UI
 
@@ -33,7 +33,3 @@ Primary yield: Heartwood, Ancient Bark. Used for: Hilts, wand and staff shafts.
 
 - Node types: Bog Oak and Ironwood ([L01](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md))
 - [F03_Expeditions](../../../../01_Features/F03_Expeditions.md)
-
-## Open Questions
-
--

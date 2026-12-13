@@ -11,12 +11,11 @@ status: Draft
 
 ## Description & Role
 
-The way home. One stands in every realm's Entry area and is **always open**.
+The way home: a portal in every realm's Entry area that leads to the workshop, in front of the door the player came through.
 
 ## Behaviour & States
 
-- Using it (instant interaction) returns the player to the workshop in front of the door they came through ([M_Door_Lifecycle](../../../../02_Systems/Exploration/M_Door_Lifecycle.md)).
-- Mobs never follow players through it.
+Rules for leaving a realm: [M_Door_Lifecycle › Leaving a realm](../../../../02_Systems/Exploration/M_Door_Lifecycle.md#leaving-a-realm).
 
 ## UI
 
@@ -26,7 +25,3 @@ The way home. One stands in every realm's Entry area and is **always open**.
 
 - Entry area of every realm ([_World_Map](../../../../04_Locations/_World_Map.md))
 - [F03_Expeditions](../../../../01_Features/F03_Expeditions.md)
-
-## Open Questions
-
--

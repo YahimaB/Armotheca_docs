@@ -11,16 +11,17 @@ status: Draft
 
 ## Description & Role
 
-The blade is plunged in (instant) to lock it in.
+A basin that locks a blade in.
 
 ## Behaviour & States
 
-- **Input → output:** Blade → refined Blade
-- **Unlocked at:** Tier 3 (open question: Tier 1 blades also end with quenching — see [M_Workshop_Tiers](../../../../02_Systems/Progression/M_Workshop_Tiers.md))
+- **Input → output:** Unquenched blade → Blade
+- Unlock tier: [M_Workshop_Tiers](../../../../02_Systems/Progression/M_Workshop_Tiers.md).
 
 ## Mechanics
 
-- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md), [M_Instant_Interaction](../../../../02_Systems/Interaction/M_Instant_Interaction.md), [M_Continuous_Interaction](../../../../02_Systems/Interaction/M_Continuous_Interaction.md)
+- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md): quenching.
+- [M_Instant_Interaction](../../../../02_Systems/Interaction/M_Instant_Interaction.md): plunging the blade.
 
 ## UI
 
@@ -30,7 +31,3 @@ The blade is plunged in (instant) to lock it in.
 
 - [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md)
 - [F02_Weapon_Crafting](../../../../01_Features/F02_Weapon_Crafting.md)
-
-## Open Questions
-
--

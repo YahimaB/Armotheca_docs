@@ -11,15 +11,21 @@ status: Draft
 
 ## Description & Role
 
-Apex Guardian of [L01_Verdant_Corruption](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md), in its Apex Arena. Guards the **Sylvan Spire**. Shared Apex Guardian rules: [_Mob_Roster › Apex Guardians](../../_Mob_Roster.md#apex-guardians).
+Apex Guardian of [L01_Verdant_Corruption](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md), in its Apex Arena. Guards the **Sylvan Spire**.
 
 ## Behaviour & States
 
-Multi-phase fight with telegraphed area attacks; phases not yet designed.
+| Phase | Attacks | Calls for help |
+| --- | --- | --- |
+| First | **Ground Slam** (ring), **Roots** (circles) | No |
+| Second | **Ground Slam**, **Root Field** (more circles) | Bramble Stalkers |
+| Third | **Ground Slam**, **Vine Lash** (line), **Roots** | Bramble Stalkers |
+
+What ring, circles, line and volley mean: [_Mob_Roster › Apex Guardians](../../_Mob_Roster.md#apex-guardians).
 
 ## Stats
 
-Health scales with player count. Values: [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs).
+Values: [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs), [Combat › Apex Guardians](../../../../06_Balancing/Combat.md#apex-guardians).
 
 ## Outputs
 
@@ -27,13 +33,9 @@ Drops the [Sylvan Spire](../../../Items/Catalysts/E_Primordial_Catalyst/E_Primor
 
 ## UI
 
-None yet; a boss health display is planned in [_UI_Flow](../../../../05_UI/_UI_Flow.md).
+Name and health bar: [_UI_Flow › Built Without a Doc](../../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
 ## Appears In
 
 - [L01_Verdant_Corruption](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) (Apex Arena)
 - [F06_Uber_Weapon](../../../../01_Features/F06_Uber_Weapon.md)
-
-## Open Questions
-
--

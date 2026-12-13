@@ -12,7 +12,3 @@ status: Draft
 ## Modeling Requirements
 
 - Attack telegraphs need readable body motion, so every mob has clear wind-up parts (jaws, tails, claws) that can move on their own.
-
-## Open Questions
-
--

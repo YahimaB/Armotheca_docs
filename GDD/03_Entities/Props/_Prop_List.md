@@ -38,9 +38,10 @@ World objects players interact with. Props are reused across locations, so behav
 
 ## Gaps
 
-Mentioned in the design but without a doc yet:
+Mentioned in the design or in the build, but without a doc yet:
 
-- Storage crate (workshop backpack drop-off, [M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md)).
+- Storage crate (workshop backpack drop-off, [M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md)); shelves, one per item, in the build.
+- Weapon Rack (keeps finished weapons), Void Bin (destroys items) and Training Dummy (in the build only).
 - Receiving basket for the Aether Chute.
 - Catalyst display pedestal ([E_Primordial_Catalyst](../Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md)).
 - Upgrade ledger ([M_Workshop_Tiers](../../02_Systems/Progression/M_Workshop_Tiers.md)).

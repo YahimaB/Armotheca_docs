@@ -9,6 +9,8 @@ status: Draft
 
 > **System:** [_Combat_System](../02_Systems/Combat/_Combat_System.md)
 
+**Contents:** [Sword Swing](#sword-swing) · [Magic Orb](#magic-orb) · [Health and Downed](#health-and-downed) · [Mobs](#mobs) · [Apex Guardians](#apex-guardians)
+
 Values marked `*` are initial values not yet validated by playtest.
 
 ## Sword Swing
@@ -58,10 +60,10 @@ Owner: [_Mob_Roster](../03_Entities/Mobs/_Mob_Roster.md)
 | [E_Void_Slime](../03_Entities/Mobs/Minor_Fauna/E_Void_Slime/E_Void_Slime.md) | 40* | 8* | 3.6 m/s* | 14 m* |
 | [E_Fire_Salamander](../03_Entities/Mobs/Elemental_Beasts/E_Fire_Salamander/E_Fire_Salamander.md) | 130* | 14* | 3.2 m/s* | 15 m* |
 | [E_Frost_Wraith](../03_Entities/Mobs/Elemental_Beasts/E_Frost_Wraith/E_Frost_Wraith.md) | 170* | 20* | 5 m/s* | 14 m* |
-| [E_Verdant_Elder](../03_Entities/Mobs/Apex_Guardians/E_Verdant_Elder/E_Verdant_Elder.md) | 900* | 20–26* | 2.8 m/s* | [Apex Guardians](#apex-guardians) |
-| [E_Pyroclastic_Apex](../03_Entities/Mobs/Apex_Guardians/E_Pyroclastic_Apex/E_Pyroclastic_Apex.md) | 1,300* | 14–36* | 3 m/s* | [Apex Guardians](#apex-guardians) |
-| [E_Astral_Sovereign](../03_Entities/Mobs/Apex_Guardians/E_Astral_Sovereign/E_Astral_Sovereign.md) | 1,700* | 14–38* | 3.4 m/s* | [Apex Guardians](#apex-guardians) |
-| [E_Frost_Wyrm](../03_Entities/Mobs/Apex_Guardians/E_Frost_Wyrm/E_Frost_Wyrm.md) | 1,800* | 15–32* | 3.8 m/s* | [Apex Guardians](#apex-guardians) |
+| [E_Verdant_Elder](../03_Entities/Mobs/Apex_Guardians/E_Verdant_Elder/E_Verdant_Elder.md) | 900* | [Guardian Attacks](#guardian-attacks) | 2.8 m/s* | [Apex Guardians](#apex-guardians) |
+| [E_Pyroclastic_Apex](../03_Entities/Mobs/Apex_Guardians/E_Pyroclastic_Apex/E_Pyroclastic_Apex.md) | 1,300* | [Guardian Attacks](#guardian-attacks) | 3 m/s* | [Apex Guardians](#apex-guardians) |
+| [E_Astral_Sovereign](../03_Entities/Mobs/Apex_Guardians/E_Astral_Sovereign/E_Astral_Sovereign.md) | 1,700* | [Guardian Attacks](#guardian-attacks) | 3.4 m/s* | [Apex Guardians](#apex-guardians) |
+| [E_Frost_Wyrm](../03_Entities/Mobs/Apex_Guardians/E_Frost_Wyrm/E_Frost_Wyrm.md) | 1,800* | [Guardian Attacks](#guardian-attacks) | 3.8 m/s* | [Apex Guardians](#apex-guardians) |
 
 ### Mob Attacks
 
@@ -89,5 +91,37 @@ Owner: [_Mob_Roster › Apex Guardians](../03_Entities/Mobs/_Mob_Roster.md#apex-
 | --- | --- | --- |
 | Extra health per player beyond the first | +60%* | Players in the realm when the guardian wakes |
 | Wakes when a player is within | 14 m* | Or when it is hit |
-| Second and third phase start at | 60–65% and 25–30% health* | Per guardian |
-| Warning before an attack lands | 0.8–1.6 s* | The marked ground is exactly what is hit |
+
+### Guardian Phases
+
+Speed is a multiplier of the value in [Mobs](#mobs).
+
+| ID | Second phase from | Speed | Helpers | Third phase from | Speed | Helpers |
+| --- | --- | --- | --- | --- | --- | --- |
+| [E_Verdant_Elder](../03_Entities/Mobs/Apex_Guardians/E_Verdant_Elder/E_Verdant_Elder.md) | 60%* | 1.1x* | 2* | 25%* | 1.3x* | 2* |
+| [E_Pyroclastic_Apex](../03_Entities/Mobs/Apex_Guardians/E_Pyroclastic_Apex/E_Pyroclastic_Apex.md) | 60%* | 1.1x* | 1* | 30%* | 1.25x* | 2* |
+| [E_Astral_Sovereign](../03_Entities/Mobs/Apex_Guardians/E_Astral_Sovereign/E_Astral_Sovereign.md) | 65%* | 1.1x* | 4* | 30%* | 1.2x* | 5* |
+| [E_Frost_Wyrm](../03_Entities/Mobs/Apex_Guardians/E_Frost_Wyrm/E_Frost_Wyrm.md) | 60%* | 1.15x* | 1* | 25%* | 1.3x* | 2* |
+
+### Guardian Attacks
+
+| ID | Attack | Size | Warning | Recovery | Damage |
+| --- | --- | --- | --- | --- | --- |
+| [E_Verdant_Elder](../03_Entities/Mobs/Apex_Guardians/E_Verdant_Elder/E_Verdant_Elder.md) | Ground Slam | Ring of 5 m* | 1.2 s* | 1.3 s* | 26* |
+|  | Roots | 3 circles of 2.4 m* | 1.2 s* | 1.1 s* | 20* |
+|  | Root Field | 6 circles of 2.4 m* | 1.2 s* | 1.1 s* | 20* |
+|  | Vine Lash | Line of 14 × 2.8 m* | 1 s* | 1 s* | 24* |
+| [E_Pyroclastic_Apex](../03_Entities/Mobs/Apex_Guardians/E_Pyroclastic_Apex/E_Pyroclastic_Apex.md) | Fire Breath | Line of 15 × 3.8 m* | 1.2 s* | 1.2 s* | 30* |
+|  | Embers | Volley of 5* | 0.9 s* | 1.2 s* | 14* |
+|  | Meteors | 5 circles of 3 m* | 1.4 s* | 1 s* | 28* |
+|  | Eruption | Ring of 7 m* | 1.6 s* | 1.2 s* | 36* |
+| [E_Astral_Sovereign](../03_Entities/Mobs/Apex_Guardians/E_Astral_Sovereign/E_Astral_Sovereign.md) | Star Volley | Volley of 7* | 0.9 s* | 1.1 s* | 14* |
+|  | Rift | Line of 18 × 3 m* | 1 s* | 0.9 s* | 30* |
+|  | Starfall | 7 circles of 2.6 m* | 1.2 s* | 1 s* | 26* |
+|  | Collapse | Ring of 6.5 m* | 1.4 s* | 1 s* | 38* |
+| [E_Frost_Wyrm](../03_Entities/Mobs/Apex_Guardians/E_Frost_Wyrm/E_Frost_Wyrm.md) | Tail Sweep | Ring of 5.5 m* | 1 s* | 1.1 s* | 28* |
+|  | Frost Breath | Line of 16 × 5.2 m* | 1.3 s* | 1.1 s* | 32* |
+|  | Icicles | 8 circles of 2.2 m* | 1.1 s* | 0.9 s* | 24* |
+|  | Hail | Volley of 6* | 0.8 s* | 0.9 s* | 15* |
+
+Rings and circles are given by radius, lines by length and width.

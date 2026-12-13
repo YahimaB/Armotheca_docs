@@ -11,16 +11,17 @@ status: Draft
 
 ## Description & Role
 
-The central work counter: Foundation and Payload sockets and a lock mechanism struck with the Runed Mallet ([M_Assembly](../../../../02_Systems/Crafting/M_Assembly.md)).
+The central work counter: a Foundation socket, a Payload socket and a lock mechanism struck with the Runed Mallet.
 
 ## Behaviour & States
 
 - **Input → output:** Foundation + payload → weapon
-- **Unlocked at:** Not stated in tier unlocks (built in Phase 1)
+- Unlock tier: [M_Workshop_Tiers](../../../../02_Systems/Progression/M_Workshop_Tiers.md).
 
 ## Mechanics
 
-- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md), [M_Instant_Interaction](../../../../02_Systems/Interaction/M_Instant_Interaction.md), [M_Continuous_Interaction](../../../../02_Systems/Interaction/M_Continuous_Interaction.md)
+- [M_Assembly](../../../../02_Systems/Crafting/M_Assembly.md): joining the parts.
+- [M_Instant_Interaction](../../../../02_Systems/Interaction/M_Instant_Interaction.md): placing the parts and striking.
 
 ## UI
 
@@ -30,7 +31,3 @@ The central work counter: Foundation and Payload sockets and a lock mechanism st
 
 - [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md)
 - [F02_Weapon_Crafting](../../../../01_Features/F02_Weapon_Crafting.md)
-
-## Open Questions
-
--

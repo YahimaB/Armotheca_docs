@@ -19,6 +19,7 @@ Owner: [M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md)
 | --- | --- | --- |
 | Entry window | 90 s |  |
 | Cooldown | 20 s |  |
+| Drop-chute delivery | 1.5 s* | [E_Aether_Chute](../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md) |
 | Purchase confirm hold | 1 s | [M_Door_Purchase](../02_Systems/Exploration/M_Door_Purchase.md) |
 
 ## Nodes

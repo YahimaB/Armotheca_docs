@@ -30,7 +30,7 @@ What each state allows is in [_Movement_System › Interactions](../../../02_Sys
 
 ## UI
 
-- [UI_Interaction_Prompt](../../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Pinned_Letter](../../../05_UI/Hud/UI_Pinned_Letter.md), [UI_Realm_Pressure](../../../05_UI/Hud/UI_Realm_Pressure.md). Health, downed and backpack displays are planned in [_UI_Flow](../../../05_UI/_UI_Flow.md).
+- [UI_Interaction_Prompt](../../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Pinned_Letter](../../../05_UI/Hud/UI_Pinned_Letter.md), [UI_Realm_Pressure](../../../05_UI/Hud/UI_Realm_Pressure.md). Health, downed and backpack displays: [_UI_Flow › Built Without a Doc](../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
 ## Art & Audio References
 
@@ -39,7 +39,3 @@ What each state allows is in [_Movement_System › Interactions](../../../02_Sys
 ## Appears In
 
 - All locations and features.
-
-## Open Questions
-
--

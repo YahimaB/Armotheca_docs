@@ -11,16 +11,17 @@ status: Draft
 
 ## Description & Role
 
-Heats raw ore into a hot ingot. Ore is loaded (instant); a player works the bellows (continuous), and a second player on the bellows speeds it up.
+A forge with bellows that heats raw ore.
 
 ## Behaviour & States
 
 - **Input → output:** Raw ore → hot ingot
-- **Unlocked at:** Tier 1 (Basic Smelter)
+- Unlock tier: [M_Workshop_Tiers](../../../../02_Systems/Progression/M_Workshop_Tiers.md).
 
 ## Mechanics
 
-- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md), [M_Instant_Interaction](../../../../02_Systems/Interaction/M_Instant_Interaction.md), [M_Continuous_Interaction](../../../../02_Systems/Interaction/M_Continuous_Interaction.md)
+- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md): heating.
+- [M_Continuous_Interaction](../../../../02_Systems/Interaction/M_Continuous_Interaction.md): pumping the bellows, alone or with a helper.
 
 ## UI
 
@@ -30,7 +31,3 @@ Heats raw ore into a hot ingot. Ore is loaded (instant); a player works the bell
 
 - [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md)
 - [F02_Weapon_Crafting](../../../../01_Features/F02_Weapon_Crafting.md)
-
-## Open Questions
-
--

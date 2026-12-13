@@ -11,16 +11,17 @@ status: Draft
 
 ## Description & Role
 
-Arcane lumber is loaded; the player holds the chisel (continuous) while the wood rotates, then chooses Hilt, Short Shaft or Long Shaft.
+Turns arcane lumber into the rough shape of a foundation.
 
 ## Behaviour & States
 
-- **Input → output:** Arcane timber → rough foundation
-- **Unlocked at:** Tier 2
+- **Input → output:** Arcane timber → rough Hilt, Short Shaft or Long Shaft
+- Unlock tier: [M_Workshop_Tiers](../../../../02_Systems/Progression/M_Workshop_Tiers.md).
 
 ## Mechanics
 
-- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md), [M_Instant_Interaction](../../../../02_Systems/Interaction/M_Instant_Interaction.md), [M_Continuous_Interaction](../../../../02_Systems/Interaction/M_Continuous_Interaction.md)
+- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md): selection and rough cut.
+- [M_Continuous_Interaction](../../../../02_Systems/Interaction/M_Continuous_Interaction.md): holding the chisel.
 
 ## UI
 
@@ -30,7 +31,3 @@ Arcane lumber is loaded; the player holds the chisel (continuous) while the wood
 
 - [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md)
 - [F02_Weapon_Crafting](../../../../01_Features/F02_Weapon_Crafting.md)
-
-## Open Questions
-
--

@@ -30,7 +30,3 @@ Quality and Base Damage only ([M_Quality](../../../../02_Systems/Crafting/M_Qual
 ## Appears In
 
 - [F02_Weapon_Crafting](../../../../01_Features/F02_Weapon_Crafting.md), [F04_Combat](../../../../01_Features/F04_Combat.md), [F01_Commissions](../../../../01_Features/F01_Commissions.md)
-
-## Open Questions
-
--

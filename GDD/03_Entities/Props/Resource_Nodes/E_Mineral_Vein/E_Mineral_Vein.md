@@ -15,15 +15,15 @@ Ore veins and crystal clusters. Harvested with a pickaxe. Each node type has a d
 
 ## Behaviour & States
 
-Intact → struck (visible damage per hit) → broken (drops yield, does not regrow this expedition). See [M_Harvesting](../../../../02_Systems/Exploration/M_Harvesting.md).
+Intact → struck (visible damage per hit) → broken (drops its yield). Rules: [M_Harvesting](../../../../02_Systems/Exploration/M_Harvesting.md).
 
 ## Stats
 
-Hits per node: [Exploration › Nodes](../../../../06_Balancing/Exploration.md#nodes).
+Hits and yield: [Exploration › Nodes](../../../../06_Balancing/Exploration.md#nodes).
 
 ## Outputs
 
-Primary yield: Ores, Crystals, Flux. Used for: Blades (smelting).
+Yields ores and crystals ([_Item_List › Materials](../../../Items/_Item_List.md#materials)). Used for: Blades (smelting).
 
 ## UI
 
@@ -33,7 +33,3 @@ Primary yield: Ores, Crystals, Flux. Used for: Blades (smelting).
 
 - Node types: Iron Vein ([L01](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md)), Obsidian and Brimstone ([L02](../../../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md)), Quartz and Star Metal ([L03](../../../../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md)), Glacial Ice-Ore ([L04](../../../../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md))
 - [F03_Expeditions](../../../../01_Features/F03_Expeditions.md)
-
-## Open Questions
-
--

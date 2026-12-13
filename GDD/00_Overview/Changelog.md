@@ -10,6 +10,7 @@ status: Draft
 
 Newest first. Required when a rule or number changes in an `Approved` or `Implemented` doc.
 
+- 2026-12-13 — [_Mob_Roster](../03_Entities/Mobs/_Mob_Roster.md#apex-guardians) — Phases and attacks of the four Apex Guardians and the new client [E_Celestial_Court](../03_Entities/NPCs/Clients/E_Celestial_Court/E_Celestial_Court.md), taken from the white-block build. Settled by the build: a Guardian stays gone once its catalyst stands on the pedestal, locked doors are visible, the lathe's output is chosen before turning, a Thorned Pelt becomes a hilt, the drop-chute needs a moment, no Guild bonus for Masterwork.
 - 2026-12-13 — [M_Prestige](../02_Systems/Endgame/M_Prestige.md) — New mechanic that collects the Prestige rules. Mechanics settled by the build: realms end with their expedition, Realm Pressure is capped, carving has timed cuts, anyone collects loose drops, Drop has its own button, gold buys no stations, letters need no acceptance, batch orders are delivered one weapon at a time.
 - 2026-12-13 — [Balancing](../06_Balancing/Combat.md) — Missing values added from the white-block build: mob speed, attacks, drops and groups, node yields, movement feel, client weights and demands, station times and mini-game zones. Conflicting letter lifespans, SOS gold and work times settled by the build.
 - 2026-12-12 — [Balancing](../06_Balancing/Combat.md) — First values for mobs, Apex Guardians, payload damage, clients, carving, the ritual and Prestige, taken from the white-block build. All marked `*`.

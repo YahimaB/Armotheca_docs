@@ -11,26 +11,23 @@ status: Draft
 
 ## Description & Role
 
-Starts and hosts the Uber-Weapon ritual ([M_Forging_Ritual](../../../../02_Systems/Endgame/M_Forging_Ritual.md)).
+Starts and hosts the Uber-Weapon ritual.
 
 ## Behaviour & States
 
 - **Input → output:** Catalysts → the Primordial Armament
-- **Unlocked at:** Tier 3
+- Unlock tier: [M_Workshop_Tiers](../../../../02_Systems/Progression/M_Workshop_Tiers.md).
 
 ## Mechanics
 
-- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md), [M_Instant_Interaction](../../../../02_Systems/Interaction/M_Instant_Interaction.md), [M_Continuous_Interaction](../../../../02_Systems/Interaction/M_Continuous_Interaction.md)
+- [M_Forging_Ritual](../../../../02_Systems/Endgame/M_Forging_Ritual.md): the ritual.
 
 ## UI
 
-[UI_Interaction_Prompt](../../../../05_UI/Hud/UI_Interaction_Prompt.md)
+- [UI_Interaction_Prompt](../../../../05_UI/Hud/UI_Interaction_Prompt.md)
+- Ritual phase display: [_UI_Flow › Built Without a Doc](../../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
 ## Appears In
 
 - [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md)
 - [F06_Uber_Weapon](../../../../01_Features/F06_Uber_Weapon.md)
-
-## Open Questions
-
--

@@ -24,10 +24,12 @@ Three pipelines turn raw ore, timber and mob drops into blades, foundations and 
 
 ### Foundations: Woodworking Lathe → Carving Bench
 
-1. **Rough cut:** arcane lumber is placed onto the [E_Woodworking_Lathe](../../03_Entities/Props/Workstations/E_Woodworking_Lathe/E_Woodworking_Lathe.md). The player holds the chisel (continuous) while the wood rotates.
-2. **Selection:** the player chooses the output: **Hilt**, **Short Shaft** or **Long Shaft**.
+1. **Selection:** arcane lumber is placed onto the [E_Woodworking_Lathe](../../03_Entities/Props/Workstations/E_Woodworking_Lathe/E_Woodworking_Lathe.md), and the player chooses the output: **Hilt**, **Short Shaft** or **Long Shaft**.
+2. **Rough cut:** the player holds the chisel (continuous) while the wood rotates.
 3. **Sanding / polishing:** rubbed with beeswax or resin at the [E_Carving_Bench](../../03_Entities/Props/Workstations/E_Carving_Bench/E_Carving_Bench.md) (continuous).
 4. **Cutting:** timed cuts at the same bench set Quality.
+
+A Thorned Pelt skips the lathe: the Carving Bench turns it straight into a Hilt.
 
 ### Cores: Arcane Extractor → Purity Distiller
 

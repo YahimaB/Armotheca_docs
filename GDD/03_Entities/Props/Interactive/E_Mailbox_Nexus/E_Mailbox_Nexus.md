@@ -15,13 +15,15 @@ A magical pneumatic tube / portal where commission letters arrive from factions 
 
 ## Behaviour & States
 
-- **Incoming tube:** letters drop out onto the board ([M_Letter_Flow](../../../../02_Systems/Orders/M_Letter_Flow.md)).
+- **Incoming tube:** letters drop out onto the board.
 - **Board:** players read and pin letters.
-- **Outgoing Tube:** a player holding a finished weapon dispatches it to a chosen letter (instant interaction).
+- **Outgoing Tube:** players dispatch finished weapons.
+
+Rules: [M_Letter_Flow](../../../../02_Systems/Orders/M_Letter_Flow.md).
 
 ## Mechanics
 
-- [M_Letter_Flow](../../../../02_Systems/Orders/M_Letter_Flow.md), [M_Instant_Interaction](../../../../02_Systems/Interaction/M_Instant_Interaction.md)
+- [M_Instant_Interaction](../../../../02_Systems/Interaction/M_Instant_Interaction.md): reading, pinning and dispatching.
 
 ## UI
 
@@ -31,7 +33,3 @@ A magical pneumatic tube / portal where commission letters arrive from factions 
 
 - [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md)
 - [F01_Commissions](../../../../01_Features/F01_Commissions.md)
-
-## Open Questions
-
--

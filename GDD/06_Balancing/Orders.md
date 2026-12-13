@@ -35,7 +35,7 @@ Owner: [_Client_Roster](../03_Entities/NPCs/Clients/_Client_Roster.md)
 | [E_SOS_Dispatch](../03_Entities/NPCs/Clients/E_SOS_Dispatch/E_SOS_Dispatch.md) | 1 | 0.9* | 150–200 s* | 1 | 270–340* | 6–12*, 1 Emergency Token | 0 |
 | [E_Arcane_Academy](../03_Entities/NPCs/Clients/E_Arcane_Academy/E_Arcane_Academy.md) | 2 | 2* | 5–7 min* | 1 | 150–190* | 18–28* | 20*, also on a rejected weapon |
 | [E_Eccentric_Collectors](../03_Entities/NPCs/Clients/E_Eccentric_Collectors/E_Eccentric_Collectors.md) | 2 | 1* | 6–9 min* | 1 | 90–120* | 16–26* | 0 |
-| Celestial Court (no doc yet) | Prestige | 2.5* | 5–7 min* | 1 | 220–300* | 20–35* | 15*, also on a rejected weapon |
+| [E_Celestial_Court](../03_Entities/NPCs/Clients/E_Celestial_Court/E_Celestial_Court.md) | Prestige | 2.5* | 5–7 min* | 1 | 220–300* | 20–35* | 15*, also on a rejected weapon |
 
 Weight: how often a client writes compared with the others that the tier allows.
 
@@ -48,7 +48,7 @@ Weight: how often a client writes compared with the others that the tier allows.
 | [E_SOS_Dispatch](../03_Entities/NPCs/Clients/E_SOS_Dispatch/E_SOS_Dispatch.md) | Crude to Standard | 30%* | Never* |
 | [E_Arcane_Academy](../03_Entities/NPCs/Clients/E_Arcane_Academy/E_Arcane_Academy.md) | Masterwork to Flawless | Always* | 20%* |
 | [E_Eccentric_Collectors](../03_Entities/NPCs/Clients/E_Eccentric_Collectors/E_Eccentric_Collectors.md) | Standard to Masterwork | 50%* | Always* |
-| Celestial Court | Masterwork to Flawless | Always* | 60%* |
+| [E_Celestial_Court](../03_Entities/NPCs/Clients/E_Celestial_Court/E_Celestial_Court.md) | Masterwork to Flawless | Always* | 60%* |
 
 ## UI Thresholds
 

@@ -11,11 +11,11 @@ status: Draft
 
 ## Description & Role
 
-A chute near the realm entry point that instantly sends deposited resources to a receiving basket in the workshop. With entry sealed after the window, it is the main way to supply the workshop mid-run without ending anyone's expedition ([_Exploration_System](../../../../02_Systems/Exploration/_Exploration_System.md)).
+A chute near the realm entry point that sends deposited items to a receiving basket in the workshop after a short delay ([Exploration › Doors](../../../../06_Balancing/Exploration.md#doors)). With entry sealed after the window, it is the main way to supply the workshop mid-run without ending anyone's expedition ([_Exploration_System](../../../../02_Systems/Exploration/_Exploration_System.md)).
 
 ## Behaviour & States
 
-- Players empty their backpack into it one item per press or all at once with a hold ([M_Carry_Model](../../../../02_Systems/Interaction/M_Carry_Model.md)).
+- Players send what they hold, or empty their backpack one item per press or all at once with a hold ([M_Carry_Model](../../../../02_Systems/Interaction/M_Carry_Model.md)).
 
 ## Mechanics
 
@@ -29,7 +29,3 @@ A chute near the realm entry point that instantly sends deposited resources to a
 
 - Entry area of every realm ([_World_Map](../../../../04_Locations/_World_Map.md)); the receiving basket is in [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md).
 - [F03_Expeditions](../../../../01_Features/F03_Expeditions.md)
-
-## Open Questions
-
--

@@ -42,4 +42,5 @@ Values: [Progression › Workshop Tiers](../../06_Balancing/Progression.md#works
 
 - Tier 1 lists no lathe or extractor, yet every sword needs a hilt and every wand/staff needs a shaft and a core — should Tier 1 include a basic carving bench, or sell starter hilts? (The Phase 1 roadmap already includes the lathe and extractor.)
 - Quenching Basins unlock at Tier 3, but the Tier 1 blade pipeline ends with quenching — is the Tier 3 basin an upgrade of a basic one?
+- At which tier do the Carving Bench, Purity Distiller and Assembly Bench unlock? The table above doesn't say.
 - Are station placements fixed per tier, or can players rearrange the workshop (PlateUp!-style)?

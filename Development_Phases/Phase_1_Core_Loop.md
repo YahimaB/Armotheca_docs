@@ -253,7 +253,7 @@ Specs: [M_Resource_Processing](../GDD/02_Systems/Processing/M_Resource_Processin
 | Distiller temperature drift speed | Data / Design | Required: [Processing › Heat Regulation](../GDD/06_Balancing/Processing.md#heat-regulation). |
 
 ### Work this week
-- Lathe: load log → hold chisel → choose output (Hilt / Short Shaft / Long Shaft) → Carving Bench.
+- Lathe: load log → choose output (Hilt / Short Shaft / Long Shaft) → hold chisel → Carving Bench.
 - Extractor: load essence → maceration → Distiller heat-regulation mini-game → Aether Core.
 - `ProcessingRecipe` assets for every Bog Oak part and the Verdant Core.
 - Debug spawner (dev only) to drop any raw item into the workshop for testing without realms.
