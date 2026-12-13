@@ -79,7 +79,7 @@ Rejected styles and why:
 
 - **ECS / data-oriented design.** No performance need at these entity counts ([Overview §1](../Technical_Overview.md#why-these-choices-summary)). The discipline it brings (data separate from behaviour) is kept through the definition / model split.
 - **Global event bus or message broker.** Hides who talks to whom and makes ordering implicit. Events are raised by the object that owns the state and subscribed to explicitly.
-- **Singleton managers / service locator.** Hidden dependencies, undefined initialisation order, state that survives a session. Replaced by constructor and field injection ([Dependency_Injection](../Core/Dependency_Injection.md)).
+- **Singleton managers / service locator.** Hidden dependencies, undefined initialisation order, state that survives a session. Replaced by field injection ([Dependency_Injection](../Core/Dependency_Injection.md)).
 - **Deep `MonoBehaviour` inheritance.** Behaviour is composed from components on a prefab; inheritance is limited to one technical base (`AbstractInjectedNetworkBehaviour`) and small abstract contracts.
 
 ---

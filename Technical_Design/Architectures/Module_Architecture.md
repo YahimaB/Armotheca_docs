@@ -222,7 +222,7 @@ How the consumer obtains the implementer depends on what kind of object owns the
 
 **`Anchor<T>` (Runtime Anchor pattern).** A small holder registered in an ancestor scope. The shorter-lived object binds itself when it appears and unbinds when it goes. Consumers inject the anchor, not the object. There are two, both in `RootScope`: `Anchor<SessionScope>` (finds the parent of realm and player scopes, and the container of pooled objects) and `Anchor<LocalPlayerScope>` (opens the in-game interface). A new one is a sign that the consumer may sit in too long-lived a scope; check that first.
 
-- The dependency stays visible in an `[Inject]` field or constructor; no static access, no `FindObjectOfType`, no `InstanceHandler` lookups for game objects.
+- The dependency stays visible in an `[Inject]` field; no static access, no `FindObjectOfType`, no `InstanceHandler` lookups for game objects.
 - Lifetime is explicit: the anchor is empty while its object does not exist, so stale references to a previous session cannot survive.
 
 ---

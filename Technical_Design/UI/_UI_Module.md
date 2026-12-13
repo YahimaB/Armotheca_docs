@@ -106,7 +106,7 @@ Every screen reads state from the module that owns it and listens to that module
 1. **Two kinds of classes.**
    - **Service:** plain C#. Holds state that more than one place needs, raises events when it changes, has methods for player actions. Knows nothing about uGUI.
    - **UI component:** a `MonoBehaviour` on a prefab. Shows state and passes on clicks. No game rules; keeps only what nobody else needs, such as a running animation.
-2. **Injection.** Components use `[Inject]` fields, services their constructor. A UI prefab is created by the container that has the services it needs:
+2. **Injection.** Components and services use private `[Inject]` fields. A UI prefab is created by the container that has the services it needs:
 
    | Interface | Container |
    | --- | --- |
@@ -117,7 +117,7 @@ Every screen reads state from the module that owns it and listens to that module
    If a component needs a service its container cannot see, the prefab is in the wrong container.
 3. **Showing state.** Subscribe in `OnEnable` and refresh at once, unsubscribe in `OnDisable`. Refresh on events; use `Update` only for timers, animation and values without an event.
 4. **What must react while hidden** stays active and hides a child named `Panel`, like `NoticePopup` and `InteractPrompt`.
-5. **Player actions.** A click calls one service method. The component does not change its own display to match; it waits for the event, because the host may refuse.
+5. **Player actions.** `AddListener` gets a method, never a lambda: `_leaveButton.onClick.AddListener(Leave)`. A click calls one service method. The component does not change its own display to match; it waits for the event, because the host may refuse.
 6. **Size.** One component shows one thing. If it cannot be read in one go, split the prefab. Parts never reference each other sideways, they share a service.
 7. **List rows do not inject.** The list calls `Show(data)` and the row raises `OnClicked`.
 8. **Screens are opened by their class:** `_navigator.Open<LedgerScreen>()`. Only the navigator calls `SetOpen`. What the game opens is listed in one place, `GameScreens`; what the session opens in `SessionScreens`.

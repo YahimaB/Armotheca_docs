@@ -65,7 +65,7 @@ A new scope needs the same review as a new module.
 2. **PurrNet's own access stays.** Networking managers and modules are reached through PurrNet (`networkManager.sceneModule`, `tickModule`, `InstanceHandler.GetInstance<T>()`); do not mirror them in the container.
 3. **Same registrations on every peer.** Host and clients build identical scopes. Server-only behaviour is guarded inside the service (`isServer`), never by registering different types per peer, or injection fails on clients. State only the host has is an object that stays empty on clients (`RealmState`).
 4. **Plain C# first.** Domain logic (order validation, weapon assembly, [DropRoller](_Core_Module.md#shared-types)) takes its inputs as parameters or constructor arguments and never references VContainer.
-5. **Field or method injection in Unity objects.** `MonoBehaviour`s and `NetworkBehaviour`s use `[Inject]` fields or an `[Inject]` method; constructor injection is for plain C# services.
+5. **Private `[Inject]` fields everywhere:** `[Inject] private OrderManager _orders;`, in Unity objects and in plain C# services alike. No constructor and no method injection. A service that has work to do once its fields are set implements `IInitializable` (runs while the container is built) or `IStartable` and is registered with `RegisterEntryPoint`. Constructors with arguments stay for objects the code creates itself with `new` (`Expedition`, `MobStrike`, `GameplayInput`).
 6. **Injected fields are not ready in `Awake` / `OnEnable`** of objects in the world. Use them from `OnInjected` / `OnSpawned`, or `OnHostSpawned` for what only the host does (networked) or `OnReady` (`AbstractInjectedView`). An `Update` of a networked component can run before its first spawn, so it checks the field. On UI prefabs they are ready: the container sits on the root (`AbstractUiScope`) and fills everything below it first.
 7. **Registration happens in installers only.** One `AbstractModuleInstaller` per module and scope, listed on the scope's prefab or scene: `<Module>Installer` (root), `<Module>SessionInstaller`, `<Module>PlayerInstaller`. Exceptions: `RealmScope` registers its three objects itself, and `GameUiOpener` adds the two objects `UiScope` shares with `GameUiScope`. See [Module_Architecture §6](../Architectures/Module_Architecture.md#6-composition-root).
 8. **Async entry points** use VContainer's UniTask integration (`IAsyncStartable`), enabled automatically because UniTask is installed.
@@ -262,7 +262,7 @@ public sealed class LocalPlayerScope : AbstractModuleScope
 }
 ```
 
-An installer, and a consumer that gets everything it needs through its constructor:
+An installer, and consumers that get what they need through private fields:
 
 ```csharp
 namespace Armotheca.Orders
@@ -287,9 +287,9 @@ namespace Armotheca.UI
 {
     public sealed class LetterAnnouncer : IStartable, IDisposable   // lives in GameUiScope
     {
-        public LetterAnnouncer(OrderManager orders,          // SessionScope
-                               LetterFormatter formatter,    // GameUiScope
-                               MessageFeed messages) { }     // handed over by UiScope
+        [Inject] private OrderManager _orders;         // SessionScope
+        [Inject] private LetterFormatter _formatter;   // GameUiScope
+        [Inject] private MessageFeed _messages;        // handed over by UiScope
     }
 
     public class LetterDossierPanel : MonoBehaviour   // on the in-game UI prefab, filled by GameUiScope
