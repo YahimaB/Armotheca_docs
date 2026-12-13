@@ -19,7 +19,7 @@ Elemental Beast of [L02_Pyroclastic_Trench](../../../../04_Locations/L02_Pyrocla
 
 ## Stats
 
-Health and attack damage: not yet defined; they will live in [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs).
+Health, damage, speed, attack timing and drops: [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs).
 
 ## Outputs
 

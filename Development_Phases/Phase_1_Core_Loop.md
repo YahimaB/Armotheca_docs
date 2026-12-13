@@ -218,7 +218,7 @@ Specs: [M_Resource_Processing](../GDD/02_Systems/Processing/M_Resource_Processin
 | Clips: `A_Player_PumpBellows`, `A_Player_HammerStrike` | Animations | *Placeholder OK.* |
 | Heat glow `VFX_Forge_Heat`, sparks `VFX_Anvil_Sparks`, steam `VFX_Quench_Steam` | VFX | *Placeholder OK.* |
 | SFX: `SFX_Shop_Bellows_Pump_01`, `SFX_Shop_Anvil_Strike_01..03`, `SFX_Shop_Quench_Hiss_01` | Audio | *Placeholder OK* (free library sounds). |
-| Anvil cursor speed and target zone sizes (Perfect / Good) | Data / Design | Required; not in balancing yet. |
+| Anvil cursor speed and target zone sizes (Perfect / Good) | Data / Design | Required: [Processing › Anvil Strike](../GDD/06_Balancing/Processing.md#anvil-strike). |
 
 ### Work this week
 - Forge: load ore → pump bellows → Hot Ingot.
@@ -250,7 +250,7 @@ Specs: [M_Resource_Processing](../GDD/02_Systems/Processing/M_Resource_Processin
 | Items: `SM_Weapon_Hilt_BogOak`, `SM_Weapon_ShortShaft_BogOak`, `SM_Weapon_LongShaft_BogOak` (each with `Socket_Payload`), `SM_Common_VerdantEssence`, `SM_Weapon_Core_Verdant` | Static meshes | *Placeholder OK*, connector sizes must match across materials. |
 | Clips: `A_Player_Chisel`, `A_Player_Polish`, `A_Player_TurnValve` | Animations | *Placeholder OK.* |
 | SFX/VFX: wood shavings, lathe hum, bubbling distiller, core crystallize glow | Audio / VFX | *Placeholder OK.* |
-| Distiller temperature drift speed | Data / Design | Required; not in balancing yet. |
+| Distiller temperature drift speed | Data / Design | Required: [Processing › Heat Regulation](../GDD/06_Balancing/Processing.md#heat-regulation). |
 
 ### Work this week
 - Lathe: load log → hold chisel → choose output (Hilt / Short Shaft / Long Shaft) → Carving Bench.
@@ -375,7 +375,7 @@ Specs: [M_Door_Lifecycle](../GDD/02_Systems/Exploration/M_Door_Lifecycle.md) · 
 | `SM_Verdant_Node_BogOak` and `SM_Verdant_Node_IronVein`, each in states intact / damaged / broken (same pivot) | Static meshes | *Placeholder OK.* |
 | Tool props `SM_Common_Pickaxe`, `SM_Common_Axe`; clips `A_Player_Mine`, `A_Player_Chop` | Mesh / Animation | *Placeholder OK.* |
 | Node strike VFX/SFX (chips, crunch) | VFX / Audio | *Placeholder OK.* |
-| Drop tables of both nodes (Iron Ore + Flux chance; log count) | Data | Required; not in balancing yet. |
+| Drop tables of both nodes (Iron Ore + Flux chance; log count) | Data | Required: [Exploration › Nodes](../GDD/06_Balancing/Exploration.md#nodes); the Flux chance is not in balancing yet. |
 
 ### Work this week
 - `Door_VerdantCorruption` + `Realm_VerdantCorruption` data; the full door lifecycle with expedition membership and member re-entry.
@@ -406,7 +406,7 @@ Specs: [E_Bramble_Stalker](../GDD/03_Entities/Mobs/Minor_Fauna/E_Bramble_Stalker
 | Clips: `A_BrambleStalker_Idle`, `_Walk`, `_Run`, `_LungeWindUp`, `_Lunge`, `_HitReact`, `_Death`, `_AmbushWake` | Animations | *Placeholder OK.* |
 | SFX: growl, lunge, hurt, death; VFX: telegraph flash, death burst | Audio / VFX | *Placeholder OK.* |
 | Drop item meshes: `SM_Common_ThornedPelt`, `SM_Common_VerdantEssence` (from Week 7) | Static meshes | *Placeholder OK.* |
-| `Mob_BrambleStalker` data: telegraph time, aggro range, drop table, group sizes | Data | Required (initial values); not in balancing yet. |
+| `Mob_BrambleStalker` data: telegraph time, aggro range, drop table, group sizes | Data | Required: [Combat › Mobs](../GDD/06_Balancing/Combat.md#mobs), [Exploration › Mobs](../GDD/06_Balancing/Exploration.md#mobs). |
 
 ### Work this week
 - `Armotheca.Exploration` mobs: Chaser behaviour (approach, telegraphed lunge), Ambusher variant hidden next to nodes.

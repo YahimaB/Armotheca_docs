@@ -94,11 +94,10 @@ status: Draft
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `MovementSettings` | walk speed, carrying multiplier | [Movement › Walk](../../GDD/06_Balancing/Movement.md#walk) |
+| `MovementSettings` | walk speed, carrying multiplier, acceleration, turn speed | [Movement › Walk](../../GDD/06_Balancing/Movement.md#walk) |
 | `MovementSettings` | sprint speed | [Movement › Sprint](../../GDD/06_Balancing/Movement.md#sprint) |
-| `MovementSettings` | jump height, coyote time, jump buffer | [Movement › Jump](../../GDD/06_Balancing/Movement.md#jump) |
+| `MovementSettings` | jump height, gravity, air control, coyote time, jump buffer | [Movement › Jump](../../GDD/06_Balancing/Movement.md#jump) |
 | `MovementSettings` | roll distance, duration, invulnerability, cooldown | [Movement › Roll](../../GDD/06_Balancing/Movement.md#roll) |
-| `MovementSettings` | acceleration, turn speed, gravity, air control | Not in balancing yet |
 
 ---
 

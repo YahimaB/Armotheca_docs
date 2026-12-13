@@ -59,7 +59,7 @@ Mobs are the danger and the second resource source of every realm. They threaten
 ## Gaps
 
 - This roster is the minimum per realm; additional mobs per realm are expected.
-- No mob stats, drop tables or Apex Guardian phases yet.
+- The attacks and phases of the Apex Guardians are not described yet.
 
 ## Open Questions
 

@@ -30,6 +30,8 @@ Each version is a git tag.
 | Wielding the Uber-Weapon | Open question | No; it floats above the crucible | Left for design |
 | Emergency Tokens | Spent on instant workshop buffs ([M_Currencies](../GDD/02_Systems/Progression/M_Currencies.md)) | Counted and saved, no use yet | The docs don't say which buffs |
 | Letter Commission Board | A World Space interface on the 3D board ([UI_Letter_Commission_Board](../GDD/05_UI/World/UI_Letter_Commission_Board.md)) | A full screen, `PF_UI_LetterBoard_Screen` | Not recorded |
+| Letter alert | A sound and a screen effect for SOS letters that run out ([UI_Letter_Commission_Board](../GDD/05_UI/World/UI_Letter_Commission_Board.md)) | The timer of every letter turns red | Not recorded |
+| Flux | A chance-based extra of ore veins ([M_Harvesting](../GDD/02_Systems/Exploration/M_Harvesting.md)) | No such item | Not recorded |
 | Bleed-out during a revive | Not stated | The timer waits while a teammate is reviving | Not recorded |
 | Orb systems | One per realm, up to 40 orbs each | One for the whole session, up to 60 orbs | Moving it changes replication ([Dependency_Injection](../Technical_Design/Core/Dependency_Injection.md#open-technical-questions)) |
 

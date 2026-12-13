@@ -9,7 +9,7 @@ status: Draft
 
 > **System:** [_Crafting_System](../02_Systems/Crafting/_Crafting_System.md)
 
-Values marked `*` are initial values not yet validated by playtest. Docs link here by table anchor and never repeat the value.
+Values marked `*` are initial values not yet validated by playtest.
 
 ## Quality Tiers
 
@@ -33,8 +33,6 @@ Owner: [M_Assembly](../02_Systems/Crafting/M_Assembly.md)
 ## Payload Damage
 
 Owner: [M_Assembly](../02_Systems/Crafting/M_Assembly.md)
-
-Only the payload decides damage and element; foundations add quality and looks.
 
 | Material | Part | Element | Base damage |
 | --- | --- | --- | --- |

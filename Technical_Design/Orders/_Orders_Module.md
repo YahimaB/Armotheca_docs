@@ -71,9 +71,8 @@ status: Draft
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `ClientArchetypeDefinition` | lifespan range, batch size, rewards, failure penalty | [Orders › Client Archetypes](../../GDD/06_Balancing/Orders.md#client-archetypes) |
-| `ClientArchetypeDefinition` | tier requirement, minimum quality, element and material demands | [Orders › Implemented Values](../../GDD/06_Balancing/Orders.md#implemented-values) |
-| `ClientArchetypeDefinition` | weights | Not in balancing yet |
+| `ClientArchetypeDefinition` | tier requirement, weight, lifespan range, batch size, rewards, failure penalty | [Orders › Client Archetypes](../../GDD/06_Balancing/Orders.md#client-archetypes) |
+| `ClientArchetypeDefinition` | minimum quality, element and material demands | [Orders › Client Demands](../../GDD/06_Balancing/Orders.md#client-demands) |
 | `OrderSettings` | `MaxActiveLetters`, Flawless bonus | [Orders › Letter Rules](../../GDD/06_Balancing/Orders.md#letter-rules) |
 
 ---

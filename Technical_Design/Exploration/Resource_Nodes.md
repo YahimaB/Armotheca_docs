@@ -56,7 +56,7 @@ status: Draft
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
 | `ResourceNodeDefinition` | hits required, strike interval, `MaxHelpers` | [Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes) |
-| `ResourceNodeDefinition` | drop tables | Not yet defined |
+| `ResourceNodeDefinition` | drop tables | [Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes); chance-based extras are not yet defined |
 | `NodeSpawnTable` | active fraction per band, rare chance | [Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes) |
 
 ---

@@ -77,7 +77,7 @@ status: Draft
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
 | `PlayerCarrier` | backpack capacity | [Interaction › Carry Model](../../GDD/06_Balancing/Interaction.md#carry-model) |
-| Owners of a `HoldProgress` | duration, `ProgressRetentionSeconds`, helper bonus, max helpers | [Interaction › Continuous Interaction](../../GDD/06_Balancing/Interaction.md#continuous-interaction) |
+| Owners of a `HoldProgress` | `ProgressRetentionSeconds`, helper bonus; duration and max helpers come from the sheet of the owner's system | [Interaction › Continuous Interaction](../../GDD/06_Balancing/Interaction.md#continuous-interaction) |
 | `PlayerInteractor` | reach | [Interaction › Targeting](../../GDD/06_Balancing/Interaction.md#targeting) |
 
 ---

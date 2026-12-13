@@ -9,17 +9,17 @@ status: Draft
 
 > **System:** [_Progression_System](../02_Systems/Progression/_Progression_System.md)
 
-Values marked `*` are initial values not yet validated by playtest. Docs link here by table anchor and never repeat the value.
+Values marked `*` are initial values not yet validated by playtest.
 
 ## Workshop Tiers
 
 Owner: [M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md)
 
-| Tier | Upgrade gold | Reputation threshold | Full spend incl. doors |
-| --- | --- | --- | --- |
-| Tier 1: Rustic Forge | — | — | Starting baseline |
-| Tier 2: Arcane Atelier | 1,500 | 200 | 2,500 (1,500 + 1,000) |
-| Tier 3: Astral Armotheca | 6,000 | 800 | 10,000 (6,000 + 2 × 2,000) |
+| Tier | Upgrade gold | Reputation threshold |
+| --- | --- | --- |
+| Tier 1: Rustic Forge | — | — |
+| Tier 2: Arcane Atelier | 1,500 | 200 |
+| Tier 3: Astral Armotheca | 6,000 | 800 |
 
 ## Doors
 

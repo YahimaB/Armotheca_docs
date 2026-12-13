@@ -9,7 +9,7 @@ status: Draft
 
 > **System:** [_Endgame_System](../02_Systems/Endgame/_Endgame_System.md)
 
-Values marked `*` are initial values not yet validated by playtest. Docs link here by table anchor and never repeat the value.
+Values marked `*` are initial values not yet validated by playtest.
 
 ## Forging Ritual
 
@@ -22,7 +22,7 @@ Owner: [M_Forging_Ritual](../02_Systems/Endgame/M_Forging_Ritual.md)
 | Glacial Quench | 1 timed plunge with the narrowest window* | It is off the beat |
 | Final Binding | 3 common strikes, at most 0.5 s from the first to the last player* | Someone is late |
 
-Phases 1 and 2 run side by side from 4 players on. Only players in the Crucible Hall count.
+Players needed for phases 1 and 2 to run side by side: 4.
 
 ## Prestige Endless Mode
 

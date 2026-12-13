@@ -19,7 +19,7 @@ Multi-phase fight with telegraphed area attacks; phases not yet designed.
 
 ## Stats
 
-Not yet defined; health scales with player count. Values will live in [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs).
+Health scales with player count. Values: [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs).
 
 ## Outputs
 

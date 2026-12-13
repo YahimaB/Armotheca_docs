@@ -58,11 +58,10 @@ status: Draft
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `MobDefinition` | max health, attack damage | [Combat › Mobs](../../GDD/06_Balancing/Combat.md#mobs) |
-| `MobDefinition` | speed, aggro radius, drop table | Not in balancing yet |
-| `AttackPatternDefinition` | range, telegraph / attack / recover timings | Not in balancing yet |
+| `MobDefinition` | max health, attack damage, speed, aggro radius, drop table | [Combat › Mobs](../../GDD/06_Balancing/Combat.md#mobs) |
+| `AttackPatternDefinition` | range, telegraph and recover timings | [Combat › Mob Attacks](../../GDD/06_Balancing/Combat.md#mob-attacks) |
 | `GuardianDefinition`, `GuardianAttackDefinition` | health per player, wake distance, phase thresholds, warning times | [Combat › Apex Guardians](../../GDD/06_Balancing/Combat.md#apex-guardians) |
-| `MobSpawnTable` | active zones per band | [Exploration › Mobs](../../GDD/06_Balancing/Exploration.md#mobs) |
+| `MobSpawnTable` | active zones per band, group sizes, ambusher chance | [Exploration › Mobs](../../GDD/06_Balancing/Exploration.md#mobs) |
 | `MobSpawnTable` | pressure step, wandering interval, alive cap, deep-in-outer level | [Exploration › Realm Pressure](../../GDD/06_Balancing/Exploration.md#realm-pressure) |
 
 ---

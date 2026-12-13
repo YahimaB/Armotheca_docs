@@ -33,7 +33,7 @@ Hold interact on a node.
 | --- | --- | --- |
 | Hits per node | Per node kind | [Exploration › Nodes](../../06_Balancing/Exploration.md#nodes) |
 | Max harvesters per node | Co-op limit | [Exploration › Nodes](../../06_Balancing/Exploration.md#nodes) |
-| Drop tables | Per node kind | Not yet defined |
+| Yields | Main material and rare-variant extra | [Exploration › Nodes](../../06_Balancing/Exploration.md#nodes); chance-based extras such as Flux are not yet defined |
 
 ## Feedback
 

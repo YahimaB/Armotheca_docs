@@ -29,7 +29,7 @@ Every weapon has exactly two stats, Quality and Base Damage. Quality is grouped 
 | Parameter | Meaning | Value |
 | --- | --- | --- |
 | Tier bands | Quality range per tier | [Crafting › Quality Tiers](../../06_Balancing/Crafting.md#quality-tiers) |
-| Base Damage | Per payload material | [_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials) (values not yet defined) |
+| Base Damage | Per payload material | [Crafting › Payload Damage](../../06_Balancing/Crafting.md#payload-damage) |
 
 ## Feedback
 

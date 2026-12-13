@@ -9,7 +9,7 @@ status: Draft
 
 > **System:** [_Exploration_System](../02_Systems/Exploration/_Exploration_System.md)
 
-Values marked `*` are initial values not yet validated by playtest. Docs link here by table anchor and never repeat the value.
+Values marked `*` are initial values not yet validated by playtest.
 
 ## Doors
 
@@ -29,12 +29,13 @@ Owner: [M_Node_Spawning](../02_Systems/Exploration/M_Node_Spawning.md), [M_Harve
 | --- | --- | --- |
 | Active spawn points per band | 60–80%* |  |
 | Rare variant chance | 10%* |  |
-| Respawn during an expedition | None |  |
 | Letter guarantee | ≥ 1 node per required material |  |
-| Hits per Mineral Vein | 3–5 |  |
+| Hits per Mineral Vein | 4–5 | Iron and Quartz 4, the others 5 |
 | Strike interval | 0.6 s* | One hit per helper per interval |
-| Hits per Arcane Flora | 3–4 |  |
+| Hits per Arcane Flora | 3–4 | Bog Oak 3, Ironwood 4 |
 | Max harvesters per node | 2 |  |
+| Yield per node | 2–3 of its material* |  |
+| Extra yield of a rare variant | 2 of its material* | On top of the normal yield |
 
 ## Mobs
 
@@ -43,6 +44,14 @@ Owner: [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md)
 | Parameter | Value | Notes |
 | --- | --- | --- |
 | Active spawn zones per band (on creation) | 50–70%* |  |
+| Chance of an ambusher beside a node | 15%* | Only in [L01_Verdant_Corruption](../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) |
+
+| Mob group | Outer Grounds | Deep Grounds |
+| --- | --- | --- |
+| [E_Bramble_Stalker](../03_Entities/Mobs/Minor_Fauna/E_Bramble_Stalker/E_Bramble_Stalker.md) | 1–2* | 2–3* |
+| [E_Fire_Salamander](../03_Entities/Mobs/Elemental_Beasts/E_Fire_Salamander/E_Fire_Salamander.md) | None | 1–2* |
+| [E_Void_Slime](../03_Entities/Mobs/Minor_Fauna/E_Void_Slime/E_Void_Slime.md) | 3–5* | 4–6* |
+| [E_Frost_Wraith](../03_Entities/Mobs/Elemental_Beasts/E_Frost_Wraith/E_Frost_Wraith.md) | None | 1–2* |
 
 ## Realm Pressure
 

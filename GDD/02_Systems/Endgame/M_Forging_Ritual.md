@@ -20,7 +20,7 @@ A four-phase, synchronised co-op forging event that turns the four catalysts int
 3. **Phase 2 — Arcane Turning (carpentry team):** the Sylvan Spire is carved into an Adamantine Shaft on the high-speed lathe.
 4. **Phase 3 — The Glacial Quench (dual action):** the molten celestial blade is plunged into the Glacial Heart solution at the exact moment the temperature needle aligns.
 5. **Phase 4 — Final Binding:** both components are locked into the Grand Assembly Bench, and all active players strike their mallets simultaneously to seal the weapon.
-6. The ritual scales to the number of players present; with fewer than four, phases run sequentially instead of in parallel.
+6. The ritual scales to the number of players in the Crucible Hall. With enough of them, phases 1 and 2 run in parallel; with fewer, all phases run one after another ([Endgame › Forging Ritual](../../06_Balancing/Endgame.md#forging-ritual)).
 7. Failing a phase sets the ritual back to the start of that phase and never destroys catalysts.
 8. Completion plays the campaign victory screen and unlocks Prestige Endless Mode ([F06_Uber_Weapon](../../01_Features/F06_Uber_Weapon.md)).
 

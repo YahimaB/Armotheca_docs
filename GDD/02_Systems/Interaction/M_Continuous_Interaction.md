@@ -35,7 +35,7 @@ Hold interact.
 
 | Parameter | Meaning | Value |
 | --- | --- | --- |
-| Typical durations | Per interaction type | [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction) |
+| Duration | Per interaction type | [Exploration › Nodes](../../06_Balancing/Exploration.md#nodes), [Processing › Stations](../../06_Balancing/Processing.md#stations), [Combat › Health and Downed](../../06_Balancing/Combat.md#health-and-downed), [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction) (emptying the backpack) |
 | Progress hold time | Before kept progress decays | [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction) |
 | Helper bonus | Extra speed per extra player | [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction) |
 

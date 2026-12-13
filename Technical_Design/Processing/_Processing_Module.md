@@ -71,11 +71,10 @@ status: Draft
 | --- | --- | --- |
 | `ProcessingRecipe` | input item → material + output kind | Content data (no balancing values) |
 | `StationDefinition` (anvil) | starting quality | [Processing › Anvil Strike](../../GDD/06_Balancing/Processing.md#anvil-strike) |
-| `TimingStrikeSettings` (anvil) | required strikes, strike modifiers | [Processing › Anvil Strike](../../GDD/06_Balancing/Processing.md#anvil-strike) |
-| `TimingStrikeSettings` | sweet-spot window | Not in balancing yet |
+| `TimingStrikeSettings` (anvil) | required strikes, strike modifiers, sweet-spot window, cursor speed | [Processing › Anvil Strike](../../GDD/06_Balancing/Processing.md#anvil-strike) |
 | Carving bench: `StationDefinition` and its steps | starting quality, polishing, cuts, cut modifiers | [Processing › Carving](../../GDD/06_Balancing/Processing.md#carving) |
-| Temperature-hold step settings | hold duration | [Processing › Heat Regulation](../../GDD/06_Balancing/Processing.md#heat-regulation) |
-| `HoldToWorkSettings` (bellows) | heating time, helpers | [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations) |
+| Temperature-hold step settings | hold duration, zone, heating and cooling | [Processing › Heat Regulation](../../GDD/06_Balancing/Processing.md#heat-regulation) |
+| `HoldToWorkSettings` (bellows, lathe, extractor) | duration, helpers | [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations) |
 
 ---
 
