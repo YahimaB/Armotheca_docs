@@ -97,7 +97,7 @@ Weeks, required sources and acceptance checks: [Phase 1 Weekly Plan](Phase_1_Cor
 2. **Audio & Visual Polish:**
    - Soundscapes for all realms, tactile forging SFX, and adaptive music system.
    - Particle effects for elemental materials and Flawless glow.
-3. **Accessibility & Quality of Life:** full gamepad remapping, colorblind options for element icons, toggleable mini-game automation.
+3. **Accessibility & Quality of Life:** full gamepad remapping, colorblind options for element icons, an option to skip mini-games.
 4. **Steam Deck & Performance Optimization:** the targets of [Technical Overview §2](../Technical_Design/Technical_Overview.md#2-target-specifications).
 
 The engine is not upgraded during this phase ([Technical Overview §4](../Technical_Design/Technical_Overview.md#4-engine-upgrade-plan)).

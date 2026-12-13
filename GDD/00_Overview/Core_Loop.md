@@ -10,47 +10,14 @@ status: Draft
 
 ## Session Loop
 
-```
-+-------------------------------------------------------------+
-|                     1. COMMISSION PHASE                     |
-|  - Letters arrive via the Nexus Mailbox                     |
-|  - Team reviews client requirements, deadlines & rewards    |
-|  - Strategy discussion: select which orders to fulfill      |
-+------------------------------+------------------------------+
-                               |
-                               v
-+-------------------------------------------------------------+
-|                    2. EXPEDITION PHASE                      |
-|  - Step through Magic Doors into dimensional realms         |
-|  - Harvest resource nodes (ore veins, arcane timber)        |
-|  - Hunt & defeat monsters for organic magical ingredients   |
-|  - Return to workshop through the gateway                   |
-+------------------------------+------------------------------+
-                               |
-                               v
-+-------------------------------------------------------------+
-|                    3. REFINEMENT & CRAFT                    |
-|  - Manual processing (no automation): smelt, carve, refine  |
-|  - 2-piece modular assembly (Hilt+Blade or Shaft+Core)      |
-|  - Optional timing mini-games for quality bonuses           |
-+------------------------------+------------------------------+
-                               |
-                               v
-+-------------------------------------------------------------+
-|                    4. DISPATCH & PROGRESSION                |
-|  - Package and dispatch weapons via the Mailbox Nexus       |
-|  - Collect gold, client reputation, and rare catalysts      |
-|  - Upgrade workshop tiers, buy new Magic Doors              |
-|  - Contribute materials to the ultimate UBER-WEAPON forge   |
-+-------------------------------------------------------------+
-```
+The four steps repeat, and a team usually works on several of them at once.
 
-| Step | Owner |
-| --- | --- |
-| 1. Commission | [F01_Commissions](../01_Features/F01_Commissions.md) · [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md) |
-| 2. Expedition | [F03_Expeditions](../01_Features/F03_Expeditions.md) · [F04_Combat](../01_Features/F04_Combat.md) |
-| 3. Refinement & Craft | [F02_Weapon_Crafting](../01_Features/F02_Weapon_Crafting.md) |
-| 4. Dispatch & Progression | [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md) · [F05_Shop_Progression](../01_Features/F05_Shop_Progression.md) · [F06_Uber_Weapon](../01_Features/F06_Uber_Weapon.md) |
+| Step | What the team does | Owner |
+| --- | --- | --- |
+| 1. Commission | Reviews the letters that arrive through the Mailbox Nexus, with their demands, deadlines and rewards, and decides which to fulfil | [F01_Commissions](../01_Features/F01_Commissions.md) · [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md) |
+| 2. Expedition | Steps through a Magic Door, harvests nodes, hunts monsters for their organic ingredients and brings everything home | [F03_Expeditions](../01_Features/F03_Expeditions.md) · [F04_Combat](../01_Features/F04_Combat.md) |
+| 3. Refinement & Craft | Smelts, carves and refines by hand, with optional timing mini-games for better Quality, and joins two parts into a weapon | [F02_Weapon_Crafting](../01_Features/F02_Weapon_Crafting.md) |
+| 4. Dispatch & Progression | Sends the weapons off for gold and reputation, upgrades the workshop, buys new Magic Doors and gets closer to the Uber-Weapon | [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md) · [F05_Shop_Progression](../01_Features/F05_Shop_Progression.md) · [F06_Uber_Weapon](../01_Features/F06_Uber_Weapon.md) |
 
 ## Moment-to-Moment Loop
 
@@ -69,7 +36,3 @@ Players who stay in the workshop are never stranded waiting for expedition playe
 3. **Shop preparation and asynchronous work:** while combatants gather mob drops, workshop players refine stockpiled wood, smelt ores or prepare standard hilts and shafts. The [E_Aether_Chute](../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md) keeps raw materials flowing mid-run.
 4. **Member re-entry:** expedition members can step out and back in while a teammate holds the realm, so carrying cargo home or fetching a better weapon does not end the run.
 5. **Omni-role flexibility:** any player can work any bench at any time, or open another owned door after missing an entry window; each owned door runs its own expedition.
-
-## Open Questions
-
--

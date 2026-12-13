@@ -13,7 +13,7 @@ status: Draft
 - **Genre:** Cooperative magic weapon shop simulator / dimensional extraction action.
 - **Platform:** PC (Steam), controller and keyboard/mouse.
 - **Players:** 1–4, drop-in / drop-out cooperative multiplayer in player-hosted sessions over Steam (one player is both server and client).
-- **Engine:** Unity 6.3 LTS; full stack in the [Technical Overview](../../Technical_Design/Technical_Overview.md).
+- **Engine and tech stack:** [Technical Overview §1](../../Technical_Design/Technical_Overview.md#1-technology-stack-decided).
 - **Audience:** Fans of cooperative crafting and simulation (*PlateUp!*, *Overcooked*, *Ale & Tale Tavern*) and hybrid shop/action games (*Moonlighter*, *Dave the Diver*, *Potion Craft*).
 
 ## Setting
@@ -39,7 +39,3 @@ These hold until a deliberate design revision and override any single doc.
 2. **Exactly two weapon stats:** **Quality (1–100)**, produced by manual processing and averaged from both components, and **Base Damage**, a constant of the payload material. No speed, durability, mana, area or other numeric stats. → [M_Quality](../02_Systems/Crafting/M_Quality.md)
 3. **Manual labour, no automation at launch.** Every transformation of raw ingredients into components needs a player at a workstation: picking up, transporting, heating, striking, extracting and combining. This creates physical chaos, communicative comedy and tactile mastery in co-op. → [_Processing_System](../02_Systems/Processing/_Processing_System.md)
 4. **1–4 players**, one shared code path for solo and co-op. → [F07_Co_Op](../01_Features/F07_Co_Op.md)
-
-## Open Questions
-
--

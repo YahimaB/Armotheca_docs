@@ -25,21 +25,29 @@ status: Draft
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
 | Quality | Weapon and component stat, 1–100, produced by manual processing. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
-| Quality Tier | Named band of Quality: Crude, Standard, Masterwork, Flawless. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
+| Quality Tier | Named band of Quality, e.g. Masterwork. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
 | Base Damage | Weapon stat; a constant of the payload material. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
-| Element | Non-numeric material identity of a payload (Physical, Fire, Frost, Lightning, Arcane, Holy). | [_Item_List](../03_Entities/Items/_Item_List.md) |
+| Element | Non-numeric material identity of a payload, e.g. Fire. | [_Item_List](../03_Entities/Items/_Item_List.md) |
 | Foundation | The component that defines the weapon category: Hilt, Short Shaft or Long Shaft. | [M_Assembly](../02_Systems/Crafting/M_Assembly.md) |
 | Payload | The component that defines Base Damage and Element: Blade or Core. | [M_Assembly](../02_Systems/Crafting/M_Assembly.md) |
 | Commission / Letter | An order from a client, with criteria, deadline, reward and penalty. | [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md) |
 | Client Archetype | The faction behind a letter, which shapes its demands and stakes. | [_Client_Roster](../03_Entities/NPCs/Clients/_Client_Roster.md) |
 | Workshop Tier | Shop progression level that unlocks stations, clients and doors. | [M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md) |
+| Mailbox Nexus | Where letters arrive and finished weapons leave the workshop. | [E_Mailbox_Nexus](../03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) |
+| Emergency Token | Currency earned from SOS letters. | [M_Currencies](../02_Systems/Progression/M_Currencies.md) |
+| Threshold of Portals | The side of the workshop where the Magic Doors stand. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
 | Magic Door | A purchasable door in the workshop that opens onto one realm. | [E_Magic_Door](../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md) |
-| Expedition | One run through an opened door, from opening until the realm empties. | [M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md) |
+| Expedition | One run through an opened door. It ends when the realm is empty and the entry window has closed. | [M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md) |
 | Expedition Member | A player who entered during the entry window; only members may re-enter afterwards. | [M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md) |
 | Entry Window | The short period after opening during which anyone may enter a door. | [M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md) |
-| Band | One of a realm's areas: Entry, Outer Grounds, Deep Grounds, Apex Arena. | [_World_Map](../04_Locations/_World_Map.md) |
+| Aether Drop-Chute | Sends items from a realm to the workshop during an expedition. | [E_Aether_Chute](../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md) |
+| Letter Guarantee | What an active letter needs appears in a realm that can provide it. | [M_Node_Spawning](../02_Systems/Exploration/M_Node_Spawning.md), [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md) |
+| Band | One of the four areas every realm has, e.g. the Deep Grounds. | [_World_Map](../04_Locations/_World_Map.md) |
 | Realm Pressure | Danger level that rises while a realm is occupied. | [M_Realm_Pressure](../02_Systems/Exploration/M_Realm_Pressure.md) |
 | Downed | Player state at 0 health; can be revived until bleed-out. | [M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md) |
+| Apex Guardian | The boss of a realm, one per realm. | [_Mob_Roster](../03_Entities/Mobs/_Mob_Roster.md#apex-guardians) |
 | Primordial Catalyst | Unique Uber-Weapon ingredient dropped by an Apex Guardian. | [E_Primordial_Catalyst](../03_Entities/Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md) |
 | Uber-Weapon | The Primordial Armament; forging it wins the campaign. | [F06_Uber_Weapon](../01_Features/F06_Uber_Weapon.md) |
 | Prestige | Endless mode after the campaign; its rank counts how often the Uber-Weapon was forged. | [M_Prestige](../02_Systems/Endgame/M_Prestige.md) |
+| Chaos Modifier | A twist every realm opening gets in Prestige mode. | [M_Prestige](../02_Systems/Endgame/M_Prestige.md) |
+| White-block build | The playable build with placeholder art that these docs are compared with. | [Implementation_Status](../../Development_Phases/Implementation_Status.md) |
