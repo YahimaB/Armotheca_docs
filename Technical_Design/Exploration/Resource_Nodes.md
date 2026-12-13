@@ -7,96 +7,40 @@ status: Draft
 
 # Resource Nodes
 
-> **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [M_Harvesting](../../GDD/02_Systems/Exploration/M_Harvesting.md) · [M_Node_Spawning](../../GDD/02_Systems/Exploration/M_Node_Spawning.md) · **Related:** [Realm_Loading](Realm_Loading.md) · [_Interaction_Module](../Interaction/_Interaction_Module.md)
+> **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [M_Harvesting](../../GDD/02_Systems/Exploration/M_Harvesting.md) · [M_Node_Spawning](../../GDD/02_Systems/Exploration/M_Node_Spawning.md)
+
+**Contents:** [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Unity C# Reference Code](#unity-c-reference-code)
 
 ---
 
 ## Technical Specifications
 
-- **Node definition:** `ResourceNodeDefinition` (SO): node ID, prefab, hits required, strike interval, drop table, rare variant drop table, tool animation type (Pickaxe / Axe).
-- **Spawn tables:** `NodeSpawnTable` per realm with per-band active fraction and weighted node entries.
-- **Harvesting:** `ResourceNode` implements `IContinuousInteractable` with `MaxHelpers` ([Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes)). While held, each helper lands a strike every `strikeInterval` seconds ([Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes)); each strike = 1 hit.
-- **Drops:** Rolled with `DropRoller` ([Core](../Core/_Core_Module.md#shared-types)) using the realm seed's RNG; spawned as `WorldItem` pickups with a small scatter. Walking over a pickup auto-adds it to the harvester's backpack if there is room.
-- **No respawn** within a realm instance.
+- **Drops:** Rolled with `DropRoller` ([_Core_Module](../Core/_Core_Module.md#shared-types)) from the realm's drop stream and spawned as `WorldItem` pickups with a small scatter.
 - **Performance:** ≤ 40 nodes per realm; nodes are static colliders, no per-frame update unless being harvested.
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Hit-Count Nodes on Continuous Interaction
+### Selected: Approach C — Hit-count nodes, a pure placement plan and realm-scoped services
 
 **Key statements**
-- Harvest is a hold interaction that emits discrete strikes.
-- It reuses interaction prompts, interruption and helper limits.
-- `NodePopulator` picks and spawns the nodes of a realm from its spawn table and seed.
-
-**Pros**
-- One input model for all world objects.
-- Strikes give crunchy per-hit feedback.
-
-**Cons**
-- Population picks and instantiates in one static method, so placement cannot be tested without a scene.
-- The node tracks helpers itself instead of sharing the interaction module's helper logic.
-- The drop RNG is a static field shared by all realms.
-- The helper limit is a constant in code although the Data table assigns it to balancing.
-
-### Approach B: Nodes Damaged by Weapon Hits (combat system)
-
-**Key statements**
-- Nodes implement `IDamageable` and are harvested by attacking them.
-
-**Pros**
-- No separate harvest input.
-
-**Cons**
-- Couples gathering to the equipped weapon and combat hit detection.
-- Mixes two concerns.
-- Kept as an open design question.
-
-### Approach C: Approach A with a Pure Placement Plan and Realm-Scoped Services
-
-**Key statements**
-- Harvesting stays a hold interaction with discrete strikes.
+- Harvesting is a hold interaction that lands discrete strikes; it reuses prompts, interruption and helper limits of [_Interaction_Module](../Interaction/_Interaction_Module.md).
+- The node uses `HoldProgress` for its helpers: one completed cycle is one strike.
 - `NodePlacementPlanner` is a pure function: spawn table, spawn points by band, required materials and the node RNG stream in; a list of (point, node definition, rare flag) out.
-- A host-side spawner turns the plan into network spawns, a bounded number per tick.
-- The node uses the interaction module's `HoldProgress` for helpers and takes its helper limit from data.
-- Drops are rolled with the realm's drop stream, obtained from the realm scope; there is no static state.
-
-**Pros**
-- Placement and letter guarantees are testable in EditMode from a seed.
-- Two realms never share or disturb each other's randomness.
-- Helper rules exist once.
-- The cost of populating a realm is spread over several ticks.
-
-**Cons**
-- Planning and spawning are two steps that must be kept consistent.
-- The node depends on a realm-scoped service and therefore on injection.
-
-### Approach D: Node Field — One Networked Component per Realm
-
-**Key statements**
-- A single `NodeField` component replicates the state of every node (definition, hits taken, harvested) as one list.
-- Node objects are local visuals with colliders, created on each peer from that list.
-- A strike is an intent addressed to the field with a node index.
-
-**Pros**
-- One networked object instead of up to 40.
-- Late join and realm entry receive all nodes in one list.
-- Less spawn traffic when a realm opens.
-
-**Cons**
-- Nodes are no longer ordinary networked interactables, so targeting and intents need an index path.
-- Per-node presentation must be driven from list changes.
-- Saves little at the current node cap.
-
-### Selected: Approach C
+- A host-side spawner turns the plan into network spawns, a bounded number per frame.
+- Drops use the realm's drop stream; there is no static state, so two realms never share or disturb each other's randomness.
 
 **Key decisions**
-- Harvest input must match every other world object, which rules out Approach B.
+- Harvest input must match every other world object.
 - Placement and letter guarantees are rules and must be testable without a scene.
-- A static RNG contradicts host-seeded randomness per realm.
-- Approach D is the fallback if profiling shows node spawning or replication to be a cost at the node cap; it is not justified before that measurement.
+- Randomness must be host-seeded per realm.
+
+### Rejected
+
+- **Approach A — Hit-count nodes placed by one static method:** placement cannot be tested without a scene, and all realms share one static drop RNG.
+- **Approach B — Nodes damaged by weapon hits:** gathering depends on the equipped weapon and combat hit detection. Still an open question in [M_Harvesting](../../GDD/02_Systems/Exploration/M_Harvesting.md#open-questions).
+- **Approach D — One networked component for all nodes of a realm:** it saves little at the node cap, and targeting and intents need an index path. It is the fallback if profiling shows node spawning or replication to be a cost.
 
 ---
 
@@ -111,10 +55,9 @@ status: Draft
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `ResourceNodeDefinition` | hits required, strike interval | [Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes) |
+| `ResourceNodeDefinition` | hits required, strike interval, `MaxHelpers` | [Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes) |
 | `ResourceNodeDefinition` | drop tables | Not yet defined |
 | `NodeSpawnTable` | active fraction per band, rare chance | [Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes) |
-| `ResourceNodeDefinition` | `MaxHelpers` | [Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes) |
 
 ---
 
@@ -394,5 +337,4 @@ namespace Armotheca.Exploration
 }
 ```
 
-- The helper rules (who may join, how helpers speed the work up) come from `HoldProgress` in [Interaction](../Interaction/_Interaction_Module.md#unity-c-reference-code); the node only says that one completed cycle is one strike.
 - Progress on a node is its hit count, which is kept for the lifetime of the realm, so the hold itself needs no retention.

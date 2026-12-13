@@ -10,12 +10,14 @@ status: Draft
 
 > **Design:** [_Combat_System](../../GDD/02_Systems/Combat/_Combat_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code)
+
 ## Scope
 
 | GDD doc | Implemented in |
 | --- | --- |
-| [M_Sword_Swing](../../GDD/02_Systems/Combat/M_Sword_Swing.md) | [Technical Specifications](#technical-specifications) — sword hit detection, `SwordSwingProfile` |
-| [M_Magic_Orb](../../GDD/02_Systems/Combat/M_Magic_Orb.md) | [Technical Specifications](#technical-specifications) — orb projectile, `MagicOrbProfile` |
+| [M_Sword_Swing](../../GDD/02_Systems/Combat/M_Sword_Swing.md) | [Attacks](#attacks) — `SwordSwingAttack`, `SwordSwingProfile` |
+| [M_Magic_Orb](../../GDD/02_Systems/Combat/M_Magic_Orb.md) | [Attacks](#attacks) — `MagicOrbAttack`, `MagicOrbProfile`; [Orb System](#controller-and-orb-system) |
 | [M_Health_And_Downed](../../GDD/02_Systems/Combat/M_Health_And_Downed.md) | [Player Downed Flow](#player-downed-flow-host); `Health` |
 | [E_Sword](../../GDD/03_Entities/Items/Weapons/E_Sword/E_Sword.md), [E_Wand](../../GDD/03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../../GDD/03_Entities/Items/Weapons/E_Staff/E_Staff.md) | [Architecture](#architecture--implementation-approaches) — `IAttack` per category, created by its profile |
 
@@ -23,83 +25,36 @@ status: Draft
 
 ## Technical Specifications
 
-- **Damage source:** Every hit deals the attacker weapon's `BaseDamage` (integer). No quality, element or other modifiers are applied at this stage (see [Weapon Crafting](../Crafting/_Crafting_Module.md)).
-- **Attack profiles vs weapon stats:** Timing, reach and projectile parameters are **attack profile** data defined once per weapon category (`SwordSwingProfile`, `MagicOrbProfile`). They are not per-weapon stats and do not vary between crafted weapons.
-- **Sword hit detection:** During the active window, an arc test (`OverlapSphereNonAlloc` + angle filter) runs each physics step; a per-swing `HashSet` prevents hitting the same target twice.
-- **Orb projectile:** All orbs of a realm are integrated by one `OrbSystem` from their spawn tick and direction, with a `SphereCast` per step on the host; an orb ends on the first `IDamageable` or environment hit, or at max range. Visuals are pooled.
-- **Health:** `Health` component implements `IDamageable`; invulnerability windows (roll, post-hit, downed) are `IDamageGate`s added to it; team membership is a separate `TeamMember` component.
-- **Performance budget:** ≤ 40 active orbs and ≤ 20 mobs per realm (Realm Pressure hard cap) with no GC allocations in combat loops (pooling, NonAlloc queries).
+- **Attack profiles are not weapon stats:** Timing, reach and projectile parameters belong to a weapon category and do not vary between crafted weapons.
+- **Performance budget:** ≤ 40 active orbs per realm and the mob cap of [Realm Pressure](../../GDD/06_Balancing/Exploration.md#realm-pressure), with no GC allocations in combat loops (pooling, NonAlloc queries).
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Profile ScriptableObjects + Attack Executors
+### Selected: Approach C — Profiles as attack factories, damage gates and one orb system
 
 **Key statements**
-- `AbstractAttackProfile` subclasses hold timing data.
-- `PlayerCombatController` picks the executor from the equipped weapon's category.
-- Animations follow the profile timings; animation events are used only for VFX/SFX.
-
-**Pros**
-- Adding a new attack type is a new profile + executor.
-- Designers tune timings in data.
-- Hit timing does not depend on animation assets.
-
-**Cons**
-- Two small class hierarchies to maintain.
-- The controller selects the executor by category, so each new attack type also edits the controller.
-- Executors share no interface.
-- `Health` also decides faction and invulnerability, and accepts only one external invulnerability source.
-- Each orb simulates itself and applies damage, which does not separate host hit resolution from client visuals.
-
-### Approach B: Animation-Event-Driven Hit Windows
-
-**Key statements**
-- Hit windows are opened and closed by animation events.
-
-**Pros**
-- Perfect sync with animation.
-
-**Cons**
-- Logic depends on animation assets.
-- Harder to unit test and to run on a headless host.
-- A host that does not animate characters it is not showing would miss hits.
-
-### Approach C: Profiles as Attack Factories, Damage Gates and One Orb System
-
-**Key statements**
-- Each `AbstractAttackProfile` creates its own attack object through `CreateAttack`.
-- Every attack implements `IAttack` (`Begin`, `Tick`, `Cancel`) and runs on host ticks.
-- `PlayerCombatController` holds the current `IAttack` and never branches on weapon category.
-- The component gathers hit candidates with non-allocating queries and passes them to the attack; the attack decides who is hit.
+- Each `AbstractAttackProfile` creates its own attack, so a new attack type is a profile and an attack class, with no edits elsewhere.
+- Every attack implements `IAttack` and runs on host ticks. `PlayerCombatController` holds the current one and never branches on weapon category.
+- The component gathers hit candidates with non-allocating queries; the attack decides who is hit.
 - `Health` owns hit points and the depleted transition only.
-- Invulnerability is a list of `IDamageGate`s (roll, post-hit window, downed); a hit lands only if every gate allows it.
+- Invulnerability is a list of `IDamageGate`s (roll, post-hit, downed); a hit lands only if every gate allows it.
 - Team membership is its own small component; hostility is a comparison of teams.
-- One `OrbSystem` per realm integrates all active orbs from their spawn tick and direction.
-- On the host the `OrbSystem` resolves hits; on every peer it drives pooled orb visuals.
+- One `OrbSystem` per realm integrates all orbs from their spawn tick and direction. The host resolves hits; every peer moves pooled visuals. The one loop is the place to cap, profile and later batch orbs.
 - Animations follow the profile timings; animation events are used only for VFX/SFX.
-
-**Pros**
-- A new attack type is a profile and an attack class, with no edits elsewhere.
-- Attack timing and chain logic are testable in EditMode.
-- Any number of invulnerability sources can coexist.
-- Host resolution and client visuals share one flight calculation but have separate responsibilities.
-- One loop over all orbs is the place to cap, profile and later batch them.
-
-**Cons**
-- More types than Approach A (attack interface, gates, team, orb system).
-- Gate evaluation order must be defined and tested.
-- Attacks receive query results instead of querying, which adds plumbing in the component.
-
-### Selected: Approach C
 
 **Key decisions**
-- Hit timing must be tick-based data, which rules out Approach B.
+- Hit timing must be tick-based data.
 - New weapon categories must not require edits to the controller.
 - Roll, post-hit and downed invulnerability overlap, so a single callback is not enough.
-- The Networking section already requires orbs to be events with deterministic local flight, which needs one simulation shared by host and clients.
-- The damage rule itself is unchanged: a hit deals the weapon's base damage (Technical Specifications).
+- Orbs are events with deterministic local flight (see Networking), which needs one simulation shared by host and clients.
+- The damage rule of [_Combat_System](../../GDD/02_Systems/Combat/_Combat_System.md) is unchanged: a hit deals the weapon's base damage.
+
+### Rejected
+
+- **Approach A — Profiles and attack executors:** the controller picks the executor by category, so every new attack edits it, and `Health` accepts only one outside source of invulnerability.
+- **Approach B — Hit windows from animation events:** hits depend on animation assets, and a host that does not animate a character it is not showing would miss them.
 
 ---
 
@@ -108,8 +63,8 @@ status: Draft
 - **Host-authoritative damage:** Clients call a `[ServerRpc] RequestAttack(aimDirection)`; the host runs hit detection and applies damage. The attacking client plays the swing/cast animation immediately for responsiveness; the other clients see the attack through a cosmetic `[ObserversRpc]`.
 - **Orbs:** Replicated as an `[ObserversRpc]` spawn event (origin, direction, tick) with deterministic flight on every client; only the host resolves hits. Preferred over spawning a networked object per orb for bandwidth.
 - **Health:** `SyncVar<int>` on the mob/player `NetworkBehaviour`, with `onChanged` callbacks for UI and hit flashes. The downed state is a `SyncVar` too.
-- **Lag compensation:** Not used initially. If host-side hit detection feels unfair to remote players, use PurrNet's collider rollback module (free) to test hits against where targets were at the attacker's tick.
-- **Invulnerability checks** use host time and replicated roll start time.
+- **Lag compensation** is not used: [_Networking_Module › Setup](../Networking/_Networking_Module.md#setup).
+- **Invulnerability** is decided on the host by `PlayerVitals`: it opens the roll window from the replicated roll start and the post-hit window from the hit's tick.
 
 ---
 
@@ -134,6 +89,9 @@ status: Draft
 ---
 
 ## Unity C# Reference Code
+
+**Status**
+- `RollGate` is superseded: it asks the movement controller, while `PlayerVitals` now opens the roll window on the host (see Networking).
 
 ### Damage, Health and Gates
 
@@ -644,6 +602,10 @@ namespace Armotheca.Combat
 ```
 
 ### Player Downed Flow (host)
-1. `Health.OnDepleted` on a player → `PlayerMovementController.SetLock(LockReason.Downed, true)`, add a downed gate to `Health`, start the bleed-out timer ([Combat › Health and Downed](../../GDD/06_Balancing/Combat.md#health-and-downed)), enable a `ReviveInteractable` (an `IContinuousInteractable` with a `HoldProgress` set to the revive duration from the same table, see [Object Interaction](../Interaction/_Interaction_Module.md)).
-2. Revive completed → `Health.Restore(reviveHealth)`, `RemoveLock(LockReason.Downed)`, remove the downed gate.
-3. Timer expired or no other living player in the realm → eject to workshop (see [Magic Doors](../Exploration/Door_Instances.md)): drop backpack + hands at the downed position, keep the equipped weapon, `Health.Restore(1f)`.
+
+Rules: [M_Health_And_Downed](../../GDD/02_Systems/Combat/M_Health_And_Downed.md). Values: [Combat › Health and Downed](../../GDD/06_Balancing/Combat.md#health-and-downed).
+
+1. `Health.OnDepleted` on a player → `PlayerMovementController.SetLock(LockReason.Downed, true)`, add a downed gate to `Health`, start the bleed-out timer, enable a `ReviveInteractable` (an `IContinuousInteractable` whose `HoldProgress` lasts the revive duration).
+2. Revive completed → `Health.Restore(reviveHealth)`, `SetLock(LockReason.Downed, false)`, remove the downed gate.
+3. Nobody inside the realm can stand → cut the bleed-out timer short.
+4. Timer expired → eject to the workshop ([Door_Instances](../Exploration/Door_Instances.md)): drop backpack + hands at the downed position, keep the equipped weapon, `Health.Restore(1f)`.

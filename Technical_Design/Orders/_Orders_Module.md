@@ -10,102 +10,60 @@ status: Draft
 
 > **Design:** [_Orders_System](../../GDD/02_Systems/Orders/_Orders_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Open Technical Questions](#open-technical-questions)
+
 ## Scope
 
 | GDD doc | Implemented in |
 | --- | --- |
-| [M_Commission_Criteria](../../GDD/02_Systems/Orders/M_Commission_Criteria.md) | [Technical Specifications](#technical-specifications) — evaluation order; `CommissionOrder.Validate()` |
+| [M_Commission_Criteria](../../GDD/02_Systems/Orders/M_Commission_Criteria.md) | [Technical Specifications](#technical-specifications) — evaluation order; `OrderRules.Validate` |
 | [M_Letter_Flow](../../GDD/02_Systems/Orders/M_Letter_Flow.md) | [Architecture](#architecture--implementation-approaches) — `OrderManager`; [Networking](#networking) |
-| Clients ([E_Adventurers_Guild](../../GDD/03_Entities/NPCs/Clients/E_Adventurers_Guild/E_Adventurers_Guild.md), [E_Arcane_Academy](../../GDD/03_Entities/NPCs/Clients/E_Arcane_Academy/E_Arcane_Academy.md), [E_City_Garrison](../../GDD/03_Entities/NPCs/Clients/E_City_Garrison/E_City_Garrison.md), [E_SOS_Dispatch](../../GDD/03_Entities/NPCs/Clients/E_SOS_Dispatch/E_SOS_Dispatch.md), [E_Eccentric_Collectors](../../GDD/03_Entities/NPCs/Clients/E_Eccentric_Collectors/E_Eccentric_Collectors.md)) | `ClientArchetypeDefinition` ([Data](#data)) |
+| Clients ([_Client_Roster](../../GDD/03_Entities/NPCs/Clients/_Client_Roster.md): [E_Adventurers_Guild](../../GDD/03_Entities/NPCs/Clients/E_Adventurers_Guild/E_Adventurers_Guild.md), [E_Arcane_Academy](../../GDD/03_Entities/NPCs/Clients/E_Arcane_Academy/E_Arcane_Academy.md), [E_City_Garrison](../../GDD/03_Entities/NPCs/Clients/E_City_Garrison/E_City_Garrison.md), [E_SOS_Dispatch](../../GDD/03_Entities/NPCs/Clients/E_SOS_Dispatch/E_SOS_Dispatch.md), [E_Eccentric_Collectors](../../GDD/03_Entities/NPCs/Clients/E_Eccentric_Collectors/E_Eccentric_Collectors.md)) | `ClientArchetypeDefinition` ([Data](#data)) |
 | [E_Mailbox_Nexus](../../GDD/03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) | Outgoing Tube submission RPC ([Networking](#networking)) |
-| [UI_Letter_Commission_Board](../../GDD/05_UI/World/UI_Letter_Commission_Board.md), [UI_Pinned_Letter](../../GDD/05_UI/Hud/UI_Pinned_Letter.md) | Events below; views in [_UI_Module](../UI/_UI_Module.md) |
+| [UI_Letter_Commission_Board](../../GDD/05_UI/World/UI_Letter_Commission_Board.md), [UI_Pinned_Letter](../../GDD/05_UI/Hud/UI_Pinned_Letter.md) | Events below; views in [_UI_Module › Letter Commission Board](../UI/_UI_Module.md#letter-commission-board) |
 
 ---
 
 ## Technical Specifications
 
-- **Active letter queue:** `maxActiveLetters` ([Orders › Letter Rules](../../GDD/06_Balancing/Orders.md#letter-rules)).
-- **Letter lifespan:** per archetype in `ClientArchetypeDefinition` ([Orders › Client Archetypes](../../GDD/06_Balancing/Orders.md#client-archetypes)).
-- **Evaluation:** Instant validation when a weapon is submitted to the Outgoing Tube. Criteria checked in order: weapon type → minimum quality tier → element → specific component material.
-- **Stat model:** Validation reads only `AssembledWeapon.Type`, `Tier` (from `Quality`), `Element` and component material IDs. `BaseDamage` is not used by orders at this stage.
-- **Generation:** `OrderGenerator` picks an archetype by weighted table gated by shop tier, then builds criteria only from materials obtainable through doors the team owns (purchased, see [Magic Doors](../Exploration/Door_Instances.md)).
+- **Evaluation:** A weapon is validated the moment it is submitted to the Outgoing Tube. Criteria are checked in order: weapon type → minimum quality tier → element → specific component material, so the first failure is the most useful reason.
+- **Stat model:** `BaseDamage` is not used by orders at this stage.
+- **Generation:** An archetype is picked by weight among those the shop tier allows. Criteria use only materials obtainable through owned doors ([M_Door_Purchase](../../GDD/02_Systems/Exploration/M_Door_Purchase.md#rules)).
+- **Penalties:** For a missed letter, and for a rejected weapon if the archetype says so, `OrderManager` takes the reputation with `AddRewards` and a negative amount.
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Data-Driven Archetypes + Pure Validation
+### Selected: Approach C — Criteria as specifications and archetypes fully in data
 
 **Key statements**
-- `ClientArchetypeDefinition` (SO): weights, lifespan range, allowed weapon types, quality tier range, reward ranges, failure penalty, tier requirement.
-- `CommissionOrder`: runtime letter with criteria, timer and rewards; `Validate()` is pure.
-- `OrderManager`: owns the queue, ticks timers, handles submissions, raises events.
-
-**Pros**
-- New archetypes are pure data.
-- Validation is unit-testable.
-
-**Cons**
-- A `ClientArchetype` enum duplicates the definitions, so a new archetype still edits code.
-- Archetype-specific behaviour (the rejection penalty) is a condition inside `OrderManager`.
-- `OrderCriteria` is one fixed class; each new kind of criterion edits the class and `Validate`.
-- `CommissionOrder` combines data, timer and validation.
-- Rejection reasons are text built by rules.
-- Timers count seconds per frame instead of holding a deadline tick.
-
-### Approach B: Subclass per Archetype
-
-**Key statements**
-- One class per archetype overrides generation and validation.
-
-**Pros**
-- Archetype-specific behaviour has an obvious home.
-
-**Cons**
-- Archetypes differ only in numbers and a few flags; subclasses add little.
-- Designers cannot add an archetype without a programmer.
-
-### Approach C: Approach A with Criteria as Specifications and Archetypes Fully in Data
-
-**Key statements**
-- An archetype is identified by its definition ID; the `ClientArchetype` enum is removed.
-- Archetype-specific behaviour is a field of `ClientArchetypeDefinition` (for example, whether a rejection costs reputation).
-- The criteria of an order are an ordered list of small `Criterion` values (kind + value).
-- One pure evaluator per criterion kind returns pass or a `RejectionCode` (Specification pattern).
-- `OrderRules.Validate` runs the evaluators in list order and stops at the first failure.
-- The list order is the evaluation order of Technical Specifications: weapon type → quality tier → element → material.
+- `ClientArchetypeDefinition` (SO) holds everything specific to a client, including whether a rejection costs reputation. An archetype is identified by its ID; there is no enum, so a new one is one asset.
+- The criteria of an order are an ordered list of small `Criterion` values (kind + value), which replicate cheaply.
+- One pure evaluator per criterion kind returns pass or a `RejectionCode` (Specification pattern); a new kind adds one evaluator. Every kind needs one, which a test checks.
 - `RewardRules` computes gold and reputation.
 - `OrderGenerator` is a pure function of archetypes, shop status, obtainable materials and a seeded RNG.
 - An order stores its deadline as an absolute host tick.
-- `OrderManager` remains the host authority: queue, submissions, replication, events.
-
-**Pros**
-- A new archetype is one asset.
-- A new kind of criterion is one evaluator; existing ones are untouched.
-- Criteria replicate as a few small values.
-- The UI localises rejection codes.
-- Generation is reproducible from a seed.
-
-**Cons**
-- A criterion's value is encoded generically (an enum value or an ID in one field), which is less type-safe than named fields.
-- Every criterion kind needs a registered evaluator; a test must check coverage.
-- The UI needs a code-to-text table.
-
-### Selected: Approach C
+- `OrderManager` is the host authority: queue, submissions, replication, events.
+- The UI chooses flavour and rejection text from the archetype ID and the `RejectionCode`; rules produce no player-facing text.
 
 **Key decisions**
-- Archetypes must be addable by designers, so no enum and no per-archetype code.
+- Archetypes must be addable by designers without a programmer.
 - Criteria are the part of orders most likely to grow, so they must be open for extension.
 - Letters replicate to every player and to late joiners, so they must be small flat values.
 - Timers must follow host ticks.
-- Approach B is rejected: archetypes differ in data, not in behaviour.
+
+### Rejected
+
+- **Approach A — Data-driven archetypes with an enum and fixed criteria:** a new archetype or criterion still edits code, and timers count seconds per frame instead of holding a deadline tick.
+- **Approach B — Subclass per archetype:** archetypes differ in data, not in behaviour.
 
 ---
 
 ## Networking
 
 - `OrderManager` runs on the host only. Letters replicate as `{ id, archetype ID, criteria, deadline tick, rewards }` on creation; clients compute the countdown locally from the deadline tick, so no timer corrections are sent.
-- Submissions are host RPCs carrying the held weapon's network ID and the target order ID.
+- A submission is a host RPC with the letter's ID only. The host takes the weapon from the sender's hands; a rejected weapon stays there.
 
 ---
 
@@ -114,7 +72,8 @@ status: Draft
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
 | `ClientArchetypeDefinition` | lifespan range, batch size, rewards, failure penalty | [Orders › Client Archetypes](../../GDD/06_Balancing/Orders.md#client-archetypes) |
-| `ClientArchetypeDefinition` | weights, tier requirement | Not yet in balancing |
+| `ClientArchetypeDefinition` | tier requirement, minimum quality, element and material demands | [Orders › Implemented Values](../../GDD/06_Balancing/Orders.md#implemented-values) |
+| `ClientArchetypeDefinition` | weights | Not in balancing yet |
 | `OrderSettings` | `MaxActiveLetters`, Flawless bonus | [Orders › Letter Rules](../../GDD/06_Balancing/Orders.md#letter-rules) |
 
 ---
@@ -131,6 +90,9 @@ status: Draft
 ---
 
 ## Unity C# Reference Code
+
+**Status**
+- The sample only raises a rejected or missed letter as an event. `OrderManager` also takes the reputation (see Technical Specifications).
 
 ### Data and Rules
 
@@ -424,10 +386,6 @@ namespace Armotheca.Orders
 }
 ```
 
-- Orders references Progression (a lower layer): it reads the shop tier for generation and grants commission rewards with `AddRewards`. `OnOrderCompleted` is a notification for views, raised after the rewards are applied.
-- The caller of `TryAddOrder` still supplies the materials obtainable through owned doors; how those reach Orders without a reference to Exploration is an open question below.
-- Flavour and rejection text are chosen by the UI from the archetype ID and the `RejectionCode`; rules produce no player-facing text.
-
 ---
 
 ## Testing Notes
@@ -438,12 +396,7 @@ namespace Armotheca.Orders
 
 ---
 
-Views: [_UI_Module › Letter Commission Board](../UI/_UI_Module.md#letter-commission-board).
-
----
-
 ## Open Technical Questions
 
 - How `OrderGenerator` obtains the materials obtainable through owned doors without referencing Exploration: the proposed `IObtainableMaterialsSource` port ([Module_Architecture §5](../Architectures/Module_Architecture.md#5-ports)).
-- Reputation penalties for rejected and expired letters are raised as events only; applying them needs a penalty intent on `ShopProgressionManager`, which waits for the GDD rule on how reputation is lost.
 - Prefix and folder for `OrderSettings` in [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects).

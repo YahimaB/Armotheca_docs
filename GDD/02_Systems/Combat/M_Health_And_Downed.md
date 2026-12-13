@@ -19,7 +19,7 @@ Players have a health pool; at zero they are downed and can be revived until the
 2. **Invulnerability:** players are invulnerable during the first part of a roll ([M_Roll](../Movement/M_Roll.md)) and briefly after taking a hit.
 3. **Downed:** at 0 health a player becomes *Downed*: they cannot act and a bleed-out timer starts.
 4. **Revive:** a teammate revives them with a continuous interaction ([M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)); revived players return with part of their health.
-5. **Bleed-out:** if the timer runs out (or a solo player goes down), the player is **ejected to the workshop**. Backpack and hands contents are dropped in the realm; the equipped weapon is kept.
+5. **Bleed-out:** if the timer runs out, the player is **ejected to the workshop**. Backpack and hands contents are dropped in the realm; the equipped weapon is kept. When nobody inside the realm can stand, so nobody can help, the timer is cut short.
 6. As an expedition member, an ejected player can re-enter to recover the cargo while a teammate is still inside; if nobody is left, the realm and its dropped cargo are gone ([M_Door_Lifecycle](../Exploration/M_Door_Lifecycle.md)).
 7. Health regenerates fully on returning through a door.
 

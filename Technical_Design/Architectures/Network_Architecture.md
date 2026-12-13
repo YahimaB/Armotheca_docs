@@ -93,7 +93,7 @@ Rules for intents:
 3. **Payloads are IDs and small values**: a network object reference, a definition ID, a quantized float. No client-computed results, no collections of state.
 4. **Guards run in a fixed order**: sender is allowed to act on this object → object is in a state that accepts the intent → spatial check (range, line of sight) → rate limit. The first failure ends the call.
 5. **The handler is synchronous** between guard and mutation ([Application_Architecture §5](Application_Architecture.md#5-async-model)).
-6. **Idempotence where cheap.** A repeated `HoldStop` or a duplicate `PlaceInSocket` for an occupied socket is a no-op, not an error; reliable channels still deliver duplicates of player impatience.
+6. **Idempotence where cheap.** A repeated `RequestStopHold` or a second place into an occupied socket is a no-op, not an error; reliable channels still deliver duplicates of player impatience.
 7. **Cosmetic prediction is limited to things that cost nothing to undo**: a swing animation, a button press sound, a progress bar that is corrected by the next update. Predicted item transfers and predicted damage are not done.
 
 ---

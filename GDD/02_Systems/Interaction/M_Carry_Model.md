@@ -7,7 +7,7 @@ status: Draft
 
 # Carry Model
 
-> **System:** [_Interaction_System](_Interaction_System.md) · **Technical:** [_Interaction_Module › Technical Specifications](../../../Technical_Design/Interaction/_Interaction_Module.md#technical-specifications)
+> **System:** [_Interaction_System](_Interaction_System.md) · **Technical:** [_Interaction_Module › Player Components](../../../Technical_Design/Interaction/_Interaction_Module.md#player-components)
 
 ## Summary
 

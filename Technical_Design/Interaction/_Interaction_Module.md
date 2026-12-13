@@ -10,11 +10,13 @@ status: Draft
 
 > **Design:** [_Interaction_System](../../GDD/02_Systems/Interaction/_Interaction_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Open Technical Questions](#open-technical-questions)
+
 ## Scope
 
 | GDD doc | Implemented in |
 | --- | --- |
-| [M_Carry_Model](../../GDD/02_Systems/Interaction/M_Carry_Model.md) | [Technical Specifications](#technical-specifications) — `PlayerCarrier` |
+| [M_Carry_Model](../../GDD/02_Systems/Interaction/M_Carry_Model.md) | [Player Components](#player-components) — `PlayerCarrier` |
 | [M_Instant_Interaction](../../GDD/02_Systems/Interaction/M_Instant_Interaction.md) | [Architecture](#architecture--implementation-approaches) — `IInstantInteractable` |
 | [M_Continuous_Interaction](../../GDD/02_Systems/Interaction/M_Continuous_Interaction.md) | [Architecture](#architecture--implementation-approaches) — `IContinuousInteractable`; [Networking](#networking) |
 | [M_Targeting](../../GDD/02_Systems/Interaction/M_Targeting.md) | [Technical Specifications](#technical-specifications) — `PlayerInteractor` targeting |
@@ -24,91 +26,47 @@ status: Draft
 
 ## Technical Specifications
 
-- **Two interaction contracts:** `IInstantInteractable` (executes press options) and `IContinuousInteractable` (begins and ends hold options; the object advances its own progress on the host tick). One object may implement both (e.g. a forge: press to load ore, hold to pump bellows).
-- **Targeting:** `Physics.OverlapSphere` around a point in front of the player (reach: [Interaction › Targeting](../../GDD/06_Balancing/Interaction.md#targeting)) on an `Interactable` layer, scored by distance and facing angle. Runs at 10 Hz on the local client for prompts; validated by the host on use.
-- **Carry state:** `PlayerCarrier` component holds the Hands item, the equipped weapon and the backpack contents.
-- **Prompts:** Interactables list their options for the current player; `PlayerInteractor` builds an `InteractionPrompt` (target name, press option, hold option) from them and the UI reads it via an event.
-- **Progress retention:** Continuous interactables keep progress for `ProgressRetentionSeconds` ([Interaction › Continuous Interaction](../../GDD/06_Balancing/Interaction.md#continuous-interaction)) after the last tick before decaying.
-- **Performance budget:** Targeting query < 0.02 ms per local player; no per-frame allocations (use `OverlapSphereNonAlloc`).
+- **Contracts:** One object may offer press and hold options at once (a forge: press to load ore, hold to pump the bellows).
+- **Targeting:** Candidates come from a sphere in front of the player on an `Interactable` layer, scored by distance and facing angle. Runs at 10 Hz on the local client for prompts; validated by the host on use.
+- **Performance budget:** Targeting query < 0.02 ms per local player; no per-frame allocations.
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Interface Contracts + Central Interactor
+### Selected: Approach C — Contracts with options, a context interface and shared sockets
 
 **Key statements**
-- `PlayerInteractor` finds the best target, shows its prompt and forwards input to it.
-- Objects implement only the contract(s) they need: `IInstantInteractable`, `IContinuousInteractable`.
-- Workstations, nodes, doors, sockets and downed players all plug into the same flow.
-- Context rules (what the verb is with a given item in hand) live in each interactable and are kept consistent through a shared helper.
-
-**Pros**
-- New object types need no changes to the player code.
-- Easy to test interactables in isolation.
-
-**Cons**
-- Context rules live in each interactable and must stay consistent.
-- An object can offer only one instant and one continuous action, so a third action (the anvil strike) has to bypass the contract.
-- Contracts take the concrete `PlayerCarrier` and call back into the player's interactor, so the dependency runs both ways.
-- Helper counting and progress come from an abstract base class that objects with their own timing (resource nodes) cannot reuse.
-- Place and take logic is rewritten in every station.
-
-### Approach B: Data-Driven Interaction Table
-
-**Key statements**
-- A ScriptableObject maps `(item in hands, target type) → action`.
-- `PlayerInteractor` looks the action up instead of asking the target.
-
-**Pros**
-- Designers edit rules without code.
-- All context rules are visible in one asset.
-
-**Cons**
-- Harder to express station-specific logic (mini-games, multi-helper rules).
-- The table grows with items × targets.
-- Actions still need code, so the table adds an indirection without removing classes.
-
-### Approach C: Contracts with Options, a Context Interface and Shared Sockets
-
-**Key statements**
-- `IInteractable.GetOptions` fills a caller-provided buffer with the options the object offers this player now: option ID, verb, trigger (press or hold), availability and a blocked-reason code.
-- `PlayerInteractor` targets as in Approach A, shows the available options and maps press / hold input to one option.
-- The two execution contracts stay: `IInstantInteractable` executes a press option; `IContinuousInteractable` begins, ticks and ends a hold option. Both receive the option ID.
-- Contracts receive an `IInteractor` context (player ID, hands and backpack queries, item transfer requests) instead of `PlayerCarrier`.
-- `ItemSocket` is a reusable component that implements place and take once; stations, the assembly bench, the chute and the mailbox compose it.
-- Helper counting, progress and retention are a plain `HoldProgress` class used by composition; the abstract base class is removed.
-- The intent RPC carries target, option ID and phase.
-
-**Pros**
-- An object offers any number of actions without type checks in the interactor.
-- Stations, bench, chute and mailbox share one socket implementation.
-- Interactables no longer reference player components and are testable with a fake context.
-- Prompt and host validation read the same option list, so UI and host cannot disagree.
-- Blocked reasons are codes the UI can localise.
-
-**Cons**
-- More structure up front than Approach A.
+- `PlayerInteractor` finds the best target, shows its options and forwards press or hold input to one of them. Workstations, nodes, doors, sockets and downed players all use this flow.
+- `IInteractable.GetOptions` fills a caller-provided buffer with what the object offers this player now, so prompt and host validation read the same list and cannot disagree.
+- `IInstantInteractable` executes a press option; `IContinuousInteractable` begins, ticks and ends a hold option.
+- Contracts receive an `IInteractor` context instead of `PlayerCarrier`, so they can be tested with a fake.
+- `ItemSocket` implements place and take once; stations, the assembly bench, the chute and the mailbox compose it.
+- Helper counting, progress and retention are a plain `HoldProgress`, used by composition.
 - Option IDs travel in RPCs and must stay stable per object type.
 - The option list is rebuilt at the targeting rate and must stay allocation-free.
-
-### Selected: Approach C
+- Blocked reasons are codes; the UI turns them into text.
 
 **Key decisions**
-- Stations already need more than one press action (place, strike, take), which Approach A cannot express inside its contracts.
+- Stations need more than one press action (place, strike, take).
 - Place and take is the most repeated interaction in the game and must be implemented once.
 - Interactables must be testable without a player prefab.
-- Station-specific logic stays in code, which rules out Approach B as the main mechanism.
-- The existing contract names are kept so other modules and docs stay stable.
+- Station-specific logic stays in code.
+- The contract names of the first version are kept so other modules and docs stay stable.
+
+### Rejected
+
+- **Approach A — Interface contracts and a central interactor:** an object can offer only one press and one hold action, and place, take and helper logic is rewritten in every station.
+- **Approach B — Data-driven interaction table:** it cannot express station-specific logic, grows with items × targets, and the actions still need code.
 
 ---
 
 ## Networking
 
-- Clients send an **intent RPC**: `RequestInteract(targetNetworkId, kind, phase)` where phase is `Press`, `HoldStart`, `HoldStop`.
-- The **host** re-runs `CanInteract` (distance, line of sight, busy state) and executes the interaction; item ownership changes are host-authoritative.
+- Clients send intents: `RequestPress` and `RequestHold` carry the target and the option ID; `RequestStopHold` ends the hold.
+- The **host** checks the option again (distance, line of sight, busy state) and executes it; item ownership changes are host-authoritative.
 - Carried items, the backpack and the equipped weapon replicate on change as `SyncVar` / `SyncList`.
-- Continuous progress is **ticked on the host** and replicated as a normalized value (≤ 10 Hz) for progress bars. Clients predict the bar locally and correct on update.
+- Continuous progress is **ticked on the host** and replicated as a normalized value (≤ 10 Hz) for progress bars, which read `Progress01` of the current target. Clients predict the bar locally and correct on update.
 - Busy/exclusive locks (one player per anvil) live on the host to prevent double use.
 
 ---
@@ -128,8 +86,8 @@ status: Draft
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
 | `OnCarryChanged` | Hands, weapon slot or backpack change | Movement (`IsCarrying`), HUD |
-| `OnContinuousStateChanged` | A hold interaction starts / stops | Movement (`Lock`), animation |
-| `OnProgressChanged` | Continuous progress changes | Prompt progress bar |
+| `OnContinuousStateChanged` | A hold interaction starts / stops | Movement (`SetLock`), animation |
+| `OnPromptChanged` | The target or its options change | Interaction prompt |
 
 ---
 
@@ -528,8 +486,8 @@ namespace Armotheca.Interaction
 }
 ```
 
-- `OnContinuousStateChanged(true)` calls `PlayerMovementController.SetLock(LockReason.Interaction, true)` and `false` removes it; `PlayerCarrier.OnCarryChanged` updates `IsCarrying`. `PlayerMovementController.OnRollStarted` calls `CancelHold()` (see [Movement](../Movement/_Movement_Module.md)).
-- An object lists its options in order of importance. A forge offers "place ore" as a press option while the player carries ore, and "pump" as a hold option when the forge is loaded and the player's hands are empty; the first press option and the first hold option are the ones input reaches.
+- `OnContinuousStateChanged` sets and clears `LockReason.Interaction` through `PlayerMovementController.SetLock`, `OnCarryChanged` updates `IsCarrying`, and `OnRollStarted` calls `CancelHold()` ([_Movement_Module](../Movement/_Movement_Module.md#events)).
+- Options are listed in order of importance: the first press and the first hold option are the ones input reaches. A forge offers "place ore" while the player carries ore, and "pump" when it is loaded and the player's hands are empty.
 - An object that offers a hold option owns a `HoldProgress`, advances it in its own `HostTick`, and clears the helpers when the hold completes; that is what ends the hold for every helper.
 
 ---

@@ -7,86 +7,43 @@ status: Draft
 
 # Mob AI & Spawning
 
-> **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [_Mob_Roster](../../GDD/03_Entities/Mobs/_Mob_Roster.md) · [M_Mob_Spawning](../../GDD/02_Systems/Exploration/M_Mob_Spawning.md) · [M_Realm_Pressure](../../GDD/02_Systems/Exploration/M_Realm_Pressure.md) · **Related:** [_Combat_Module](../Combat/_Combat_Module.md) · [Realm_Loading](Realm_Loading.md)
+> **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [_Mob_Roster](../../GDD/03_Entities/Mobs/_Mob_Roster.md) · [M_Mob_Spawning](../../GDD/02_Systems/Exploration/M_Mob_Spawning.md) · [M_Realm_Pressure](../../GDD/02_Systems/Exploration/M_Realm_Pressure.md)
+
+**Contents:** [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Unity C# Reference Code](#unity-c-reference-code) · [Open Technical Questions](#open-technical-questions)
 
 ---
 
 ## Technical Specifications
 
-- **Mob definition:** `MobDefinition` (SO): mob ID, prefab, category, archetype, max health, attack damage, move speed, aggro radius, staggerable flag, attack pattern, drop table, provided material IDs. `AttackPatternDefinition` (SO): range and telegraph / attack / recover timings, shared between mobs.
-- **Health & damage:** Uses the shared `Health` / `IDamageable` from [Combat](../Combat/_Combat_Module.md). Mob attacks deal fixed `AttackDamage` from data.
-- **AI:** Lightweight finite state machine per mob (`Idle → Chase/Reposition → Telegraph → Attack → Recover`), driven by archetype. Movement on a baked NavMesh per realm scene (`NavMeshAgent`).
-- **Spawning:** `MobDirector` populates spawn zones on realm load, then runs wandering spawns driven by **Realm Pressure**.
-- **Realm Pressure:** Integer level that rises with *occupied* time (paused while the realm is empty during the entry window) and never resets within a realm instance. Each level shortens the wandering spawn interval and raises the alive cap up to a hard cap; from a set level, Outer zones may draw from the Deep group table. Values: [Exploration › Realm Pressure](../../GDD/06_Balancing/Exploration.md#realm-pressure).
-- **Ambushers:** Spawned dormant next to nodes; wake on the node's first `OnStruck`.
-- **Drops:** On death, roll the drop table with the realm RNG and spawn `WorldItem` pickups.
-- **Performance:** AI ticks at 10 Hz (staggered across mobs); target ≤ 0.5 ms total AI cost at the 20-mob hard cap (high Realm Pressure).
+- **Health and damage:** Mobs use `Health` and `IDamageable` of [_Combat_Module](../Combat/_Combat_Module.md).
+- **Movement:** `NavMeshAgent` on a NavMesh baked per realm scene.
+- **Performance:** Decisions run at 10 Hz, staggered across mobs; ≤ 0.5 ms AI cost in total at the hard cap of [Realm Pressure](../../GDD/06_Balancing/Exploration.md#realm-pressure).
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Data-Driven FSM with Archetype Strategies
+### Selected: Approach C — Director-ticked FSM with strategies, shared attack patterns and a guardian phase controller
 
 **Key statements**
-- One `MobBrain` component per mob.
-- Behaviour differences live in small `IMobArchetype` strategies (Chaser, Ranged, Swarm, Ambusher).
-- Each mob updates its own state machine and finds its own target.
-
-**Pros**
-- New mobs are mostly data.
-- Archetypes are reusable across realms.
-
-**Cons**
-- Every mob has its own `Update` and its own physics query for targets, so AI cost cannot be sliced or capped in one place.
-- Attack timings are fields of each mob definition and cannot be shared between mobs or with guardians.
-- The approach does not cover Apex Guardians.
-
-### Approach B: Behaviour Trees
-
-**Key statements**
-- Mob behaviour is authored as a tree of conditions and actions.
-
-**Pros**
-- Expressive for complex bosses.
-
-**Cons**
-- Overkill for simple mobs; reserve for Apex Guardians if needed.
-- No behaviour tree library is in the stack, so one would have to be added or written.
-
-### Approach C: Director-Ticked FSM with Strategies, Shared Attack Patterns and a Guardian Phase Controller
-
-**Key statements**
-- The state machine of Technical Specifications stays (`Idle → Chase/Reposition → Telegraph → Attack → Recover`), with an explicit dormant state for ambushers.
-- Archetype behaviour is an `IMobArchetype` strategy object chosen from the definition; `MobBrain` never branches on the archetype.
-- `MobDirector` owns the loop: it ticks the brains in time slices at the AI rate.
+- Each mob has one `MobBrain`, a state machine `Idle → Chase/Reposition → Telegraph → Attack → Recover`, with a dormant state for ambushers.
+- Archetype behaviour is an `IMobArchetype` strategy chosen from the definition; `MobBrain` never branches on the archetype. Strategies are stateless: per-mob state stays in the brain.
+- `MobDirector` owns the loop and ticks the brains in time slices, so AI cost is bounded and measured in one place.
 - The director passes each brain a snapshot of the players in the realm, so mobs do not query physics to find targets.
-- An attack is an `AttackPatternDefinition` (telegraph, timing, shape) referenced by mob definitions; damage stays in the mob definition.
-- Regular mobs and guardians share attack patterns.
-- An Apex Guardian is a phase controller: an ordered list of phases in data, each a set of attack patterns and a condition for moving on.
-- Realm Pressure is a pure `PressureModel`; spawning and scheduling are separate collaborators of the director.
-
-**Pros**
-- AI cost is bounded and measured in one loop.
-- Target selection iterates at most four players.
-- A new archetype is one class.
-- Guardians reuse mob attacks and need no new library.
-- The pressure rule is testable in EditMode.
-
-**Cons**
-- The director coordinates scheduler, pressure and spawning and must not absorb their logic.
-- Strategies must keep per-mob state in the brain, not in themselves.
-- A phase controller is less expressive than a behaviour tree for a boss with many conditional behaviours.
-- More definition types.
-
-### Selected: Approach C
+- A mob's attack is an `AttackPatternDefinition` (range and timings) that several mobs can share; damage stays in the mob definition.
+- An Apex Guardian is a phase controller, `GuardianBrain`, over a `GuardianDefinition`: an ordered list of phases, each starting at a share of health, with its own attacks, speed and summoned mobs. A `GuardianAttackDefinition` marks the ground that will be hit.
+- Realm Pressure is a pure `PressureModel`. Spawning, pressure and scheduling are separate collaborators; the director must not absorb their logic.
 
 **Key decisions**
-- Regular mobs are simple and numerous, so a data-driven state machine fits and a behaviour tree does not pay off.
+- Regular mobs are simple and numerous, so a data-driven state machine fits.
 - The host simulates up to four realms, so AI must be schedulable from one place ([Performance_Architecture §2](../Architectures/Performance_Architecture.md#2-the-host-is-the-bottleneck)).
 - With at most four players, a player list is cheaper and more predictable than a physics query per mob.
 - Apex Guardians need phases, which a data-driven phase controller provides without a new dependency.
-- A behaviour tree (Approach B) remains the fallback if the first guardian outgrows the phase controller.
+
+### Rejected
+
+- **Approach A — Data-driven FSM where each mob updates itself:** AI cost cannot be sliced or capped in one place, and guardians are not covered.
+- **Approach B — Behaviour trees:** overkill for simple mobs, and no library is in the stack. It is the fallback if a guardian outgrows the phase controller.
 
 ---
 
@@ -101,15 +58,19 @@ status: Draft
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `MobDefinition` | max health, attack damage | [Combat › Mobs](../../GDD/06_Balancing/Combat.md#mobs) (not yet defined) |
-| `MobDefinition` | speed, aggro radius, drop table | Not yet defined |
-| `AttackPatternDefinition` | range, telegraph / attack / recover timings | Not yet defined |
+| `MobDefinition` | max health, attack damage | [Combat › Mobs](../../GDD/06_Balancing/Combat.md#mobs) |
+| `MobDefinition` | speed, aggro radius, drop table | Not in balancing yet |
+| `AttackPatternDefinition` | range, telegraph / attack / recover timings | Not in balancing yet |
+| `GuardianDefinition`, `GuardianAttackDefinition` | health per player, wake distance, phase thresholds, warning times | [Combat › Apex Guardians](../../GDD/06_Balancing/Combat.md#apex-guardians) |
 | `MobSpawnTable` | active zones per band | [Exploration › Mobs](../../GDD/06_Balancing/Exploration.md#mobs) |
 | `MobSpawnTable` | pressure step, wandering interval, alive cap, deep-in-outer level | [Exploration › Realm Pressure](../../GDD/06_Balancing/Exploration.md#realm-pressure) |
 
 ---
 
 ## Unity C# Reference Code
+
+**Status**
+- The guardian classes (`GuardianBrain`, `GuardianDefinition`, `GuardianAttackDefinition`) are not in the sample yet. Its comment that guardian phases share `AttackPatternDefinition` is superseded.
 
 ### Data
 
@@ -580,12 +541,10 @@ namespace Armotheca.Exploration
 }
 ```
 
-- An Apex Guardian uses the same `AttackPatternDefinition` assets through a phase controller instead of `MobBrain`; its data shape is fixed when the first guardian is designed (see Open Technical Questions).
 - The player list passed to `HostTick` holds the players inside this realm; the door already tracks them ([Door_Instances](Door_Instances.md)).
 
 ---
 
 ## Open Technical Questions
 
-- Phase conditions and attack sets of the first Apex Guardian (needs its GDD entity); decide then whether the phase controller is enough or Approach B is needed.
 - Prefix and folder for `AttackPatternDefinition` in [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects).

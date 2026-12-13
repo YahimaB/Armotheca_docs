@@ -7,90 +7,43 @@ status: Draft
 
 # Door Instances
 
-> **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [M_Door_Lifecycle](../../GDD/02_Systems/Exploration/M_Door_Lifecycle.md) · **Related:** [Realm_Loading](Realm_Loading.md) · [_Progression_Module](../Progression/_Progression_Module.md)
+> **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [M_Door_Lifecycle](../../GDD/02_Systems/Exploration/M_Door_Lifecycle.md)
+
+**Contents:** [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes)
 
 ---
 
 ## Technical Specifications
 
-- **Door data:** `DoorDefinition` (SO): door ID, destination `RealmDefinition`, required shop tier, gold price, owned-at-start flag.
-- **Ownership:** Stored in `ProgressionSaveData.OwnedDoorIds` and persisted with progression. Purchases go through `ShopProgressionManager.PurchaseDoor` (see [Shop Progression](../Progression/_Progression_Module.md)).
-- **States:** `Locked → Ready → EntryOpen → InProgress → Cooldown → Ready`.
-  - `Locked`: tier not reached or not purchased (the door shows its price plaque once the tier is reached).
-  - `EntryOpen` (entry window: [Exploration › Doors](../../GDD/06_Balancing/Exploration.md#doors)): anyone may enter; every entrant is added to the expedition's member set.
-  - `InProgress`: only members may enter. The expedition ends when the realm becomes empty.
-  - If the entry window closes with nobody inside, the expedition ends immediately.
-  - `Cooldown` (same table) after the expedition ends.
-- **No timer inside realms.** Door timestamps (`entryClosesAt`, `readyAt`) are host-authoritative and replicated as absolute server times; clients compute countdowns locally.
-- **Leaving:** Realm-side `ExitPortal` (always open) and the downed bleed-out ejection both call `DimensionalDoor.Exit` / `Eject`.
-- **Realm lifetime:** The door owns its `RealmInstance` and unloads it when the expedition ends. One realm per door at a time.
-- **Aether Drop-Chute:** Realm interactable that converts deposited items into spawns at the workshop receiving basket for the same door.
-- **Performance:** Up to 4 concurrent realms (one per owned door) within memory budget (target ≤ 150 MB per loaded realm).
+- **Rules:** The states and who may enter are in [M_Door_Lifecycle](../../GDD/02_Systems/Exploration/M_Door_Lifecycle.md#rules); buying a door is in [_Progression_Module](../Progression/_Progression_Module.md#technical-specifications).
+- **Deadlines:** `EntryClosesAt` and `ReadyAt` are absolute host ticks. Clients compute countdowns from them; no "seconds remaining" value is sent.
+- **Leaving:** The `ExitPortal` in the realm and the ejection after bleeding out both go through `DimensionalDoor`.
+- **Realm:** The door owns its `RealmInstance`, one at a time, and unloads it when the expedition ends.
+- **Aether Drop-Chute:** Deposited items appear in the workshop's receiving basket of the same door.
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Host-side Door State Machine with Membership Set
+### Selected: Approach C — Pure expedition model with a thin door component
 
 **Key statements**
-- `DimensionalDoor` evaluates timestamps in `Update` on the host.
-- It tracks `members` (player IDs) and `inside` (travelers currently in the realm).
-- Entry permission is a single rule: `EntryOpen || (InProgress && members.Contains(player))`.
-- The door owns its `RealmInstance` and unloads it when the expedition ends.
-
-**Pros**
-- All door rules live in one place.
-- Trivially serializable.
-- No coroutine lifetime issues.
-
-**Cons**
-- The component is also realm owner, teleport coordinator and progression listener, so its rules cannot be tested without a scene.
-- Nothing guards the door while the realm loads, so a second open request starts a second realm.
-- A player who disconnects inside the realm stays in `inside`, so the expedition cannot end.
-- Entry window and cooldown are fields on the component although the Data table assigns them to `DoorDefinition`.
-
-### Approach B: Realm-owned Lifecycle
-
-**Key statements**
-- The realm instance decides when it ends; the door just forwards players.
-
-**Pros**
-- Realm clean-up logic sits with the realm.
-
-**Cons**
-- Entry rules and realm lifetime get split across two objects.
-- Harder to show door state in the workshop UI.
-
-### Approach C: Pure Expedition Model with a Thin Door Component
-
-**Key statements**
-- `ExpeditionModel` is a plain class holding door state, members, players inside (by ID) and deadlines as host ticks.
+- `ExpeditionModel` is a plain class that holds door state, members, players inside (by ID) and deadlines.
 - A transition is a function of the model, an event (open requested, realm loaded, entered, left, player disconnected, tick) and the current tick.
-- A host-only loading flag rejects further open requests while the realm loads; the player-facing states stay those of Technical Specifications.
-- A player leaving the session is treated as leaving the realm.
-- Entry permission remains the single rule of Approach A.
-- `DimensionalDoor` is the authority component: it guards intents, feeds events to the model, replicates state, deadline and members, asks the realm service to load and unload, and requests teleports.
-- Entry window and cooldown come from `DoorDefinition`.
-
-**Pros**
-- Every rule and edge case is an EditMode test.
-- A disconnect cannot leave an expedition running forever.
-- A realm cannot be loaded twice for one door.
-- Late join needs only the state and its deadline tick.
-
-**Cons**
-- One more class and an event type.
-- Model and component must be changed together when a rule changes.
-- Loading failures reach the model only if the component reports them as events.
-
-### Selected: Approach C
+- Entry permission is a single rule, `CanEnter`.
+- A host-only loading flag rejects further open requests while the realm loads, so a door cannot load two realms. A failed load must be reported to the model as an event.
+- A player leaving the session is treated as leaving the realm, so a disconnect cannot keep an expedition running.
+- `DimensionalDoor` is the authority component: it guards intents, feeds events to the model, replicates the result, asks the realm service to load and unload, and requests teleports.
 
 **Key decisions**
-- One owner for entry rules and realm lifetime (the strength of Approach A) is kept; Approach B splits them.
+- Entry rules and realm lifetime need one owner.
 - Door rules have the most edge cases in the module, so they must be unit-testable.
 - Disconnects and repeated requests are normal in co-op and must not leave a door stuck.
-- Deadlines must be host ticks, replicated as absolute values.
+
+### Rejected
+
+- **Approach A — Host-side door state machine in the component:** its rules cannot be tested without a scene, a second open request loads a second realm, and a disconnected player stays inside forever.
+- **Approach B — Realm-owned lifecycle:** it splits entry rules and realm lifetime across two objects and makes the door's state harder to show in the workshop.
 
 ---
 
@@ -98,8 +51,7 @@ status: Draft
 
 - Door state, `entryClosesAt` and the member list replicate on change as `SyncVar` / `SyncList` (members are shown on the sealed door surface).
 - Entering and leaving are `[ServerRpc]` requests; the steps of entering are shown below. Leaving runs them in reverse and ends with `RemovePlayerFromScene`.
-- The teleport is sent only after the host knows the client has loaded the scene; otherwise the character would arrive in an unloaded world. The owner moves itself because movement is client-authoritative ([Movement](../Movement/_Movement_Module.md)).
-- Door purchase is a host RPC from the price plaque's hold interaction; the host validates tier and gold.
+- The teleport is sent only after the host knows the client has loaded the scene; otherwise the character would arrive in an unloaded world. The owner moves itself because movement is client-authoritative ([_Movement_Module](../Movement/_Movement_Module.md)).
 - Drop-chute deposits are host RPCs; spawned workshop items are host-spawned network objects.
 
 ```mermaid
@@ -129,6 +81,16 @@ sequenceDiagram
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
 | `DoorDefinition` | entry window, cooldown | [Exploration › Doors](../../GDD/06_Balancing/Exploration.md#doors) |
+| `DoorDefinition` | required tier, gold price, owned at start | [Progression › Doors](../../GDD/06_Balancing/Progression.md#doors) |
+
+### Door Assets
+
+| Asset | Location |
+|---|---|
+| `Door_VerdantCorruption` | [L01_Verdant_Corruption](../../GDD/04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) |
+| `Door_PyroclasticTrench` | [L02_Pyroclastic_Trench](../../GDD/04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) |
+| `Door_AstralQuarry` | [L03_Astral_Quarry](../../GDD/04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md) |
+| `Door_FrostbiteCavern` | [L04_Frostbite_Cavern](../../GDD/04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) |
 
 ---
 
@@ -437,9 +399,6 @@ namespace Armotheca.Exploration
     }
 }
 ```
-
-- The build has no `IRealmTraveler`: Exploration already references Combat and Movement, so doors and portals pass the `PlayerVitals` of the player.
-- Clients compute the entry countdown from the replicated `EntryClosesAt` tick; no "seconds remaining" value is sent.
 
 ---
 

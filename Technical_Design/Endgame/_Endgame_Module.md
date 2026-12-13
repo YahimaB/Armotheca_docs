@@ -10,6 +10,8 @@ status: Draft
 
 > **Design:** [_Endgame_System](../../GDD/02_Systems/Endgame/_Endgame_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Open Technical Questions](#open-technical-questions)
+
 ## Scope
 
 | GDD doc | Implemented in |
@@ -22,83 +24,51 @@ status: Draft
 
 ## Technical Specifications
 
-- **Catalyst tracking:** Set of acquired catalyst IDs, persisted with shop progression.
-- **Ritual:** Host-run, networked multi-phase state machine (`Idle → HarmonicSmelting → ArcaneTurning → GlacialQuench → FinalBinding → Completed`).
-- **Station reuse:** Phases drive the same station components and mini-games as normal processing (bellows, lathe, timing strike) in a "ritual mode" with stricter windows.
-- **Player-count scaling:** Phases that run in parallel with 4 players run sequentially with fewer players.
-- **Failure:** A failed phase resets only that phase; catalysts are never consumed until `Completed`.
+- **Rules:** Phase order, scaling with the number of players and what a failure costs are in [M_Forging_Ritual](../../GDD/02_Systems/Endgame/M_Forging_Ritual.md#rules).
+- **Catalysts:** The acquired catalyst IDs are Endgame's own save section ([Data_Architecture §6](../Architectures/Data_Architecture.md#6-persistence)).
+- **Start:** The Great Crucible starts the ritual; `CheckBegin` returns why it cannot.
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Explicit Phase State Machine with Phase Objects
+### Selected: Approach C — Data-defined ritual sequence reusing process steps
 
 **Key statements**
-- `RitualPhase` objects (one per phase) expose `Begin`, `Tick`, `IsSucceeded`, `IsFailed`.
-- `UberRitualDirector` advances phases and broadcasts phase changes for UI, music and VFX.
-
-**Pros**
-- Each phase is testable alone.
-- Easy to reorder or add phases.
-
-**Cons**
-- Every phase is a hand-written class that implements again a mini-game the stations already have.
-- Catalyst IDs and the required tier are constants in code and duplicate realm and tier data.
-- Phase order is fixed by registration code.
-- The player count is captured once, when the ritual begins.
-
-### Approach B: Timeline-driven set piece
-
-**Key statements**
-- The ritual is a Timeline with signals for each beat.
-
-**Pros**
-- Full control over staging, camera and music.
-
-**Cons**
-- Hard to combine with player-driven success and failure.
-- Better suited to the victory cinematic only.
-
-### Approach C: Data-Defined Ritual Sequence Reusing Process Steps
-
-**Key statements**
-- The phase state machine of Approach A is kept: start, fail → retry the same phase, succeed → next phase.
-- A `RitualDefinition` (SO) lists the phases in order.
-- Each phase names a process step type, its ritual settings asset, and whether it runs in parallel or in sequence for a given player count.
-- `UberRitualDirector` is a generic sequencer over that list.
-- Phases drive the same `IProcessStep` implementations as normal processing ([Processing, Approach C](../Processing/_Processing_Module.md#architecture--implementation-approaches)) with stricter settings.
+- `UberRitualDirector` is a generic sequencer over the ordered phases of a `RitualDefinition` (SO): a failed phase restarts, a succeeded one starts the next.
+- Each phase names its step settings asset and from how many players it runs in parallel instead of in sequence.
+- Phases run the same `IProcessStep` classes as the stations ([_Processing_Module](../Processing/_Processing_Module.md#architecture--implementation-approaches)), with stricter settings.
 - A phase with no station equivalent (the simultaneous strikes of Final Binding) is its own step class.
-- The required catalysts are the `CatalystId`s of the realm definitions; the required tier is data.
+- The required catalysts are the `CatalystId`s of the realm definitions, so a new catalyst realm needs no Endgame code. The required tier is data.
 - The player count is read at the start of each phase.
 - Timeline is used for the victory cinematic only.
 
-**Pros**
-- Phase order and strictness are data.
-- No second implementation of the station mini-games.
-- A new catalyst realm needs no Endgame code.
-- Players joining or leaving are handled at phase boundaries.
-
-**Cons**
-- Depends on the step abstraction of Processing, which adds an Endgame → Processing dependency.
-- Less freedom for one-off scripted spectacle inside a phase.
-- A player leaving in the middle of a phase still needs a rule.
-
-### Selected: Approach C
-
 **Key decisions**
-- Technical Specifications already require station reuse in "ritual mode".
-- Per-phase failure and retry (Approach A) is the specified behaviour and stays.
+- The station mini-games must not be implemented a second time.
+- Failure and retry happen per phase.
 - Catalyst and tier requirements must have one source.
 - Player-count scaling is specified per phase, so it belongs in phase data.
-- Timeline cannot express player-driven success and failure.
+
+### Rejected
+
+- **Approach A — A state machine with one hand-written class per phase:** every phase implements again a mini-game the stations have, and catalyst IDs and the tier are constants in code.
+- **Approach B — Timeline-driven set piece:** Timeline cannot express success and failure decided by players.
 
 ---
 
 ## Networking
 
 - Director runs on the host; phase index, phase progress (0–1) and per-player role assignments replicate at 10 Hz.
-- Final Binding requires simultaneous mallet strikes: the host accepts strikes within a ±0.25 s window of each other.
+- Final Binding: the host compares the ticks of all strikes with the window in [Endgame › Forging Ritual](../../GDD/06_Balancing/Endgame.md#forging-ritual).
+
+---
+
+## Data
+
+| Definition (SO) | Field | Supplied by |
+| --- | --- | --- |
+| `RitualDefinition` and the step settings of its phases | phases, goals, windows, players for parallel phases | [Endgame › Forging Ritual](../../GDD/06_Balancing/Endgame.md#forging-ritual) |
+| `RitualDefinition` | required tier | [M_Forging_Ritual](../../GDD/02_Systems/Endgame/M_Forging_Ritual.md#rules) |
 
 ---
 
@@ -289,8 +259,8 @@ namespace Armotheca.Endgame
 }
 ```
 
-- A phase is a `AbstractProcessStepSettings` asset from [Processing](../Processing/_Processing_Module.md#unity-c-reference-code): the ritual's Harmonic Smelting is a `HoldToWorkSettings` asset, its timed phases are `TimingStrikeSettings` assets with `FailsOnOffBeat` set.
-- Final Binding (simultaneous mallet strikes inside a window, see Networking) has no station equivalent; it is one more step class with its own settings type, written when the phase is built.
+- Harmonic Smelting is a `HoldToWorkSettings` asset; the timed phases are `TimingStrikeSettings` assets with `FailsOnOffBeat` set.
+- The step class of Final Binding and its settings type are not in the reference code yet.
 
 ---
 

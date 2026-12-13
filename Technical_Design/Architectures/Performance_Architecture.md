@@ -36,7 +36,7 @@ A remote client spends less on gameplay scripts and networking and nothing on ot
 
 ### Per-system budgets
 
-Each is in the Technical Specifications of its owner: [Movement](../Movement/_Movement_Module.md#technical-specifications), [Interaction](../Interaction/_Interaction_Module.md#technical-specifications), [Combat](../Combat/_Combat_Module.md#technical-specifications), [Mob_AI](../Exploration/Mob_AI.md#technical-specifications), [Resource_Nodes](../Exploration/Resource_Nodes.md#technical-specifications), [Door_Instances](../Exploration/Door_Instances.md#technical-specifications) (realm memory) and [Processing](../Processing/_Processing_Module.md#technical-specifications) (station logic). Network budgets: [Network_Architecture §8](Network_Architecture.md#8-wire-format-and-budgets).
+Each is in the Technical Specifications of its owner: [Movement](../Movement/_Movement_Module.md#technical-specifications), [Interaction](../Interaction/_Interaction_Module.md#technical-specifications), [Combat](../Combat/_Combat_Module.md#technical-specifications), [Mob_AI](../Exploration/Mob_AI.md#technical-specifications), [Resource_Nodes](../Exploration/Resource_Nodes.md#technical-specifications), [Realm_Loading](../Exploration/Realm_Loading.md#technical-specifications) (realm memory) and [Processing](../Processing/_Processing_Module.md#technical-specifications) (station logic). Network budgets: [Network_Architecture §8](Network_Architecture.md#8-wire-format-and-budgets).
 
 **Every cap is a hard cap enforced in code** by the system that owns it (the director refuses to spawn past the cap). A budget that is only a guideline for content is not a budget.
 
@@ -90,7 +90,7 @@ flowchart LR
 | **Timers are data** | A deadline tick compared on the tick by the owning system; no per-object coroutine, `Invoke` or `UniTask.Delay` for gameplay timing ([Gameplay_Architecture §7](Gameplay_Architecture.md#7-inputs-to-rules)). |
 | **Many similar objects, one loop** | Mobs, projectiles and active interactions are iterated by their director / manager over a list, instead of each object running its own `Update`. This gives one place to slice, profile and cap. |
 | **Time-slicing** | AI decisions run less often than the tick: on each tick a realm's `MobDirector` processes a share of that realm's mobs ([Mob_AI](../Exploration/Mob_AI.md#unity-c-reference-code)). Path requests are queued and limited per tick. |
-| **Spread bursts** | Realm population spawns a bounded number of objects per tick rather than everything in one frame; the door-opening sequence covers the time ([Realm_Loading](../Exploration/Realm_Loading.md)). |
+| **Spread bursts** | Realm population spawns a bounded number of objects per frame rather than everything at once; the door-opening sequence covers the time ([Realm_Loading](../Exploration/Realm_Loading.md)). |
 | **Frequency by need** | A system states its rate in its module doc; "every frame" needs a reason. |
 | **Physics queries** | Non-allocating variants with explicit layer masks and preallocated result buffers. The collision matrix enables only the layer pairs that are used. `Physics.autoSyncTransforms` stays off. Players are kinematic; no rigidbody simulation on characters. |
 | **No lookups in loops** | No `GetComponent`, `Find*`, `Camera.main` or string-keyed Animator / shader access in per-frame or per-tick code; cache references and hashed IDs at spawn. |

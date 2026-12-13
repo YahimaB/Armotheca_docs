@@ -15,7 +15,7 @@ status: Draft
 | GDD doc | Implemented in |
 | --- | --- |
 | [M_Door_Lifecycle](../../GDD/02_Systems/Exploration/M_Door_Lifecycle.md) | [Door_Instances](Door_Instances.md) |
-| [M_Door_Purchase](../../GDD/02_Systems/Exploration/M_Door_Purchase.md) | [_Progression_Module](../Progression/_Progression_Module.md#technical-specifications) (purchase); [Door_Instances](Door_Instances.md) (locked state) |
+| [M_Door_Purchase](../../GDD/02_Systems/Exploration/M_Door_Purchase.md) | [_Progression_Module](../Progression/_Progression_Module.md#technical-specifications) (purchase); [Door_Instances](Door_Instances.md) (locked state, door data) |
 | [M_Realm_Instancing](../../GDD/02_Systems/Exploration/M_Realm_Instancing.md) | [Realm_Loading](Realm_Loading.md) |
 | [M_Harvesting](../../GDD/02_Systems/Exploration/M_Harvesting.md), [M_Node_Spawning](../../GDD/02_Systems/Exploration/M_Node_Spawning.md) | [Resource_Nodes](Resource_Nodes.md) |
 | [M_Mob_Spawning](../../GDD/02_Systems/Exploration/M_Mob_Spawning.md), [M_Realm_Pressure](../../GDD/02_Systems/Exploration/M_Realm_Pressure.md) | [Mob_AI](Mob_AI.md) |
@@ -42,14 +42,6 @@ Topics:
 
 ---
 
-## Networking
-
-- All realm logic (doors, population, nodes, mobs, pressure) runs on the host.
-- Realm scenes load additively as private PurrNet scenes that only their players load and observe, keeping realm traffic away from players in the workshop ([Realm_Loading › Networking](Realm_Loading.md#networking)).
-- Movement into and out of realms is a host-approved `[TargetRpc]` teleport because movement is owner-authoritative ([Door_Instances › Networking](Door_Instances.md#networking)).
-
----
-
 ## Events
 
 | Event | Raised when | Consumed by |
@@ -61,15 +53,3 @@ Topics:
 | `ResourceNode.OnStruck` | A node takes a hit | Node VFX / SFX, ambusher wake-up |
 | `MobBrain.OnTelegraph` | A mob starts its wind-up | Telegraph VFX / SFX |
 | `MobDirector.PressureLevel` (replicated, read) | Pressure level rises | [UI_Realm_Pressure](../../GDD/05_UI/Hud/UI_Realm_Pressure.md), music |
-
----
-
-## Testing Notes
-
-Per topic: [Door_Instances › Testing Notes](Door_Instances.md#testing-notes).
-
----
-
-## Open Technical Questions
-
-- Realm loading strategy: see [Technical Overview › Open Technical Decisions](../Technical_Overview.md#5-open-technical-decisions).

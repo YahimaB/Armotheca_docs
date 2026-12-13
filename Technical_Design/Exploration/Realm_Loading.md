@@ -7,19 +7,18 @@ status: Draft
 
 # Realm Loading
 
-> **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [M_Realm_Instancing](../../GDD/02_Systems/Exploration/M_Realm_Instancing.md) · [_World_Map](../../GDD/04_Locations/_World_Map.md) · **Related:** [Door_Instances](Door_Instances.md) · [Resource_Nodes](Resource_Nodes.md) · [Mob_AI](Mob_AI.md)
+> **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [M_Realm_Instancing](../../GDD/02_Systems/Exploration/M_Realm_Instancing.md) · [_World_Map](../../GDD/04_Locations/_World_Map.md)
+
+**Contents:** [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Unity C# Reference Code](#unity-c-reference-code) · [Open Technical Questions](#open-technical-questions)
 
 ---
 
 ## Technical Specifications
 
 - **One scene per realm layout** (`Realm_VerdantCorruption`, ...), authored by hand with tagged anchors: Entry anchor, Exit Portal, Aether Chute, node spawn points, mob spawn zones, Apex Arena gate.
-- **Lifetime:** Loaded when its door opens, unloaded when the door ends the expedition (realm empty after the entry window). There is no realm timer. Steps: [Realm Instance Lifetime](#realm-instance-lifetime).
-- **Occupancy:** `RealmInstance.SetOccupied` is called by the door whenever the realm goes from empty to occupied and back; Realm Pressure only advances while occupied (see [Mobs](Mob_AI.md)).
-- **Bands:** Every spawn point/zone is tagged `Outer`, `Deep` or `Apex`.
-- **Population:** On load, the host populates nodes and mobs from the realm's spawn tables with a seed generated per opening (`RealmSeed`), so results are reproducible for debugging and replays.
-- **Letter guarantees:** The populator receives the set of materials required by active letters and forces at least one matching node / mob group if this realm can supply it.
-- **Isolation:** Realms are positioned far from the workshop origin (or in their own physics scene) so physics queries and audio never leak between spaces.
+- **Population:** The host fills the realm after loading, from its spawn tables and the seed of this opening ([Data_Architecture §7](../Architectures/Data_Architecture.md#7-randomness)). The materials of active letters are passed in for the guarantees of [M_Node_Spawning](../../GDD/02_Systems/Exploration/M_Node_Spawning.md#rules) and [M_Mob_Spawning](../../GDD/02_Systems/Exploration/M_Mob_Spawning.md#rules).
+- **Isolation:** Realms are placed far from the workshop origin, so physics queries and audio never leak between spaces.
+- **Performance:** ≤ 150 MB per loaded realm, up to 4 at once (one per owned door).
 
 ### Realm Instance Lifetime
 
@@ -40,90 +39,33 @@ stateDiagram-v2
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Additive Scene Loading, Root Moved to a Remote Offset at Runtime
+### Selected: Approach D — Each realm authored at its own fixed offset
 
 **Key statements**
-- `SceneManager.LoadSceneAsync(realm, LoadSceneMode.Additive)`.
-- After loading, the scene roots are moved to a unique world offset per door slot.
-
-**Pros**
-- Simple.
-- Matches PurrNet's additive private-scene loading.
-- Lighting is baked per scene.
-- The same layout can be loaded more than once.
-
-**Cons**
-- The load hitch must be hidden by the door-opening animation.
-- Precision is fine only within ±10 km, and slot offsets that are never reused grow past that.
-- Data baked in world space (static batching, light probes, occlusion culling, NavMesh) does not follow roots that are moved after loading without extra work.
-- All realms share one physics scene.
-
-### Approach B: Separate Physics Scenes (`LocalPhysicsMode.Physics3D`)
-
-**Key statements**
-- PurrNet loads them directly: `PurrSceneSettings.physicsMode = LocalPhysicsMode.Physics3D`.
-- Realms can sit at the same coordinates.
-
-**Pros**
-- Total physics isolation, no offsets needed.
-- The same layout can be loaded more than once.
-
-**Cons**
-- Every physics query must target the right scene.
-- More complexity in combat and interaction code.
-- Rendering, lighting and audio are not isolated: realms at the same coordinates overlap the workshop and each other unless hidden.
-
-### Approach C: Pre-loaded Realms
-
-**Key statements**
-- All realms are kept loaded and toggled.
-
-**Pros**
-- No load hitch.
-
-**Cons**
-- Memory cost grows with every realm.
-- Only viable for the Phase 1 prototype.
-
-### Approach D: Each Realm Authored at Its Own Fixed Offset
-
-**Key statements**
-- Every realm scene is built at a reserved position away from the workshop origin, inside the precision limit.
-- The scene is never moved at runtime.
-- Offsets are reserved per realm and checked by a data test: unique, separated, within the limit.
-- The host loads the scene additively as a private PurrNet scene, as in Approach A.
-- One instance per realm at a time, matching one door per realm ([Door Assets](../Progression/_Progression_Module.md#door-assets)).
+- Every realm scene is built at a reserved position away from the workshop origin, within ±10 km so precision stays fine, and is never moved at runtime.
+- A data test checks every `RealmDefinition.AuthoredOrigin`: unique, separated from the workshop and from each other, inside the limit.
+- The host loads the scene additively as a private PurrNet scene. The door-opening animation hides the load hitch.
+- One instance per realm at a time, matching one door per realm.
 - All realms share the default physics scene; separation is by distance.
-
-**Pros**
-- Baked lighting, light probes, occlusion data, NavMesh and static batching work as authored.
-- No runtime offset bookkeeping and no drift over a long session.
-- Coordinates are identical on every peer by construction.
-- Physics queries need no scene argument.
-
-**Cons**
-- The same layout cannot be loaded twice at once.
-- Offsets must be planned and validated.
-- Level art is built away from the scene origin.
-- If the design later needs two instances of one layout, Approach B is required for the second.
-
-### Selected: Approach D
 
 **Key decisions**
 - The design has one door per realm, so one instance per layout is enough.
-- Baked lighting and occlusion are needed to meet the scene budgets ([Technical Overview §2](../Technical_Overview.md#2-target-specifications)), so scenes must not move after baking.
-- The runtime slot offsets of Approach A are never reused and leave the stated precision limit after a few expeditions.
-- Approach B isolates physics only and adds a scene argument to every query in Combat and Interaction.
-- Approach C remains acceptable for the Phase 1 single-realm prototype.
+- Baked lighting, light probes, occlusion data, NavMesh and static batching are needed to meet the scene budgets ([Technical Overview §2](../Technical_Overview.md#2-target-specifications)), so scenes must not move after baking.
+- Coordinates must be identical on every peer, and physics queries must not need a scene argument.
 - The choice stays listed in [Technical Overview §5](../Technical_Overview.md#5-open-technical-decisions) until the Phase 1 spike confirms it.
+
+### Rejected
+
+- **Approach A — Root moved to a remote offset at runtime:** data baked in world space does not follow moved roots, and offsets that are never reused leave the precision limit after a few expeditions.
+- **Approach B — Separate physics scenes (`LocalPhysicsMode.Physics3D`):** every query in Combat and Interaction needs a scene argument, and rendering, lighting and audio stay shared. It is the fallback if the design ever needs two instances of one layout.
+- **Approach C — Pre-loaded realms:** memory grows with every realm; acceptable only for the Phase 1 single-realm prototype.
 
 ---
 
 ## Networking
 
 - Each realm instance is loaded additively by the host as a **private** PurrNet scene (`networkManager.sceneModule.LoadSceneAsync(name, new PurrSceneSettings { mode = LoadSceneMode.Additive, isPublic = false })`). The host adds entering players with `AddPlayerToScene` and removes them with `RemovePlayerFromScene`; only added players load the scene. Clients that never enter a realm do not load it, saving memory on non-hosts; a client that leaves unloads it when the host removes it from the scene.
-- Realm objects (nodes, mobs, drops) are spawned in the realm scene and replicate only to players in that scene, so players in the workshop do not receive realm traffic. Runtime spawns land in the realm scene on every client too.
-- The realm scene is authored at its offset (Approach D), so its coordinates are identical on every machine that loads it without any runtime move.
+- Realm objects (nodes, mobs, drops) are spawned in the realm scene; runtime spawns land in it on every client too. Who receives them: [Network_Architecture §5](../Architectures/Network_Architecture.md#5-interest-management).
 - Populated nodes and mobs are host-spawned network objects; only the seed and the guarantee list need to be logged for debugging.
 
 ---
@@ -274,10 +216,6 @@ namespace Armotheca.Exploration
     }
 }
 ```
-
-- **In the build,** what is rolled for one opening (definition, seed, streams, challenge, players inside) is a `RealmState` registered in the scene's `RealmScope`, so the director, nodes and creatures inject it instead of receiving it as arguments. The host fills it after loading; on clients it stays empty. `RealmInstance` is the door's handle: scene, layout and that state ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)).
-- `IRequiredMaterialsSource` is a port in [Core](../Core/_Core_Module.md#shared-types) implemented by `OrderManager`.
-- A data test checks every `RealmDefinition.AuthoredOrigin`: unique, separated from the workshop and from each other, inside the precision limit.
 
 ---
 

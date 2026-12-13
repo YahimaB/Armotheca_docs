@@ -10,6 +10,8 @@ status: Draft
 
 > **Design:** [_Processing_System](../../GDD/02_Systems/Processing/_Processing_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Open Technical Questions](#open-technical-questions)
+
 ## Scope
 
 | GDD doc | Implemented in |
@@ -22,77 +24,34 @@ status: Draft
 
 ## Technical Specifications
 
-- **Stations:** Smelting Forge (+ Bellows), Anvil, Quenching Basin, Woodworking Lathe, Carving Bench, Arcane Extractor, Purity Distiller.
-- **Interaction model:** Loading/unloading = `IInstantInteractable`; working = `IContinuousInteractable` (see [Object Interaction](../Interaction/_Interaction_Module.md)).
-- **Quality output:** Integer 1–100 collected by `QualityAccumulator` and clamped with `QualityRules` (see [Weapon Crafting](../Crafting/_Crafting_Module.md)). Skipped mini-game → `CraftingSettings.Baseline` ([Processing › Accessibility](../../GDD/06_Balancing/Processing.md#accessibility)).
-- **Outputs:** `WeaponComponentData` built with `WeaponComponentData.Create(material, kind, quality)`. Base Damage and Element come from the `ComponentMaterialDefinition`, never from the station.
-- **Recipes:** `ProcessingRecipe` ScriptableObjects map input item ID → material definition + output kind per station.
-- **Tick rate:** Station logic ticks on the host at 30 Hz; mini-game cursors run client-side and send the timing value with the strike request.
+- **Stations:** Every station is the one `Workstation` component with its own `StationDefinition` asset.
+- **Outputs:** Base Damage and Element come from the `ComponentMaterialDefinition`, never from the station.
+- **Clocks:** Station logic runs on the host tick; mini-game cursors run on the client, which sends the timing with the strike request.
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Station State Machines on Shared Interaction Contracts
+### Selected: Approach C — Workstation shell with composed process steps
 
 **Key statements**
-- Each station is a small state machine (`Empty → Loaded → Working → Done`) in its own class.
-- Stations implement the common interaction interfaces; there is no station-specific input code on the player.
-- Mini-games are separate components (`TimingStrikeMiniGame`, `TemperatureHoldMiniGame`) that feed a quality delta to the station.
-
-**Pros**
-- Mini-games can be reused (e.g. the Uber-Weapon ritual), disabled for accessibility, or swapped.
-- Each station is easy to read on its own.
-
-**Cons**
-- Seven stations repeat loading, recipe lookup, output and locking.
-- Each station replicates its own state, so late join and disconnect handling is written seven times.
-- Nothing makes a station use the mini-game components instead of embedding the rules.
-
-### Approach B: One Generic Configurable Station
-
-**Key statements**
-- A single `Workstation` component is configured entirely by data.
-
-**Pros**
-- No code per station.
-- One implementation of loading, output and replication.
-
-**Cons**
-- Stations differ enough (heat, strikes, temperature) that the configuration becomes a scripting language.
-- Behaviour hidden in assets is hard to debug and to review.
-
-### Approach C: Workstation Shell with Composed Process Steps
-
-**Key statements**
-- One `Workstation` authority component owns what every station shares: input and output sockets, recipe lookup, the `Empty → Loaded → Working → Done` state machine, the player lease and replication.
+- One `Workstation` authority component owns what every station shares: input and output sockets, recipe lookup, the `Empty → Loaded → Working → Done` state machine, the player lease and replication. A station that does not fit this flow needs its own component.
 - A `StationDefinition` (SO) lists the station's recipes and its ordered process steps.
-- A step is code: a class implementing `IProcessStep` (timing strike, temperature hold, hold-to-work).
-- Each step is configured by its own settings asset, filled from the balancing sheet.
+- A step is code: a class implementing `IProcessStep` (timing strike, temperature hold, hold-to-work), configured by its own settings asset from the balancing sheet. A station with a new kind of work adds one step class; the shell does not change.
 - Steps report quality deltas to a pure `QualityAccumulator`.
-- The shell builds the output with `WeaponComponentData.Create`, as in Technical Specifications.
 - The accessibility skip is handled once, in the shell.
-- Ritual mode runs the same steps with stricter settings assets.
-
-**Pros**
-- Loading, output, locking and replication exist once.
-- Late join and disconnect handling is solved once for all stations.
-- A new station is a definition asset and, at most, one new step class.
-- Steps and the quality calculation are unit-testable.
-- Behaviour stays code, so the configuration does not turn into a scripting language.
-
-**Cons**
-- The shell must stay general; a station that does not fit the four-state flow needs its own component.
-- The step interface must cover press, hold and timed input without growing.
-- More asset types to author per station.
-
-### Selected: Approach C
+- The forging ritual runs the same steps with stricter settings assets ([_Endgame_Module](../Endgame/_Endgame_Module.md#architecture--implementation-approaches)).
 
 **Key decisions**
-- Seven stations share loading, output, locking and replication; that code must exist once.
-- Stations differ in how the work is performed, and that difference is real behaviour, which rules out Approach B.
+- Seven stations share loading, output, locking and replication; that code, including late join and disconnect handling, must exist once.
+- Stations differ in how the work is performed, and that difference is real behaviour.
 - Mini-games must be reusable by the forging ritual and skippable for accessibility.
 - The quality calculation must be a pure rule fed by balancing data.
+
+### Rejected
+
+- **Approach A — A state machine class per station:** seven stations repeat loading, recipe lookup, output, locking and replication.
+- **Approach B — One generic station configured by data:** stations differ so much that the configuration becomes a scripting language, hard to debug and review.
 
 ---
 
@@ -100,7 +59,7 @@ status: Draft
 
 - Host owns station state, inserted items and accumulated quality; they replicate on change as `SyncVar` / `SyncList`.
 - Strike requests carry `normalizedTiming` (0–1); the host validates it was sent while a strike was allowed and applies the quality delta.
-- Accessibility "auto mini-game" is a per-player setting sent with the interaction request.
+- Accessibility "auto mini-game" is a per-player setting sent with the interaction request. A skipped mini-game gives `CraftingSettings.Baseline` ([_Crafting_Module › Data](../Crafting/_Crafting_Module.md#data)).
 
 ---
 
@@ -109,9 +68,10 @@ status: Draft
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
 | `ProcessingRecipe` | input item → material + output kind | Content data (no balancing values) |
-| `StationDefinition` | starting quality | [Processing › Anvil Strike](../../GDD/06_Balancing/Processing.md#anvil-strike) |
-| `TimingStrikeSettings` | required strikes, sweet-spot window, strike modifiers | [Processing › Anvil Strike](../../GDD/06_Balancing/Processing.md#anvil-strike) |
-| `CraftingSettings` | `Baseline` | [Processing › Accessibility](../../GDD/06_Balancing/Processing.md#accessibility) |
+| `StationDefinition` (anvil) | starting quality | [Processing › Anvil Strike](../../GDD/06_Balancing/Processing.md#anvil-strike) |
+| `TimingStrikeSettings` (anvil) | required strikes, strike modifiers | [Processing › Anvil Strike](../../GDD/06_Balancing/Processing.md#anvil-strike) |
+| `TimingStrikeSettings` | sweet-spot window | Not in balancing yet |
+| Carving bench: `StationDefinition` and its steps | starting quality, polishing, cuts, cut modifiers | [Processing › Carving](../../GDD/06_Balancing/Processing.md#carving) |
 | Temperature-hold step settings | hold duration | [Processing › Heat Regulation](../../GDD/06_Balancing/Processing.md#heat-regulation) |
 | `HoldToWorkSettings` (bellows) | heating time, helpers | [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations) |
 
@@ -514,20 +474,18 @@ namespace Armotheca.Processing
 ```
 
 - The anvil is a `Workstation` whose definition lists one `TimingStrikeSettings` step; the smelting forge lists one `HoldToWorkSettings` step (the bellows) and its recipes produce an intermediate item, the hot ingot.
-- A station with a new kind of work adds one step class and its settings type; the shell does not change.
-- The same step classes run in the forging ritual with stricter settings assets ([_Endgame_Module](../Endgame/_Endgame_Module.md#architecture--implementation-approaches)).
 
 ---
 
 ## Testing Notes
 
-- Anvil: 3 perfect strikes → 95 (Flawless); 3 off-beat → 35 (Crude); skipped → 60.
+- Anvil: all strikes perfect → Flawless; all off-beat → Crude; mini-game skipped → the baseline.
 - Output Base Damage always equals the recipe material's `BaseDamage`; foundations output 0.
-- Bellows with 2 helpers completes in `duration / 1.5`.
+- Bellows with 2 helpers complete in `duration / (1 + helper bonus)`.
 
 ---
 
 ## Open Technical Questions
 
 - Prefix and folder for `StationDefinition` and the step settings assets in [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects).
-- The temperature-hold step (Heat Regulation) is listed in Data but not written yet; it is a third step class beside `TimingStrikeStep` and `HoldToWorkStep`.
+- The temperature-hold step (Heat Regulation) is listed in Data but not in the reference code yet; it is a third step class beside `TimingStrikeStep` and `HoldToWorkStep`.

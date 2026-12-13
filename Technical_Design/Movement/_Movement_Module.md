@@ -10,6 +10,8 @@ status: Draft
 
 > **Design:** [_Movement_System](../../GDD/02_Systems/Movement/_Movement_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Input Mapping (Input System)](#input-mapping-input-system) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes)
+
 ## Scope
 
 | GDD doc | Implemented in |
@@ -25,103 +27,55 @@ status: Draft
 
 ## Technical Specifications
 
-- **Controller type:** Kinematic capsule (Unity `CharacterController` or a custom kinematic mover with `Physics.CapsuleCast`). No rigidbody physics on players.
-- **Update:** Movement simulated in `Update` with frame-rate-independent integration; ground checks use a sphere cast below the capsule.
-- **Moves:** Walk, Sprint, Jump, Roll — implemented with the **State pattern**: one class per state (`GroundedState`, `AirborneState`, `RollingState`, `LockedState`), owned by `PlayerMovementController`.
-- **Forgiveness:** Coyote time and jump buffering timers, shared by all states through the controller.
-- **Tuning:** All values in a `MovementSettings` ScriptableObject so designers tune without code changes.
+- **Body:** Kinematic capsule on Unity's `CharacterController`; no rigidbody physics on players. Ground checks use `CharacterController.isGrounded`.
+- **Update:** Simulated by the owner in `Update`, with frame-rate-independent integration.
+- **Forgiveness:** Coyote time and jump buffering are timers in the motor, shared by all states.
 - **Performance budget:** < 0.05 ms per character per frame on target hardware.
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Single Controller with Explicit State Enum
+### Selected: Approach C — State pattern behind a context interface
 
 **Key statements**
-- One controller owns velocity and a state enum.
-- Every transition lives in one `switch`.
-
-**Pros**
-- Very small and easy to debug for a 4-move set.
-- No indirection between input and motion.
-
-**Cons**
-- Each new move (climb, swim, ledge grab, glide) adds branches to the same method.
-- Transition rules become tangled.
-- Capability rules (sprint, roll, invulnerability) are spread over conditions instead of belonging to a state.
-
-### Approach B: State Pattern on the Concrete Controller
-
-**Key statements**
-- `PlayerMovementController` is the **context**: it owns the motor (velocities, timers, `CharacterController`), inputs and flags.
-- The controller exposes shared helpers (locomotion, gravity, jump consumption).
-- Each `AbstractMovementState` subclass owns its `Enter` / `Tick` logic and its outgoing transitions.
-- Each state declares whether a roll may start from it (`AllowsRoll`).
-- Other systems never read state internals; they listen to `OnStateChanged` and `OnRollStarted` and set `Lock` / `IsCarrying`. Roll invulnerability is decided on the host, by `PlayerVitals`.
-
-**Pros**
-- New moves are added as new classes without touching existing ones (Open/Closed).
-- Capability flags live with the state they describe.
-
-**Cons**
-- More files and some indirection for the current 4 states.
-- Shared motor logic must stay in the controller to avoid duplication between states.
-- States hold the concrete `MonoBehaviour` context, so they cannot be tested without a scene.
-- The context's motor data, inputs and flags are publicly settable.
-- `Lock` holds one reason, so a second locker overwrites the first (an interaction ending clears a `Downed` lock).
-- States read `Time.time` themselves.
-- Every state calls `ChangeState`, so transitions are spread over the states and the controller.
-
-### Approach C: State Pattern behind a Context Interface
-
-**Key statements**
-- The class-per-state structure and capability flags of Approach B are kept.
-- States depend on an `IMovementContext` interface, never on `PlayerMovementController`.
-- A plain `CharacterMotor` class owns velocities, the coyote and buffer timers and the shared helpers.
+- Each movement state is a class that owns its enter, tick and exit logic, its outgoing transitions and its capability flags (`AllowsRoll`).
+- States depend on `IMovementContext`, never on `PlayerMovementController`.
+- `CharacterMotor`, a plain class, owns velocities, timers and the helpers shared by the states.
 - The controller is a thin `MonoBehaviour` that adapts `CharacterController`, input and events to the motor and the states.
-- `Tick` receives the frame's input and time as parameters and returns the next `MovementStateId`; only the controller changes state.
+- `Tick` receives the frame's input and time and returns the next `MovementStateId`; only the controller changes state.
+- A state that must keep simulating in the frame it leaves does so before returning the next state.
 - Locks are a set of `LockReason`s, added and removed by their owners; the character is locked while the set is not empty.
-
-**Pros**
-- States and motor are testable in EditMode with a fake context.
-- A lock from one system cannot clear another system's lock.
-- One transition point for events, state replication and logging.
-- State rules do not depend on Unity's clock.
-
-**Cons**
-- One interface and one class more than Approach B.
-- `LockReason` becomes a set, which changes how Interaction and Combat apply and release locks.
-- A state that must keep simulating in the frame it leaves has to do so before returning the next state.
-
-### Selected: Approach C
+- Other systems never read state internals: they listen to `OnStateChanged` and `OnRollStarted`, and set locks and `IsCarrying`.
 
 **Key decisions**
-- The move set is expected to grow, which rules out Approach A.
+- The move set is expected to grow.
 - State rules must be testable without a scene ([Technical Overview §3](../Technical_Overview.md#3-architecture-principles)).
 - Interaction and downed locks can overlap, so a single lock value is unsafe.
 - The owner replicates every state change, so there must be exactly one place where state changes.
-- C keeps the structure of B, so the recipe below for adding a move is unchanged.
+
+### Rejected
+
+- **Approach A — Single controller with a state enum:** each new move adds branches to the same method, and capability rules end up spread over conditions.
+- **Approach B — State pattern on the concrete controller:** states hold the `MonoBehaviour`, so they need a scene to be tested, and its single lock lets one system clear another's.
 
 ### Adding a New Move (e.g. Climbing)
 1. Add an entry to `MovementStateId` (keep values stable — they are sent over the network).
 2. Create `ClimbingState : AbstractMovementState` with its `Enter` / `Tick` / `Exit` and capability flags.
 3. Register it in `PlayerMovementController.RegisterStates()`.
 4. Add the entry transition in the state(s) it starts from (e.g. `AirborneState` detects a climbable surface) and the exit transition inside `ClimbingState`.
-5. Add tuning fields to `MovementSettings` and update the state table in the [GDD](../../GDD/02_Systems/Movement/_Movement_System.md).
+5. Add tuning fields to `MovementSettings` and update the state table in [_Movement_System](../../GDD/02_Systems/Movement/_Movement_System.md).
 
 ---
 
 ## Networking
 
-PurrNet (see [Technical Overview](../Technical_Overview.md)):
-
-- **Owner-authoritative movement:** `PlayerMovementController` lives on a networked prefab with PurrNet's `NetworkTransform` set to **owner authority**. The owning client simulates immediately; the transform is sent at the PurrNet tick (initial value: 30 Hz) and other clients interpolate.
+- **Owner-authoritative movement:** `PlayerMovementController` lives on a networked prefab with PurrNet's `NetworkTransform` set to **owner authority**. The owning client simulates immediately; the transform is sent on the network tick and other clients interpolate.
 - **State replication:** On `OnStateChanged`, the owner sends the new `MovementStateId` (and roll start tick) through a `[ServerRpc]`; the host stores it in a `SyncVar<MovementStateId>` that drives animation on all clients.
 - **Host validation:** The host rejects implausible moves (speed above sprint max with tolerance, teleport distances) and corrects the owner via a `[TargetRpc]`.
-- **Roll invulnerability** is evaluated on the host using the replicated roll start tick to avoid client-side cheating of i-frames.
-- **Portal transitions:** Because movement is client-authoritative, the host asks the owning client to teleport (`[TargetRpc]`, see [Magic Doors](../Exploration/Door_Instances.md)); the owner moves itself and clears interpolation.
-- **Prediction:** PurrNet's client-side prediction (PurrDiction) is not used initially; revisit only if playtests show movement or roll timing problems under latency.
+- **Roll invulnerability** is decided on the host by `PlayerVitals` ([_Combat_Module](../Combat/_Combat_Module.md#networking)) from the replicated roll start tick, so a client cannot fake i-frames.
+- **Teleports** in and out of realms are requested by the host and done by the owner: [Door_Instances › Networking](../Exploration/Door_Instances.md#networking).
+- **Prediction** is not used: [_Networking_Module › Setup](../Networking/_Networking_Module.md#setup).
 
 ---
 
@@ -144,6 +98,7 @@ PurrNet (see [Technical Overview](../Technical_Overview.md)):
 | `MovementSettings` | sprint speed | [Movement › Sprint](../../GDD/06_Balancing/Movement.md#sprint) |
 | `MovementSettings` | jump height, coyote time, jump buffer | [Movement › Jump](../../GDD/06_Balancing/Movement.md#jump) |
 | `MovementSettings` | roll distance, duration, invulnerability, cooldown | [Movement › Roll](../../GDD/06_Balancing/Movement.md#roll) |
+| `MovementSettings` | acceleration, turn speed, gravity, air control | Not in balancing yet |
 
 ---
 
@@ -158,7 +113,11 @@ PurrNet (see [Technical Overview](../Technical_Overview.md)):
 
 ## Unity C# Reference Code
 
-Movement is simulated by the owning client every frame, so states receive frame time (`now`, `deltaTime`) as parameters instead of reading `Time`. The roll start is replicated to the host as a tick (see Networking).
+States receive frame time (`now`, `deltaTime`) as parameters instead of reading `Time`.
+
+**Status**
+- `AddLock` and `RemoveLock` are superseded by one method, `SetLock(LockReason, bool)`; the other module docs use that name.
+- `IsInvulnerable` is superseded for damage: `PlayerVitals` decides roll invulnerability (see Networking).
 
 ### Settings, IDs and Contracts
 

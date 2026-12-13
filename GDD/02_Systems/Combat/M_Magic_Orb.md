@@ -7,7 +7,7 @@ status: Draft
 
 # Magic Orb
 
-> **System:** [_Combat_System](_Combat_System.md) · **Technical:** [_Combat_Module › Technical Specifications](../../../Technical_Design/Combat/_Combat_Module.md#technical-specifications)
+> **System:** [_Combat_System](_Combat_System.md) · **Technical:** [_Combat_Module › Controller and Orb System](../../../Technical_Design/Combat/_Combat_Module.md#controller-and-orb-system)
 
 ## Summary
 

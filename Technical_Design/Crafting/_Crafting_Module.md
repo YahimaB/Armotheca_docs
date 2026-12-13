@@ -10,124 +10,66 @@ status: Draft
 
 > **Design:** [_Crafting_System](../../GDD/02_Systems/Crafting/_Crafting_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Open Technical Questions](#open-technical-questions)
+
 ## Scope
 
 | GDD doc | Implemented in |
 | --- | --- |
 | [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md) | [Category Resolution](#category-resolution); `WeaponAssembler`, `AssemblyBench` |
-| [M_Quality](../../GDD/02_Systems/Crafting/M_Quality.md) | [Weapon Stat Model](#weapon-stat-model-locked); [Quality Tiers](#quality-tiers) |
+| [M_Quality](../../GDD/02_Systems/Crafting/M_Quality.md) | [Weapon Stat Model](#weapon-stat-model-locked); tier bands in [Data](#data) |
 | [M_Weapon_Naming](../../GDD/02_Systems/Crafting/M_Weapon_Naming.md) | [Unity C# Reference Code](#unity-c-reference-code) — `AssembledWeapon` name |
 | [E_Assembly_Bench](../../GDD/03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md) | [Architecture](#architecture--implementation-approaches) — `AssemblyBench` |
 | Components ([E_Blade](../../GDD/03_Entities/Items/Components/E_Blade/E_Blade.md), [E_Core](../../GDD/03_Entities/Items/Components/E_Core/E_Core.md), [E_Hilt](../../GDD/03_Entities/Items/Components/E_Hilt/E_Hilt.md), [E_Short_Shaft](../../GDD/03_Entities/Items/Components/E_Short_Shaft/E_Short_Shaft.md), [E_Long_Shaft](../../GDD/03_Entities/Items/Components/E_Long_Shaft/E_Long_Shaft.md)) | `WeaponComponentData` |
 | Weapons ([E_Sword](../../GDD/03_Entities/Items/Weapons/E_Sword/E_Sword.md), [E_Wand](../../GDD/03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../../GDD/03_Entities/Items/Weapons/E_Staff/E_Staff.md)) | `AssembledWeapon` |
-| [UI_Assembly_Bench](../../GDD/05_UI/World/UI_Assembly_Bench.md) | Events below; view in [_UI_Module](../UI/_UI_Module.md) |
+| [UI_Assembly_Bench](../../GDD/05_UI/World/UI_Assembly_Bench.md) | Events below; view in [_UI_Module › Assembly Bench](../UI/_UI_Module.md#assembly-bench) |
 
 ---
 
 ## Technical Specifications
 
 ### Weapon Stat Model (Locked)
-| Field | Type | Range | Source |
-|---|---|---|---|
-| `Quality` | `int` | 1–100 | `round((foundation.Quality + payload.Quality) / 2)` |
-| `BaseDamage` | `int` | ≥ 0 | `payload.BaseDamage` (constant from payload material data) |
 
-- No other numeric weapon stats exist. Adding a stat requires a design revision of the GDD and of this model.
-- Quality does not modify Base Damage.
-- `Element` and material IDs are **non-numeric attributes** carried for order validation, naming and VFX.
+The two stats and their ranges are locked in [M_Quality](../../GDD/02_Systems/Crafting/M_Quality.md). Adding a stat requires a design revision of the GDD first, then of this model.
+
+| Field | Type | Source |
+|---|---|---|
+| `Quality` | `int` | Average of both parts; a half rounds up |
+| `BaseDamage` | `int` | Base damage of the payload's material |
 
 ### Category Resolution
-| Foundation Kind | Payload Kind | Result |
-|---|---|---|
-| `Hilt` | `Blade` | `Sword` |
-| `ShortShaft` | `Core` | `Wand` |
-| `LongShaft` | `Core` | `Staff` |
-| anything else | | Incompatible |
 
-### Quality Tiers
-| Tier | Range |
-|---|---|
-| `Crude` | 1–39 |
-| `Standard` | 40–74 |
-| `Masterwork` | 75–94 |
-| `Flawless` | 95–100 |
+The valid pairs are in [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#rules). Each pair is one `WeaponTypeDefinition` asset; a pair without one is incompatible.
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: ScriptableObject Material Definitions + Pure Domain Assembly
+### Selected: Approach C — Weapon types as data and a normalized component value
 
 **Key statements**
-- **Patterns:** Factory, Single Responsibility, Observer.
-- `ComponentMaterialDefinition` (SO): material ID, display name, element, `BaseDamage` (payload materials only), allowed component kinds.
-- `WeaponComponentData` (struct): runtime component — material ID, kind, element, quality, base damage.
-- `WeaponAssembler` (static): validates compatibility and builds an immutable `AssembledWeapon`.
-- `AssemblyBench` (MonoBehaviour): physical workstation with two sockets and the mallet strike; uses the common [Object Interaction](../Interaction/_Interaction_Module.md) contracts.
-
-**Pros**
-- Static data decoupled from runtime instances.
-- Networkable as tiny payloads (two material IDs, two kinds, two quality ints).
-- Assembly rules unit-testable without scenes.
-
-**Cons**
-- Category resolution is a `switch`, so a new weapon category edits code and two enums.
-- `WeaponComponentData` copies display name, element and base damage from the material, so one value has two sources.
-- Quality tier bands and the skipped-mini-game baseline are constants in code instead of balancing data.
-- The assembler returns error text, which cannot be localised.
-
-### Approach B: Prefab-Per-Weapon
-
-**Key statements**
-- Every valid combination is authored as a prefab.
-
-**Pros**
-- Artists see exactly the final weapon.
-- No assembly code.
-
-**Cons**
-- Combinatorial explosion.
-- Quality cannot be represented per crafted weapon.
-- Rejected.
-
-### Approach C: Approach A with Weapon Types as Data and a Normalized Component Value
-
-**Key statements**
-- The definitions, the pure assembler and the immutable `AssembledWeapon` of Approach A are kept.
-- `WeaponTypeDefinition` (SO) declares one weapon category: weapon type, foundation kind, payload kind.
-- `WeaponAssembler` resolves the category by finding the weapon type definition for the two kinds; none means incompatible.
-- The Category Resolution table above is the specification; the weapon type assets carry it.
-- `WeaponComponentData` is a readonly value of material ID, kind and quality.
-- Element, base damage and display name are read from the material definition when needed.
-- Tier bands and the skipped-mini-game baseline are fields of a crafting settings asset filled from the balancing sheet.
-- The assembler returns a reason code; the UI turns it into text.
-- The locked weapon stat model is unchanged.
-
-**Pros**
-- A new weapon category is data.
-- Every value has one source, and a replicated component is smaller.
-- Balancing values leave the code.
-- Assembly rules stay pure and unit-testable.
-
-**Cons**
-- Reading element or base damage needs the material definition at hand.
-- One more definition type, which needs a prefix in [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects).
-- The GDD defines three categories, so the extra flexibility may stay unused.
-
-### Selected: Approach C
+- Definitions hold the static data. A crafted part is a readonly value of material ID, kind and quality; element, base damage and display name are read from the material definition when needed.
+- `WeaponTypeDefinition` (SO) declares one weapon category, so a new category is data.
+- `WeaponAssembler` is pure: it finds the weapon type for the two kinds and builds an immutable `AssembledWeapon`, or returns a reason code that the UI turns into text.
+- Tier bands and the skipped-mini-game baseline are fields of `CraftingSettings`, filled from the balancing sheets.
+- `AssemblyBench` composes sockets of [_Interaction_Module](../Interaction/_Interaction_Module.md) and only decides where a part goes and when to assemble.
 
 **Key decisions**
-- The structure of Approach A is correct and stays.
+- Static data must stay separate from runtime values, and assembly rules must be testable without a scene.
 - Design values must come from balancing sheets, not from constants in code.
 - A replicated component must be as small as possible and can never disagree with its definition.
 - Player-facing text must not be produced by rules.
-- Approach B is rejected for combinatorial growth.
+
+### Rejected
+
+- **Approach A — Material definitions and pure assembly, categories in code:** a new weapon category edits a `switch` and two enums, and components copy values that the material already has.
+- **Approach B — Prefab per weapon:** combinations explode, and a prefab cannot carry the quality of one crafted weapon.
 
 ---
 
 ## Networking
 
-- Socket contents and assembly are host-authoritative. Clients request `PlaceInSocket`, `TakeFromSocket`, `StrikeMallet`.
+- Socket contents and assembly are host-authoritative. Clients place, strike and take through the bench's interaction options ([_Interaction_Module › Networking](../Interaction/_Interaction_Module.md#networking)).
 - An `AssembledWeapon` is replicated as `{ type, foundation, payload }`; `Quality` and `BaseDamage` are recomputed deterministically on each client.
 
 ---
@@ -136,7 +78,7 @@ status: Draft
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `ComponentMaterialDefinition` | `BaseDamage`, element | [_Item_List › Materials](../../GDD/03_Entities/Items/_Item_List.md#materials) (values not yet defined) |
+| `ComponentMaterialDefinition` | `BaseDamage`, element | [Crafting › Payload Damage](../../GDD/06_Balancing/Crafting.md#payload-damage) |
 | `CraftingSettings` | tier bands | [Crafting › Quality Tiers](../../GDD/06_Balancing/Crafting.md#quality-tiers) |
 | `CraftingSettings` | `Baseline` | [Processing › Accessibility](../../GDD/06_Balancing/Processing.md#accessibility) |
 | `WeaponTypeDefinition` | foundation kind, payload kind → weapon type | [Category Resolution](#category-resolution) |
@@ -460,11 +402,6 @@ namespace Armotheca.Crafting
 
 ---
 
-View: [_UI_Module › Assembly Bench](../UI/_UI_Module.md#assembly-bench).
-
----
-
 ## Open Technical Questions
 
 - Prefix and folder for `WeaponTypeDefinition` and the crafting settings asset in [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects).
-- `AssemblyBench` now uses `ItemSocket` and the interaction contracts, so Crafting references Interaction; recorded in [_Module_Map](../_Module_Map.md).

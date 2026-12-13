@@ -10,91 +10,49 @@ status: Draft
 
 > **Design:** [_Progression_System](../../GDD/02_Systems/Progression/_Progression_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Tier Assets](#tier-assets) · [Open Technical Questions](#open-technical-questions)
+
 ## Scope
 
 | GDD doc | Implemented in |
 | --- | --- |
 | [M_Currencies](../../GDD/02_Systems/Progression/M_Currencies.md) | [Technical Specifications](#technical-specifications) — `ProgressionSaveData` |
 | [M_Workshop_Tiers](../../GDD/02_Systems/Progression/M_Workshop_Tiers.md) | [Architecture](#architecture--implementation-approaches) — `ShopTierDefinition` ladder, offers; [Tier Assets](#tier-assets) |
-| [M_Door_Purchase](../../GDD/02_Systems/Exploration/M_Door_Purchase.md) | [Technical Specifications](#technical-specifications) — `PurchaseDoor`; [Door Assets](#door-assets) |
+| [M_Door_Purchase](../../GDD/02_Systems/Exploration/M_Door_Purchase.md) | [Technical Specifications](#technical-specifications) — `PurchaseDoor`; door data in [Door_Instances](../Exploration/Door_Instances.md#data) |
 | [L00_Workshop](../../GDD/04_Locations/L00_Workshop/L00_Workshop.md) | Workshop expansion per tier ([Technical Specifications](#technical-specifications)) |
 
 ---
 
 ## Technical Specifications
 
-- **State:** Current tier, gold, reputation, emergency tokens, owned doors, unlocked blueprints.
-- **Tier data:** `ShopTierDefinition` ScriptableObjects (cost, reputation threshold, unlocked stations, unlocked archetypes, workshop layout prefab/scene section).
-- **Door purchases:** Doors are defined by `DoorDefinition` (required tier + gold price, see [Magic Doors](../Exploration/Door_Instances.md)). A door is purchasable when `TierIndex >= RequiredTier` and gold ≥ price; purchased door IDs are stored in `OwnedDoorIds`. Doors flagged `OwnedAtStart` are added on a new save.
-- **Persistence:** Saved as JSON after every reward or penalty, tier upgrade, door purchase, placed catalyst and completed ritual, and after a change of the stored stock (with a short delay). Leaving the session does not save. Only the host saves; clients receive state on join.
+- **Currencies:** `Wallet` owns gold, reputation and emergency tokens; blueprints are stored as owned IDs.
+- **Door purchase:** [M_Door_Purchase](../../GDD/02_Systems/Exploration/M_Door_Purchase.md) sets the rule. `PurchaseDoor` checks the door's `IDoorOffer` with `PurchaseRules` and stores the door ID.
+- **Persistence:** Saved as JSON after every reward or penalty, tier upgrade, door purchase, placed catalyst and completed ritual, and after a change of the stored stock (with a short delay). Leaving the session does not save. Only the host saves; clients receive state on join. Migrations are written with the first schema change ([Data_Architecture §6](../Architectures/Data_Architecture.md#6-persistence)).
 - **Workshop expansion:** Each tier enables a pre-built section of the workshop scene (rooms, station slots, door frames) rather than spawning geometry at runtime.
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Data-Driven Tier Ladder
+### Selected: Approach C — Wallet, tier ladder and generic offers
 
 **Key statements**
-- An ordered list of `ShopTierDefinition` assets; the manager compares requirements generically.
-- `ShopProgressionManager` also holds currencies and sells doors defined by `DoorDefinition`.
-
-**Pros**
-- Adding or rebalancing tiers is data-only.
-- No hard-coded numbers in code.
-
-**Cons**
-- `ShopProgressionManager` is wallet, tier ladder and door shop in one class.
-- It references `DoorDefinition`, which creates the Progression ↔ Exploration cycle.
-- Its mutable state is exposed to other modules.
-- Each new purchasable kind (blueprints) adds another pair of `Can…` / `Try…` methods.
-- Refusal reasons are text built by rules.
-
-### Approach B: Hard-coded tier checks
-
-**Key statements**
-- Used in the first draft (`if tier == RusticForge && gold >= 2500`).
-
-**Pros**
-- Fast to write for a first prototype.
-
-**Cons**
-- Every balance change needs a code change.
-- Rejected.
-
-### Approach C: Wallet, Tier Ladder and Generic Offers
-
-**Key statements**
-- The data-driven ladder of Approach A is kept.
-- `Wallet` is a plain class that owns gold, reputation and tokens and guards its own invariants.
-- `TierLadder` is a plain class over the ordered `ShopTierDefinition` list.
-- Anything that can be bought exposes an `Offer`: ID, cost and requirements (minimum tier, reputation threshold).
-- Tier upgrades, doors and blueprints are offers.
-- One pure rule, `PurchaseRules.CanBuy(state, offer)`, returns allowed or a refusal code.
-- Doors supply their offer through the `IDoorOffer` port in Core, so Progression does not reference Exploration.
+- `TierLadder` is a plain class over an ordered list of `ShopTierDefinition` assets, so adding or rebalancing a tier is data only.
+- `Wallet` is a plain class that owns the currencies and guards its own invariants.
+- Anything that can be bought (tier upgrades, doors, blueprints) is an `Offer`: ID, cost, minimum tier, reputation threshold.
+- One pure rule, `PurchaseRules.CanBuy`, returns allowed or a refusal code; the UI turns the code into text.
 - Ownership is queried with `IsUnlocked(id)`; stations, archetypes and doors use the same query.
-- `ShopProgressionManager` remains the host authority: it validates purchase intents, applies them, replicates absolute values and raises the events below.
-- Other modules get read-only access to the state.
-
-**Pros**
-- A new purchasable kind is data.
-- The Progression ↔ Exploration cycle disappears.
-- The purchase rule is one pure, unit-tested function.
-- Currency invariants live in one class.
-- Refusal codes can be localised.
-
-**Cons**
-- An abstraction over only three kinds of purchase today.
-- A new kind of requirement means extending the requirement model.
-- The save shape must tell kinds of owned IDs apart, which is a migration once saves exist.
-
-### Selected: Approach C
+- `ShopProgressionManager` is the host authority: it validates purchase intents, applies them, replicates absolute values and raises the events below. Other modules get read-only access.
 
 **Key decisions**
 - Tiers, doors and blueprints follow the same rule: enough currency and a requirement met.
-- The cycle flagged in [_Module_Map](../_Module_Map.md) must be removed before the assemblies are created.
-- Orders, Exploration and Endgame read progression; the only way to change it is one of the manager's intents (Orders grants commission rewards with `AddRewards`).
-- Approach B is rejected: balance changes must not need code.
+- Progression must not reference Exploration, so a door reaches it through the `IDoorOffer` port ([_Core_Module](../Core/_Core_Module.md#shared-types)).
+- The only way for another module to change progression is one of the manager's intents (Orders uses `AddRewards`).
+
+### Rejected
+
+- **Approach A — Data-driven tier ladder in one manager:** wallet, tiers and door shop are one class that references `DoorDefinition`, which makes Progression and Exploration depend on each other.
+- **Approach B — Hard-coded tier checks:** every balance change needs a code change.
 
 ---
 
@@ -112,7 +70,6 @@ status: Draft
 | --- | --- | --- |
 | `ShopTierDefinition` | gold cost, reputation threshold | [Progression › Workshop Tiers](../../GDD/06_Balancing/Progression.md#workshop-tiers) |
 | `ShopTierDefinition` | unlocked stations and archetypes | [M_Workshop_Tiers](../../GDD/02_Systems/Progression/M_Workshop_Tiers.md) |
-| `DoorDefinition` | required tier, gold price, owned at start | [Progression › Doors](../../GDD/06_Balancing/Progression.md#doors) |
 
 ---
 
@@ -128,6 +85,9 @@ status: Draft
 ---
 
 ## Unity C# Reference Code
+
+**Status**
+- `TryPurchaseDoor` is superseded by `PurchaseDoor`, the name the other docs use.
 
 ### Data and Rules
 
@@ -423,7 +383,6 @@ namespace Armotheca.Progression
 }
 ```
 
-- Progression has no reference to Exploration: a door reaches it as an `IDoorOffer` ([_Core_Module](../Core/_Core_Module.md#shared-types)), implemented by `DoorDefinition`.
 - A blueprint purchase is the same three lines as a door purchase with a blueprint offer; it is added when its GDD rule exists.
 
 ---
@@ -438,20 +397,8 @@ Values come from [Progression › Workshop Tiers](../../GDD/06_Balancing/Progres
 | `ShopTier_ArcaneAtelier` | 2 |
 | `ShopTier_AstralArmotheca` | 3 |
 
-## Door Assets
-
-Values come from [Progression › Doors](../../GDD/06_Balancing/Progression.md#doors).
-
-| Asset | Location |
-|---|---|
-| `Door_VerdantCorruption` | [L01_Verdant_Corruption](../../GDD/04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) |
-| `Door_PyroclasticTrench` | [L02_Pyroclastic_Trench](../../GDD/04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) |
-| `Door_AstralQuarry` | [L03_Astral_Quarry](../../GDD/04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md) |
-| `Door_FrostbiteCavern` | [L04_Frostbite_Cavern](../../GDD/04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) |
-
 ---
 
 ## Open Technical Questions
 
-- `SaveStore` writes the file and `SessionSave` collects the `ISaveSection`s ([Data_Architecture §6](../Architectures/Data_Architecture.md#6-persistence)); migrations are written with the first schema change.
 - Whether blueprints and emergency tokens (fields of `ProgressionSaveData`) are offers from the start or added when their GDD rules exist.

@@ -43,6 +43,7 @@ Owner: [M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md)
 | Player health | 100* |  |
 | Post-hit invulnerability | 0.5 s* |  |
 | Bleed-out timer | 20 s* |  |
+| Bleed-out timer when nobody inside can stand | 2.5 s* |  |
 | Revive duration | 3 s |  |
 | Revive health | 50% |  |
 

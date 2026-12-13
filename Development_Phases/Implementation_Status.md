@@ -42,13 +42,16 @@ The reference code in the module docs shows one class per mechanic. The build sp
 | `MobDirector` | `MobDirector` (AI loop, drops), `MobPopulation` (who spawns where and when) and `GuardianEncounter` |
 | `MobBrain`, `GuardianBrain` | The brain (states, movement) and `MobStrike` or `GuardianStrike` (one attack); both derive from `AbstractCreature` (body, agent) |
 
-The reference code also shows members the build does without, because nothing used them: `ICraftingData` (the rules read `CraftingCatalog`), `IRealmTraveler`, `DownedGate`, the capability flags of movement states except `AllowsRoll`, `OnJumped`, `OnPlayerLeft`, `OnPressureLevelChanged` and the `bool` result of `Interact`. `DamageInfo` carries no hit point and no source, `WindowGate` also covers the moment after a hit, and ambushers are chasers that are spawned dormant. Registration with `PlayerBindings` is done by `AbstractInjectedNetworkBehaviour`.
+The reference code also shows members the build does without, because nothing used them: `ICraftingData` (the rules read `CraftingCatalog`), `IRealmTraveler` (Exploration already references Combat and Movement, so doors and portals pass the player's `PlayerVitals`), `DownedGate`, the capability flags of movement states except `AllowsRoll`, `OnJumped`, `OnPlayerLeft`, `OnPressureLevelChanged` and the `bool` result of `Interact`. `DamageInfo` carries no hit point and no source, `WindowGate` also covers the moment after a hit, and ambushers are chasers that are spawned dormant. Registration with `PlayerBindings` is done by `AbstractInjectedNetworkBehaviour`.
+
+What is rolled for one door opening (definition, seed, streams, challenge, players inside) is a `RealmState` registered in the scene's `RealmScope`, so the director, nodes and creatures inject it instead of receiving it as arguments. The host fills it after loading; on clients it stays empty. `RealmInstance` is the door's handle: scene, layout and that state.
 
 ---
 
 ## Not Built
 
 - Steam lobby, invites and friends; global high-score ladders (both need a Steam app).
+- The audio cue of a Realm Pressure level-up.
 - Multi-door breaches of Prestige, blueprints, Prismatic Catalysts.
 - Final models, animation, art direction and recorded sound. Every sound and track is a synthesised placeholder in `Assets/_Project/Audio`; replacing a file and keeping its name is enough.
 - Weapons on the rack and in players' hands are not saved; gold, tiers, doors, stock, catalysts and Prestige are.

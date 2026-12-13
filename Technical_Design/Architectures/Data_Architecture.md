@@ -226,7 +226,7 @@ A hard reference from a definition to a prefab, mesh, texture or audio clip load
 | --- | --- | --- | --- |
 | Rule data (numbers, IDs, enums) | Definitions | Always | Negligible |
 | Networked prefabs (characters, mobs, nodes, world items) | Definitions and PurrNet's network prefab list | Always | Their meshes, textures and animations are resident for the session; this set must stay within budget |
-| Realm environment art, lighting, NavMesh | The realm scene | With the realm scene | The main memory cost, paid only while the realm is loaded ([Door_Instances](../Exploration/Door_Instances.md#technical-specifications) budget) |
+| Realm environment art, lighting, NavMesh | The realm scene | With the realm scene | The main memory cost, paid only while the realm is loaded ([Realm_Loading](../Exploration/Realm_Loading.md#technical-specifications) budget) |
 | Workshop art | `Workshop` scene | With the session | — |
 | VFX, audio clips, UI sprites | Views and prefabs that use them | With their prefab or scene | Large audio (music, ambience) is streamed, not loaded |
 

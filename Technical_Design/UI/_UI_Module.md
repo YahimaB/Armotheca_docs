@@ -10,9 +10,9 @@ status: Draft
 
 > **Design:** [_UI_Flow](../../GDD/05_UI/_UI_Flow.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md) · **Composition:** [UI Composition](../../Guidelines/UI_Composition.md)
 
-## Scope
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Letter Commission Board](#letter-commission-board) · [Assembly Bench](#assembly-bench) · [Interaction Prompt](#interaction-prompt) · [Realm Pressure](#realm-pressure)
 
-Every screen reads state from the module that owns it and listens to that module's events; no game rules live here.
+## Scope
 
 | GDD doc | Implemented in |
 | --- | --- |
@@ -26,77 +26,31 @@ Every screen reads state from the module that owns it and listens to that module
 
 ## Technical Specifications
 
-- **Framework:** uGUI only, with TextMeshPro. Screen Space canvases for menus and HUD, World Space canvases for diegetic UI; UI Toolkit is not used ([Technical Overview §1](../Technical_Overview.md#1-technology-stack-decided)).
-- **Navigation:** built-in uGUI navigation for gamepad.
-- **Containers:** `UiScope` holds the menus and the navigation, `GameUiScope` the interface of the running game ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)).
 - **Prefabs:** `PF_UI_Root` (menus, popup, messages) and `PF_UI_Game` (HUD and in-game screens). Each has its container on its root.
-- **Folders:** scripts and prefabs are sorted by feature, labels on 3D objects in `<Feature>/World/` ([UI Composition §2](../../Guidelines/UI_Composition.md#2-categories)).
-- **Naming and hierarchy:** element vocabulary, GameObject names and layers per [UI Composition](../../Guidelines/UI_Composition.md).
+- **Folders, element names and hierarchy:** [UI Composition](../../Guidelines/UI_Composition.md).
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Approach A: Views Find Their Module and Manage Themselves
+### Selected: Approach C — Injected components and services
 
 **Key statements**
-- Each view component references the component of the module it displays and handles its events itself.
-- Formatting and display conditions live in the view.
-- Each view opens and closes itself.
-
-**Pros**
-- Least code for a simple widget.
-- Nothing between an event and the screen.
-
-**Cons**
-- Views reference gameplay components, so they cannot be opened or tested without a session.
-- Formatting and conditions accumulate in `MonoBehaviour`s.
-- Nothing owns what is open, what has focus and which input context is active.
-
-### Approach B: Passive View with Presenter and a Navigation Service
-
-**Key statements**
-- A view is a `MonoBehaviour` that holds uGUI references, exposes setters for display data and raises C# events for gestures.
-- A presenter is plain C#: it subscribes to module events, maps state to display data and turns gestures into module actions.
-- A presenter reads current state once when created, then relies on events.
-- One navigation service opens and closes screens, windows, popups and world-space interfaces and sets the input context.
-- A widget that shows one value from one event, with no formatting or condition, may subscribe directly.
-
-**Pros**
-- Views can be built and checked in a test scene with fake data.
-- Presenters are testable in EditMode.
-- Late joiners and re-opened interfaces show correct state by construction.
-- Input routing cannot disagree with what is visible.
-
-**Cons**
-- Two classes per interface instead of one.
-- Presenters must be disposed with their views or they leak subscriptions.
-- The direct-binding exception needs discipline to stay small.
-
-### Approach C: Injected Components and Services
-
-**Key statements**
-- A UI component is a `MonoBehaviour` that shows one thing. It gets the services it needs through `[Inject]` fields.
-- A service is plain C#. It holds state that several components need, raises events and offers methods for player actions.
+- A UI component is a `MonoBehaviour` that shows one thing and gets the services it needs through `[Inject]` fields.
+- A service is plain C#. It holds state that several components need, raises events and offers methods for player actions. Logic that needs an EditMode test belongs here, not in a component.
 - The container that creates a UI prefab fills the fields of all its components, closed screens included, before any of them wakes up.
 - The in-game interface is a prefab of its own, created when the local player's character exists, so its fields always have real services.
 - One navigation service opens and closes screens and sets the input context.
 
-**Pros**
-- One class per interface, readable in one go.
-- A large screen becomes several small prefabs that can be moved and restyled on their own.
-- Late joiners and re-opened interfaces show correct state, because a component reads it whenever it is enabled.
-
-**Cons**
-- A component needs its container, so it cannot be shown in an empty test scene.
-- Logic in a component cannot be tested in EditMode. It belongs in a service.
-
-### Selected: Approach C
-
 **Key decisions**
-- Presenters (Approach B) mostly passed values along, and splitting a screen into small components solves the size problem they were meant to solve.
+- Splitting a screen into small components solves the size problem that presenters were meant to solve.
 - Containers already give every service the right lifetime, so a component can ask for what it shows.
 - State that parts share has one owner, a service, instead of parts that reference each other.
+
+### Rejected
+
+- **Approach A — Views find their module and manage themselves:** nothing owns what is open, what has focus and which input context is active, and formatting piles up in `MonoBehaviour`s.
+- **Approach B — Passive view with presenter:** presenters mostly passed values along, at the cost of a second class per interface.
 
 ---
 
@@ -206,25 +160,18 @@ Views run on every client and only read replicated state; actions go through the
 
 ## Letter Commission Board
 
-- **Board:** uGUI World Space Canvas on the board (TextMeshPro text, built-in uGUI navigation for gamepad).
-- **Pinned-letter HUD widget:** uGUI Screen Space Overlay canvas.
+- The board is a World Space canvas on the 3D board; the pinned letter is on the Screen Space HUD.
 - `LetterListPanel`, `LetterDossierPanel` and `PinnedLetterPanel` share `LetterSelection`, which listens to `OrderManager` ([_Orders_Module › Events](../Orders/_Orders_Module.md#events)).
 
 ## Assembly Bench
 
-- uGUI World Space Canvas attached to the bench, TextMeshPro for all text, Animator/tweens for socket pulses and the hologram.
+- World Space canvas attached to the bench; Animator or tweens for the socket pulses and the hologram.
 - The view only listens to `AssemblyBench` events ([_Crafting_Module › Events](../Crafting/_Crafting_Module.md#events)).
 
 ## Interaction Prompt
 
-- `InteractPrompt` reads the current `InteractionPrompt` (target name, press option, hold option, each with its verb key and blocked-reason code) and continuous progress from `PlayerInteractor` ([_Interaction_Module › Events](../Interaction/_Interaction_Module.md#events)).
+- `InteractPrompt` reads the current `InteractionPrompt` (target name, press option, hold option, each with its verb key and blocked-reason code) from `PlayerInteractor` ([_Interaction_Module › Events](../Interaction/_Interaction_Module.md#events)). The progress bar reads `Progress01` of the current target.
 
 ## Realm Pressure
 
-- `PressureOverlay` reads the level from `PlayerSurroundings`; a level-up pulses through `OnPressureRose` and adds a message. Its audio cue is not built ([_Exploration_Module › Events](../Exploration/_Exploration_Module.md#events)).
-
----
-
-## Open Technical Questions
-
--
+- `PressureOverlay` reads the level from `PlayerSurroundings`; a level-up pulses through `OnPressureRose` and adds a message.
