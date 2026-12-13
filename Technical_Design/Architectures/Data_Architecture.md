@@ -192,7 +192,7 @@ sequenceDiagram
 - **Versioned.** `schemaVersion` in the root; on load, migrations run in sequence from the file's version to the current one (one small function per version step). Unknown fields are ignored, missing fields take defaults, so adding a field is not a migration.
 - **Format behind an interface.** JSON is confined to one serializer class; sections and callers do not depend on it.
 - **Load is validated like network input.** IDs are resolved through the catalog; unknown IDs are dropped with a logged warning instead of producing null references later.
-- **Triggers** are the milestones in _Progression_Module. There is no timer-based autosave while state can only change at those points.
+- **Triggers** are the milestones and the end of the session, as listed in _Progression_Module. There is no timer-based autosave while state can only change at those points.
 - **Location:** `Application.persistentDataPath`. Steam Cloud can sync that folder without code changes.
 
 **Not saved:** anything inside a realm, carried items, station contents, active letters. Whether an interrupted session restores any of these is a design question for [F07_Co_Op](../../GDD/01_Features/F07_Co_Op.md); the architecture supports it by adding sections.

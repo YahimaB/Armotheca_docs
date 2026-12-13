@@ -22,7 +22,7 @@ Each module is one `Armotheca.<Module>` namespace, one assembly (`Scripts/<Modul
 | Crafting | `Armotheca.Crafting` | [Crafting](../GDD/02_Systems/Crafting/_Crafting_System.md) | [_Crafting_Module](Crafting/_Crafting_Module.md) | Core, Interaction |
 | Processing | `Armotheca.Processing` | [Processing](../GDD/02_Systems/Processing/_Processing_System.md) | [_Processing_Module](Processing/_Processing_Module.md) | Core, Crafting, Interaction |
 | Orders | `Armotheca.Orders` | [Orders](../GDD/02_Systems/Orders/_Orders_System.md) | [_Orders_Module](Orders/_Orders_Module.md) | Core, Interaction, Crafting, Progression |
-| Progression | `Armotheca.Progression` | [Progression](../GDD/02_Systems/Progression/_Progression_System.md) | [_Progression_Module](Progression/_Progression_Module.md) | Core, Interaction |
+| Progression | `Armotheca.Progression` | [Progression](../GDD/02_Systems/Progression/_Progression_System.md) | [_Progression_Module](Progression/_Progression_Module.md) | Core, Networking, Interaction |
 | Endgame | `Armotheca.Endgame` | [Endgame](../GDD/02_Systems/Endgame/_Endgame_System.md) | [_Endgame_Module](Endgame/_Endgame_Module.md) | Core, Interaction, Crafting, Processing, Progression |
 | Exploration | `Armotheca.Exploration` | [Exploration](../GDD/02_Systems/Exploration/_Exploration_System.md) | [_Exploration_Module](Exploration/_Exploration_Module.md) | Core, Movement, Interaction, Combat, Progression |
 | Feedback | `Armotheca.Feedback` | — (sounds, music and particles of every system) | None yet | every module it gives a voice to |

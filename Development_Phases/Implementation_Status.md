@@ -46,7 +46,6 @@ Each version is a git tag.
 | Topic | Docs | Build |
 | --- | --- | --- |
 | Application flow | A state machine with a class per state ([Application_Architecture §4](../Technical_Design/Architectures/Application_Architecture.md#4-application-state-machine)) | `AppFlow` is one short entry point; `ISessionService` holds the session state |
-| Quitting | Runs the `Leaving` work first ([Application_Architecture §7](../Technical_Design/Architectures/Application_Architecture.md#7-errors-logging-and-teardown)) | Nothing handles a quit |
 | `ISessionService` | Declared in Core, with `OnPlayerJoined` ([_Networking_Module](../Technical_Design/Networking/_Networking_Module.md#architecture--implementation-approaches)) | Declared in Networking, without it |
 | Version check on join | Build version and catalog hash ([Network_Architecture §7](../Technical_Design/Architectures/Network_Architecture.md#7-session-lifecycle)) | Build version only |
 | Definition IDs on the wire | 16-bit index into the definition catalog ([Data_Architecture §3](../Technical_Design/Architectures/Data_Architecture.md#3-identity-and-the-definition-catalog)) | String IDs; no catalog of all definitions |
@@ -114,4 +113,5 @@ Rules: [Assets Naming](../Guidelines/Assets_Naming.md).
 - Five tests run a second process as a client: late join, rejoin, disconnect, revive, and two realms at about 150 ms round trip with 2% loss.
 - Frame time of a development build on a development Mac at 1080p, with four realms open, 20 mobs and an awake guardian: 1.7 ms median on the main thread, 0.9 KB of garbage per frame.
 - **Not measured:** Steam Deck and minimum-spec PC.
+- **Not tested yet:** the save when a session ends, and quitting in the middle of a game.
 - **Never tested:** three or four real players, a real internet connection, a physical gamepad, balance.

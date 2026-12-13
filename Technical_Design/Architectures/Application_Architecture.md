@@ -134,7 +134,7 @@ stateDiagram-v2
 | `Hosting` | Create Steam lobby, start PurrNet host, load `Workshop` as public scene, load save and apply it to session managers | Workshop ready, or failure |
 | `Joining` | Join lobby, check build and catalog version ([Network_Architecture §7](Network_Architecture.md#7-session-lifecycle)), start PurrNet client, wait for scene and initial state | Workshop ready, or failure / timeout |
 | `InSession` | `SessionScope` exists; enable gameplay input | Leave requested, connection lost |
-| `Leaving` | Stop PurrNet, leave lobby, unload session scenes (disposes `SessionScope`) | Teardown complete |
+| `Leaving` | Save (host), stop PurrNet, leave lobby, unload session scenes (disposes `SessionScope`) | Teardown complete |
 
 - **Each state is a class** with `EnterAsync(CancellationToken)` and `ExitAsync()`. A transition cancels the token of the state being left, so a half-finished join cannot complete after the player pressed "Cancel".
 - **Transitions are serialized.** A request arriving during a transition is queued or rejected; two transitions never interleave.
