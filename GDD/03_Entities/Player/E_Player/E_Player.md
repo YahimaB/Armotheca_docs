@@ -38,4 +38,4 @@ What each state allows is in [_Movement_System › Interactions](../../../02_Sys
 
 ## Appears In
 
-- All locations and features.
+- All locations and features, above all [F04_Combat](../../../01_Features/F04_Combat.md) and [F07_Co_Op](../../../01_Features/F07_Co_Op.md).

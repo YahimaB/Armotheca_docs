@@ -28,4 +28,4 @@ Names the action before it happens, for whatever the player is facing ([M_Target
 
 ## Used By
 
-- Every interaction; see [_Interaction_System](../../02_Systems/Interaction/_Interaction_System.md).
+- Every interaction ([_Interaction_System](../../02_Systems/Interaction/_Interaction_System.md)), above all in [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md) and [F03_Expeditions](../../01_Features/F03_Expeditions.md).

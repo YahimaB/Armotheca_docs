@@ -14,7 +14,7 @@ pillars: [Dimensional Contract Cycle]
 
 ## Purpose
 
-Combat is a means to an end: it protects the team while they harvest and it produces the mob drops that wand and staff cores need. It is **simple, readable and satisfying**, never a deep action system that competes with the shop for attention. There are two attacks, one per weapon family, and damage comes straight from the weapon's Base Damage, so there are no hidden modifiers to learn. Mobs are simple, readable enemies built on a few behaviour archetypes, and they are what makes staying longer in a realm a gamble.
+Combat is a means to an end: it protects the team while they harvest and it produces the mob drops that wand and staff cores need. It is **simple, readable and satisfying**, never a deep action system that competes with the shop for attention: few attacks and no hidden modifiers to learn ([_Combat_System](../02_Systems/Combat/_Combat_System.md)), against enemies built on a few behaviour archetypes ([_Mob_Roster](../03_Entities/Mobs/_Mob_Roster.md)). Mobs are what makes staying longer in a realm a gamble.
 
 ## Player Experience
 
@@ -37,6 +37,7 @@ Combat is a means to an end: it protects the team while they harvest and it prod
 
 - [M_Sword_Swing](../02_Systems/Combat/M_Sword_Swing.md), [M_Magic_Orb](../02_Systems/Combat/M_Magic_Orb.md), [M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md)
 - [M_Roll](../02_Systems/Movement/M_Roll.md): the main defensive tool.
+- [M_Quality](../02_Systems/Crafting/M_Quality.md): Base Damage.
 - [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md), [M_Realm_Pressure](../02_Systems/Exploration/M_Realm_Pressure.md)
 
 ## Entities
@@ -51,16 +52,14 @@ Combat is a means to an end: it protects the team while they harvest and it prod
 
 ## UI
 
-- None yet. Player health and the downed / bleed-out display are planned in [_UI_Flow](../05_UI/_UI_Flow.md).
+- Player health and the downed / bleed-out display: [_UI_Flow › Built Without a Doc](../05_UI/_UI_Flow.md#built-without-a-doc).
 
 ## Scope
 
 | Item | MVP | Stretch |
 | --- | --- | --- |
-| Sword swing, magic orb, health and downed state | Phase 1 | |
-| Apex Guardian encounters | Phase 3 | |
+| Sword swing, magic orb, health and downed state | Yes | |
+| Apex Guardian encounters | Yes | |
 | Element and Quality effects in combat | | After a deliberate revision of the stat lock |
 
-## Open Questions
-
--
+Which phase delivers what: [Development Roadmap](../../Development_Phases/Development_Roadmap.md).

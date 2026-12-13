@@ -36,6 +36,7 @@ Commissions are the commercial pulse and narrative context of *Armotheca*. Inste
 - [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md): arrival, review, dispatch and verification.
 - [M_Quality](../02_Systems/Crafting/M_Quality.md): tiers that letters require.
 - [M_Currencies](../02_Systems/Progression/M_Currencies.md): what letters pay out.
+- [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md): reading, pinning and dispatching.
 
 ## Entities
 
@@ -55,10 +56,7 @@ Commissions are the commercial pulse and narrative context of *Armotheca*. Inste
 
 | Item | MVP | Stretch |
 | --- | --- | --- |
-| Adventurers Guild letters with verification | Phase 1 | |
-| All five client archetypes | Phase 2 | |
-| Celestial clients | | [M_Prestige](../02_Systems/Endgame/M_Prestige.md) |
+| Adventurers Guild letters with verification | Yes | |
+| All five client archetypes | Yes | |
 
-## Open Questions
-
--
+Which phase delivers what: [Development Roadmap](../../Development_Phases/Development_Roadmap.md).

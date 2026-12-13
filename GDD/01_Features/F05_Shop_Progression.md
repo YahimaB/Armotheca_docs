@@ -18,7 +18,7 @@ Progression bridges everyday shop management and the campaign's climactic object
 
 ## Player Experience
 
-- **Visual pride:** the humble stone-and-timber basement evolves into a luminous Astral Forge suspended in starlight.
+- **Visual pride:** the workshop visibly grows from humble to luminous ([L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md)).
 - **Milestone anticipation:** each new door and higher-tier station feels like a new chapter.
 - **Meaningful spending:** buying doors separately from tier upgrades turns expansion into choices (which realm first?) rather than automatic unlocks.
 - **Purpose-driven economy:** gold and rare materials keep their value up to the end of the campaign.
@@ -42,20 +42,18 @@ Progression bridges everyday shop management and the campaign's climactic object
 
 ## Locations
 
-- [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md): each tier physically expands the workshop.
+- [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md): the rooms that upgrades open.
 
 ## UI
 
-- None yet. The "upgrade affordable" HUD hint and the upgrade ledger are planned in [_UI_Flow](../05_UI/_UI_Flow.md).
+- Upgrade ledger: [_UI_Flow › Built Without a Doc](../05_UI/_UI_Flow.md#built-without-a-doc). The "upgrade affordable" HUD hint is planned.
 
 ## Scope
 
 | Item | MVP | Stretch |
 | --- | --- | --- |
-| Three workshop tiers and door purchases | Phase 3 | |
-| Economy and reputation balancing | Phase 3 | |
+| Three workshop tiers and door purchases | Yes | |
+| Economy and reputation balancing | Yes | |
 | Player-arranged workshop layout | | Open question in [M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md) |
 
-## Open Questions
-
--
+Which phase delivers what: [Development Roadmap](../../Development_Phases/Development_Roadmap.md).

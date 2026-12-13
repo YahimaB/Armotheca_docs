@@ -21,10 +21,9 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 - **Tactile satisfaction:** physically placing a blade and a hilt on the bench and hammering them together feels rewarding.
 - **Physical choreography:** players move purposefully around the workshop, transferring heated ingots with tongs, operating bellows and shaving wood at the lathe.
 - **Readable combinatorics:** players look at a letter and immediately deduce which two parts are needed (*Frost Core + Willow Short Shaft = Frost Willow Wand*).
-- **Mastery through feel:** skilled players learn station rhythms to produce Flawless components without heavy UI gauges.
+- **Mastery through feel:** skilled players learn the rhythm of each station and produce Flawless components, with only a small timing bar or gauge to guide them.
 - **Quality differentiation:** careful processing raises Quality, which decides which clients accept the weapon and how much they pay.
 - **Role collaboration:** one player forges blades while another works hilts; one pumps the bellows while another strikes the anvil.
-- **Forgiving failure:** botched mini-games never destroy materials.
 
 ## References
 
@@ -43,6 +42,8 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 - [M_Quality](../02_Systems/Crafting/M_Quality.md): the two weapon stats and Quality tiers.
 - [M_Weapon_Naming](../02_Systems/Crafting/M_Weapon_Naming.md): automatic weapon names.
 - [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md): working stations, with helpers.
+- [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md): loading, unloading and joining parts.
+- [M_Carry_Model](../02_Systems/Interaction/M_Carry_Model.md): carrying parts between stations.
 - [M_Targeting](../02_Systems/Interaction/M_Targeting.md): socket and station prompts.
 - [M_Walk](../02_Systems/Movement/M_Walk.md), [M_Sprint](../02_Systems/Movement/M_Sprint.md): carrying through the workshop.
 
@@ -65,10 +66,8 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 
 | Item | MVP | Stretch |
 | --- | --- | --- |
-| Assembly bench with swords, wands and staves | Phase 1 | |
-| Manual processing workstations | Phase 1 | |
+| Assembly bench with swords, wands and staves | Yes | |
+| Manual processing workstations | Yes | |
 | Further weapon stats | | After a deliberate revision of the stat lock |
 
-## Open Questions
-
--
+Which phase delivers what: [Development Roadmap](../../Development_Phases/Development_Roadmap.md).

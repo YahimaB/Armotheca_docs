@@ -21,7 +21,7 @@ The campaign ends when the team forges the Uber-Weapon from the four Primordial 
 
 ## Interactions
 
-Catalysts come from Apex Guardians ([_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md)) and are shown on a pedestal in the workshop ([E_Primordial_Catalyst](../../03_Entities/Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md)). The ritual needs Tier 3 ([M_Workshop_Tiers](../Progression/M_Workshop_Tiers.md)) and reuses the processing stations at higher intensity ([_Processing_System](../Processing/_Processing_System.md)). Completing it starts or raises [M_Prestige](M_Prestige.md).
+Catalysts come from Apex Guardians ([_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md)) and are shown on a pedestal in the workshop ([E_Primordial_Catalyst](../../03_Entities/Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md)). The ritual needs Tier 3 ([M_Workshop_Tiers](../Progression/M_Workshop_Tiers.md)) and repeats the kinds of work of the processing stations ([_Processing_System](../Processing/_Processing_System.md)) at higher intensity, on its own stations in the Crucible Hall ([L00_Workshop](../../04_Locations/L00_Workshop/L00_Workshop.md)). Completing it starts or raises [M_Prestige](M_Prestige.md).
 
 ## Shared State
 

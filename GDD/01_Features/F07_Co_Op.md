@@ -40,16 +40,14 @@ pillars: [Cooperative Synergy]
 
 ## UI
 
-- None yet. Lobby, join and drop-in screens are planned in [_UI_Flow](../05_UI/_UI_Flow.md).
+- Lobby and join screens: [_UI_Flow › Built Without a Doc](../05_UI/_UI_Flow.md#built-without-a-doc).
 
 ## Scope
 
 | Item | MVP | Stretch |
 | --- | --- | --- |
-| Networked host + clients from the first week, Steam lobby join, disconnect / rejoin | Phase 1 | |
-| Co-op hardening for 2–4 players | Phase 2 | |
+| Networked host + clients from the first week, Steam lobby join, disconnect / rejoin | Yes | |
+| Co-op hardening for 2–4 players | Yes | |
 | Host migration | | Open decision in the [Technical Overview](../../Technical_Design/Technical_Overview.md#5-open-technical-decisions) |
 
-## Open Questions
-
--
+Which phase delivers what: [Development Roadmap](../../Development_Phases/Development_Roadmap.md).

@@ -14,7 +14,7 @@ pillars: [Dimensional Contract Cycle]
 
 ## Purpose
 
-Magic Doors are the resource lifeline of *Armotheca*. Each door opens onto a compact, hand-crafted pocket realm with its own look, resources and monsters. Doors are **bought, not granted**, so expanding the team's reach is a deliberate investment. Once opened, a door stays open **for entering** only briefly, and there is **no time limit inside**: expeditions end when the team decides to come home, pushed by letter deadlines, a full backpack and a realm that grows more hostile the longer they stay. Resources are the reason to go through: nodes are harvested by hand, mobs drop organic ingredients, and node placement changes every opening so teams scout and split up instead of running a memorised route.
+Magic Doors are the resource lifeline of *Armotheca*. Each door opens onto a compact, hand-crafted pocket realm with its own look, resources and monsters. Buying a door is a deliberate investment ([M_Door_Purchase](../02_Systems/Exploration/M_Door_Purchase.md)), going in is a commitment ([M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md)), and coming home is the team's own decision, pushed by pressure instead of a countdown ([_Exploration_System](../02_Systems/Exploration/_Exploration_System.md)). Resources are the reason to go through, and they lie somewhere else every time, so teams scout and split up instead of running a memorised route.
 
 ## Player Experience
 
@@ -41,9 +41,9 @@ Magic Doors are the resource lifeline of *Armotheca*. Each door opens onto a com
 - [M_Harvesting](../02_Systems/Exploration/M_Harvesting.md), [M_Node_Spawning](../02_Systems/Exploration/M_Node_Spawning.md)
 - [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md), [M_Realm_Pressure](../02_Systems/Exploration/M_Realm_Pressure.md)
 - [M_Carry_Model](../02_Systems/Interaction/M_Carry_Model.md): backpack capacity.
+- [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md): harvesting. [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md): doors and portals.
 - Traversal: [M_Walk](../02_Systems/Movement/M_Walk.md), [M_Sprint](../02_Systems/Movement/M_Sprint.md), [M_Jump](../02_Systems/Movement/M_Jump.md).
 - [M_Targeting](../02_Systems/Interaction/M_Targeting.md): harvest, door and portal prompts.
-- What pushes players home: [_Exploration_System](../02_Systems/Exploration/_Exploration_System.md).
 
 ## Entities
 
@@ -65,11 +65,8 @@ Magic Doors are the resource lifeline of *Armotheca*. Each door opens onto a com
 
 | Item | MVP | Stretch |
 | --- | --- | --- |
-| First door (Verdant Corruption) | Phase 1 | |
-| Entry window and Realm Pressure | Phase 2 | |
-| All four realms | Phase 3 | |
-| Prestige realm modifiers | | [M_Prestige](../02_Systems/Endgame/M_Prestige.md) |
+| First door (Verdant Corruption) | Yes | |
+| Entry window and Realm Pressure | Yes | |
+| All four realms | Yes | |
 
-## Open Questions
-
--
+Which phase delivers what: [Development Roadmap](../../Development_Phases/Development_Roadmap.md).

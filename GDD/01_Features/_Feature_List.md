@@ -8,7 +8,7 @@ status: Draft
 
 > **Vision:** [Vision](../00_Overview/Vision.md) · **Roadmap:** [Development Roadmap](../../Development_Phases/Development_Roadmap.md)
 
-`F` numbers are stable IDs, not priority. Milestone is the first phase that delivers a playable version; later phases are listed in each feature's Scope.
+`F` numbers are stable IDs, not priority. Milestone is the first phase that delivers a playable version; what later phases add is in the [Development Roadmap](../../Development_Phases/Development_Roadmap.md).
 
 | ID | Feature | Pillar | Priority | Status | Owner | Milestone |
 | --- | --- | --- | --- | --- | --- | --- |
