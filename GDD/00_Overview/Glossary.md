@@ -42,3 +42,4 @@ status: Draft
 | Downed | Player state at 0 health; can be revived until bleed-out. | [M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md) |
 | Primordial Catalyst | Unique Uber-Weapon ingredient dropped by an Apex Guardian. | [E_Primordial_Catalyst](../03_Entities/Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md) |
 | Uber-Weapon | The Primordial Armament; forging it wins the campaign. | [F06_Uber_Weapon](../01_Features/F06_Uber_Weapon.md) |
+| Prestige | Endless mode after the campaign; its rank counts how often the Uber-Weapon was forged. | [M_Prestige](../02_Systems/Endgame/M_Prestige.md) |

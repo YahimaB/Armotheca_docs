@@ -58,7 +58,7 @@ Move ([_Movement_System](../02_Systems/Movement/_Movement_System.md)), pick up, 
 
 ## Meta Loop
 
-Gold and reputation from commissions buy workshop tiers and Magic Doors ([F05_Shop_Progression](../01_Features/F05_Shop_Progression.md)); Apex Guardians yield the four Primordial Catalysts; the Uber-Weapon ritual ends the campaign and unlocks Prestige Endless Mode ([F06_Uber_Weapon](../01_Features/F06_Uber_Weapon.md)).
+Gold and reputation from commissions buy workshop tiers and Magic Doors ([F05_Shop_Progression](../01_Features/F05_Shop_Progression.md)); Apex Guardians yield the four Primordial Catalysts; the Uber-Weapon ritual ends the campaign and unlocks Prestige Endless Mode ([F06_Uber_Weapon](../01_Features/F06_Uber_Weapon.md), [M_Prestige](../02_Systems/Endgame/M_Prestige.md)).
 
 ## Pacing & Anti-Downtime
 
@@ -67,7 +67,8 @@ Players who stay in the workshop are never stranded waiting for expedition playe
 1. **Self-paced but pressured expeditions:** no time limit inside realms; letter deadlines, backpack capacity and rising Realm Pressure push teams home, so most runs stay short while deep dives remain possible. → [_Exploration_System](../02_Systems/Exploration/_Exploration_System.md)
 2. **Entry window:** a door accepts new entrants only for a short window after opening; teams decide together who goes in. → [M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md)
 3. **Shop preparation and asynchronous work:** while combatants gather mob drops, workshop players refine stockpiled wood, smelt ores or prepare standard hilts and shafts. The [E_Aether_Chute](../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md) keeps raw materials flowing mid-run.
-4. **Omni-role flexibility:** any player can work any bench at any time, or open another owned door after missing an entry window.
+4. **Member re-entry:** expedition members can step out and back in while a teammate holds the realm, so carrying cargo home or fetching a better weapon does not end the run.
+5. **Omni-role flexibility:** any player can work any bench at any time, or open another owned door after missing an entry window; each owned door runs its own expedition.
 
 ## Open Questions
 

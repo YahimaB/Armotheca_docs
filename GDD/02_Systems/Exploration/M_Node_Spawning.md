@@ -19,19 +19,11 @@ Each realm layout has hand-made node spawn points grouped by band; which ones ar
 2. Each active point picks a node type from the band's weighted table (Outer: common veins and trees; Deep: rare veins, crystal clusters). The tables per realm are in each location doc.
 3. A small chance turns a node into its rare variant.
 4. **Letter guarantee:** if an active letter requires a node material that this realm can provide, at least one node of that type spawns.
-5. No respawn during an expedition.
+5. Harvested nodes stay gone during an expedition ([M_Harvesting](M_Harvesting.md)).
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-| Active spawn points per band | Share of points used | [Exploration › Nodes](../../06_Balancing/Exploration.md#nodes) |
-| Rare variant chance | Per node | [Exploration › Nodes](../../06_Balancing/Exploration.md#nodes) |
-| Letter guarantee | Nodes per required material | [Exploration › Nodes](../../06_Balancing/Exploration.md#nodes) |
-
-## UI
-
-- None.
+Values: [Exploration › Nodes](../../06_Balancing/Exploration.md#nodes)
 
 ## Dependencies
 

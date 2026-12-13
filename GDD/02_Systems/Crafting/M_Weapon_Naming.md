@@ -24,7 +24,3 @@ Weapons are named automatically from their materials.
 ## Used By
 
 - [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md)
-
-## Open Questions
-
--

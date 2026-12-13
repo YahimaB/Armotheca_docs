@@ -36,4 +36,4 @@ Clients never appear in person; they are factions that send commission letters (
 
 ## Gaps
 
-- Celestial clients for Prestige Endless Mode ([F06_Uber_Weapon](../../../01_Features/F06_Uber_Weapon.md)).
+- Celestial clients for Prestige Endless Mode ([M_Prestige](../../../02_Systems/Endgame/M_Prestige.md)).

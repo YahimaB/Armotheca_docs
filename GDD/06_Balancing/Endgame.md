@@ -26,7 +26,7 @@ Players needed for phases 1 and 2 to run side by side: 4.
 
 ## Prestige Endless Mode
 
-Owner: [F06_Uber_Weapon](../01_Features/F06_Uber_Weapon.md)
+Owner: [M_Prestige](../02_Systems/Endgame/M_Prestige.md)
 
 | Parameter | Value | Notes |
 | --- | --- | --- |

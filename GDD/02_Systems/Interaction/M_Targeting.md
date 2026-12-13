@@ -22,9 +22,7 @@ The game picks one best target in front of the player and names the action befor
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-| Reach | Maximum target distance | [Interaction › Targeting](../../06_Balancing/Interaction.md#targeting) |
+Values: [Interaction › Targeting](../../06_Balancing/Interaction.md#targeting)
 
 ## UI
 
@@ -33,7 +31,3 @@ The game picks one best target in front of the player and names the action befor
 ## Used By
 
 - [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md), [F03_Expeditions](../../01_Features/F03_Expeditions.md); every feature with interactions.
-
-## Open Questions
-
--

@@ -21,7 +21,7 @@ Commissions are the commercial pulse and narrative context of *Armotheca*. Inste
 - **Analytical prioritisation:** players gather around the mailbox to evaluate incoming contracts, debate feasibility and coordinate material requirements.
 - **Narrative personality:** flavour text and specific client demands make the extradimensional world feel alive and reactive.
 - **Dramatic pacing:** high-urgency SOS orders trigger frantic coordination, contrasting with relaxed, perfectionist Academy commissions.
-- **Consequential choices:** accepting an order stakes reputation; failing it or delivering subpar work affects the workshop's standing.
+- **Consequential choices:** every letter on the board stakes reputation; failing it or delivering subpar work affects the workshop's standing.
 
 ## References
 
@@ -57,7 +57,7 @@ Commissions are the commercial pulse and narrative context of *Armotheca*. Inste
 | --- | --- | --- |
 | Adventurers Guild letters with verification | Phase 1 | |
 | All five client archetypes | Phase 2 | |
-| Celestial clients | | Prestige Endless Mode ([F06_Uber_Weapon](F06_Uber_Weapon.md)) |
+| Celestial clients | | [M_Prestige](../02_Systems/Endgame/M_Prestige.md) |
 
 ## Open Questions
 

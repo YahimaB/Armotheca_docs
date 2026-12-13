@@ -11,25 +11,17 @@ status: Draft
 
 ## Summary
 
-Each door opening creates a realm instance with a hand-made layout and freshly rolled contents, which lives until the last player leaves.
+Each door opening creates a realm instance with a hand-made layout and freshly rolled contents, which lives until the expedition ends.
 
 ## Rules
 
-1. A realm exists from the moment its door is opened until the **last player leaves it**.
+1. A realm exists from the moment its door is opened until the **expedition ends** ([M_Door_Lifecycle](M_Door_Lifecycle.md)).
 2. While at least one player is inside, expedition members can leave and re-enter; dropped cargo stays where it fell.
-3. When the realm empties it is discarded; the next opening generates a fresh one.
+3. It is then discarded; the next opening generates a fresh one.
 4. Each opening keeps the realm's hand-made layout ([_World_Map](../../04_Locations/_World_Map.md)) but re-rolls:
    - which resource nodes appear and where ([M_Node_Spawning](M_Node_Spawning.md));
    - which mob groups appear and where ([M_Mob_Spawning](M_Mob_Spawning.md));
-   - optional realm modifiers in Prestige mode (e.g. denser mobs, doubled rare nodes).
-
-## UI
-
-- None.
-
-## Dependencies
-
-- [M_Door_Lifecycle](M_Door_Lifecycle.md)
+   - in Prestige Endless Mode, the chaos modifier ([M_Prestige](../Endgame/M_Prestige.md)).
 
 ## Used By
 

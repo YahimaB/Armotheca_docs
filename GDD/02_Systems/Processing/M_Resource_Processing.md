@@ -27,11 +27,12 @@ Three pipelines turn raw ore, timber and mob drops into blades, foundations and 
 1. **Rough cut:** arcane lumber is placed onto the [E_Woodworking_Lathe](../../03_Entities/Props/Workstations/E_Woodworking_Lathe/E_Woodworking_Lathe.md). The player holds the chisel (continuous) while the wood rotates.
 2. **Selection:** the player chooses the output: **Hilt**, **Short Shaft** or **Long Shaft**.
 3. **Sanding / polishing:** rubbed with beeswax or resin at the [E_Carving_Bench](../../03_Entities/Props/Workstations/E_Carving_Bench/E_Carving_Bench.md) (continuous).
+4. **Cutting:** timed cuts at the same bench set Quality.
 
 ### Cores: Arcane Extractor → Purity Distiller
 
 1. **Maceration:** monster essence (e.g. Phoenix Feather, Void Slime Core) is loaded into the [E_Arcane_Extractor](../../03_Entities/Props/Workstations/E_Arcane_Extractor/E_Arcane_Extractor.md) mortar.
-2. **Heat regulation:** the player keeps the distillation temperature in the sweet spot at the [E_Purity_Distiller](../../03_Entities/Props/Workstations/E_Purity_Distiller/E_Purity_Distiller.md) ([M_Processing_Mini_Game](M_Processing_Mini_Game.md)).
+2. **Heat regulation:** the player keeps the distillation temperature in the sweet spot at the [E_Purity_Distiller](../../03_Entities/Props/Workstations/E_Purity_Distiller/E_Purity_Distiller.md).
 3. **Crystallisation:** the extracted fluid condenses into a socketable **Aether Core**.
 
 ## Player Input
@@ -40,9 +41,7 @@ Load and unload: [M_Instant_Interaction](../Interaction/M_Instant_Interaction.md
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-| Bellows heating time | Forge to orange heat | [Processing › Stations](../../06_Balancing/Processing.md#stations) |
+Values: [Processing › Stations](../../06_Balancing/Processing.md#stations)
 
 ## UI
 
@@ -55,7 +54,3 @@ Load and unload: [M_Instant_Interaction](../Interaction/M_Instant_Interaction.md
 ## Used By
 
 - [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md)
-
-## Open Questions
-
--

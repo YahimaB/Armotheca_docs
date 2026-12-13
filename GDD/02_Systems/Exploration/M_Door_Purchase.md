@@ -27,10 +27,7 @@ Hold interact on the price plaque ([M_Continuous_Interaction](../Interaction/M_C
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-| Required tier and gold price | Per door | [Progression › Doors](../../06_Balancing/Progression.md#doors) |
-| Confirm hold | Purchase hold time | [Exploration › Doors](../../06_Balancing/Exploration.md#doors) |
+Values: [Progression › Doors](../../06_Balancing/Progression.md#doors), [Exploration › Doors](../../06_Balancing/Exploration.md#doors)
 
 ## UI
 

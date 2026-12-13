@@ -68,7 +68,7 @@ Magic Doors are the resource lifeline of *Armotheca*. Each door opens onto a com
 | First door (Verdant Corruption) | Phase 1 | |
 | Entry window and Realm Pressure | Phase 2 | |
 | All four realms | Phase 3 | |
-| Prestige realm modifiers | | Prestige Endless Mode |
+| Prestige realm modifiers | | [M_Prestige](../02_Systems/Endgame/M_Prestige.md) |
 
 ## Open Questions
 

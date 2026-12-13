@@ -22,7 +22,7 @@ A four-phase, synchronised co-op forging event that turns the four catalysts int
 5. **Phase 4 — Final Binding:** both components are locked into the Grand Assembly Bench, and all active players strike their mallets simultaneously to seal the weapon.
 6. The ritual scales to the number of players in the Crucible Hall. With enough of them, phases 1 and 2 run in parallel; with fewer, all phases run one after another ([Endgame › Forging Ritual](../../06_Balancing/Endgame.md#forging-ritual)).
 7. Failing a phase sets the ritual back to the start of that phase and never destroys catalysts.
-8. Completion plays the campaign victory screen and unlocks Prestige Endless Mode ([F06_Uber_Weapon](../../01_Features/F06_Uber_Weapon.md)).
+8. Completion plays the campaign victory screen and starts Prestige Endless Mode, or raises its rank ([M_Prestige](M_Prestige.md)).
 
 ## Player Input
 
@@ -30,7 +30,7 @@ A four-phase, synchronised co-op forging event that turns the four catalysts int
 
 ## UI
 
-- None yet; ritual phase display and victory screen are planned in [_UI_Flow](../../05_UI/_UI_Flow.md).
+- Ritual phase display and victory screen: [_UI_Flow › Built Without a Doc](../../05_UI/_UI_Flow.md#built-without-a-doc).
 
 ## Used By
 

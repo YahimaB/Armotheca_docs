@@ -22,14 +22,7 @@ A single jump with a fixed height and forgiving timing.
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-| Jump height | Fixed apex height | [Movement › Jump](../../06_Balancing/Movement.md#jump) |
-| Coyote time / jump buffer | Grace windows | [Movement › Jump](../../06_Balancing/Movement.md#jump) |
-
-## UI
-
-- None.
+Values: [Movement › Jump](../../06_Balancing/Movement.md#jump)
 
 ## Used By
 

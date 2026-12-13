@@ -41,7 +41,7 @@ Mobs are the danger and the second resource source of every realm. They threaten
 
 1. One per realm, in the Apex Arena, guarding that realm's Primordial Catalyst ([E_Primordial_Catalyst](../Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md)).
 2. Multi-phase fights with telegraphed area attacks designed for 1–4 players; health scales with player count.
-3. Defeating a Guardian drops its catalyst; Guardians do not respawn once their catalyst is taken (except in Prestige mode).
+3. Defeating a Guardian drops its catalyst; Guardians do not respawn once their catalyst is taken (except in Prestige mode, [M_Prestige](../../02_Systems/Endgame/M_Prestige.md)).
 
 ## Roster
 

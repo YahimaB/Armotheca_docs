@@ -6,7 +6,7 @@ status: Draft
 
 # Endgame System
 
-> **Glossary:** [System](../../00_Overview/Glossary.md) · **Technical:** [_Endgame_Module](../../../Technical_Design/Endgame/_Endgame_Module.md)
+> **Glossary:** [System](../../00_Overview/Glossary.md) · **Balancing:** [Endgame](../../06_Balancing/Endgame.md) · **Technical:** [_Endgame_Module](../../../Technical_Design/Endgame/_Endgame_Module.md)
 
 ## Overview
 
@@ -17,19 +17,17 @@ The campaign ends when the team forges the Uber-Weapon from the four Primordial 
 | ID | Summary | Status |
 | --- | --- | --- |
 | [M_Forging_Ritual](M_Forging_Ritual.md) | The 4-phase synchronised forging ritual | Draft |
+| [M_Prestige](M_Prestige.md) | Endless mode after the campaign: rank, stronger enemies, chaos modifiers | Draft |
 
 ## Interactions
 
-Catalysts come from Apex Guardians ([_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md)) and are shown on a pedestal in the workshop ([E_Primordial_Catalyst](../../03_Entities/Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md)). The ritual needs Tier 3 ([M_Workshop_Tiers](../Progression/M_Workshop_Tiers.md)) and reuses the processing stations at higher intensity ([_Processing_System](../Processing/_Processing_System.md)).
+Catalysts come from Apex Guardians ([_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md)) and are shown on a pedestal in the workshop ([E_Primordial_Catalyst](../../03_Entities/Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md)). The ritual needs Tier 3 ([M_Workshop_Tiers](../Progression/M_Workshop_Tiers.md)) and reuses the processing stations at higher intensity ([_Processing_System](../Processing/_Processing_System.md)). Completing it starts or raises [M_Prestige](M_Prestige.md).
 
 ## Shared State
 
-- **Collected catalysts** and **ritual phase**.
+- **Collected catalysts** and **ritual phase** (owned by [M_Forging_Ritual](M_Forging_Ritual.md)).
+- **Prestige rank** (owned by M_Prestige): read by realms, mobs and letters.
 
 ## UI
 
-- None yet; ritual phase display and victory screen are planned in [_UI_Flow](../../05_UI/_UI_Flow.md).
-
-## Open Questions
-
--
+- Ritual phase display and victory screen: [_UI_Flow › Built Without a Doc](../../05_UI/_UI_Flow.md#built-without-a-doc).

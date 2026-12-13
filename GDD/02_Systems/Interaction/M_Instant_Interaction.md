@@ -27,7 +27,7 @@ Triggered on a button press and resolved immediately.
 
 ## Player Input
 
-Interact button.
+Interact button. Drop has its own button: `G`.
 
 ## UI
 
@@ -36,7 +36,3 @@ Interact button.
 ## Used By
 
 - [F01_Commissions](../../01_Features/F01_Commissions.md), [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md), [F03_Expeditions](../../01_Features/F03_Expeditions.md), [F07_Co_Op](../../01_Features/F07_Co_Op.md)
-
-## Open Questions
-
--

@@ -33,11 +33,8 @@ Hold interact.
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-| Duration | Per interaction type | [Exploration › Nodes](../../06_Balancing/Exploration.md#nodes), [Processing › Stations](../../06_Balancing/Processing.md#stations), [Combat › Health and Downed](../../06_Balancing/Combat.md#health-and-downed), [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction) (emptying the backpack) |
-| Progress hold time | Before kept progress decays | [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction) |
-| Helper bonus | Extra speed per extra player | [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction) |
+- **Progress hold time, helper bonus, emptying the backpack:** [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction)
+- **Duration of the others:** [Exploration › Nodes](../../06_Balancing/Exploration.md#nodes), [Processing › Stations](../../06_Balancing/Processing.md#stations), [Combat › Health and Downed](../../06_Balancing/Combat.md#health-and-downed)
 
 ## UI
 
@@ -46,7 +43,3 @@ Hold interact.
 ## Used By
 
 - [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md), [F03_Expeditions](../../01_Features/F03_Expeditions.md), [F07_Co_Op](../../01_Features/F07_Co_Op.md)
-
-## Open Questions
-
--

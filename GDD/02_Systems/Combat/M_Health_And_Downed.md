@@ -25,16 +25,11 @@ Players have a health pool; at zero they are downed and can be revived until the
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-| Player health | Pool size | [Combat › Health and Downed](../../06_Balancing/Combat.md#health-and-downed) |
-| Post-hit invulnerability | After taking a hit | [Combat › Health and Downed](../../06_Balancing/Combat.md#health-and-downed) |
-| Bleed-out timer | Time to revive | [Combat › Health and Downed](../../06_Balancing/Combat.md#health-and-downed) |
-| Revive duration / revive health | Revive interaction | [Combat › Health and Downed](../../06_Balancing/Combat.md#health-and-downed) |
+Values: [Combat › Health and Downed](../../06_Balancing/Combat.md#health-and-downed)
 
 ## UI
 
-- None yet; health and downed display planned in [_UI_Flow](../../05_UI/_UI_Flow.md).
+- Health and downed display: [_UI_Flow › Built Without a Doc](../../05_UI/_UI_Flow.md#built-without-a-doc).
 
 ## Dependencies
 
@@ -43,7 +38,3 @@ Players have a health pool; at zero they are downed and can be revived until the
 ## Used By
 
 - [F04_Combat](../../01_Features/F04_Combat.md), [F07_Co_Op](../../01_Features/F07_Co_Op.md)
-
-## Open Questions
-
--

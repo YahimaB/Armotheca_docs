@@ -22,10 +22,9 @@ Two attacks, one per weapon family — a sword swing chain and a magic orb — p
 
 ## Interactions
 
-- **Attacks need empty hands.** With an item in hands, attack does nothing ([M_Carry_Model](../Interaction/M_Carry_Model.md)); with empty hands the equipped weapon is drawn automatically.
+- **When a player can attack** depends on their state, e.g. empty hands: [_Movement_System › Interactions](../Movement/_Movement_System.md#interactions).
 - **Roll is the defence.** [M_Roll](../Movement/M_Roll.md) cancels sword recovery and its invulnerability window answers telegraphed mob attacks.
-- **Quality does not change damage at this stage.** A Crude and a Flawless sword with the same blade material hit equally hard; Quality matters for commissions and payouts.
-- **Element has no combat effect at this stage.** It is a material identity used by orders and visuals (a fire core makes an orange orb).
+- **Quality and Element have no effect in combat at this stage.**
 - **Wand and staff share the orb attack**; their difference is handedness and visuals ([E_Wand](../../03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../../03_Entities/Items/Weapons/E_Staff/E_Staff.md)).
 - **Starter weapon:** every player starts with a Crude Iron Bog Oak Sword, so nobody enters a realm unarmed.
 - **Friendly fire:** off.
@@ -38,7 +37,7 @@ Two attacks, one per weapon family — a sword swing chain and a magic orb — p
 
 ## UI
 
-- None yet; player health and downed display are planned in [_UI_Flow](../../05_UI/_UI_Flow.md).
+- Health and downed display: [_UI_Flow › Built Without a Doc](../../05_UI/_UI_Flow.md#built-without-a-doc).
 
 ## Open Questions
 

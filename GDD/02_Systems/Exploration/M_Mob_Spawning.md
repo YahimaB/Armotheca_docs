@@ -24,14 +24,7 @@ Mobs are placed in hand-made spawn zones when the realm is created, then keep ar
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-| Active spawn zones per band | Share of zones used on creation | [Exploration › Mobs](../../06_Balancing/Exploration.md#mobs) |
-| Mob groups per band, ambusher chance | Group sizes | [Exploration › Mobs](../../06_Balancing/Exploration.md#mobs) |
-
-## UI
-
-- None.
+Values: [Exploration › Mobs](../../06_Balancing/Exploration.md#mobs)
 
 ## Dependencies
 

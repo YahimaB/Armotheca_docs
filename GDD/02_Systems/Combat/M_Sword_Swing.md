@@ -19,7 +19,7 @@ A short chain of melee swings in a frontal arc.
 2. **Hit area:** a frontal arc. One swing can hit **several enemies**, but each enemy at most once per swing.
 3. **Damage:** Base Damage of the sword per hit.
 4. **Commitment:** the player slows down heavily during a swing and cannot sprint. Rolling cancels the swing's recovery.
-5. **Grounded only:** swords cannot be swung while airborne.
+5. When a player can swing depends on their state, e.g. on the ground with empty hands: [_Movement_System › Interactions](../Movement/_Movement_System.md#interactions).
 6. **Knockback:** light; staggers small mobs only ([_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md)).
 
 ## Player Input
@@ -28,20 +28,11 @@ Attack button with a sword equipped and empty hands.
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-| Chain length | Swings before reset | [Combat › Sword Swing](../../06_Balancing/Combat.md#sword-swing) |
-| Windup / active / recovery | Swing timing | [Combat › Sword Swing](../../06_Balancing/Combat.md#sword-swing) |
-| Arc angle / reach | Hit area | [Combat › Sword Swing](../../06_Balancing/Combat.md#sword-swing) |
-| Chain input window | Part of a swing that queues the next | [Combat › Sword Swing](../../06_Balancing/Combat.md#sword-swing) |
+Values: [Combat › Sword Swing](../../06_Balancing/Combat.md#sword-swing)
 
 ## Feedback
 
-Short hit-stop, enemy flash, light knockback, impact sound tied to blade material.
-
-## UI
-
-- None.
+Short hit-stop, enemy flash, impact sound tied to blade material.
 
 ## Dependencies
 

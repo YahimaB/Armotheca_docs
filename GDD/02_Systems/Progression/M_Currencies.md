@@ -17,7 +17,7 @@ What the team earns and spends.
 
 | Currency | Earned From | Spent On |
 |---|---|---|
-| **Gold** | Completed commissions | Tier upgrades, Magic Door purchases, station purchases |
+| **Gold** | Completed commissions | Tier upgrades, Magic Door purchases |
 | **Reputation** | Completed commissions (lost on failures) | Gate for tier upgrades (not spent) |
 | **Emergency Tokens** | SOS commissions | Instant workshop buffs |
 | **Blueprints / Catalysts** | Academy and Collector commissions, Apex Guardians | New recipes, the Uber-Weapon |
@@ -32,7 +32,3 @@ What the team earns and spends.
 ## Used By
 
 - [F01_Commissions](../../01_Features/F01_Commissions.md), [F05_Shop_Progression](../../01_Features/F05_Shop_Progression.md)
-
-## Open Questions
-
--

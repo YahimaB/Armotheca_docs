@@ -28,7 +28,7 @@ A weapon is assembled on the bench from exactly one foundation and one payload, 
    1. A player snaps a processed payload (e.g. *Sun-Forged Blade*) into the Payload socket.
    2. A player snaps a foundation (e.g. *Ebony Hilt*) into the Foundation socket.
    3. Either player strikes the bench with the *Runed Mallet* (instant interaction), triggering a short locking animation.
-   4. The finished weapon (*Sun-Forged Ebony Sword*) appears on the output riser showing Quality and Base Damage, with a glow if Flawless. It is ready for dispatch or to be equipped.
+   4. The finished weapon (*Sun-Forged Ebony Sword*) appears on the output riser showing Quality and Base Damage. It is ready for dispatch or to be equipped.
 
 ## Player Input
 
@@ -36,13 +36,11 @@ Place / snap and strike: [M_Instant_Interaction](../Interaction/M_Instant_Intera
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-| Locking animation | Duration of the lock | [Crafting › Assembly](../../06_Balancing/Crafting.md#assembly) |
+Values: [Crafting › Assembly](../../06_Balancing/Crafting.md#assembly)
 
 ## Feedback
 
-Mallet strike, locking animation, output riser; Flawless glow ([M_Quality](M_Quality.md)).
+Mallet strike, locking animation, output riser. Flawless weapons glow ([M_Quality](M_Quality.md)).
 
 ## UI
 
@@ -50,7 +48,7 @@ Mallet strike, locking animation, output riser; Flawless glow ([M_Quality](M_Qua
 
 ## Dependencies
 
-- [M_Quality](M_Quality.md), [M_Weapon_Naming](M_Weapon_Naming.md)
+- [M_Weapon_Naming](M_Weapon_Naming.md)
 - Components: [E_Blade](../../03_Entities/Items/Components/E_Blade/E_Blade.md), [E_Core](../../03_Entities/Items/Components/E_Core/E_Core.md), [E_Hilt](../../03_Entities/Items/Components/E_Hilt/E_Hilt.md), [E_Short_Shaft](../../03_Entities/Items/Components/E_Short_Shaft/E_Short_Shaft.md), [E_Long_Shaft](../../03_Entities/Items/Components/E_Long_Shaft/E_Long_Shaft.md)
 
 ## Used By

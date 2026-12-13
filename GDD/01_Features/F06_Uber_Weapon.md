@@ -31,6 +31,7 @@ The Uber-Weapon — **The Primordial Armament** — is the legendary magnum opus
 ## Mechanics
 
 - [M_Forging_Ritual](../02_Systems/Endgame/M_Forging_Ritual.md)
+- [M_Prestige](../02_Systems/Endgame/M_Prestige.md): playing on after the campaign.
 - [M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md): the ritual needs the top tier.
 
 ## Entities

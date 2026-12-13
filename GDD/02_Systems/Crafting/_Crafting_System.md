@@ -10,7 +10,7 @@ status: Draft
 
 ## Overview
 
-Turns two processed components into a finished weapon with exactly two stats. Weapons are deliberately simple: **Quality and Base Damage only**; every stat from earlier drafts (speed, durability, mana, area, cast speed, cooldown, balance, damage type) has been removed, and the set stays fixed until a deliberate design revision ([Vision › Locked Constraints](../../00_Overview/Vision.md#locked-constraints)). Purpose and experience goals are in [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md).
+Turns two processed components into a finished weapon with exactly two stats. Weapons are deliberately simple: **Quality and Base Damage only**, until a deliberate design revision ([Vision › Locked Constraints](../../00_Overview/Vision.md#locked-constraints)). Purpose and experience goals are in [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md).
 
 ## Mechanics
 
@@ -31,7 +31,3 @@ Components arrive from the [_Processing_System](../Processing/_Processing_System
 ## UI
 
 - [UI_Assembly_Bench](../../05_UI/World/UI_Assembly_Bench.md)
-
-## Open Questions
-
--

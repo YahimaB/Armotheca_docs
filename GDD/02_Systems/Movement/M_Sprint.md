@@ -26,18 +26,8 @@ Held modifier: `Shift`, left stick click or a shoulder button (final binding in 
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-| Sprint speed | Top speed while sprinting | [Movement › Sprint](../../06_Balancing/Movement.md#sprint) |
-
-## UI
-
-- None.
+Values: [Movement › Sprint](../../06_Balancing/Movement.md#sprint)
 
 ## Used By
 
 - [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md), [F03_Expeditions](../../01_Features/F03_Expeditions.md); every feature with movement.
-
-## Open Questions
-
--

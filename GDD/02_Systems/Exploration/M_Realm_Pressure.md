@@ -19,16 +19,11 @@ A danger level that rises while a realm is occupied — the force that replaces 
 2. It never resets during an expedition, including when members step out and back in.
 3. Each level shortens the interval between wandering-mob spawns and raises the number of mobs allowed alive at once, up to a performance cap ([M_Mob_Spawning](M_Mob_Spawning.md)).
 4. From a set level, Deep Grounds groups can spawn in the Outer Grounds, so even the area near the Exit Portal stops being safe.
-5. There is no upper limit on danger.
+5. The level itself keeps rising; the spawn interval and the number of mobs stop at their caps.
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-| Level-up interval | Occupied time per level | [Exploration › Realm Pressure](../../06_Balancing/Exploration.md#realm-pressure) |
-| Wandering spawn interval | Per level | [Exploration › Realm Pressure](../../06_Balancing/Exploration.md#realm-pressure) |
-| Max simultaneous mobs | Per level and hard cap | [Exploration › Realm Pressure](../../06_Balancing/Exploration.md#realm-pressure) |
-| Deep groups in Outer Grounds | Starting level | [Exploration › Realm Pressure](../../06_Balancing/Exploration.md#realm-pressure) |
+Values: [Exploration › Realm Pressure](../../06_Balancing/Exploration.md#realm-pressure)
 
 ## Feedback
 
@@ -37,10 +32,6 @@ A growing distortion around the screen edges and a realm-wide audio cue on every
 ## UI
 
 - [UI_Realm_Pressure](../../05_UI/Hud/UI_Realm_Pressure.md)
-
-## Dependencies
-
-- [M_Mob_Spawning](M_Mob_Spawning.md)
 
 ## Used By
 

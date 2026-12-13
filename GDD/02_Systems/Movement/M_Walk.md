@@ -25,19 +25,8 @@ Movement stick / WASD.
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-| Walk speed | Full walk speed | [Movement › Walk](../../06_Balancing/Movement.md#walk) |
-| Carrying multiplier | Speed while hands hold an item | [Movement › Walk](../../06_Balancing/Movement.md#walk) |
-
-## UI
-
-- None.
+Values: [Movement › Walk](../../06_Balancing/Movement.md#walk)
 
 ## Used By
 
 - [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md), [F03_Expeditions](../../01_Features/F03_Expeditions.md); every feature with movement.
-
-## Open Questions
-
--

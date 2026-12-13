@@ -21,16 +21,12 @@ Commission letters arrive through the Mailbox Nexus, state what the client wants
 
 ## Interactions
 
-The client archetype decides which criteria a letter uses, its lifespan, rewards and penalty ([_Client_Roster](../../03_Entities/NPCs/Clients/_Client_Roster.md)). [M_Letter_Flow](M_Letter_Flow.md) checks a dispatched weapon against [M_Commission_Criteria](M_Commission_Criteria.md) and pays in [M_Currencies](../Progression/M_Currencies.md). Letters only request materials obtainable through doors the team owns ([M_Door_Purchase](../Exploration/M_Door_Purchase.md)), and active letters guarantee matching nodes and mobs in realms ([M_Node_Spawning](../Exploration/M_Node_Spawning.md), [M_Mob_Spawning](../Exploration/M_Mob_Spawning.md)).
+The client archetype decides which criteria a letter uses, its lifespan, rewards and penalty. [M_Letter_Flow](M_Letter_Flow.md) checks a dispatched weapon against [M_Commission_Criteria](M_Commission_Criteria.md) and pays in [M_Currencies](../Progression/M_Currencies.md). Letters only request materials obtainable through doors the team owns ([M_Door_Purchase](../Exploration/M_Door_Purchase.md)), and active letters guarantee matching nodes and mobs in realms ([M_Node_Spawning](../Exploration/M_Node_Spawning.md), [M_Mob_Spawning](../Exploration/M_Mob_Spawning.md)).
 
 ## Shared State
 
-- **Active letters** (owned by [M_Letter_Flow](M_Letter_Flow.md)): read by realm spawning guarantees and by the HUD.
+- **Active letters** (owned by M_Letter_Flow): read by realm spawning guarantees and by the HUD.
 
 ## UI
 
 - [UI_Letter_Commission_Board](../../05_UI/World/UI_Letter_Commission_Board.md), [UI_Pinned_Letter](../../05_UI/Hud/UI_Pinned_Letter.md)
-
-## Open Questions
-
--

@@ -32,6 +32,10 @@ Each version is a git tag.
 | Letter Commission Board | A World Space interface on the 3D board ([UI_Letter_Commission_Board](../GDD/05_UI/World/UI_Letter_Commission_Board.md)) | A full screen, `PF_UI_LetterBoard_Screen` | Not recorded |
 | Letter alert | A sound and a screen effect for SOS letters that run out ([UI_Letter_Commission_Board](../GDD/05_UI/World/UI_Letter_Commission_Board.md)) | The timer of every letter turns red | Not recorded |
 | Flux | A chance-based extra of ore veins ([M_Harvesting](../GDD/02_Systems/Exploration/M_Harvesting.md)) | No such item | Not recorded |
+| Handing items over | Directly to a teammate ([M_Instant_Interaction](../GDD/02_Systems/Interaction/M_Instant_Interaction.md)) | Only by dropping or placing them | Not recorded |
+| Orb repeat | Holding attack repeats the cast ([M_Magic_Orb](../GDD/02_Systems/Combat/M_Magic_Orb.md)) | One press per orb | Not recorded |
+| Moving while attacking | Swings slow the player and need the ground; no sprint while swinging or casting ([M_Sword_Swing](../GDD/02_Systems/Combat/M_Sword_Swing.md)) | Attacks don't limit movement | Not recorded |
+| Sprint turning | Slightly wider than walking ([M_Sprint](../GDD/02_Systems/Movement/M_Sprint.md)) | Same turn speed | Not recorded |
 | Bleed-out during a revive | Not stated | The timer waits while a teammate is reviving | Not recorded |
 | Orb systems | One per realm, up to 40 orbs each | One for the whole session, up to 60 orbs | Moving it changes replication ([Dependency_Injection](../Technical_Design/Core/Dependency_Injection.md#open-technical-questions)) |
 

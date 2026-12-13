@@ -49,10 +49,6 @@ What each player state allows:
 - **Continuous interaction** (owned by [M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)): roots the player; roll cancels it.
 - **Downed** (owned by [M_Health_And_Downed](../Combat/M_Health_And_Downed.md)): blocks all movement.
 
-## UI
-
-- None.
-
 ## Open Questions
 
 - Should sprint and roll eventually draw from a stamina pool, or stay free to keep the workshop frantic but fluid?

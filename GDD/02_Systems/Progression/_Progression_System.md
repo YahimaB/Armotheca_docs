@@ -21,7 +21,7 @@ Currencies earned from commissions buy workshop tiers, which unlock stations, cl
 
 ## Interactions
 
-A tier makes doors **available**; each door is then bought separately with gold ([M_Door_Purchase](../Exploration/M_Door_Purchase.md)). Tier upgrade costs were lowered so the full spend per tier is unchanged when door prices are added (see [Progression › Workshop Tiers](../../06_Balancing/Progression.md#workshop-tiers)). The top tier gates the Uber-Weapon ([M_Forging_Ritual](../Endgame/M_Forging_Ritual.md)) and the Apex Arenas ([_World_Map](../../04_Locations/_World_Map.md)).
+A tier makes doors **available**; each door is then bought separately with gold ([M_Door_Purchase](../Exploration/M_Door_Purchase.md)). The top tier gates the Uber-Weapon ([M_Forging_Ritual](../Endgame/M_Forging_Ritual.md)) and the Apex Arenas ([_World_Map](../../04_Locations/_World_Map.md)).
 
 ## Shared State
 
@@ -30,8 +30,4 @@ A tier makes doors **available**; each door is then bought separately with gold 
 
 ## UI
 
-- None yet; the "upgrade affordable" hint and the upgrade ledger are planned in [_UI_Flow](../../05_UI/_UI_Flow.md).
-
-## Open Questions
-
--
+- Upgrade ledger: [_UI_Flow › Built Without a Doc](../../05_UI/_UI_Flow.md#built-without-a-doc). The "upgrade affordable" hint is planned.

@@ -36,7 +36,7 @@ References: **Overcooked / PlateUp!** (one-button pick up / put down, hold-to-ch
 
 ## Shared State
 
-- **Hands** (owned by [M_Carry_Model](M_Carry_Model.md)): read by every interaction, by attacks and by roll.
+- **Hands** (owned by M_Carry_Model): read by every interaction, by attacks and by roll.
 - **Interaction progress** (owned by [M_Continuous_Interaction](M_Continuous_Interaction.md)): stored on the object, shared by helpers.
 
 ## UI

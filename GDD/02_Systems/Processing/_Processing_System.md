@@ -21,36 +21,12 @@ Raw materials from expeditions cannot go straight onto a weapon; they need physi
 
 ## Interactions
 
-```
-Raw Ores (Realms) -------> [SMELTING FORGE] -------> Hot Ingot
-                                                         |
-                                                         v
-                                                [ANVIL SHAPING] (Timing Strike)
-                                                         |
-                                                         v
-                                                [QUENCHING BASIN] ---> Refined BLADE
-
-Arcane Timber (Realms) --> [WOODWORKING LATHE] ---> [CARVING BENCH] ---> Refined SHAFT / HILT
-
-Mob Drops (Realms) ------> [ARCANE EXTRACTOR] ----> [PURITY DISTILLER] -> Refined CORE
-```
-
-What each output carries:
-
-- **Blade:** Quality (from processing) + Base Damage and Element (from the ore material).
-- **Core:** Quality (from processing) + Base Damage and Element (from the mob essence material).
-- **Hilt / Short Shaft / Long Shaft:** Quality (from processing) + material identity. No Base Damage.
-
-Outputs feed [M_Assembly](../Crafting/M_Assembly.md).
+[M_Resource_Processing](M_Resource_Processing.md) turns raw materials into blades, foundations and cores, and [M_Processing_Mini_Game](M_Processing_Mini_Game.md) sets their Quality at one station of each pipeline. The components feed [M_Assembly](../Crafting/M_Assembly.md).
 
 ## Shared State
 
-- **Component Quality** (set by [M_Processing_Mini_Game](M_Processing_Mini_Game.md), read by [M_Quality](../Crafting/M_Quality.md)).
+- **Component Quality** (set by M_Processing_Mini_Game, read by [M_Quality](../Crafting/M_Quality.md)).
 
 ## UI
 
-- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md). Mini-game displays are planned in [_UI_Flow](../../05_UI/_UI_Flow.md).
-
-## Open Questions
-
-- Tier 1 does not unlock the lathe or extractor, yet hilts and cores are needed for every weapon — how are Tier 1 foundations and cores obtained? (Tracked in [M_Workshop_Tiers](../Progression/M_Workshop_Tiers.md).)
+- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md). Mini-game displays: [_UI_Flow › Built Without a Doc](../../05_UI/_UI_Flow.md#built-without-a-doc).
