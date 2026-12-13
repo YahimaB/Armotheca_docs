@@ -8,6 +8,10 @@ milestone: Phase <N>
 pillars: []             # pillar names from Vision.md
 ---
 
+<!-- File: GDD/01_Features/F<NN>_<Name>.md -->
+
+<!-- <NN> is a stable ID, not a priority. -->
+
 # <Feature Name>
 
 > **Hub:** [_Feature_List](_Feature_List.md) · **Technical:** [_Module_Map › Features](../../Technical_Design/_Module_Map.md#features)
@@ -30,7 +34,7 @@ pillars: []             # pillar names from Vision.md
 
 ## Entities
 
-<!-- - [E_<Name>](../03_Entities/<Category>/E_<Name>.md): its role in this feature -->
+<!-- - [E_<Name>](../03_Entities/<Category>/<Group>/E_<Name>/E_<Name>.md): its role in this feature -->
 
 ## Locations
 
@@ -38,7 +42,7 @@ pillars: []             # pillar names from Vision.md
 
 ## UI
 
-<!-- - [UI_<Name>](../05_UI/<Category>/UI_<Name>.md): when the player sees it. Write "None" if none. -->
+<!-- - [UI_<Name>](../05_UI/<Category>/UI_<Name>.md): when the player sees it. -->
 
 ## Scope
 
@@ -48,4 +52,4 @@ pillars: []             # pillar names from Vision.md
 
 ## Open Questions
 
--
+- <!-- A design question nobody has answered yet. -->

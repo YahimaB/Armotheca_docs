@@ -5,9 +5,11 @@ folder: <Category or Group>
 status: Draft
 ---
 
+<!-- File: GDD/03_Entities/<Category>/<Group>/_<Group>_Art.md -->
+
 # <Folder Name> — Art
 
-<!-- Links below assume GDD/03_Entities/<Category>/<Group>/_<Group>_Art.md; adjust ../ depth for a category-level doc. -->
+<!-- A category-level doc (_Mobs_Art.md) sits one folder higher: adjust the ../ depth. Link this doc from the roster's Overview. -->
 
 > **Roster:** [_<Category>_Roster](../_<Category>_Roster.md) · **Guidelines:** [3D Modeling Guidelines](../../../../Guidelines/Modeling_Guidelines.md)
 
@@ -15,8 +17,8 @@ status: Draft
 
 ## Modeling Requirements
 
--
+- <!-- One requirement per line. -->
 
 ## Open Questions
 
--
+- <!-- A design question nobody has answered yet. -->

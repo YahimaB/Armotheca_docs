@@ -5,6 +5,10 @@ unlock: <how the player first reaches it>
 status: Draft
 ---
 
+<!-- File: GDD/04_Locations/L<NN>_<Name>/L<NN>_<Name>.md -->
+
+<!-- <NN> follows the unlock order: L00_Workshop, then realms by the tier that sells their door. -->
+
 # <Location Name>
 
 > **World:** [_World_Map](../_World_Map.md) · **Technical:** [_<Module>_Module › <Section>](../../../Technical_Design/<Module>/_<Module>_Module.md#<section>)
@@ -25,13 +29,13 @@ status: Draft
 
 | Mob | Where | Notes |
 | --- | --- | --- |
-| [E_<Name>](../../03_Entities/Mobs/<Group>/E_<Name>.md) |  |  |
+| [E_<Name>](../../03_Entities/Mobs/<Group>/E_<Name>/E_<Name>.md) |  |  |
 
 ## Props & Nodes
 
 | Entity | Where | Notes |
 | --- | --- | --- |
-| [E_<Name>](../../03_Entities/Props/<Group>/E_<Name>.md) |  |  |
+| [E_<Name>](../../03_Entities/Props/<Group>/E_<Name>/E_<Name>.md) |  |  |
 
 ## Mood & Lighting
 
@@ -43,8 +47,8 @@ status: Draft
 
 ## UI
 
-<!-- Location-specific UI_ docs. Write "None" if none. -->
+<!-- Location-specific UI_ docs. -->
 
 ## Open Questions
 
--
+- <!-- A design question nobody has answered yet. -->

@@ -6,6 +6,8 @@ namespace: Armotheca.<Module>
 status: Draft
 ---
 
+<!-- File: Technical_Design/<Module>/_<Module>_Module.md -->
+
 # <Module> Module
 
 > **Design:** [_<Module>_System](../../GDD/02_Systems/<Module>/_<Module>_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
@@ -16,7 +18,7 @@ status: Draft
 | --- | --- |
 | [M_<Name>](../../GDD/02_Systems/<Module>/M_<Name>.md) | [<Section>](#<section>) |
 
-<!-- Topics: - [<Topic>](<Topic>.md): what it covers -->
+<!-- Every topic of this module: - [<Topic>](<Topic>.md): what it covers -->
 
 ## Technical Specifications
 
@@ -24,36 +26,21 @@ status: Draft
 
 ## Architecture & Implementation Approaches
 
-<!-- Every approach is three lists of single statements, never paragraphs. Keep rejected and superseded approaches. -->
-
-### Approach A: <name>
+### Selected: Approach <letter> — <name>
 
 **Key statements**
-- <!-- One statement per line: the classes, their responsibilities, how it works. -->
-
-**Pros**
--
-
-**Cons**
--
-
-### Approach B: <name>
-
-**Key statements**
--
-
-**Pros**
--
-
-**Cons**
--
-
-### Selected: Approach <letter>
+- <!-- The classes, their responsibilities, how it works. -->
 
 **Key decisions**
-- <!-- The requirements and constraints that decided the selection, one per line. -->
+- <!-- The requirements and constraints that decided the selection. -->
+
+### Rejected
+
+- **Approach <letter> — <name>:** <!-- Why it lost, in one line. -->
 
 ## Data
+
+<!-- One row per definition and balancing table; list the fields it supplies together. -->
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
@@ -81,4 +68,4 @@ status: Draft
 
 ## Open Technical Questions
 
--
+- <!-- A technical question nobody has answered yet. -->

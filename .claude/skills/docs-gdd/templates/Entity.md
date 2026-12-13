@@ -5,9 +5,11 @@ category: <Mobs | NPCs | Items | Props | Player>
 status: Draft
 ---
 
+<!-- File: GDD/03_Entities/<Category>/<Group>/E_<Name>/E_<Name>.md -->
+
 # <Entity Name>
 
-<!-- Links below assume GDD/03_Entities/<Category>/<Group>/E_<Name>/E_<Name>.md; adjust ../ depth to the file's location. -->
+<!-- A category without groups (Player) has no <Group> folder: adjust the ../ depth. -->
 
 > **Roster:** [_<Category>_Roster](../../_<Category>_Roster.md) · **Technical:** [_<Module>_Module › <Section>](../../../../../Technical_Design/<Module>/_<Module>_Module.md#<section>)
 
@@ -31,15 +33,15 @@ status: Draft
 
 ## Outputs
 
-<!-- Drops, yields or products, with links to the item entities. Delete for entities that produce nothing. -->
+<!-- Drops, yields or products, with links to the item entities. -->
 
 ## UI
 
-<!-- Health bars, prompts, icons: UI_ docs. Write "None" if none. -->
+<!-- Health bars, prompts, icons: UI_ docs. -->
 
 ## Art & Audio References
 
-<!-- Art: [E_<Name>_Art](E_<Name>_Art.md) and the group's [_<Group>_Art](../_<Group>_Art.md), or None. Sound intent. -->
+<!-- Art: [E_<Name>_Art](E_<Name>_Art.md) and the group's [_<Group>_Art](../_<Group>_Art.md). Sound intent. -->
 
 ## Appears In
 
@@ -47,4 +49,4 @@ status: Draft
 
 ## Open Questions
 
--
+- <!-- A design question nobody has answered yet. -->

@@ -5,6 +5,10 @@ category: <Hud | Screens | Windows | Popups | Widgets | World>
 status: Draft
 ---
 
+<!-- File: GDD/05_UI/<Category>/UI_<Name>.md -->
+
+<!-- <Category> comes from Guidelines/UI_Composition.md §2. -->
+
 # <Screen Name>
 
 > **Flow:** [_UI_Flow](../_UI_Flow.md) · **Technical:** [_UI_Module › <Section>](../../../Technical_Design/UI/_UI_Module.md#<section>)
@@ -43,4 +47,4 @@ status: Draft
 
 ## Open Questions
 
--
+- <!-- A design question nobody has answered yet. -->

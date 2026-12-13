@@ -4,6 +4,8 @@ type: roster
 status: Draft
 ---
 
+<!-- File: GDD/03_Entities/<Category>/_<Category>_Roster.md -->
+
 # <Category> Roster
 
 > **Overview:** [Glossary](../../00_Overview/Glossary.md) · **Balancing:** [<System>](../../06_Balancing/<System>.md)

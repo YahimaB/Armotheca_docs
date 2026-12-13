@@ -5,9 +5,13 @@ entity: E_<Name>
 status: Draft
 ---
 
+<!-- File: GDD/03_Entities/<Category>/<Group>/E_<Name>/E_<Name>_Art.md -->
+
 # <Entity Name> — Art
 
 > **Entity:** [E_<Name>](E_<Name>.md)
+
+<!-- Every section is optional: the doc may hold only Modeling Requirements until concept art exists. -->
 
 ## Description
 
@@ -15,7 +19,7 @@ status: Draft
 
 **Key visual elements:**
 
--
+- <!-- One element per line. -->
 
 ## Palette
 
@@ -25,9 +29,9 @@ status: Draft
 
 ## Modeling Requirements
 
-<!-- Optional: what the 3D model of this entity must contain beyond the group's _<Folder>_Art.md and the Modeling Guidelines. Link the entity doc for states; never list them here. -->
+<!-- What the 3D model of this entity must contain beyond the group's _<Folder>_Art.md and the Modeling Guidelines: sockets, moving parts, emission masks. Link the entity doc for states; never list them here. -->
 
--
+- <!-- One requirement per line. -->
 
 ## Selected
 
@@ -40,9 +44,9 @@ status: Draft
 ## History
 
 <!-- One entry per kept image, newest first. Numbers are two digits and never reused.
-     The image lives in Art/ as E_<Name>_Art_<NN>_<Short_Name>.png and is shown with an <img> tag capped at 400x400.
-     The prompt sits in a quoted <details> block, every line prefixed with ">" (no space), so it starts folded in Obsidian and Claude Desktop.
-     A generated image records its full prompt; an edited one records only the prompt that changed the version it was made from. -->
+     The image lives in this entity's Art/ folder, named after its heading: "### 02 Glowing Core" is Art/E_Void_Slime_Art_02_Glowing_Core.png.
+     Every image, here and in Selected, is an <img> tag capped at 400x400, whatever its aspect.
+     The prompt sits in a quoted <details> block, every line prefixed with ">" (no space), so it starts folded in Obsidian and Claude Desktop. -->
 
 ### 01 <Short Name>
 

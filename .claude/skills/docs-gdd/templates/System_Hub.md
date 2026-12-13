@@ -4,6 +4,8 @@ type: system
 status: Draft
 ---
 
+<!-- File: GDD/02_Systems/<System>/_<System>_System.md -->
+
 # <System> System
 
 > **Glossary:** [System](../../00_Overview/Glossary.md) · **Balancing:** [<System>](../../06_Balancing/<System>.md) · **Technical:** [_<System>_Module](../../../Technical_Design/<System>/_<System>_Module.md)
@@ -28,8 +30,8 @@ status: Draft
 
 ## UI
 
-<!-- UI_ docs that expose this system's state. Write "None" if none. -->
+<!-- UI_ docs that expose this system's state. -->
 
 ## Open Questions
 
--
+- <!-- A design question nobody has answered yet. -->

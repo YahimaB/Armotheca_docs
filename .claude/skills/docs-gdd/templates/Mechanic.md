@@ -5,6 +5,8 @@ system: <System>
 status: Draft
 ---
 
+<!-- File: GDD/02_Systems/<System>/M_<Name>.md -->
+
 # <Mechanic Name>
 
 > **System:** [_<System>_System](_<System>_System.md) · **Technical:** [_<System>_Module › <Section>](../../../Technical_Design/<System>/_<System>_Module.md#<section>)
@@ -17,7 +19,7 @@ status: Draft
 
 <!-- Numbered, testable rules. State relationships ("cost scales with tier"), not values. -->
 
-1.
+1. <!-- First rule. -->
 
 ## Player Input
 
@@ -25,9 +27,13 @@ status: Draft
 
 ## Tunable Parameters
 
-| Parameter | Meaning | Value |
-| --- | --- | --- |
-|  |  | [<System> › <Table>](../../06_Balancing/<System>.md#<table>) |
+Values: [<System> › <Table>](../../06_Balancing/<System>.md#<table>)
+
+<!-- Link each balancing table once, above the parameters it supplies, never in every row. -->
+
+| Parameter | Meaning |
+| --- | --- |
+|  |  |
 
 ## Edge Cases
 
@@ -39,7 +45,7 @@ status: Draft
 
 ## UI
 
-<!-- UI_ docs that show this mechanic. Write "None" if none. -->
+<!-- UI_ docs that show this mechanic. -->
 
 ## Dependencies
 
@@ -51,4 +57,4 @@ status: Draft
 
 ## Open Questions
 
--
+- <!-- A design question nobody has answered yet. -->

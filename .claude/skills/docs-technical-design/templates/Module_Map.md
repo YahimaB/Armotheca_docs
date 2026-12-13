@@ -4,12 +4,11 @@ type: map
 status: Draft
 ---
 
+<!-- File: Technical_Design/_Module_Map.md -->
+
 # Module Map
 
 > **Overview:** [Technical Overview](Technical_Overview.md) · **Naming:** [Assets Naming §3](../Guidelines/Assets_Naming.md)
-
-Each module is one `Armotheca.<Module>` namespace, one assembly
-(`Scripts/<Module>/Armotheca.<Module>.asmdef`) and one folder here.
 
 ## Modules
 
@@ -23,7 +22,7 @@ Where each GDD entity and screen is implemented.
 
 | GDD doc | Module | Section |
 | --- | --- | --- |
-| [E_<Name>](../GDD/03_Entities/<Category>/<Group>/E_<Name>.md) | <Module> | [<Section>](<Module>/_<Module>_Module.md#<section>) |
+| [E_<Name>](../GDD/03_Entities/<Category>/<Group>/E_<Name>/E_<Name>.md) | <Module> | [<Section>](<Module>/_<Module>_Module.md#<section>) |
 
 ## Features
 
