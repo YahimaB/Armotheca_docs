@@ -107,6 +107,7 @@ status: Draft
 
 - Clients send an **intent RPC**: `RequestInteract(targetNetworkId, kind, phase)` where phase is `Press`, `HoldStart`, `HoldStop`.
 - The **host** re-runs `CanInteract` (distance, line of sight, busy state) and executes the interaction; item ownership changes are host-authoritative.
+- Carried items, the backpack and the equipped weapon replicate on change as `SyncVar` / `SyncList`.
 - Continuous progress is **ticked on the host** and replicated as a normalized value (≤ 10 Hz) for progress bars. Clients predict the bar locally and correct on update.
 - Busy/exclusive locks (one player per anvil) live on the host to prevent double use.
 

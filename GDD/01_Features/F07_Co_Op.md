@@ -48,7 +48,7 @@ pillars: [Cooperative Synergy]
 | --- | --- | --- |
 | Networked host + clients from the first week, Steam lobby join, disconnect / rejoin | Phase 1 | |
 | Co-op hardening for 2–4 players | Phase 2 | |
-| Host migration | | Open decision in the [Technical Overview](../../Technical_Design/Technical_Overview.md#8-open-technical-decisions) |
+| Host migration | | Open decision in the [Technical Overview](../../Technical_Design/Technical_Overview.md#5-open-technical-decisions) |
 
 ## Open Questions
 

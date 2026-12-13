@@ -83,7 +83,7 @@ status: Draft
 
 **Key decisions**
 - Regular mobs are simple and numerous, so a data-driven state machine fits and a behaviour tree does not pay off.
-- The host simulates up to four realms, so AI must be schedulable from one place ([Performance_Architecture §3](../Architectures/Performance_Architecture.md#3-the-host-is-the-bottleneck)).
+- The host simulates up to four realms, so AI must be schedulable from one place ([Performance_Architecture §2](../Architectures/Performance_Architecture.md#2-the-host-is-the-bottleneck)).
 - With at most four players, a player list is cheaper and more predictable than a physics query per mob.
 - Apex Guardians need phases, which a data-driven phase controller provides without a new dependency.
 - A behaviour tree (Approach B) remains the fallback if the first guardian outgrows the phase controller.

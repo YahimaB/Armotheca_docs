@@ -27,7 +27,6 @@
 | Wielding the Uber-Weapon | Open question | No; it floats above the crucible | Left for design |
 | Emergency Tokens | Earned from SOS letters | Counted and saved, no use yet | The docs give them none |
 | Orb systems | One per realm | One for the whole session, so its cap is shared | Moving it changes replication ([Dependency_Injection](../Technical_Design/Core/Dependency_Injection.md#open-technical-questions)) |
-| Start from any scene in the Editor | Every gameplay scene | Boot, MainMenu and Workshop; a realm scene reports an error | A realm needs a session and a door |
 
 ## How the Reference Classes Are Split
 

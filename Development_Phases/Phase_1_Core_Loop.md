@@ -128,7 +128,7 @@ All assets follow the naming in [Assets Naming](../Guidelines/Assets_Naming.md) 
 - Transport: PurrNet `SteamTransport` peer-to-peer over Steam relay; host IP never exposed.
 
 ### Done when
-- Spike checklist in the [Technical Overview §4](../Technical_Design/Technical_Overview.md) passes and results are written into it.
+- Spike checklist in [_Networking_Module](../Technical_Design/Networking/_Networking_Module.md#phase-1-spike-must-pass-before-committing-further) passes and results are written into it.
 - **Gate:** if PurrNet or its Steam transport fails on Unity 6.3, stop and decide on a fallback networking solution before Week 4.
 
 ---

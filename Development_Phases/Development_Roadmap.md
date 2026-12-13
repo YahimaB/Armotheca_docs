@@ -50,7 +50,7 @@ Adding networking to finished single-player code is harder and more expensive th
 **Weekly plan, required sources per week and acceptance checks:** [Phase 1 Weekly Plan](Phase_1_Core_Loop.md).
 
 ### Deliverables:
-0. **Networking Foundation (Weeks 1–3):** PurrNet host mode over its Steam transport on Unity 6.3 LTS, Steam lobby join, disconnect/rejoin, networked player movement, and the networking spike (latency and bandwidth with 4 players, see [Technical Overview](../Technical_Design/Technical_Overview.md)) as a go/no-go gate before gameplay work.
+0. **Networking Foundation (Weeks 1–3):** PurrNet host mode over its Steam transport on Unity 6.3 LTS, Steam lobby join, disconnect/rejoin, networked player movement, and the networking spike (latency and bandwidth with 4 players, see [_Networking_Module](../Technical_Design/Networking/_Networking_Module.md#phase-1-spike-must-pass-before-committing-further)) as a go/no-go gate before gameplay work.
 1. **Common Mechanics:**
    - [Movement](../GDD/02_Systems/Movement/_Movement_System.md): kinematic third-person walk, sprint, jump, roll.
    - [Object Interaction](../GDD/02_Systems/Interaction/_Interaction_System.md): instant (pick up, drop, place, take, use) and continuous (hold-to-work, harvest) interactions; hands / weapon slot / backpack carry model.

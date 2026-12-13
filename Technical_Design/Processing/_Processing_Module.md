@@ -98,7 +98,7 @@ status: Draft
 
 ## Networking
 
-- Host owns station state, inserted items and accumulated quality.
+- Host owns station state, inserted items and accumulated quality; they replicate on change as `SyncVar` / `SyncList`.
 - Strike requests carry `normalizedTiming` (0–1); the host validates it was sent while a strike was allowed and applies the quality delta.
 - Accessibility "auto mini-game" is a per-player setting sent with the interaction request.
 

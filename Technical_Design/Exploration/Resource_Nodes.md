@@ -16,7 +16,7 @@ status: Draft
 - **Node definition:** `ResourceNodeDefinition` (SO): node ID, prefab, hits required, strike interval, drop table, rare variant drop table, tool animation type (Pickaxe / Axe).
 - **Spawn tables:** `NodeSpawnTable` per realm with per-band active fraction and weighted node entries.
 - **Harvesting:** `ResourceNode` implements `IContinuousInteractable` with `MaxHelpers` ([Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes)). While held, each helper lands a strike every `strikeInterval` seconds ([Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes)); each strike = 1 hit.
-- **Drops:** Rolled with `DropRoller` (see [Technical Overview](../Technical_Overview.md)) using the realm seed's RNG; spawned as `WorldItem` pickups with a small scatter. Walking over a pickup auto-adds it to the harvester's backpack if there is room.
+- **Drops:** Rolled with `DropRoller` ([Core](../Core/_Core_Module.md#shared-types)) using the realm seed's RNG; spawned as `WorldItem` pickups with a small scatter. Walking over a pickup auto-adds it to the harvester's backpack if there is room.
 - **No respawn** within a realm instance.
 - **Performance:** ≤ 40 nodes per realm; nodes are static colliders, no per-frame update unless being harvested.
 

@@ -105,9 +105,9 @@ status: Draft
 
 ## Networking
 
-- **Host-authoritative damage:** Clients call a `[ServerRpc] RequestAttack(aimDirection)`; the host runs hit detection and applies damage. The attacking client plays the swing/cast animation immediately for responsiveness.
+- **Host-authoritative damage:** Clients call a `[ServerRpc] RequestAttack(aimDirection)`; the host runs hit detection and applies damage. The attacking client plays the swing/cast animation immediately for responsiveness; the other clients see the attack through a cosmetic `[ObserversRpc]`.
 - **Orbs:** Replicated as an `[ObserversRpc]` spawn event (origin, direction, tick) with deterministic flight on every client; only the host resolves hits. Preferred over spawning a networked object per orb for bandwidth.
-- **Health:** `SyncVar<int>` on the mob/player `NetworkBehaviour`, with `onChanged` callbacks for UI and hit flashes.
+- **Health:** `SyncVar<int>` on the mob/player `NetworkBehaviour`, with `onChanged` callbacks for UI and hit flashes. The downed state is a `SyncVar` too.
 - **Lag compensation:** Not used initially. If host-side hit detection feels unfair to remote players, use PurrNet's collider rollback module (free) to test hits against where targets were at the attacker's tick.
 - **Invulnerability checks** use host time and replicated roll start time.
 

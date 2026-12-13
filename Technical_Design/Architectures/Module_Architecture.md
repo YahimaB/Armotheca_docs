@@ -7,15 +7,17 @@ status: Draft
 
 # Module Architecture
 
-> **Map:** [_Architecture_Map](_Architecture_Map.md) · **Overview:** [Technical Overview §7](../Technical_Overview.md#7-code-organization) · **Modules:** [_Module_Map](../_Module_Map.md) · **Naming:** [Assets Naming §3](../../Guidelines/Assets_Naming.md#3-assets-folder-structure) · **Related:** [Dependency_Injection](../Core/Dependency_Injection.md) · [Global_Architecture](Global_Architecture.md)
+> **Map:** [_Architecture_Map](_Architecture_Map.md) · **Modules:** [_Module_Map](../_Module_Map.md) · **Naming:** [Assets Naming §3](../../Guidelines/Assets_Naming.md#3-assets-folder-structure)
 
-The static structure of the code: which assemblies exist, which way dependencies may point, how a module is laid out inside, and how modules reach each other without becoming coupled. The list of modules and the GDD docs they implement stays in [_Module_Map](../_Module_Map.md).
+The static structure of the code: which assemblies exist, which way dependencies may point, how a module is laid out inside, and how modules reach each other without becoming coupled.
+
+**Contents:** [1. Assemblies](#1-assemblies) · [2. Module Layers](#2-module-layers) · [3. Dependency Rules](#3-dependency-rules) · [4. Inside a Module](#4-inside-a-module) · [5. Ports](#5-ports) · [6. Enforcement](#6-enforcement) · [Open Technical Questions](#open-technical-questions)
 
 ---
 
 ## 1. Assemblies
 
-One module = one `Armotheca.<Module>` namespace = one assembly definition ([Assets Naming §3](../../Guidelines/Assets_Naming.md#3-assets-folder-structure)). The assembly graph is the architecture: a dependency that is not in an `.asmdef` cannot be written by accident.
+Each module is one assembly ([_Module_Map](../_Module_Map.md)). The assembly graph is the architecture: a dependency that is not in an `.asmdef` cannot be written by accident.
 
 | Assembly | Location | References | Notes |
 | --- | --- | --- | --- |
@@ -23,9 +25,10 @@ One module = one `Armotheca.<Module>` namespace = one assembly definition ([Asse
 | `Armotheca.<Module>.Tests.EditMode` | `Tests/EditMode/<Module>/` | Its module, NUnit | Domain and data validation; no scene, no network |
 | `Armotheca.<Module>.Tests.PlayMode` | `Tests/PlayMode/<Module>/` | Its module, PurrNet, test helpers | Host + client behaviour |
 | `Armotheca.Editor` | `Scripts/Editor/` | Any module | Editor-only tooling (validators, catalog builder); never referenced by runtime assemblies |
+| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game (game driver, client bot, performance probe); never referenced by a module |
 
 - Types are `internal` unless another module needs them; tests get access through `InternalsVisibleTo`. A small public surface is what keeps a module replaceable.
-- No code lives in `Assembly-CSharp`. A script outside an `.asmdef` folder fails review.
+- No code lives in `Assembly-CSharp`. A script outside an `.asmdef` folder has no boundaries and slows compilation; it fails review.
 - Third-party code keeps its own assemblies and is referenced only by the modules that need it (Steamworks.NET only by `Armotheca.Networking`).
 
 ---
@@ -34,67 +37,15 @@ One module = one `Armotheca.<Module>` namespace = one assembly definition ([Asse
 
 Modules are grouped into five layers. A layer is a ranking for dependencies, not a folder.
 
-```mermaid
-flowchart TB
-    subgraph L4["L4 Presentation"]
-        UI
-    end
-    subgraph L3["L3 Features"]
-        Orders
-        Processing
-        Exploration
-        Endgame
-    end
-    subgraph L2["L2 Team state"]
-        Progression
-    end
-    subgraph L1["L1 Mechanics"]
-        Interaction
-        Combat
-        Crafting
-        Movement
-    end
-    subgraph L0["L0 Foundation"]
-        Core
-        Networking
-    end
-
-    UI --> Orders
-    UI --> Processing
-    UI --> Exploration
-    UI --> Endgame
-    Orders --> Crafting
-    Orders --> Progression
-    Processing --> Crafting
-    Processing --> Interaction
-    Exploration --> Combat
-    Exploration --> Interaction
-    Exploration --> Progression
-    Endgame --> Progression
-    Endgame --> Processing
-    Interaction --> Movement
-    Combat --> Movement
-    Progression --> Core
-    Crafting --> Interaction
-    Movement --> Core
-```
-
 | Layer | Modules | Role |
 | --- | --- | --- |
 | L0 Foundation | Core, Networking | Shared value types, contracts (ports), dependency-injection base, rule-free local services; session, lobby and transport |
 | L1 Mechanics | Movement, Interaction, Combat, Crafting | What a player character and an item can do, independent of the workshop loop |
 | L2 Team state | Progression | The team's persistent state: tier, currencies, owned doors, save |
 | L3 Features | Processing, Orders, Exploration, Endgame | The game loop built from mechanics and team state |
-| L4 Presentation | UI | Views of every module; nothing depends on it |
+| L4 Presentation | UI, Feedback | Views, sounds, music and particles of every module; nothing depends on them |
 
-Every module may reference Core; those edges are drawn only where Core is the only module dependency. UI may reference any module in L1–L3 that it displays; only its edges to L3 are drawn.
-
-**How this graph relates to [_Module_Map](../_Module_Map.md).** The map's `Depends on` column follows the reference code, and the graph above matches it:
-
-- `Orders → Progression`: Orders reads the shop tier for letter generation and grants commission rewards by calling `ShopProgressionManager.AddRewards` ([_Orders_Module](../Orders/_Orders_Module.md#unity-c-reference-code)).
-- `Progression → Exploration` is gone. Progression reads door price and tier gate through the `IDoorOffer` port in Core (§5), which removed the Progression ↔ Exploration cycle.
-- `Exploration` reads the materials required by active letters through the `IRequiredMaterialsSource` port ([Realm_Loading](../Exploration/Realm_Loading.md#unity-c-reference-code)), so neither module references the other.
-- `Endgame → Processing` and `Crafting → Interaction` follow from the selected approaches: ritual phases reuse process steps, and the assembly bench composes `ItemSocket`.
+Every module may reference Core, and L4 may reference every module below it. Which module references which: [_Module_Map](../_Module_Map.md#modules).
 
 ---
 
@@ -103,10 +54,10 @@ Every module may reference Core; those edges are drawn only where Core is the on
 1. **Acyclic.** The assembly graph has no cycles; Unity refuses cyclic `.asmdef` references, so this rule is enforced by the compiler.
 2. **Downward only.** A module references modules in lower layers, or in its own layer when no cycle results. Never upward.
 3. **Nothing references UI.** A module that needs to show something raises an event ([Presentation_Architecture](Presentation_Architecture.md)).
-4. **Core references no module.** It may depend on PurrNet, VContainer, UniTask and the Input System only.
+4. **Core references no module.** It may depend on PurrNet, VContainer and UniTask only.
 5. **Upward and sideways communication is inverted.** A lower module that needs something from a higher one declares a port (interface) in Core, or raises an event the higher module subscribes to (§5).
 6. **Data follows the same graph.** A `*Definition` may reference definitions of lower modules only. A cross-reference upward is stored as an ID and resolved through the definition catalog ([Data_Architecture §3](Data_Architecture.md#3-identity-and-the-definition-catalog)).
-7. **Adding a dependency is a design change.** It is made in the `.asmdef`, in [_Module_Map](../_Module_Map.md) and in this document in the same commit.
+7. **Adding a dependency is a design change.** It is made in the `.asmdef` and in _Module_Map in the same commit.
 
 Choosing how module A reaches module B:
 
@@ -127,7 +78,7 @@ flowchart TD
 
 ## 4. Inside a Module
 
-Every module uses the same internal layout, mirroring the [layer model](Global_Architecture.md#4-layer-model). Folders organise files; the namespace stays `Armotheca.<Module>` for every folder.
+Every module uses the same internal layout. Folders organise files; the namespace stays `Armotheca.<Module>` for every folder.
 
 ```
 Scripts/<Module>/
@@ -136,53 +87,58 @@ Scripts/<Module>/
 ├── Domain/          # rules (static, pure), runtime models, value objects, state machines
 ├── Runtime/         # NetworkBehaviours and MonoBehaviours: authority, local control
 ├── View/            # presentation attached to this module's prefabs (animation, VFX, audio hooks)
-└── <Module>Installer.cs, <Module>SessionInstaller.cs, <Module>PlayerInstaller.cs   # registrations per scope, only those the module needs (§6)
+└── <Module>Installer.cs, <Module>SessionInstaller.cs, <Module>PlayerInstaller.cs   # registrations per scope, only those the module needs
 ```
+
+The folders are responsibility layers. Dependencies point downwards only:
 
 ```mermaid
-classDiagram
-    direction LR
-    class Definition {
-        <<ScriptableObject>>
-        +Id string
-        +tuning fields
-    }
-    class Rules {
-        <<static pure>>
-        +Evaluate(model, input, definition) Result
-    }
-    class Model {
-        <<plain C#>>
-        state fields
-        +Apply(result)
-    }
-    class Authority {
-        <<NetworkBehaviour>>
-        -SyncVar replicated state
-        +RequestAction() ServerRpc
-        +OnStateChanged event
-    }
-    class View {
-        <<MonoBehaviour>>
-        +Render(state)
-    }
-    class Port {
-        <<interface in Core>>
-    }
-    Authority --> Rules : calls on host
-    Authority --> Model : owns on host
-    Rules --> Definition : reads
-    Model --> Definition : reads
-    View --> Authority : subscribes to events
-    Authority ..|> Port : implements when needed
+flowchart TB
+    subgraph PRES["Presentation: every peer"]
+        PR["UI components and listeners"]
+        V["Views: uGUI, Animator, VFX, audio"]
+    end
+    subgraph SHELL["Simulation shell: MonoBehaviour and NetworkBehaviour"]
+        NB["Authority components<br/>validate intents, replicate results"]
+        LC["Local components<br/>input, camera, owner movement"]
+    end
+    subgraph DOMAIN["Domain: plain C#"]
+        RULES["Rules<br/>pure functions"]
+        MODEL["Runtime models<br/>state machines, value objects"]
+    end
+    subgraph DATA["Data"]
+        DEF["Definitions<br/>ScriptableObjects"]
+    end
+    subgraph INFRA["Infrastructure services: VContainer"]
+        SVC["Session, save, input, audio,<br/>realm loading, definition catalog"]
+    end
+    subgraph ENGINE["Engine and packages"]
+        U["Unity 6.3, URP, Input System,<br/>PurrNet, Steamworks.NET, UniTask"]
+    end
+
+    PR --> V
+    PR --> NB
+    NB --> RULES
+    NB --> MODEL
+    LC --> MODEL
+    RULES --> DEF
+    MODEL --> DEF
+    NB --> SVC
+    LC --> SVC
+    SVC --> U
+    NB --> U
+    V --> U
 ```
 
-| Folder | Depends on | Forbidden inside |
-| --- | --- | --- |
-| `Data/` | Unity asset types, Core, lower modules' definitions | Runtime state, methods with side effects |
-| `Domain/` | `Data/`, Core, `System.*`, Unity math structs | `MonoBehaviour`, PurrNet, VContainer, `UnityEngine.Time`, `UnityEngine.Random`, `Physics`, `Debug.Log` in hot paths |
-| `Runtime/` | `Domain/`, `Data/`, PurrNet, injected services | UI, direct file or Steam access |
-| `View/` | `Runtime/` events and read-only state, `Data/` | Calling domain mutators, sending RPCs other than through `Runtime/` methods |
+| Layer | Folder | May depend on | Must not contain or reference | Test level |
+| --- | --- | --- | --- | --- |
+| Presentation | `View/`, and `Armotheca.UI` | Events and read-only state of `Runtime/`, `Data/` | Domain mutators; RPCs other than through `Runtime/` methods | PlayMode, manual |
+| Simulation shell | `Runtime/` | `Domain/`, `Data/`, injected services, PurrNet | Presentation, direct file or Steam access | PlayMode (host + client) |
+| Domain | `Domain/` | `Data/`, Core value types, `System.*`, Unity math structs | `MonoBehaviour`, PurrNet, VContainer, `UnityEngine.Time`, `UnityEngine.Random`, `Physics`, `Debug.Log` in hot paths | EditMode |
+| Data | `Data/` | Unity asset types, Core, lower modules' definitions | Runtime state, methods with side effects | EditMode validation |
+| Infrastructure | Services in `Runtime/` | Engine, packages, external SDKs | Game rules | PlayMode, fakes in EditMode |
+
+What each part of a mechanic does: [Gameplay_Architecture §1](Gameplay_Architecture.md#1-the-mechanic-slice).
 
 `View/` holds presentation that belongs to a prefab of this module (a mob's animation driver, an anvil's spark listener). Screens, HUD and world-space interfaces live in `Armotheca.UI` ([Presentation_Architecture §2](Presentation_Architecture.md#2-where-presentation-code-lives)).
 
@@ -208,77 +164,11 @@ Port rules:
 - Ports are for crossing module boundaries. Inside a module, classes reference each other directly.
 - Before adding a port, check whether an event is enough (§3 flowchart). A port that only returns `void` is an event in disguise.
 
-### Binding a port to its implementer
-
-How the consumer obtains the implementer depends on what kind of object owns the state:
-
-| Implementer | Binding | Example |
-| --- | --- | --- |
-| Local service (plain C# or root `MonoBehaviour`) | VContainer registration `.As<IPort>()` in the module installer; consumer uses `[Inject]` | `IHostClock`, `IItemPresenter` |
-| Networked object **placed in the scene of a scope** | `RegisterInstance(component).AsSelf().As<IPort>()` in that scope; consumers in the scope or below it inject it | Realm population injects `IRequiredMaterialsSource` and gets the workshop's `OrderManager` |
-| Networked object in the **same scene**, lower layer, needed before the consumer has spawned | `[SerializeField]` reference to the concrete component | `DimensionalDoor` → `ShopProgressionManager`: the door's marker asks for the price from the first frame |
-| Something with a **shorter lifetime** than the consumer | `Anchor<T>`: an injected, late-bound reference (below) | `GameUiOpener` in `UiScope` waits for the `LocalPlayerScope` |
-| Networked object **spawned at runtime** | Never registered. Ask its owner: a director, a directory, a door | Mobs through `MobDirector.Alive`, characters through `PlayerDirectory` |
-
-**`Anchor<T>` (Runtime Anchor pattern).** A small holder registered in an ancestor scope. The shorter-lived object binds itself when it appears and unbinds when it goes. Consumers inject the anchor, not the object. There are two, both in `RootScope`: `Anchor<SessionScope>` (finds the parent of realm and player scopes, and the container of pooled objects) and `Anchor<LocalPlayerScope>` (opens the in-game interface). A new one is a sign that the consumer may sit in too long-lived a scope; check that first.
-
-- The dependency stays visible in an `[Inject]` field; no static access, no `FindObjectOfType`, no `InstanceHandler` lookups for game objects.
-- Lifetime is explicit: the anchor is empty while its object does not exist, so stale references to a previous session cannot survive.
+How the consumer obtains the implementer: [Dependency_Injection](../Core/Dependency_Injection.md#binding-a-port-to-its-implementer).
 
 ---
 
-## 6. Composition Root
-
-All wiring happens in one place per scope. Modules contribute their registrations through installers, so a scope never needs a compile-time reference to every module and a module's registrations live next to its code. Scopes and their content: [Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes).
-
-| Scope | Installers |
-| --- | --- |
-| `RootScope` | Core, Networking, Movement, Progression, Feedback: `<Module>Installer` |
-| `UiScope` | `UiInstaller` |
-| `SessionScope` | Core, Networking, Interaction, Crafting, Combat, Progression, Orders, Exploration, Endgame: `<Module>SessionInstaller` |
-| `LocalPlayerScope` | Movement, Interaction, Combat, Exploration, Feedback: `<Module>PlayerInstaller` |
-| `RealmScope` | None: registers the realm's layout, director and state itself |
-| `GameUiScope` | None: filled by `GameUiOpener`, which creates it |
-
-- **Installers** are `MonoBehaviour`s listed on their scope, ordered by layer. `RootScope`, `SessionScope` and `LocalPlayerScope` stay in Core and reference no module.
-- The installer lists are the readable inventory of what each lifetime is made of.
-- No registration is conditional on host or client ([Dependency_Injection rule 3](../Core/Dependency_Injection.md#rules)).
-- In the white-block build the lists are written by **Armotheca › Rebuild Greybox**; change them in `Scripts/Editor/Greybox`.
-
-Reference code of the scopes and an installer: [Dependency_Injection › Unity C# Reference Code](../Core/Dependency_Injection.md#unity-c-reference-code). The anchor:
-
-```csharp
-namespace Armotheca.Core
-{
-    /// <summary>Late-bound reference to something that appears and disappears while its holder lives on.</summary>
-    public sealed class Anchor<T> where T : class
-    {
-        public T Current { get; private set; }
-        public bool IsBound => Current != null;
-
-        public event Action<T> OnBound;
-        public event Action OnUnbound;
-
-        public void Bind(T owner)
-        {
-            Debug.Assert(Current == null, $"Anchor<{typeof(T).Name}> is already bound.");
-            Current = owner;
-            OnBound?.Invoke(owner);
-        }
-
-        public void Unbind(T owner)
-        {
-            if (!ReferenceEquals(Current, owner)) return;
-            Current = null;
-            OnUnbound?.Invoke();
-        }
-    }
-}
-```
-
----
-
-## 7. Enforcement
+## 6. Enforcement
 
 A rule that is not checked decays. Each rule has a mechanical check where one exists.
 
@@ -291,13 +181,6 @@ A rule that is not checked decays. Each rule has a mechanical check where one ex
 | Definitions valid and unique | Data validation tests ([Data_Architecture §2](Data_Architecture.md#2-definitions)) |
 
 If domain purity is violated repeatedly, the fallback is a second assembly per module (`Armotheca.<Module>.Domain` with no PurrNet reference). That changes the "one module = one assembly" rule and needs approval.
-
----
-
-## Testing Notes
-
-- **EditMode:** layer test over `.asmdef` files; static-state test; `Anchor<T>` bind / unbind / double-bind assertion.
-- **PlayMode:** after leaving the session every anchor is unbound.
 
 ---
 

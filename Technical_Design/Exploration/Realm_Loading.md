@@ -14,12 +14,27 @@ status: Draft
 ## Technical Specifications
 
 - **One scene per realm layout** (`Realm_VerdantCorruption`, ...), authored by hand with tagged anchors: Entry anchor, Exit Portal, Aether Chute, node spawn points, mob spawn zones, Apex Arena gate.
-- **Lifetime:** Loaded when its door opens, unloaded when the door ends the expedition (realm empty after the entry window). There is no realm timer.
+- **Lifetime:** Loaded when its door opens, unloaded when the door ends the expedition (realm empty after the entry window). There is no realm timer. Steps: [Realm Instance Lifetime](#realm-instance-lifetime).
 - **Occupancy:** `RealmInstance.SetOccupied` is called by the door whenever the realm goes from empty to occupied and back; Realm Pressure only advances while occupied (see [Mobs](Mob_AI.md)).
 - **Bands:** Every spawn point/zone is tagged `Outer`, `Deep` or `Apex`.
 - **Population:** On load, the host populates nodes and mobs from the realm's spawn tables with a seed generated per opening (`RealmSeed`), so results are reproducible for debugging and replays.
 - **Letter guarantees:** The populator receives the set of materials required by active letters and forces at least one matching node / mob group if this realm can supply it.
 - **Isolation:** Realms are positioned far from the workshop origin (or in their own physics scene) so physics queries and audio never leak between spaces.
+
+### Realm Instance Lifetime
+
+```mermaid
+stateDiagram-v2
+    [*] --> Loading: door opens (host)
+    Loading --> Populating: scene loaded, RealmScope built
+    Populating --> Active: nodes and mobs spawned from realm seed
+    Active --> Active: players enter and leave
+    Active --> Unloading: expedition ends
+    Unloading --> [*]: objects despawned, RealmScope disposed, scene unloaded
+```
+
+- Ownership is hierarchical: the door owns the `RealmInstance`, the instance owns its director and spawned objects, the scope owns its disposables. Unloading walks that tree in reverse; nothing registers itself globally, so nothing is forgotten.
+- Anything created for a realm (pools, lookups, subscriptions to root services) is registered with the `RealmScope` as a disposable, or it will outlive the realm.
 
 ---
 
@@ -100,13 +115,13 @@ status: Draft
 - The runtime slot offsets of Approach A are never reused and leave the stated precision limit after a few expeditions.
 - Approach B isolates physics only and adds a scene argument to every query in Combat and Interaction.
 - Approach C remains acceptable for the Phase 1 single-realm prototype.
-- The choice stays listed in [Technical Overview §8](../Technical_Overview.md#8-open-technical-decisions) until the Phase 1 spike confirms it.
+- The choice stays listed in [Technical Overview §5](../Technical_Overview.md#5-open-technical-decisions) until the Phase 1 spike confirms it.
 
 ---
 
 ## Networking
 
-- Each realm instance is loaded additively by the host as a **private** PurrNet scene (`networkManager.sceneModule.LoadSceneAsync(name, new PurrSceneSettings { mode = LoadSceneMode.Additive, isPublic = false })`). The host adds entering players with `AddPlayerToScene` and removes them with `RemovePlayerFromScene`; only added players load the scene. Clients that never enter a realm do not load it, saving memory on non-hosts.
+- Each realm instance is loaded additively by the host as a **private** PurrNet scene (`networkManager.sceneModule.LoadSceneAsync(name, new PurrSceneSettings { mode = LoadSceneMode.Additive, isPublic = false })`). The host adds entering players with `AddPlayerToScene` and removes them with `RemovePlayerFromScene`; only added players load the scene. Clients that never enter a realm do not load it, saving memory on non-hosts; a client that leaves unloads it when the host removes it from the scene.
 - Realm objects (nodes, mobs, drops) are spawned in the realm scene and replicate only to players in that scene, so players in the workshop do not receive realm traffic. Runtime spawns land in the realm scene on every client too.
 - The realm scene is authored at its offset (Approach D), so its coordinates are identical on every machine that loads it without any runtime move.
 - Populated nodes and mobs are host-spawned network objects; only the seed and the guarantee list need to be logged for debugging.

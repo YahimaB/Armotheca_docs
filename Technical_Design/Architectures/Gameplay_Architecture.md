@@ -7,15 +7,17 @@ status: Draft
 
 # Gameplay Architecture
 
-> **Map:** [_Architecture_Map](_Architecture_Map.md) · **Overview:** [Technical Overview §3](../Technical_Overview.md#3-architecture-principles) · **Design:** [Core_Loop](../../GDD/00_Overview/Core_Loop.md) · [_Feature_List](../../GDD/01_Features/_Feature_List.md) · **Modules:** [_Module_Map](../_Module_Map.md) · **Related:** [Module_Architecture](Module_Architecture.md) · [Network_Architecture](Network_Architecture.md) · [Data_Architecture](Data_Architecture.md)
+> **Map:** [_Architecture_Map](_Architecture_Map.md) · **Overview:** [Technical Overview §3](../Technical_Overview.md#3-architecture-principles) · **Design:** [Core_Loop](../../GDD/00_Overview/Core_Loop.md) · [_Feature_List](../../GDD/01_Features/_Feature_List.md) · **Modules:** [_Module_Map](../_Module_Map.md)
 
 The mechanics-level view: the one shape every mechanic is built in, the pattern each module uses, how entities are composed, and how modules cooperate across the core loop. Rules and tuning stay in the GDD and balancing sheets; each mechanic's implementation stays in its module doc.
+
+**Contents:** [1. The Mechanic Slice](#1-the-mechanic-slice) · [2. Pattern per Module](#2-pattern-per-module) · [3. Entity Composition](#3-entity-composition) · [4. Items Are Data](#4-items-are-data) · [5. State Machines](#5-state-machines) · [6. Cross-Module Collaboration](#6-cross-module-collaboration) · [7. Inputs to Rules](#7-inputs-to-rules) · [8. Extension Recipes](#8-extension-recipes) · [Testing Notes](#testing-notes) · [Open Technical Questions](#open-technical-questions)
 
 ---
 
 ## 1. The Mechanic Slice
 
-Every mechanic is a vertical slice through the [layer model](Global_Architecture.md#4-layer-model) with the same five parts. Learning one mechanic is learning all of them. The example is the anvil: a [`Workstation`](../Processing/_Processing_Module.md#unity-c-reference-code) whose definition lists one timing-strike step.
+Every mechanic is a vertical slice through the [layers of a module](Module_Architecture.md#4-inside-a-module) with the same five parts. Learning one mechanic is learning all of them. The example is the anvil: a [`Workstation`](../Processing/_Processing_Module.md#unity-c-reference-code) whose definition lists one timing-strike step.
 
 ```mermaid
 classDiagram
@@ -62,13 +64,13 @@ classDiagram
 | **Authority** | `NetworkBehaviour` | Guard intents, call rules, apply to model, replicate, raise events | Contain the rule itself |
 | **View** | `MonoBehaviour` | Show state and events on every peer | Change game state |
 
-This is **functional core, imperative shell**: the first three parts are the core and are tested in EditMode with `new`; the last two are the shell and are tested in PlayMode with a host and a client.
+This is **functional core, imperative shell**: the first three parts are the core and are tested in EditMode with `new`; the last two are the shell and are tested in PlayMode with a host and a client. A rule inside the shell cannot be unit-tested and is tied to the network library.
 
 A mechanic does not need one class per part. The selected approaches share the shell where behaviour is shared (one `Workstation` for seven stations, one `PlayerCombatController` for every weapon category) and vary the rules (`IProcessStep`, `IAttack`, `IMobArchetype`).
 
 ### Reference Code
 
-The module docs keep their samples as plain `MonoBehaviour`s so the rules stay readable ([Technical Overview §3](../Technical_Overview.md#3-architecture-principles)). This skeleton shows the network shell that goes around such a sample, for the press path of the `Workstation`. Members that are the same as in [_Processing_Module](../Processing/_Processing_Module.md#unity-c-reference-code) are omitted; values are in [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mini_Game.md).
+The module docs keep their samples as plain `MonoBehaviour`s so the rules stay readable ([Technical Overview §3](../Technical_Overview.md#3-architecture-principles)). This skeleton shows the network shell that goes around such a sample, for the press path of the `Workstation`. Members that are the same as in _Processing_Module are omitted; values are in [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mini_Game.md).
 
 ```csharp
 using System;
@@ -142,6 +144,9 @@ namespace Armotheca.Processing
 }
 ```
 
+**Status**
+- The skeleton registers its lease itself in `OnSpawned` / `OnDespawned`. That part is superseded: `AbstractInjectedNetworkBehaviour` does it ([Network_Architecture §7](Network_Architecture.md#7-session-lifecycle)).
+
 What the skeleton fixes for every mechanic:
 
 - The RPC is private and wrapped by a public method named after the player's action; callers never see networking.
@@ -153,20 +158,20 @@ What the skeleton fixes for every mechanic:
 
 ## 2. Pattern per Module
 
-The structural pattern each module uses (the approach selected in its own doc) and why it fits.
+The structural pattern each module uses. Why it was selected is in the Key decisions of its doc.
 
-| Module | Central pattern | Why |
-| --- | --- | --- |
-| [Movement](../Movement/_Movement_Module.md) | **State** pattern behind a context interface: one class per movement state, plain motor, lock set | Each move has its own enter / tick / exit and transition rules; a new move is a new class, testable without a scene |
-| [Interaction](../Interaction/_Interaction_Module.md) | **Interface contracts** with options, an `IInteractor` context and one **central interactor**; shared `ItemSocket` | Any object becomes interactable by implementing a contract and may offer several actions; place and take exist once |
-| [Combat](../Combat/_Combat_Module.md) | **Strategy** + **Factory Method**: an attack profile creates its `IAttack`; damage gates; one orb system; `IDamageable` as the hit contract | Weapon categories differ in behaviour, weapons of one category differ only in data; new categories need no controller change |
-| [Crafting](../Crafting/_Crafting_Module.md) | **Pure functions over value objects** (`WeaponAssembler`, `QualityRules`, `WeaponComponentData`), categories as weapon type data | Assembly is a calculation; determinism lets clients recompute derived stats |
-| [Processing](../Processing/_Processing_Module.md) | **Template shell + Strategy**: one `Workstation` state machine with composed `IProcessStep`s | Stations share loading, output, locking and replication and differ only in how the work is performed |
-| [Orders](../Orders/_Orders_Module.md) | **Data-driven archetypes** + **Specification** (ordered criteria, one evaluator per kind) | New clients and criteria are data plus one evaluator; validation is one pure function |
-| [Progression](../Progression/_Progression_Module.md) | **Data-driven tier ladder**, wallet and generic **offers** with one purchase rule | Tiers, doors and blueprints are bought by the same rule; prices change without code |
-| [Endgame](../Endgame/_Endgame_Module.md) | **Phase state machine** over a data-defined sequence that reuses process steps | A multi-step sequence with per-phase failure and retry, without a second copy of the mini-games |
-| [Exploration](../Exploration/_Exploration_Module.md) | Pure **expedition model** behind the door; **Director** (`MobDirector`) for pacing and AI scheduling; **FSM with archetype strategies** and a phase controller for guardians; **seeded placement planner** | Lifecycle, pacing, behaviour and placement are separate concerns with separate owners |
-| [UI](../UI/_UI_Module.md) | **Passive View** + presenter ([Presentation_Architecture §3](Presentation_Architecture.md#3-ui-pattern)) | Views stay dumb and replaceable |
+| Module | Central pattern |
+| --- | --- |
+| [Movement](../Movement/_Movement_Module.md) | **State** pattern behind a context interface: one class per movement state, plain motor, lock set |
+| [Interaction](../Interaction/_Interaction_Module.md) | **Interface contracts** with options, an `IInteractor` context and one **central interactor**; shared `ItemSocket` |
+| [Combat](../Combat/_Combat_Module.md) | **Strategy** + **Factory Method**: an attack profile creates its `IAttack`; damage gates; one orb system; `IDamageable` as the hit contract |
+| [Crafting](../Crafting/_Crafting_Module.md) | **Pure functions over value objects** (`WeaponAssembler`, `QualityRules`, `WeaponComponentData`), categories as weapon type data |
+| [Processing](../Processing/_Processing_Module.md) | **Template shell + Strategy**: one `Workstation` state machine with composed `IProcessStep`s |
+| [Orders](../Orders/_Orders_Module.md) | **Data-driven archetypes** + **Specification** (ordered criteria, one evaluator per kind) |
+| [Progression](../Progression/_Progression_Module.md) | **Data-driven tier ladder**, wallet and generic **offers** with one purchase rule |
+| [Endgame](../Endgame/_Endgame_Module.md) | **Phase state machine** over a data-defined sequence that reuses process steps |
+| [Exploration](../Exploration/_Exploration_Module.md) | Pure **expedition model** behind the door; **Director** (`MobDirector`) for pacing and AI scheduling; **FSM with archetype strategies** and a phase controller for guardians; **seeded placement planner** |
+| [UI](../UI/_UI_Module.md) | **Injected components and services**: small `MonoBehaviour`s that show one thing, shared state in plain C# |
 
 ---
 
@@ -198,7 +203,7 @@ flowchart TB
 
 Composition rules:
 
-- **Components find each other through serialized references on the prefab**, assigned in the Inspector and checked in `OnValidate`. No `GetComponent` in `Update`, no `SendMessage`, no `FindObjectOfType`, no lookup by tag or name.
+- **Components find each other through serialized references on the prefab**, assigned in the Inspector and checked in `OnValidate`. No `GetComponent` in `Update`. No `FindObjectOfType`, no lookup by tag or name: they are slow, order-dependent and break across scenes. No `SendMessage`, `Invoke` or string-based reflection: the compiler cannot check them.
 - **References follow the module graph.** A Combat component may reference a Movement component on the same prefab; the reverse goes through an event or a Core interface ([Module_Architecture §3](Module_Architecture.md#3-dependency-rules)).
 - **Capabilities are interfaces.** Code that hits something asks for `IDamageable`; code that uses something asks for `IInteractable`. It never asks "is this a mob".
 - **Variation is prefab variants and data**, not subclasses: an elite mob is a variant with another `MobDefinition`.
@@ -236,19 +241,7 @@ State machines are the main tool for time-dependent behaviour. The form is chose
 | **State pattern** (class per state) | States have substantial enter / update / exit logic and private data | Movement states, application flow |
 | **Data-driven FSM** (shared states, behaviour selected by data) | Many entities share a graph but differ in parameters or strategy | Mobs by archetype; ritual phases (one director runs a phase list from `RitualDefinition`) |
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Locked
-    Locked --> Ready: tier reached and purchased
-    Ready --> EntryOpen: opened
-    EntryOpen --> InProgress: entry window ends, someone inside
-    EntryOpen --> Cooldown: entry window ends, nobody inside
-    InProgress --> Cooldown: realm becomes empty
-    Cooldown --> Ready: cooldown elapsed
-```
-
-The door machine above ([Door_Instances](../Exploration/Door_Instances.md)) shows the rules that apply to all of them:
+These rules apply to all of them; the door ([Door_Instances](../Exploration/Door_Instances.md#technical-specifications)) is the simplest example:
 
 1. **The host runs the machine.** Clients never transition on their own.
 2. **Replicate the state ID and its start or deadline tick**, nothing else. Everything a client shows (timers, open animation, sealed surface) is derived from those two values, which also makes late join trivial.
@@ -262,7 +255,7 @@ Behaviour trees were considered for mobs and rejected for now ([Mob_AI](../Explo
 
 ## 6. Cross-Module Collaboration
 
-The core loop crosses six modules. No module orchestrates the others; each reacts to events or calls downward, per [Module_Architecture §3](Module_Architecture.md#3-dependency-rules).
+The core loop crosses six modules. No module orchestrates the others; each reacts to events or calls downward, as the dependency rules require.
 
 ```mermaid
 sequenceDiagram
@@ -292,25 +285,23 @@ sequenceDiagram
 
 Orders calls down into Progression for the shop tier and for rewards; `OnOrderCompleted` is raised afterwards as a notification for views. One input is still passed in by the caller: the materials obtainable through owned doors ([Module_Architecture §5](Module_Architecture.md#5-ports)).
 
-Rules for collaboration:
+When to call, raise an event or declare a port: Module_Architecture §3. Rules for events:
 
-1. **Downward: direct call** on an injected service, a same-scene reference or an anchor.
-2. **Upward or sideways: event or port.** The lower module raises `OnX` or declares the interface; it never names the higher module.
-3. **Events are raised by the owner of the state, after the state has changed**, on every peer, with the data subscribers need so they do not have to query back.
-4. **Events are notifications, not requests.** A subscriber may not veto or alter the change. If the outcome depends on another module's answer, that is a port query made before the mutation.
-5. **Subscribers are independent.** Correctness never depends on subscriber order.
-6. **No global event channel.** To hear about an object you hold a reference to it or to the aggregate that owns it (a director, a manager, an anchor).
+1. **Events are raised by the owner of the state, after the state has changed**, on every peer, with the data subscribers need so they do not have to query back.
+2. **Events are notifications, not requests.** A subscriber may not veto or alter the change. If the outcome depends on another module's answer, that is a port query made before the mutation.
+3. **Subscribers are independent.** Correctness never depends on subscriber order.
+4. **No global event channel.** To hear about an object you hold a reference to it or to the aggregate that owns it (a director, a manager, an anchor).
 
 ---
 
 ## 7. Inputs to Rules
 
-Rules stay pure by receiving everything they would otherwise fetch.
+Rules stay pure by receiving everything they would otherwise fetch. That makes every rule deterministic, reproducible and equal on every peer.
 
 | A rule needs | The shell provides | Never |
 | --- | --- | --- |
-| Current time | Host tick as a parameter; durations converted from seconds once | `Time.time`, `Time.deltaTime` |
-| Randomness | A host-seeded `System.Random` stream | `UnityEngine.Random`, client rolls |
+| Current time | Host tick as a parameter; durations converted from seconds once | `Time.time`, `Time.deltaTime`, `DateTime.Now` |
+| Randomness | A host-seeded `System.Random` stream ([Data_Architecture §7](Data_Architecture.md#7-randomness)) | `UnityEngine.Random`, client rolls |
 | Spatial facts (who is in range, what was hit) | Results of non-allocating physics queries run by the shell | `Physics.*` inside rules |
 | Design values | The definition | Literals in code |
 | Who acts | A plain player ID value | `PlayerID`, `NetworkIdentity` |

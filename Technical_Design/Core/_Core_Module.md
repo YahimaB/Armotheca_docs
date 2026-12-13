@@ -10,9 +10,11 @@ status: Draft
 
 > **Design:** technical-only (no GDD system) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
+**Contents:** [Scope](#scope) · [Shared Types](#shared-types)
+
 ## Scope
 
-Types and helpers referenced by several modules, defined once. Every other module may depend on Core; Core depends on no other module (only on PurrNet and VContainer, for dependency injection).
+Types and helpers referenced by several modules, defined once. Every other module may depend on Core; Core depends on no other module.
 
 | Used by | For |
 | --- | --- |
@@ -26,12 +28,6 @@ Types and helpers referenced by several modules, defined once. Every other modul
 
 **Topics**
 - [Dependency_Injection](Dependency_Injection.md): VContainer scopes, injecting PurrNet-spawned objects, rules.
-
----
-
-## Architecture
-
-The data / runtime split and the other architecture principles are in [Technical Overview §3](../Technical_Overview.md#3-architecture-principles); Core holds the shared types that follow them.
 
 ---
 
@@ -191,8 +187,6 @@ namespace Armotheca.Core
 }
 ```
 
-- Drop rolls take an explicit `System.Random` seeded by the host so results are deterministic and reproducible in tests.
-- Rules never read a clock. A component reads `IHostClock.Tick` and passes it to the rule; durations in definitions are seconds and are converted once with `ToTicks`.
 - Host-side components in the reference code expose `HostTick(uint tick)`. In production it is called from PurrNet's tick callback, on the host only, while the component has work to do.
-- A host-side lock or membership is a lease: its owner implements `IPlayerBound`, and `AbstractInjectedNetworkBehaviour` registers it with `PlayerBindings` while it is spawned, so one call releases everything a leaving player held ([Network_Architecture §7](../Architectures/Network_Architecture.md#7-session-lifecycle)).
+- What `IPlayerBound` and `PlayerBindings` are for: [Network_Architecture §7](../Architectures/Network_Architecture.md#7-session-lifecycle).
 - `ItemPart.Kind` is a `byte` so Core does not depend on Crafting; `Armotheca.Crafting.WeaponComponentData` is the typed view of a part.

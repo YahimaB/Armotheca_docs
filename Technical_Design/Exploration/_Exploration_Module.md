@@ -72,4 +72,4 @@ Per topic: [Door_Instances › Testing Notes](Door_Instances.md#testing-notes).
 
 ## Open Technical Questions
 
-- Realm loading strategy: see [Technical Overview › Open Technical Decisions](../Technical_Overview.md#8-open-technical-decisions).
+- Realm loading strategy: see [Technical Overview › Open Technical Decisions](../Technical_Overview.md#5-open-technical-decisions).

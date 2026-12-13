@@ -7,9 +7,11 @@ status: Draft
 
 # Application Architecture
 
-> **Map:** [_Architecture_Map](_Architecture_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md) · **Design:** [F07_Co_Op](../../GDD/01_Features/F07_Co_Op.md) · [_UI_Flow](../../GDD/05_UI/_UI_Flow.md) · **Related:** [Dependency_Injection](../Core/Dependency_Injection.md) · [_Networking_Module](../Networking/_Networking_Module.md) · [Realm_Loading](../Exploration/Realm_Loading.md)
+> **Map:** [_Architecture_Map](_Architecture_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md) · **Design:** [F07_Co_Op](../../GDD/01_Features/F07_Co_Op.md) · [_UI_Flow](../../GDD/05_UI/_UI_Flow.md)
 
-The runtime structure of one running game: how it boots, which scenes and scopes exist at which time, the application state machine, and the rules for asynchronous code. Networked behaviour inside a session is in [Network_Architecture](Network_Architecture.md).
+The runtime structure of one running game: how it boots, which scenes and scopes exist at which time, the application state machine, and which code runs when. Networked behaviour inside a session is in [Network_Architecture](Network_Architecture.md).
+
+**Contents:** [1. Scene Topology](#1-scene-topology) · [2. Boot Sequence](#2-boot-sequence) · [3. Scopes and Lifetimes](#3-scopes-and-lifetimes) · [4. Application State Machine](#4-application-state-machine) · [5. Async Model](#5-async-model) · [6. Update Model](#6-update-model) · [7. Errors, Logging and Teardown](#7-errors-logging-and-teardown) · [Testing Notes](#testing-notes) · [Open Technical Questions](#open-technical-questions)
 
 ---
 
@@ -52,7 +54,7 @@ Rules:
 
 - **Gameplay scenes are loaded only through PurrNet** during a session, so every peer agrees on scene identity and observers. Calling `SceneManager.LoadSceneAsync` for a gameplay scene is a defect.
 - **No scene contains a manager that must outlive it.** Anything that outlives a scene is a service in the root scope.
-- **Any gameplay scene can be started directly in the Editor.** A small editor bootstrap starts a host and loads the open scene through the normal flow, so iteration does not depend on walking through the menu and no scene has "works only when entered from Boot" wiring.
+- **Play in the Editor works from `Boot`, `MainMenu` and `Workshop`.** Started from `Workshop`, the game hosts a session through the normal flow, so iteration does not depend on walking through the menu. A realm scene reports an error: a realm needs a session and a door.
 
 ---
 
@@ -88,15 +90,7 @@ sequenceDiagram
 
 ## 3. Scopes and Lifetimes
 
-The six scopes, their content and who sees whom are in [Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes). This section is about when they exist.
-
-| Lifetime | Holder | Created | Destroyed | Examples |
-| --- | --- | --- | --- | --- |
-| Application | `RootScope`, `UiScope` | Before the first scene | Process exit | Network manager, session service, settings, input, playback, save file; menus and navigation |
-| Session | `SessionScope` on the root of `Workshop` | Workshop scene loads | Workshop scene unloads: leave, host lost | Order book, shop progression, door states, leases, host clock, `RealmInstanceService` |
-| Realm instance | `RealmScope` on the root of the realm scene | Door opens | Expedition ends | Realm layout and state, `MobDirector`, nodes, mobs, drops |
-| Own character | `LocalPlayerScope` and `GameUiScope` under it | This peer becomes the owner of its character | The character is gone | Character parts, current place, music choice, HUD and game screens |
-| Interaction | Plain objects owned by a component | Action starts | Action ends or is cancelled | A swing in progress, a continuous interaction, a mini-game round |
+What each scope holds and who sees whom: [Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes). Which scopes exist at which point of the game:
 
 ```mermaid
 flowchart LR
@@ -107,12 +101,9 @@ flowchart LR
     P -->|"leave or host lost"| M1
 ```
 
-**Session state cannot leak.** Whatever belongs to a session is registered in `SessionScope` or below, and the scope is disposed with the Workshop scene. The next session gets new instances, so no service needs a reset. Rules:
-
-1. A service that would have to clear itself between sessions belongs in `SessionScope`.
-2. Two root services do hold connection state, because they decide whether a session exists: `SessionService` and `LobbyService`. `SessionService` resets both at the end of its teardown.
-3. A longer-lived service reaches into a shorter scope only through an [`Anchor<T>`](Module_Architecture.md#binding-a-port-to-its-implementer), which is empty while that scope does not exist.
-4. A PlayMode test plays, leaves and plays again, and asserts that the scopes are gone and the services are new.
+- **Session state cannot leak.** Whatever belongs to a session is registered in `SessionScope` or below, and the scope is disposed with the Workshop scene. The next session gets new instances, so no service needs a reset.
+- **Two root services do hold connection state,** because they decide whether a session exists: `SessionService` and `LobbyService`. `SessionService` resets both at the end of its teardown.
+- **An interaction has no scope.** A swing in progress, a continuous interaction or a mini-game round is a plain object owned by a component, from the start of the action until it ends or is cancelled.
 
 ---
 
@@ -133,7 +124,7 @@ stateDiagram-v2
     InSession --> Leaving: leave, host lost, kicked
     Leaving --> MainMenu: session torn down
     MainMenu --> [*]: quit
-    InSession --> [*]: quit (host saves first)
+    InSession --> [*]: quit
 ```
 
 | State | Entry work | Exit condition |
@@ -143,7 +134,7 @@ stateDiagram-v2
 | `Hosting` | Create Steam lobby, start PurrNet host, load `Workshop` as public scene, load save and apply it to session managers | Workshop ready, or failure |
 | `Joining` | Join lobby, check build and catalog version ([Network_Architecture §7](Network_Architecture.md#7-session-lifecycle)), start PurrNet client, wait for scene and initial state | Workshop ready, or failure / timeout |
 | `InSession` | `SessionScope` exists; enable gameplay input | Leave requested, connection lost |
-| `Leaving` | Host: save. Stop PurrNet, leave lobby, unload session scenes (disposes `SessionScope`) | Teardown complete |
+| `Leaving` | Stop PurrNet, leave lobby, unload session scenes (disposes `SessionScope`) | Teardown complete |
 
 - **Each state is a class** with `EnterAsync(CancellationToken)` and `ExitAsync()`. A transition cancels the token of the state being left, so a half-finished join cannot complete after the player pressed "Cancel".
 - **Transitions are serialized.** A request arriving during a transition is queued or rejected; two transitions never interleave.
@@ -152,32 +143,13 @@ stateDiagram-v2
 
 ---
 
-## 5. Realm Instance Lifetime
-
-A realm scene and its `RealmScope` live exactly as long as the expedition. The network side of entering a realm is in [Network_Architecture §5](Network_Architecture.md#5-interest-management).
-
-```mermaid
-stateDiagram-v2
-    [*] --> Loading: door opens (host)
-    Loading --> Populating: scene loaded, RealmScope built
-    Populating --> Active: nodes and mobs spawned from realm seed
-    Active --> Active: players enter and leave
-    Active --> Unloading: expedition ends
-    Unloading --> [*]: objects despawned, RealmScope disposed, scene unloaded
-```
-
-- Ownership is hierarchical: the door owns the `RealmInstance`, the instance owns its director and spawned objects, the scope owns its disposables. Unloading walks that tree in reverse; nothing registers itself globally, so nothing is forgotten.
-- A client that never enters a realm never loads it. A client that leaves a realm unloads it when the host removes it from the scene.
-- Anything created for a realm (pools, lookups, subscriptions to root services) is registered with the `RealmScope` as a disposable, or it will outlive the realm.
-
----
-
-## 6. Async Model
+## 5. Async Model
 
 UniTask is the only asynchronous mechanism ([Overview §1](../Technical_Overview.md#1-technology-stack-decided)).
 
 | Rule | Reason |
 | --- | --- |
+| Game state is touched on the main thread only | Unity API and the simulation are single-threaded |
 | No coroutines, no `System.Threading.Tasks.Task` in game code | One model; coroutines cannot return values or be cancelled cleanly, `Task` allocates |
 | No `async void`. Event handlers use `async UniTaskVoid` and are started with `.Forget()` | An exception in `async void` cannot be observed |
 | Every `async` method takes a `CancellationToken` as its last parameter and passes it to every await | Operations stop when their owner dies |
@@ -193,9 +165,9 @@ UniTask is the only asynchronous mechanism ([Overview §1](../Technical_Overview
 
 ---
 
-## 7. Update Model
+## 6. Update Model
 
-Who is allowed to run code each frame or tick.
+Two clocks run in each process: the render frame (variable, target 60 Hz) and the network tick (fixed 30 Hz). Who is allowed to run code on which:
 
 | Clock | API | Used for |
 | --- | --- | --- |
@@ -205,20 +177,46 @@ Who is allowed to run code each frame or tick.
 | Late frame | `LateUpdate` | Camera, view follow, interpolation-dependent visuals |
 | Service tick | VContainer `ITickable` | Plain C# services that need a frame callback (no hidden `MonoBehaviour` runner objects) |
 
-- A component with nothing to do disables itself instead of early-returning from `Update` every frame (a resource node updates only while being harvested, [Resource_Nodes](../Exploration/Resource_Nodes.md)).
-- Order between systems is explicit: a system that must run after another is called by it or subscribed to its event. Script Execution Order is not used to fix ordering bugs.
+```mermaid
+flowchart TB
+    subgraph FRAME["Every frame"]
+        direction TB
+        F1["Input sampling<br/>owner only"]
+        F2["Owner movement, cosmetic prediction<br/>Update"]
+        F3["Interpolation of remote objects<br/>PurrNet"]
+        F4["Animation"]
+        F5["Camera, view follow<br/>LateUpdate"]
+        F6["UI: only what changed"]
+        F7["Culling and rendering<br/>URP"]
+        F1 --> F2 --> F3 --> F4 --> F5 --> F6 --> F7
+    end
+    subgraph TICK["Every network tick: 30 Hz"]
+        direction TB
+        T1["Receive: intents on host, state on clients"]
+        T2["Host simulation<br/>stations, doors, pressure, interactions"]
+        T3["AI slice<br/>one third of each realm's mobs per tick"]
+        T4["Send: changed state only"]
+        T1 --> T2 --> T3 --> T4
+    end
+    TICK -. "state and events" .-> FRAME
+    FRAME -. "intents" .-> TICK
+```
 
-Budgets and the frame pipeline: [Performance_Architecture](Performance_Architecture.md).
+- **Authoritative logic is tick-driven**; its cost does not rise with frame rate and it behaves the same at 40 FPS and 144 FPS.
+- **Feel is frame-driven**: owner movement, camera and interpolation run every frame so the game is smooth above the tick rate.
+- **Presentation never runs on the tick** and simulation never runs in `LateUpdate`.
+- **Nothing polls for changes in `Update`**; it subscribes to the event. Polling wastes frames and hides latency.
+- **Order between systems is explicit**: a system that must run after another is called by it or subscribed to its event. Script Execution Order is fragile global configuration and is not used to fix ordering bugs.
 
 ---
 
-## 8. Errors, Logging and Teardown
+## 7. Errors, Logging and Teardown
 
 - **Validation failures are not exceptions.** A rejected intent is a normal result (`bool`, result enum, or denial RPC). Exceptions are for programmer errors and broken invariants.
 - **Assertions** (`Debug.Assert`) guard invariants in development builds and are stripped from release.
 - **Logging** goes through one thin Core wrapper with a category per module and a compile-time switch, so verbose logs cost nothing in release builds and never allocate in hot paths.
 - **Teardown is symmetric with setup.** Whatever subscribes in `OnSpawned` / `OnEnable` / `Initialize` unsubscribes in `OnDespawned` / `OnDisable` / `Dispose`. Pooled networked objects are reused, so a missed unsubscribe becomes a duplicated callback on the next spawn.
-- **Quit** from `InSession` runs the `Leaving` work first (the host saves) and is bounded by a timeout so the process always exits.
+- **Quit** from `InSession` runs the `Leaving` work first and is bounded by a timeout so the process always exits.
 
 ---
 
@@ -226,7 +224,7 @@ Budgets and the frame pipeline: [Performance_Architecture](Performance_Architect
 
 - **EditMode:** `AppFlow` with fake services: every transition in §4, including failure and cancel during `Joining`; transitions are serialized.
 - **PlayMode:** boot to `MainMenu` with no errors and no missing registrations; host → leave → host again gives new session services and leaves every anchor unbound in the menu; open and close a realm twice and assert no object or subscription from the first instance remains.
-- **Editor:** entering Play Mode from `Workshop` or a realm scene reaches a playable host session.
+- **Editor:** entering Play Mode from `Workshop` reaches a playable host session; from a realm scene it reports the error of §1.
 
 ---
 

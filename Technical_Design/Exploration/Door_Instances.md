@@ -96,10 +96,31 @@ status: Draft
 
 ## Networking
 
-- Door state, `entryClosesAt` and the member list replicate on change (members are shown on the sealed door surface).
-- Entry/exit are `[ServerRpc]` requests; the host validates `CanEnter`, adds the player to the private realm scene (PurrNet `AddPlayerToScene`, so the client loads it and starts observing its objects), then tells the owning client to teleport via `[TargetRpc]` (movement is client-authoritative, see [Movement](../Movement/_Movement_Module.md)).
+- Door state, `entryClosesAt` and the member list replicate on change as `SyncVar` / `SyncList` (members are shown on the sealed door surface).
+- Entering and leaving are `[ServerRpc]` requests; the steps of entering are shown below. Leaving runs them in reverse and ends with `RemovePlayerFromScene`.
+- The teleport is sent only after the host knows the client has loaded the scene; otherwise the character would arrive in an unloaded world. The owner moves itself because movement is client-authoritative ([Movement](../Movement/_Movement_Module.md)).
 - Door purchase is a host RPC from the price plaque's hold interaction; the host validates tier and gold.
 - Drop-chute deposits are host RPCs; spawned workshop items are host-spawned network objects.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant PC as Player (owner client)
+    participant DH as DimensionalDoor on host
+    participant SM as PurrNet ScenesModule
+    participant CL as Client scene loading
+    participant CH as Character on owner
+
+    PC->>DH: ServerRpc RequestEnter
+    DH->>DH: Guard: CanEnter (door state, membership, range)
+    DH->>SM: AddPlayerToScene(player, realm scene)
+    SM-->>CL: Load private scene
+    CL->>CL: RealmScope built, realm objects spawn and inject
+    SM-->>DH: Player loaded scene
+    DH->>DH: Add member, set occupied
+    DH-->>CH: TargetRpc Teleport(entry anchor)
+    CH->>CH: Move self, clear interpolation, fade in
+```
 
 ---
 

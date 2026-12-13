@@ -16,9 +16,9 @@ Each module is one `Armotheca.<Module>` namespace, one assembly (`Scripts/<Modul
 | --- | --- | --- | --- | --- |
 | Core | `Armotheca.Core` | — | [_Core_Module](Core/_Core_Module.md) | — |
 | Networking | `Armotheca.Networking` | — (serves [F07_Co_Op](../GDD/01_Features/F07_Co_Op.md)) | [_Networking_Module](Networking/_Networking_Module.md) | — |
-| Movement | `Armotheca.Movement` | [Movement](../GDD/02_Systems/Movement/_Movement_System.md) | [_Movement_Module](Movement/_Movement_Module.md) | — |
+| Movement | `Armotheca.Movement` | [Movement](../GDD/02_Systems/Movement/_Movement_System.md) | [_Movement_Module](Movement/_Movement_Module.md) | Core |
 | Interaction | `Armotheca.Interaction` | [Interaction](../GDD/02_Systems/Interaction/_Interaction_System.md) | [_Interaction_Module](Interaction/_Interaction_Module.md) | Core, Movement |
-| Combat | `Armotheca.Combat` | [Combat](../GDD/02_Systems/Combat/_Combat_System.md) | [_Combat_Module](Combat/_Combat_Module.md) | Core, Movement |
+| Combat | `Armotheca.Combat` | [Combat](../GDD/02_Systems/Combat/_Combat_System.md) | [_Combat_Module](Combat/_Combat_Module.md) | Core, Movement, Interaction, Crafting |
 | Crafting | `Armotheca.Crafting` | [Crafting](../GDD/02_Systems/Crafting/_Crafting_System.md) | [_Crafting_Module](Crafting/_Crafting_Module.md) | Core, Interaction |
 | Processing | `Armotheca.Processing` | [Processing](../GDD/02_Systems/Processing/_Processing_System.md) | [_Processing_Module](Processing/_Processing_Module.md) | Core, Crafting, Interaction |
 | Orders | `Armotheca.Orders` | [Orders](../GDD/02_Systems/Orders/_Orders_System.md) | [_Orders_Module](Orders/_Orders_Module.md) | Core, Crafting, Progression |
@@ -28,7 +28,7 @@ Each module is one `Armotheca.<Module>` namespace, one assembly (`Scripts/<Modul
 | Feedback | `Armotheca.Feedback` | — (sounds, music and particles of every system) | None yet | every module it gives a voice to |
 | UI | `Armotheca.UI` | — (serves [_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | [_UI_Module](UI/_UI_Module.md) | every module it displays |
 
-`Depends on` reflects the `using` directives and cross-module calls in each doc's reference code. The graph is acyclic: modules that would otherwise reference each other meet through ports in Core (`IDoorOffer` between Progression and Exploration, `IRequiredMaterialsSource` between Orders and Exploration). The layer model and the rules for adding a dependency are in [Module_Architecture §2–5](Architectures/Module_Architecture.md#2-module-layers).
+`Depends on` follows the reference code of each doc; Movement and Combat follow the build. Layers, ports and the rules for adding a dependency: [Module_Architecture](Architectures/Module_Architecture.md#2-module-layers).
 
 ## Entities and UI
 

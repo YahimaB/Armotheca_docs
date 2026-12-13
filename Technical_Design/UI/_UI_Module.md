@@ -61,7 +61,6 @@ Every screen reads state from the module that owns it and listens to that module
 - A presenter reads current state once when created, then relies on events.
 - One navigation service opens and closes screens, windows, popups and world-space interfaces and sets the input context.
 - A widget that shows one value from one event, with no formatting or condition, may subscribe directly.
-- Details: [Presentation_Architecture §3–5](../Architectures/Presentation_Architecture.md#3-ui-pattern).
 
 **Pros**
 - Views can be built and checked in a test scene with fake data.
@@ -104,7 +103,7 @@ Every screen reads state from the module that owns it and listens to that module
 ## Rules
 
 1. **Two kinds of classes.**
-   - **Service:** plain C#. Holds state that more than one place needs, raises events when it changes, has methods for player actions. Knows nothing about uGUI.
+   - **Service:** plain C#. Holds state that more than one place needs, raises events when it changes, has methods for player actions. Knows nothing about `GameObject`s or uGUI.
    - **UI component:** a `MonoBehaviour` on a prefab. Shows state and passes on clicks. No game rules; keeps only what nobody else needs, such as a running animation.
 2. **Injection.** Components and services use private `[Inject]` fields. A UI prefab is created by the container that has the services it needs:
 
@@ -115,13 +114,13 @@ Every screen reads state from the module that owns it and listens to that module
    | Markers on 3D objects | The container of their scene (`AbstractInjectedView`, `AbstractInjectedNetworkBehaviour`) |
 
    If a component needs a service its container cannot see, the prefab is in the wrong container.
-3. **Showing state.** Subscribe in `OnEnable` and refresh at once, unsubscribe in `OnDisable`. Refresh on events; use `Update` only for timers, animation and values without an event.
+3. **Showing state.** Subscribe in `OnEnable` and refresh at once, unsubscribe in `OnDisable`; this keeps a component correct for late joiners and after re-opening. Refresh on events; use `Update` only for timers, animation and values without an event, and update countdown text only when the displayed value changes.
 4. **What must react while hidden** stays active and hides a child named `Panel`, like `NoticePopup` and `InteractPrompt`.
 5. **Player actions.** `AddListener` gets a method, never a lambda: `_leaveButton.onClick.AddListener(Leave)`. A click calls one service method. The component does not change its own display to match; it waits for the event, because the host may refuse.
 6. **Size.** One component shows one thing. If it cannot be read in one go, split the prefab. Parts never reference each other sideways, they share a service.
 7. **List rows do not inject.** The list calls `Show(data)` and the row raises `OnClicked`.
-8. **Screens are opened by their class:** `_navigator.Open<LedgerScreen>()`. Only the navigator calls `SetOpen`. What the game opens is listed in one place, `GameScreens`; what the session opens in `SessionScreens`.
-9. **Messages** go into the `MessageFeed`. An announcer (`LetterAnnouncer`, `RealmAnnouncer`…) listens to one module and adds them.
+8. **Screens are opened by their class:** `_navigator.Open<LedgerScreen>()`. They read what they show from services; no caller instantiates a UI prefab itself. Only the navigator calls `SetOpen`. What the game opens is listed in one place, `GameScreens`; what the session opens in `SessionScreens`.
+9. **Messages** go into the `MessageFeed`; a question that needs an answer goes through `NoticeService`. An announcer (`LetterAnnouncer`, `RealmAnnouncer`…) listens to one module and adds them.
 10. **Text.** Simple text is built in the component through `GameTexts`. Formatting used in several places goes into a formatter (`LetterFormatter`).
 
 ```csharp
@@ -157,6 +156,45 @@ public class TreasuryPanel : MonoBehaviour
 | `SessionConnector`, `LobbySearch` | `UiScope` | Hosting and joining; the lobbies found |
 | `LetterSelection` | `GameUiScope` | The selected and the pinned letter of this player |
 | `PlayerSurroundings` | `GameUiScope` | The realm around the player and its pressure |
+
+---
+
+## Navigation
+
+Layers and sort orders are defined in [UI Composition §7](../../Guidelines/UI_Composition.md#7-layers-and-sort-order). On top of them, one navigation service (`UiNavigator`) owns what is open.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Hud: session starts
+    Hud --> WorldUI: use a diegetic interface
+    WorldUI --> Hud: close or walk away
+    Hud --> Screen: pause, settings
+    Screen --> Hud: close
+    Screen --> Popup: needs an answer
+    Popup --> Screen: answered
+    Hud --> Popup: purchase confirmation
+    Popup --> Hud: answered
+```
+
+- **A stack per modal level.** Screens replace each other, windows stack, a popup blocks everything below until answered. Back / Cancel pops the top entry; the service is the only code that knows what "back" means.
+- **The service sets the input context** ([Presentation_Architecture §3](../Architectures/Presentation_Architecture.md#3-input)) when the top entry changes, so input routing cannot disagree with what is visible.
+- **Application-level screens** (main menu, lobby, loading) are opened by the application flow ([Application_Architecture §4](../Architectures/Application_Architecture.md#4-application-state-machine)); gameplay code never opens them.
+- **Pausing does not stop the simulation** in a session. A pause screen changes the local input context only; `Time.timeScale` is not used as a gameplay mechanism in a networked game.
+- **World-space (diegetic) interfaces** are World Space canvases on their 3D objects and are not part of the layer stack. They are still opened and closed through the navigation service so that focus, input context and gamepad navigation behave like any other interface.
+
+---
+
+## uGUI Performance
+
+1. **Split canvases by change frequency.** A change to one element rebuilds its whole canvas. Static frames, frequently changing values (timers, progress) and animated elements sit on separate nested canvases.
+2. **Hide with the `Canvas` component, not `SetActive`.** Disabling the canvas stops drawing without destroying layout and mesh data; toggling the GameObject rebuilds everything on show.
+3. **`Raycast Target` is off by default**, on only for elements that receive pointer input. World-space canvases get an event camera only while in use.
+4. **No Layout Groups or Content Size Fitters in subtrees that change every frame.** Use them for one-time arrangement, then let values change without triggering layout.
+5. **Text without allocation**: TextMeshPro `SetText` with numeric arguments, or cached strings; no string concatenation in recurring updates.
+6. **Repeated items are pooled Widgets** ([UI Composition §4](../../Guidelines/UI_Composition.md#4-repeatable-items)); lists reuse instances instead of destroying and recreating them.
+7. **World-space canvases are disabled outside interaction range** and when their realm is not the local player's.
+8. **Sprites are atlased per screen group** so one canvas draws in few batches.
 
 ---
 

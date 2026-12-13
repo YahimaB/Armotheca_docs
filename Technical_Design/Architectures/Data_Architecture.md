@@ -7,9 +7,11 @@ status: Draft
 
 # Data Architecture
 
-> **Map:** [_Architecture_Map](_Architecture_Map.md) · **Overview:** [Technical Overview §2–3](../Technical_Overview.md#2-target-specifications) · **Design:** balancing sheets in [GDD/06_Balancing](../../GDD/06_Balancing/Crafting.md) · **Naming:** [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects) · **Related:** [_Core_Module](../Core/_Core_Module.md) · [_Progression_Module](../Progression/_Progression_Module.md) · [Gameplay_Architecture](Gameplay_Architecture.md)
+> **Map:** [_Architecture_Map](_Architecture_Map.md) · **Overview:** [Technical Overview §3](../Technical_Overview.md#3-architecture-principles) · **Design:** balancing sheets in [GDD/06_Balancing](../../GDD/06_Balancing/Crafting.md) · **Naming:** [Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects)
 
 The data view: which kinds of data exist, who owns each, how design data becomes runtime state, and how state is identified, replicated and saved. Field-level definitions are in each module doc's Data section; values are in the balancing sheets.
+
+**Contents:** [1. Data Categories](#1-data-categories) · [2. Definitions](#2-definitions) · [3. Identity and the Definition Catalog](#3-identity-and-the-definition-catalog) · [4. Runtime Models](#4-runtime-models) · [5. Three Representations](#5-three-representations) · [6. Persistence](#6-persistence) · [7. Randomness](#7-randomness) · [8. Asset References and Memory](#8-asset-references-and-memory) · [Testing Notes](#testing-notes) · [Open Technical Questions](#open-technical-questions)
 
 ---
 
@@ -52,7 +54,7 @@ flowchart LR
 | **Replicated state** | Written by host (owner for movement) | Same component | Same as its model | `SyncVar<DoorState>`, health, letters list |
 | **Derived view state** | Recomputed locally | Presentation | Until the source changes | Countdown text, weapon preview stats, progress bar |
 | **Persistent state** | On save | Save service (Progression) | Across sessions | Tier, currencies, owned doors, catalysts |
-| **Local settings** | By the local player | Settings service (Core) | Across sessions, per machine | Key bindings, volume, accessibility options |
+| **Local settings** | By the local player | Settings service (Core), in `PlayerPrefs` | Across sessions, per machine | Key bindings, volume, accessibility options |
 
 ---
 
@@ -146,7 +148,7 @@ classDiagram
     SaveGame *-- ProgressionSaveData
 ```
 
-`ProgressionSaveData` and `Capture` / `Restore` are in [_Progression_Module](../Progression/_Progression_Module.md#unity-c-reference-code). `ProgressionNetState` and `SaveGame` are not in the reference code yet: the module samples do not replicate, and the save service is not written.
+`ProgressionSaveData` and `Capture` / `Restore` are in [_Progression_Module](../Progression/_Progression_Module.md#unity-c-reference-code). `ProgressionNetState` and `SaveGame` are not in the reference code: the module samples do not replicate.
 
 | Shape | Optimised for | Identifies definitions by | Changes when |
 | --- | --- | --- | --- |
@@ -166,7 +168,7 @@ Only the host saves ([_Progression_Module](../Progression/_Progression_Module.md
 ```mermaid
 sequenceDiagram
     autonumber
-    participant TR as Trigger (tier upgrade, commission, leave)
+    participant TR as Trigger (tier upgrade, commission)
     participant SS as Save service (host)
     participant MO as Module save sections
     participant TP as Thread pool
@@ -184,13 +186,13 @@ sequenceDiagram
     SS->>SS: Back on main thread, raise OnSaved or OnSaveFailed
 ```
 
-- **Sections per module** (Memento pattern). A module that persists state implements `ISaveSection`, declared in [Progression](../Progression/_Progression_Module.md#unity-c-reference-code) (`Capture()` returns its save shape, `Restore()` applies one). Endgame contributes its catalyst set this way without Progression knowing Endgame ([_Endgame_Module](../Endgame/_Endgame_Module.md#technical-specifications)).
+- **Sections per module** (Memento pattern). A module that persists state implements `ISaveSection`, declared in Progression (`Capture()` returns its save shape, `Restore()` applies one). Endgame contributes its catalyst set this way without Progression knowing Endgame ([_Endgame_Module](../Endgame/_Endgame_Module.md#technical-specifications)).
 - **Snapshot on the main thread, write off it.** Capturing copies is cheap; serialization and disk I/O run on the thread pool, so a save never causes a frame hitch during play.
-- **Atomic and recoverable.** Write to a temporary file, then replace; keep one backup. A crash or power loss mid-write leaves the previous save intact. On load, a corrupt save falls back to the backup and tells the player.
+- **Atomic and recoverable.** A crash or power loss mid-write leaves the previous save intact. On load, a corrupt save falls back to the backup and tells the player.
 - **Versioned.** `schemaVersion` in the root; on load, migrations run in sequence from the file's version to the current one (one small function per version step). Unknown fields are ignored, missing fields take defaults, so adding a field is not a migration.
-- **Format behind an interface.** The JSON-vs-binary decision ([Overview §8](../Technical_Overview.md#8-open-technical-decisions)) is confined to one serializer class; sections and callers are unaffected by it.
+- **Format behind an interface.** JSON is confined to one serializer class; sections and callers do not depend on it.
 - **Load is validated like network input.** IDs are resolved through the catalog; unknown IDs are dropped with a logged warning instead of producing null references later.
-- **Triggers** are the ones in [_Progression_Module](../Progression/_Progression_Module.md#technical-specifications), plus leaving the session. There is no timer-based autosave while state can only change at those points.
+- **Triggers** are the milestones in _Progression_Module. There is no timer-based autosave while state can only change at those points.
 - **Location:** `Application.persistentDataPath`. Steam Cloud can sync that folder without code changes.
 
 **Not saved:** anything inside a realm, carried items, station contents, active letters. Whether an interrupted session restores any of these is a design question for [F07_Co_Op](../../GDD/01_Features/F07_Co_Op.md); the architecture supports it by adding sections.
@@ -209,7 +211,9 @@ sequenceDiagram
 | Letter generation | Session seed | [Orders](../Orders/_Orders_Module.md) |
 
 - The realm seed is generated per door opening ([Realm_Loading](../Exploration/Realm_Loading.md)) and written to the log together with the build version, so a reported realm can be reproduced.
-- Rules take the stream as a parameter; they never create one and never use `UnityEngine.Random`.
+- Adding a roll to one stream does not shift the others.
+- Clients never roll: a client-side roll cannot be verified or reproduced.
+- Rules take the stream as a parameter; they never create one.
 - Presentation-only randomness (pitch variation, particle seeds) uses any local source and is never read by rules.
 
 ---
@@ -230,30 +234,9 @@ Rules:
 
 - **Keep heavy, realm-specific assets out of always-loaded definitions.** A realm's music, ambience and environment VFX are referenced by the realm scene, not by `RealmDefinition`.
 - **Definitions reference prefabs, prefabs reference art.** A definition never references a texture or mesh directly.
-- **The resident set is measured.** A memory snapshot at the main menu and in the workshop is taken at each milestone ([Performance_Architecture §8](Performance_Architecture.md#8-process)).
+- **The resident set is measured.** A memory snapshot at the main menu and in the workshop is taken at each milestone ([Performance_Architecture §7](Performance_Architecture.md#7-process)).
 
 Direct references are sufficient at the planned content size and avoid the complexity of asynchronous asset handles. Moving non-networked heavy assets to Addressables is the escape hatch if the resident set exceeds its budget; that would be a stack decision ([Open Technical Questions](#open-technical-questions)).
-
----
-
-## 9. Ownership Summary
-
-| Data | Module | Category | Replicated | Saved |
-| --- | --- | --- | --- | --- |
-| Movement settings, attack profiles | Movement, Combat | Definition | — | — |
-| Character position, movement state | Movement | Runtime (owner) | Yes | No |
-| Health | Combat | Runtime (host) | Yes | No |
-| Carried items | Interaction | Runtime (host) | Yes | No |
-| Materials, recipes | Crafting, Processing | Definition | — | — |
-| Station and socket contents | Processing, Crafting | Runtime (host) | Yes | No |
-| Archetypes | Orders | Definition | — | — |
-| Active letters | Orders | Runtime (host) | Yes | No |
-| Tiers | Progression | Definition | — | — |
-| Tier, currencies, owned doors | Progression | Runtime (host) | Yes | **Yes** |
-| Catalysts acquired | Endgame | Runtime (host) | Yes | **Yes** (section) |
-| Doors, realms, nodes, mobs, tables | Exploration | Definition | — | — |
-| Door state, realm instance, pressure | Exploration | Runtime (host) | Yes | No |
-| Bindings, audio, accessibility | Core | Local settings | No | Local file |
 
 ---
 
@@ -268,7 +251,6 @@ Direct references are sufficient at the planned content size and avoid the compl
 
 ## Open Technical Questions
 
-- Save format, JSON or binary: [Overview §8](../Technical_Overview.md#8-open-technical-decisions).
 - Asset loading: direct references (current) or Addressables for non-networked heavy assets. Decide after the first memory measurement with two realms' content; if adopted it belongs in [Overview §1](../Technical_Overview.md#1-technology-stack-decided).
 - Whether an interrupted session restores more than progression (design question, see §6).
 - Localisation: definitions and rules already hold text keys (`DisplayNameKey`, `verb.place`), not display text. The string table behind those keys is not chosen; see [Presentation_Architecture](Presentation_Architecture.md#open-technical-questions).

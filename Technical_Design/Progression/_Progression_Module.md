@@ -26,7 +26,7 @@ status: Draft
 - **State:** Current tier, gold, reputation, emergency tokens, owned doors, unlocked blueprints.
 - **Tier data:** `ShopTierDefinition` ScriptableObjects (cost, reputation threshold, unlocked stations, unlocked archetypes, workshop layout prefab/scene section).
 - **Door purchases:** Doors are defined by `DoorDefinition` (required tier + gold price, see [Magic Doors](../Exploration/Door_Instances.md)). A door is purchasable when `TierIndex >= RequiredTier` and gold ≥ price; purchased door IDs are stored in `OwnedDoorIds`. Doors flagged `OwnedAtStart` are added on a new save.
-- **Persistence:** Saved after every tier upgrade and every completed commission, as JSON (decision pending vs binary, see [Technical Overview](../Technical_Overview.md)). Only the host saves; clients receive state on join.
+- **Persistence:** Saved as JSON after every reward or penalty, tier upgrade, door purchase, placed catalyst and completed ritual, and after a change of the stored stock (with a short delay). Leaving the session does not save. Only the host saves; clients receive state on join.
 - **Workshop expansion:** Each tier enables a pre-built section of the workshop scene (rooms, station slots, door frames) rather than spawning geometry at runtime.
 
 ---
@@ -453,5 +453,5 @@ Values come from [Progression › Doors](../../GDD/06_Balancing/Progression.md#d
 
 ## Open Technical Questions
 
-- Save format (JSON or binary): [Technical Overview §8](../Technical_Overview.md#8-open-technical-decisions). `SaveStore` writes the file and `SessionSave` collects the `ISaveSection`s ([Data_Architecture §6](../Architectures/Data_Architecture.md#6-persistence)); migrations are written with the first schema change.
+- `SaveStore` writes the file and `SessionSave` collects the `ISaveSection`s ([Data_Architecture §6](../Architectures/Data_Architecture.md#6-persistence)); migrations are written with the first schema change.
 - Whether blueprints and emergency tokens (fields of `ProgressionSaveData`) are offers from the start or added when their GDD rules exist.
