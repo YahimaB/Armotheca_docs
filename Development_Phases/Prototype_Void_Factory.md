@@ -89,7 +89,7 @@ Eight trips have to be made, and the team starts with fewer imps than that. Play
 
 1. The floor of the room is a grid. Every station, both shelves and the contract crate cover a few cells and can be moved. The door can't.
 2. Everything starts in a poor layout: the line works, but its ways are long.
-3. A player with empty hands lifts an object at the grip on its front corner, carries it and sets it down. While carrying, the player can turn it in quarter turns or drop it, which puts it back where it was.
+3. A player with empty hands holds the button at the grip on the front corner of an object to lift it, carries it and sets it down. While carrying, the player can turn it in quarter turns or drop it, which puts it back where it was.
 4. The carrying player sees the lines of the grid and the cells the object would cover: green if it fits, red if not.
 5. Every object needs one free cell before its front, where imps stand. A place is refused if it covers such a cell, the entrance or a player, or if somebody or something could not be reached any more.
 6. A station can't be lifted while an item lies on it. A shelf keeps its stock.
@@ -123,7 +123,7 @@ All values are first guesses.
 | Building grid | 20 × 16 cells of 1 m |
 | Cells of the forge and the Assembly Bench | 3 × 2 |
 | Cells of everything else | 2 × 1 |
-| Distance from which the door shows the room | 25 m |
+| Distance from which the door shows the room | 32 m, from the middle of the workshop hall |
 
 - **Pay:** about half of what the [City Garrison](../GDD/06_Balancing/Orders.md#client-archetypes) pays per piece, so one contract doesn't pay for a whole workshop tier.
 - **Measured speed** (EditMode test in the real room, eight imps, material on the shelves): one sword every 18.3 s in the starting layout and every 12.1 s in a good one. A contract takes 4.5 minutes in the starting layout, plus the supply runs. The longest trip sets the pace, until the engines do.
@@ -201,17 +201,24 @@ Work happens on the branch `prototype/void-factory` of `Armotheca_unity`. Every 
 
 ### State
 
-**2026-12-14:** all six steps are built and committed on the branch, and the pads of step 5 are replaced by a building grid. 133 EditMode tests pass; 54 of them are new. The setup of the room is saved, which was planned for after the gate. The game has **not been run** with any of it: no play mode, no second player, no build.
+**2026-12-14:** all six steps are built and committed on the branch, with a building grid in place of pads and with saving. 136 EditMode tests pass; 57 of them are new. The game was run twice by scripts that press the real keys; **no person has played it yet**.
 
-| Step | Checked without running the game | Still open |
-| --- | --- | --- |
-| 1 | The view in both directions; the light swap within one frame; the workshop's picture is identical with the window on and off | Buying and entering, a second player, joining late, a second room, frame time |
-| 2 | The real stations turn ore and timber into parts of baseline Quality; a player takes over and gets 95; the lathe's choice comes first and stays | The supply hatch, a disconnect at a station |
-| 3 | The real line makes swords, every item is accounted for, jobs change twice per item | The same picture on every peer, traffic with eight imps, how calling and showing feels |
-| 4 | 12 swords are paid once and bring an imp; Crude swords and wands are refused; a Flawless sword doesn't change the pay; a missed contract is followed by a new one | The letter on the board, delivery through the tube |
-| 5 | Every rule of the grid; every object fits into its cells; ways never lead through an object; a running line survives a new layout; a better layout is faster | Lifting, aiming, turning and the preview with real input; two players building at once |
-| Saving | Everything listed under [Saving](#saving) comes back from a real save file, and a restored line works | Loading in a real session |
-| 6 | Boredom, its switch, and that a supplied line never triggers it | Sounds in the game, frame time, a contract in 20–30 minutes with two players |
+| Run | What was done |
+| --- | --- |
+| Alone, in the Editor | Bought the door, looked in from the East Wing and the hall, filled the hatch, entered, moved and turned the anvil, put a lathe back, gave eight routes, got three swords into the crate, left the game and found the room as it was |
+| With a second player (development build on the same Mac) | Watched the purchase, looked in, entered, moved the anvil, left and joined late; host and client agreed on every place, hired imp and route each time |
+
+| Frame time, development Mac, in the Editor | Median |
+| --- | --- |
+| In the room with eight working imps | 3.4–3.9 ms |
+| At the door, window in view / looking away | 3.6–4.1 ms / 2.8–3.1 ms |
+
+Still open:
+- How calling imps, building and the preview feel to people, with the mouse and with a gamepad.
+- A whole contract of 12 swords, the contract on the letter board and delivery through the tube.
+- Two players building at the same moment; a real network; three or four players.
+- Traffic with eight imps, frame time on the Steam Deck and with four open realms.
+- A second room; sounds, which nobody has listened to.
 
 The two looks of the plan that need people, after step 1 and after step 3, were skipped, so they come first now.
 
