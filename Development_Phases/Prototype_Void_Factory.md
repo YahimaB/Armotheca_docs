@@ -85,11 +85,15 @@ Eight trips have to be made, and the team starts with fewer imps than that. Play
 4. Imps stay in their room. They never gather and never fight.
 5. An imp with a route that waits too long for something to fetch gets bored: it takes some item in the room and puts it on the floor. Nothing is destroyed, and then it goes back to work. An imp without a route sleeps. This rule can be switched off to compare.
 
-### Station Pads
+### Building Grid
 
-1. The room has more pads than stations. The stations start in a poor layout: the line works, but its ways are long.
-2. A player with empty hands lifts a station at the lever of its pad and sets it down on any free pad. A station can't be lifted while an item lies on it.
-3. Imps keep their routes and find the new way by themselves.
+1. The floor of the room is a grid. Every station, both shelves and the contract crate cover a few cells and can be moved. The door can't.
+2. Everything starts in a poor layout: the line works, but its ways are long.
+3. A player with empty hands lifts an object at the grip on its front corner, carries it and sets it down. While carrying, the player can turn it in quarter turns or drop it, which puts it back where it was.
+4. The carrying player sees the lines of the grid and the cells the object would cover: green if it fits, red if not.
+5. Every object needs one free cell before its front, where imps stand. A place is refused if it covers such a cell, the entrance or a player, or if somebody or something could not be reached any more.
+6. A station can't be lifted while an item lies on it. A shelf keeps its stock.
+7. Imps keep their routes and take the shortest way around whatever stands there.
 
 ### Contract
 
@@ -110,17 +114,19 @@ All values are first guesses.
 | Price of the room | 500 gold |
 | Work time of an engine | 12 s per item |
 | Imps at the start / at most | 4 / 8 |
-| Walking speed of an imp | 2.5 m/s |
+| Walking speed of an imp | 2 m/s, because the new ways are shorter than the old aisles |
 | Time until an imp is bored | 60 s, longer than a new line needs for its first sword |
 | Swords per contract | 12 |
 | Time for a contract | 20 min |
 | Pause until the next contract | 30 s |
 | Pay per sword | 60–75 gold |
-| Station pads in the room | 12, for 6 stations |
+| Building grid | 20 × 16 cells of 1 m |
+| Cells of the forge and the Assembly Bench | 3 × 2 |
+| Cells of everything else | 2 × 1 |
 | Distance from which the door shows the room | 25 m |
 
 - **Pay:** about half of what the [City Garrison](../GDD/06_Balancing/Orders.md#client-archetypes) pays per piece, so one contract doesn't pay for a whole workshop tier.
-- **Measured speed** (EditMode test in the real room, eight imps, material on the shelves): one sword every 18.4 s in the starting layout and every 12.1 s in the best one. A contract takes 4.5 minutes in the starting layout, plus the supply runs. The longest trip sets the pace, until the engines do.
+- **Measured speed** (EditMode test in the real room, eight imps, material on the shelves): one sword every 18.3 s in the starting layout and every 12.1 s in a good one. A contract takes 4.5 minutes in the starting layout, plus the supply runs. The longest trip sets the pace, until the engines do.
 
 ---
 
@@ -158,13 +164,16 @@ Magic Doors keep their closed surface: a realm is loaded only for the players in
 | Part | Module | Reuses |
 | --- | --- | --- |
 | Room definition, loading, door, window, supply hatch | Exploration | `DoorPurchase`, `AbstractBackpackReceiver`, `LocationAtmosphere`, `NetworkPlayer.TeleportTo` |
-| Rune engine, imps, routes, station pads | Automation (new, layer L3; references Core, Interaction, Crafting, Processing, Orders) | `Workstation`, `StationWork`, `AssemblyBench`, `ItemSocket` |
+| Rune engine, imps, routes, building grid | Automation (new, layer L3; references Core, Movement, Interaction, Crafting, Processing, Orders) | `Workstation`, `StationWork`, `AssemblyBench`, `ItemSocket` |
 | Ore and timber shelf | Interaction | `StorageShelf` with a `WorkshopStorage` of the room's own |
 | Contract and crate | Orders | `Letter`, `OrderManager`; new: `ContractDesk`, `LetterWriter` |
 
 - **Stops:** stations, bench, shelves and crate get one common interface, "give an item" and "accept an item", without a player. In the interaction list, the stop a player shows to an imp goes before everything else in reach.
 - **Lathe:** the output is chosen while the lathe is empty, or the engine would start before anyone can choose. The choice stays.
 - **Imps are replicated as jobs,** not as moving objects: from, to, item and start tick. Every peer calculates the position, so an imp costs traffic only when its job changes.
+- **The grid is plain C#** (`BuildGrid`, `WayFinder`) without chance, so every peer finds the same ways. Only the cell, the turn and the carrier of an object are sent.
+- **Setting down:** the carrying player aims on their own machine, so the preview never lags; the host checks the same rules again.
+- **New button:** turn, R or the right shoulder button. It can be changed like the others.
 - **Generated content:** the scene, the door and the prefabs are added to the greybox generator.
 
 ### Saving
@@ -183,12 +192,12 @@ Work happens on the branch `prototype/void-factory` of `Armotheca_unity`. Every 
 | 2 | Rune engines | Stations that work without a player |
 | 3 | Imps and routes | A running line, **first look with two players** |
 | 4 | Contract | A reason to build the line |
-| 5 | Station pads | Players arrange the line themselves |
+| 5 | Building grid | Players arrange the line themselves |
 | 6 | Bored imps and tuning | The version for the playtest |
 
 ### State
 
-**2026-12-14:** all six steps are built and committed on the branch. 120 EditMode tests pass; 41 of them are new. The game has **not been run** with any of it: no play mode, no second player, no build.
+**2026-12-14:** all six steps are built and committed on the branch, and the pads of step 5 are replaced by a building grid. 127 EditMode tests pass; 48 of them are new. The game has **not been run** with any of it: no play mode, no second player, no build.
 
 | Step | Checked without running the game | Still open |
 | --- | --- | --- |
@@ -196,7 +205,7 @@ Work happens on the branch `prototype/void-factory` of `Armotheca_unity`. Every 
 | 2 | The real stations turn ore and timber into parts of baseline Quality; a player takes over and gets 95; the lathe's choice comes first and stays | The supply hatch, a disconnect at a station |
 | 3 | The real line makes swords, every item is accounted for, jobs change twice per item | The same picture on every peer, traffic with eight imps, how calling and showing feels |
 | 4 | 12 swords are paid once and bring an imp; Crude swords and wands are refused; a Flawless sword doesn't change the pay; a missed contract is followed by a new one | The letter on the board, delivery through the tube |
-| 5 | One player per station, one station per pad; a running line survives a new layout; a better layout is faster | Carrying a station looks and feels right |
+| 5 | Every rule of the grid; every object fits into its cells; ways never lead through an object; a running line survives a new layout; a better layout is faster | Lifting, aiming, turning and the preview with real input; two players building at once |
 | 6 | Boredom, its switch, and that a supplied line never triggers it | Sounds in the game, frame time, a contract in 20–30 minutes with two players |
 
 The two looks of the plan that need people, after step 1 and after step 3, were skipped, so they come first now.
@@ -254,15 +263,18 @@ This is the riskiest part, so it comes first.
 - The crate refuses a Crude sword and a wand, and the imp leaves such a weapon on the bench and waits there.
 - One Flawless sword doesn't change the pay.
 
-### Step 5: Station Pads
+### Step 5: Building Grid
 
-**Work:** stations are lifted and placed on free pads; imps find the new way by themselves.
+First built with twelve fixed pads, then replaced by the grid.
 
-**Networking:** each station replicates the pad it stands on; the host accepts one player per station and one station per pad.
+**Work:** objects are lifted, turned and set down on the grid, with a preview; imps find the shortest way around them.
+
+**Networking:** each object replicates its place and its carrier; the host accepts one player per object and checks every place.
 
 **Done when:**
 - A team rearranges the running line, and every route keeps working.
 - A station can't be lifted while an item lies on it.
+- Nothing can be built that cuts off a station, the door or a player.
 - A shorter layout makes measurably more parts per minute.
 
 ### Step 6: Bored Imps and Tuning
@@ -307,8 +319,9 @@ This is the riskiest part, so it comes first.
 On "go", in this order:
 
 1. The rules move into the GDD as a new system, `Automation`, with its module doc and balancing sheet. The room becomes a location, the imp an entity. This plan then links to them.
-2. Rooms, stations and routes are saved.
-3. The next parts get their own plan: alloys from an Alchemy Cauldron, fairies, the assembly engine, more and bigger rooms, and the place of factories in the workshop tiers and in the Uber-Weapon.
+2. Rooms, layouts and routes are saved. With free building this comes first: a layout that is gone after every session is annoying.
+3. Stations can be bought, so a second anvil removes a bottleneck.
+4. The next parts get their own plan: alloys from an Alchemy Cauldron, fairies, the assembly engine, more and bigger rooms, and the place of factories in the workshop tiers and in the Uber-Weapon.
 
 ---
 
