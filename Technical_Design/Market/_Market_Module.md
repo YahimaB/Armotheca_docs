@@ -26,11 +26,12 @@ Built on the branch `prototype/void-factory`, because it also sells helpers for 
 | --- | --- |
 | `MarketRules` | Pure: rolls a delivery from the settings, the tier and a random source; works out the price |
 | `MarketManager` | Host authority: offers, time, sale. Every peer reads |
-| `MarketCounter` | Takes sold goods where they belong; implements `IGoodsReceiver` |
-| `MarketSave` | The section `market` of the save file |
+| `MarketCounter` | Takes sold goods where they belong and remembers the parts nobody has taken yet; implements `IGoodsReceiver` |
+| `MarketSave` | The section `market` of the save file: offers, remaining time, goods IDs of the parts on the counter |
 | `MarketStall` | Opens the screen for the acting player |
 
 - **Order of a sale:** check, take one from the stock, hand it over, pay. Paying comes last because it saves, so the file never holds only half of a sale.
+- **Parts on the counter** appear on the host's next tick, whether bought or restored: the save is read while the workshop still spawns, too early for new networked objects.
 - **First delivery:** once the workshop's progress has been loaded, unless the save already holds a stall.
 
 ## Architecture & Implementation Approaches

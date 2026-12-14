@@ -24,6 +24,7 @@ A stall in the workshop sells a few goods for the team's gold. The goods change 
 7. Finished parts are always of Standard quality. Better parts are made by hand ([Vision › Locked Constraints](../../00_Overview/Vision.md#locked-constraints)).
 8. Both halves of a weapon together cost about what a plain commission pays. Buying saves time and earns nothing.
 9. The stall and its remaining time are saved. Time passes only while the workshop is open, so leaving and coming back brings no new goods.
+10. Bought parts wait on the counter until somebody takes them, also after the team has left the game and come back.
 
 | Goods | Where they go |
 | --- | --- |
@@ -52,6 +53,7 @@ Values: [Progression › Void Merchant](../../06_Balancing/Progression.md#void-m
 - **Two players buy the last piece:** the first one gets it; the other sees "Sold out".
 - **New goods arrive while a player presses Buy:** nothing is bought at a price the player didn't see.
 - **The void room fills up** through a finished contract: the imp on the stall can't be bought any more.
+- **A player takes a bought part and puts it down again:** it is an ordinary item now, also on the counter, and is not saved.
 - **Nobody buys:** nothing happens. The merchant never asks for anything.
 
 ## Feedback
@@ -76,6 +78,5 @@ Values: [Progression › Void Merchant](../../06_Balancing/Progression.md#void-m
 
 ## Open Questions
 
-- Bought parts that still lie on the counter when the team leaves the game are lost, like every item that lies around. Should they wait for the team?
 - Does buying ingredients make expeditions less attractive? If so: smaller stock before higher prices.
 - Should the merchant also sell what can't be made, such as looks for the workshop?
