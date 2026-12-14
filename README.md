@@ -56,6 +56,7 @@ Armotheca_docs/
 **Production**
 - [Development Roadmap](Development_Phases/Development_Roadmap.md): the four phases
 - [Phase 1 Weekly Plan](Development_Phases/Phase_1_Core_Loop.md): weeks, sources and done criteria
+- [Void Factory Prototype](Development_Phases/Prototype_Void_Factory.md): factories in void rooms, tested before they enter the design
 - [Implementation Status](Development_Phases/Implementation_Status.md): what the build contains and where it differs from these docs
 
 ## Writing Documentation

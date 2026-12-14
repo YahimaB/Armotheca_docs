@@ -10,7 +10,7 @@ status: Draft
 
 ## Overview
 
-Raw materials from expeditions cannot go straight onto a weapon; they need physical labour and careful refinement. **All processing is strictly manual, without automation.** Each station involves direct handling, multi-step procedures and optional timing mini-games that set the resulting component's Quality. Stations use the common interaction model: loading and unloading are instant interactions, working a station is a continuous interaction ([_Interaction_System](../Interaction/_Interaction_System.md)). Purpose and experience goals are in [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md).
+Raw materials from expeditions cannot go straight onto a weapon; they need physical labour and careful refinement. **All processing is done by hand.** What factories may take over later: [Vision › Locked Constraints](../../00_Overview/Vision.md#locked-constraints). Each station involves direct handling, multi-step procedures and optional timing mini-games that set the resulting component's Quality. Stations use the common interaction model: loading and unloading are instant interactions, working a station is a continuous interaction ([_Interaction_System](../Interaction/_Interaction_System.md)). Purpose and experience goals are in [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md).
 
 ## Mechanics
 

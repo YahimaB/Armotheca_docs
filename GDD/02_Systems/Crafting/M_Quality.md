@@ -17,7 +17,7 @@ Every weapon has exactly two stats, Quality and Base Damage. Quality is grouped 
 
 | Stat | Range | Source | Notes |
 |---|---|---|---|
-| **Quality** | 1–100 (integer) | Average of both components' Quality, rounded | Produced during manual processing ([M_Processing_Mini_Game](../Processing/M_Processing_Mini_Game.md)). |
+| **Quality** | 1–100 (integer) | Average of both components' Quality, rounded | Set during processing ([M_Processing_Mini_Game](../Processing/M_Processing_Mini_Game.md)). |
 | **Base Damage** | Constant per payload material | Payload material data (Blade or Core) | Not modified by Quality or by the foundation at this stage. |
 
 1. **Quality tiers** are named bands of the single Quality stat: **Crude**, **Standard**, **Masterwork**, **Flawless**. They are used by commissions and by the UI and add **no hidden stat bonuses**.

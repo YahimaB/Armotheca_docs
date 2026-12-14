@@ -1,0 +1,295 @@
+# Prototype: Void Factory
+
+> Part of the [Development Roadmap](Development_Roadmap.md) · Design rule: [Vision › Locked Constraints](../GDD/00_Overview/Vision.md#locked-constraints) · Build: [Implementation Status](Implementation_Status.md)
+
+**Focus:** Find out in white blocks whether building a small factory in a void room is fun for 2–4 players, before it enters the design.
+
+**Contents:** [Goal](#goal) · [What Players Do](#what-players-do) · [Prototype Rules](#prototype-rules) · [Values](#values) · [How It Is Built](#how-it-is-built) · [Steps](#steps) · [Playtest Gate](#playtest-gate) · [After the Gate](#after-the-gate) · [Not in the Prototype](#not-in-the-prototype)
+
+This plan owns the rules and values of the prototype until the [gate](#playtest-gate). On "go" they move into the GDD; on "no-go" they are dropped with the branch.
+
+---
+
+## Goal
+
+A team buys one void room, sets up a line that makes sword parts with imps and rune engines, watches it run through the door from the workshop, and delivers a contract for 12 swords.
+
+The prototype answers four questions:
+
+1. Is planning and improving the line fun, or a chore?
+2. Do players still craft by hand when a factory runs?
+3. Does everyone still have something to do?
+4. Does the see-through door help players follow the factory?
+
+---
+
+## What Players Do
+
+1. Buy the void room at its door in the East Wing.
+2. Look through the door: the room is visible from the workshop, live.
+3. Bring Iron Ore and Bog Oak from expeditions and put them into the supply hatch beside the door.
+4. Enter the room, place the stations and give each imp a route.
+5. Join blades and hilts on the room's bench by hand. Imps carry the swords to the contract crate.
+6. Finish the contract, get gold and one more imp, and improve the line.
+
+```mermaid
+flowchart LR
+    HATCH["<b>Supply hatch</b><br/>in the workshop"]
+    ORE["Ore shelf"]
+    WOOD["Timber shelf"]
+    F["Smelting Forge"]
+    A["Anvil"]
+    Q["Quenching Basin"]
+    L["Lathe"]
+    C["Carving Bench"]
+    B["<b>Assembly Bench</b><br/>a player strikes"]
+    CR["<b>Contract crate</b>"]
+    HATCH ==> ORE
+    HATCH ==> WOOD
+    ORE -->|imp| F -->|imp| A -->|imp| Q -->|imp| B
+    WOOD -->|imp| L -->|imp| C -->|imp| B
+    B -->|imp| CR
+```
+
+Eight trips have to be made, and the team starts with fewer imps than that. Players carry the rest themselves, so which trips to automate first is a choice.
+
+---
+
+## Prototype Rules
+
+### Void Room
+
+1. A void room is a place of its own, detached from the workshop like a realm. Its door stands in the East Wing and is bought with gold once the East Wing is open.
+2. The room stays open and keeps working while nobody is inside. It has no entry window, no cooldown, no danger and no member list.
+3. Any player can enter and leave at any time.
+
+### See-Through Door
+
+1. Before the purchase the door is dark. Once the room is open, its surface is **transparent**: players see the real room, with its stations, imps, items and teammates, and the view shifts as they move.
+2. It works both ways: from inside, the door shows the workshop.
+3. Looking through is free. Entering is an instant interaction with the same short fade as a Magic Door.
+
+### Rune Engines
+
+1. Every station in the room has a rune engine. It works by itself when an item lies on the station.
+2. An engine is slower than a player, and its part gets the baseline Quality of a skipped mini-game.
+3. A player can take over a station at any time and play the mini-game for a better part.
+4. The Quenching Basin needs no engine: quenching is instant.
+5. The Assembly Bench has no engine. A player strikes the mallet.
+
+### Imps
+
+1. An imp has one route: take from one place, bring to another.
+2. To give a route, a player calls the imp, then chooses the first and the second place. The imp walks along until it has both.
+3. It carries one item at a time. If the target is occupied, it waits there with the item.
+4. Imps stay in their room. They never gather and never fight.
+5. An imp that has had nothing to do for a while gets bored and puts an item on the floor somewhere. Nothing is destroyed. This rule can be switched off to compare.
+
+### Contract
+
+1. While the void room is open, one contract at a time is on the board: equal Standard swords, all pieces paid together when the last one arrives. It takes one letter slot.
+2. Swords go into the contract crate in the room, without a menu. The Outgoing Tube works too.
+3. A contract pays no Flawless bonus. The current rule looks only at the last weapon, so one Flawless sword would raise the pay for all 12.
+4. Every finished contract brings one more imp, until every trip has one.
+5. A missed contract costs nothing, and the next one arrives soon after.
+
+---
+
+## Values
+
+All values are first guesses.
+
+| Value | Start |
+| --- | --- |
+| Price of the room | 500 gold |
+| Work time of an engine | 12 s per step |
+| Imps at the start / at most | 4 / 8 |
+| Walking speed of an imp | 2.5 m/s |
+| Time until an imp is bored | 20 s |
+| Swords per contract | 12 |
+| Time for a contract | 20 min |
+| Pay per sword | 60–75 gold |
+| Station pads in the room | 12, for 6 stations |
+| Distance from which the door shows the room | 25 m |
+
+- **Pay:** about half of what the [City Garrison](../GDD/06_Balancing/Orders.md#client-archetypes) pays per piece, so one contract doesn't pay for a whole workshop tier.
+- **Expected speed:** one blade and one hilt about every 16 s once the line runs, so 12 swords take roughly 4 minutes plus the supply runs.
+
+---
+
+## How It Is Built
+
+### The room: a detached scene
+
+The room is built like a realm ([Realm_Loading](../Technical_Design/Exploration/Realm_Loading.md)): a scene of its own, loaded additively by the host through PurrNet, at a reserved position far from the workshop and the realms. It differs in two points:
+
+| | Realm | Void room |
+| --- | --- | --- |
+| Who loads it | Only players who entered (private scene) | Every player, also late joiners (public scene) |
+| How long it stays loaded | Until the expedition ends | From the purchase to the end of the session |
+
+Both are needed: a player can only see into a room that is loaded on their own machine, and the factory has to go on when nobody is inside. The price is that the room's memory and traffic reach every player, so the room must stay small and quiet on the network.
+
+- **One definition asset per room** names its scene, position, price and tier. A second room must need only a new definition and a new scene, no new code.
+- **No new container.** The scene has no scope, so its objects are injected from `SessionScope`, as `Scopes.For` already does.
+- **Purchase:** the room definition implements `IDoorOffer`, so buying it, replicating the ownership and saving it work like a Magic Door.
+- **Travel:** the existing teleport of `NetworkPlayer`. There is no wait, because the scene is already loaded.
+
+### The see-through door
+
+The room is not behind the door in space, so the door shows a picture from a second camera:
+
+- The window camera stands to the room's door as the player's camera stands to the workshop's door, and cuts off everything in front of the room's door. Its picture is drawn on the door's surface in screen space.
+- **Light:** ambient light, fog and the sun apply to the whole game, and only those of the player's own location are on (`LocationAtmosphere`). For the window camera they are swapped to the room's and back within the same frame.
+- **Cost:** each player has one window camera, for the nearest visible door within range. Nothing is rendered while no door is on screen. It starts at half resolution. A window seen in a window shows a flat glow.
+- **Name labels** of objects in the room are hidden in the window.
+
+Magic Doors keep their closed surface: a realm is loaded only for the players inside it, so there is nothing to show to the others.
+
+### Code
+
+| Part | Module | Reuses |
+| --- | --- | --- |
+| Room definition, loading, door, window, supply hatch | Exploration | `DoorPurchase`, `AbstractBackpackReceiver`, `LocationAtmosphere`, `NetworkPlayer.TeleportTo` |
+| Rune engine, imps, routes, station pads | Automation (new, layer L3; references Core, Interaction, Crafting, Processing) | `Workstation`, `StationWork`, `AssemblyBench`, `ItemSocket` |
+| Ore and timber shelf | Interaction | `StorageShelf` with a `WorkshopStorage` of the room's own |
+| Contract and crate | Orders | `Letter`, `OrderManager` |
+
+- **Stops:** stations, bench, shelves and crate get one common interface, "give an item" and "accept an item", without a player. Today only a player's hands can load a station.
+- **Lathe:** the output is chosen while the lathe is empty, or the engine would start before anyone can choose. The choice stays.
+- **Imps are replicated as jobs,** not as moving objects: from, to, item and start tick. Every peer calculates the position, so an imp costs traffic only when its job changes.
+- **Generated content:** the scene, the door and the prefabs are added to the greybox generator.
+
+### Saving
+
+The prototype never touches a real save. A development build started with `-prototype` uses its own save folder, starts at Tier 2 and has enough gold for the room. The ownership of the room is saved; what lies in the room and the routes are not.
+
+---
+
+## Steps
+
+Work happens on the branch `prototype/void-factory` of `Armotheca_unity`. Every step ends with something that can be played, and meets the roadmap's [Definition of Done](Development_Roadmap.md#networking-first-principle). Rules in plain C# get EditMode tests.
+
+| Step | Theme | Main output |
+| --- | --- | --- |
+| 1 | Detached room and see-through door | A room that everyone sees through its door, **technical gate** |
+| 2 | Rune engines | Stations that work without a player |
+| 3 | Imps and routes | A running line, **first look with two players** |
+| 4 | Contract | A reason to build the line |
+| 5 | Station pads | Players arrange the line themselves |
+| 6 | Bored imps and tuning | The version for the playtest |
+
+### Step 1: Detached Room and See-Through Door
+
+This is the riskiest part, so it comes first.
+
+**Work:** the `-prototype` start, the room definition, scene and loading, the door with purchase, entering and leaving, and the window in both directions.
+
+**Networking:** the room is a public scene; the ownership of its door replicates like that of a Magic Door.
+
+**Done when:**
+- A client in the workshop sees a teammate walk around in the room, live and in the right light, and the view shifts as the client moves.
+- A player who joins after the purchase sees the same.
+- The workshop looks the same with and without the window in view.
+- A player inside a realm is not disturbed when the room is bought.
+- A second, empty room works with only a new definition and a new scene.
+- The frame time with the window in view is measured on the development Mac and noted here.
+
+**Gate:** if the light can't be swapped cleanly for one camera, rooms get only local lights and share the workshop's ambient light and fog. If the second camera costs too much, lower its resolution and its update rate first. The room stays detached in both cases.
+
+### Step 2: Rune Engines
+
+**Work:** the stations in the room at fixed places, the engine beside `StationWork`, the stop interface, the lathe choice while empty, the supply hatch and the two shelves.
+
+**Networking:** the host runs the engines; the progress replicates through `StationWork`.
+
+**Done when:**
+- Iron Ore laid on the forge becomes a hot ingot without a player, and a part made by engines has the baseline Quality.
+- A player takes over a running station and makes a better part; a disconnect in the middle leaves the station usable.
+- A hatch deposit arrives on the shelves. Anything the room has no shelf for goes to the workshop stock, so nothing is lost.
+
+### Step 3: Imps and Routes
+
+**Work:** four imps, calling and giving a route, walking along the aisles, carrying, waiting.
+
+**Networking:** jobs replicate on change only; traffic with eight imps is measured and noted here.
+
+**Done when:**
+- With seven routes set in a test, ore and timber on the shelves become blades and hilts on the bench without a player.
+- All peers see the same item in the same imp's hands, also after joining late.
+- No item is duplicated or lost when a player and an imp reach for the same one.
+- An imp whose player disconnects or goes on an expedition while giving a route goes back to waiting.
+- Two people have played it for 20 minutes. If giving routes is tedious, it is changed before step 4.
+
+### Step 4: Contract
+
+**Work:** the contract client, the crate, the extra imp per finished contract.
+
+**Networking:** the contract is a normal replicated letter; the host counts deliveries from the crate and the tube together.
+
+**Done when:**
+- 12 Standard swords through the crate complete the contract, pay once and bring an imp.
+- The crate refuses a Crude sword and a wand, and the imp that brings one waits visibly.
+- One Flawless sword doesn't change the pay.
+
+### Step 5: Station Pads
+
+**Work:** stations are lifted and placed on free pads; imps find the new way by themselves.
+
+**Networking:** each station replicates the pad it stands on; the host accepts one player per station and one station per pad.
+
+**Done when:**
+- A team rearranges the running line, and every route keeps working.
+- A station can't be lifted while an item lies on it.
+- A shorter layout makes measurably more parts per minute.
+
+### Step 6: Bored Imps and Tuning
+
+**Work:** the boredom rule with its switch, simple sounds, a first pass over the [values](#values).
+
+**Done when:**
+- A team of two completes one contract in 20–30 minutes from the `-prototype` start.
+- Frame time with a full room, the window in view and four open realms is measured and noted here.
+
+---
+
+## Playtest Gate
+
+**Sessions:** at least two, with 2 and with 3–4 players, about 60 minutes each. Until Steam is integrated, players connect over a local network or a direct address.
+
+1. 15 minutes of normal play without the room, for comparison.
+2. 45 minutes with the room. Half the sessions start with bored imps switched off.
+
+**Go**, if this happens without a hint from the observer:
+
+| Question | Sign |
+| --- | --- |
+| Is building the line fun? | The team changes or extends a line that already works |
+| Do hands still matter? | Players still craft by hand for other letters while the factory runs |
+| Does everyone have something to do? | Nobody waits longer than a minute without a task |
+| Does the door help? | Players notice a problem through the door and react to it |
+
+**If a sign is missing:**
+
+| Missing | What happens |
+| --- | --- |
+| Building is fun | **No-go.** The rules are dropped, and Tier 2 gets depth from alchemy alone |
+| Hands still matter | Engines become slower or letters ask for more quality, then one more test |
+| Something to do | Fewer imps or more hand work at the bench, then one more test |
+| The door helps | The room stays, the window camera is removed |
+
+---
+
+## After the Gate
+
+On "go", in this order:
+
+1. The rules move into the GDD as a new system, `Automation`, with its module doc and balancing sheet. The room becomes a location, the imp an entity. This plan then links to them.
+2. Rooms, stations and routes are saved.
+3. The next parts get their own plan: alloys from an Alchemy Cauldron, fairies, the assembly engine, more and bigger rooms, and the place of factories in the workshop tiers and in the Uber-Weapon.
+
+---
+
+## Not in the Prototype
+
+Alchemy, fairies, wands and staves, an assembly engine, a room with more than one line, linked rooms, saving the room's content, walking through the door without a fade, final art, and any change to the economy outside the contract.

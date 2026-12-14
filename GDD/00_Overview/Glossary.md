@@ -24,7 +24,7 @@ status: Draft
 
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
-| Quality | Weapon and component stat, 1–100, produced by manual processing. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
+| Quality | Weapon and component stat, 1–100, set during processing. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
 | Quality Tier | Named band of Quality, e.g. Masterwork. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
 | Base Damage | Weapon stat; a constant of the payload material. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
 | Element | Non-numeric material identity of a payload, e.g. Fire. | [_Item_List](../03_Entities/Items/_Item_List.md) |

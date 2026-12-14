@@ -1,8 +1,8 @@
 # Armotheca - Development Roadmap & Production Phases
 
-> Design: [Vision](../GDD/00_Overview/Vision.md) · Tech: [Technical Overview](../Technical_Design/Technical_Overview.md) · Weekly plan: [Phase 1](Phase_1_Core_Loop.md) · Build: [Implementation Status](Implementation_Status.md)
+> Design: [Vision](../GDD/00_Overview/Vision.md) · Tech: [Technical Overview](../Technical_Design/Technical_Overview.md) · Weekly plan: [Phase 1](Phase_1_Core_Loop.md) · Prototype: [Void Factory](Prototype_Void_Factory.md) · Build: [Implementation Status](Implementation_Status.md)
 
-Four phases that prove the core loop and the netcode first, then scale content toward the Uber-Weapon.
+Four phases that prove the core loop and the netcode first, then scale content toward the Uber-Weapon. The [Void Factory prototype](Prototype_Void_Factory.md) runs beside them: factories enter a phase only after its playtest gate.
 
 **Contents:** [Networking-First Principle](#networking-first-principle) · [Phase 1](#phase-1-core-loop--workshop-prototype) · [Phase 2](#phase-2-co-op-hardening--customer-archetypes) · [Phase 3](#phase-3-realms-expanded-roster--progression) · [Phase 4](#phase-4-the-uber-weapon-ritual-polish--launch)
 
