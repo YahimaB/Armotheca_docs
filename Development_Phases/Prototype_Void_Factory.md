@@ -164,7 +164,7 @@ Magic Doors keep their closed surface: a realm is loaded only for the players in
 | Part | Module | Reuses |
 | --- | --- | --- |
 | Room definition, loading, door, window, supply hatch | Exploration | `DoorPurchase`, `AbstractBackpackReceiver`, `LocationAtmosphere`, `NetworkPlayer.TeleportTo` |
-| Rune engine, imps, routes, building grid | Automation (new, layer L3; references Core, Movement, Interaction, Crafting, Processing, Orders) | `Workstation`, `StationWork`, `AssemblyBench`, `ItemSocket` |
+| Rune engine, imps, routes, building grid, save of the room | Automation (new, layer L3; references Core, Movement, Interaction, Crafting, Progression, Processing, Orders) | `Workstation`, `StationWork`, `AssemblyBench`, `ItemSocket` |
 | Ore and timber shelf | Interaction | `StorageShelf` with a `WorkshopStorage` of the room's own |
 | Contract and crate | Orders | `Letter`, `OrderManager`; new: `ContractDesk`, `LetterWriter` |
 
@@ -178,7 +178,11 @@ Magic Doors keep their closed surface: a realm is loaded only for the players in
 
 ### Saving
 
-The prototype never touches a real save. The prototype start (`-prototype` in a development build, **Armotheca › Play Void Factory Prototype** in the Editor) uses its own save folder, starts at Tier 2 and has enough gold for the room. The ownership of the room is saved; what lies in the room, the layout, the routes and the hired imps are not. With `-calm-imps`, or **Armotheca › Calm Imps** in the Editor, imps never get bored.
+The prototype start (`-prototype` in a development build, **Armotheca › Play Void Factory Prototype** in the Editor) uses its own save folder, starts at Tier 2 and has enough gold for the room, so the real workshop stays untouched. Started normally, the branch uses the real save.
+
+The host's save file keeps the ownership of the room and how it is set up: the place and turn of every object, the chosen output of the lathe, the hired imps, their routes and the stock of the shelves. It is written five seconds after a change and when the session ends. Items on stations and in the hands of imps, and the progress of a contract, are not saved, as in the workshop. If a saved layout breaks a rule of the grid, the room starts with its first layout; a route whose places are gone is left out.
+
+With `-calm-imps`, or **Armotheca › Calm Imps** in the Editor, imps never get bored.
 
 ---
 
@@ -197,7 +201,7 @@ Work happens on the branch `prototype/void-factory` of `Armotheca_unity`. Every 
 
 ### State
 
-**2026-12-14:** all six steps are built and committed on the branch, and the pads of step 5 are replaced by a building grid. 127 EditMode tests pass; 48 of them are new. The game has **not been run** with any of it: no play mode, no second player, no build.
+**2026-12-14:** all six steps are built and committed on the branch, and the pads of step 5 are replaced by a building grid. 133 EditMode tests pass; 54 of them are new. The setup of the room is saved, which was planned for after the gate. The game has **not been run** with any of it: no play mode, no second player, no build.
 
 | Step | Checked without running the game | Still open |
 | --- | --- | --- |
@@ -206,6 +210,7 @@ Work happens on the branch `prototype/void-factory` of `Armotheca_unity`. Every 
 | 3 | The real line makes swords, every item is accounted for, jobs change twice per item | The same picture on every peer, traffic with eight imps, how calling and showing feels |
 | 4 | 12 swords are paid once and bring an imp; Crude swords and wands are refused; a Flawless sword doesn't change the pay; a missed contract is followed by a new one | The letter on the board, delivery through the tube |
 | 5 | Every rule of the grid; every object fits into its cells; ways never lead through an object; a running line survives a new layout; a better layout is faster | Lifting, aiming, turning and the preview with real input; two players building at once |
+| Saving | Everything listed under [Saving](#saving) comes back from a real save file, and a restored line works | Loading in a real session |
 | 6 | Boredom, its switch, and that a supplied line never triggers it | Sounds in the game, frame time, a contract in 20–30 minutes with two players |
 
 The two looks of the plan that need people, after step 1 and after step 3, were skipped, so they come first now.
@@ -319,12 +324,11 @@ First built with twelve fixed pads, then replaced by the grid.
 On "go", in this order:
 
 1. The rules move into the GDD as a new system, `Automation`, with its module doc and balancing sheet. The room becomes a location, the imp an entity. This plan then links to them.
-2. Rooms, layouts and routes are saved. With free building this comes first: a layout that is gone after every session is annoying.
-3. Stations can be bought, so a second anvil removes a bottleneck.
-4. The next parts get their own plan: alloys from an Alchemy Cauldron, fairies, the assembly engine, more and bigger rooms, and the place of factories in the workshop tiers and in the Uber-Weapon.
+2. Stations can be bought, so a second anvil removes a bottleneck.
+3. The next parts get their own plan: alloys from an Alchemy Cauldron, fairies, the assembly engine, more and bigger rooms, and the place of factories in the workshop tiers and in the Uber-Weapon.
 
 ---
 
 ## Not in the Prototype
 
-Alchemy, fairies, wands and staves, an assembly engine, a room with more than one line, linked rooms, saving the room's content, walking through the door without a fade, final art, and any change to the economy outside the contract.
+Alchemy, fairies, wands and staves, an assembly engine, a room with more than one line, linked rooms, walking through the door without a fade, final art, and any change to the economy outside the contract.
