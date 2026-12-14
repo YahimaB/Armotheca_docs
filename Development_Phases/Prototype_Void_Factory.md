@@ -72,7 +72,7 @@ Eight trips have to be made, and the team starts with fewer imps than that. Play
 ### Rune Engines
 
 1. Every station in the room has a rune engine. It works by itself when an item lies on the station.
-2. An engine is slower than a player, and its part gets the baseline Quality of a skipped mini-game.
+2. An engine is slower than a player and needs the same time for an item at every station. Its part gets the baseline Quality of a skipped mini-game.
 3. A player can take over a station at any time and play the mini-game for a better part.
 4. The Quenching Basin needs no engine: quenching is instant.
 5. The Assembly Bench has no engine. A player strikes the mallet.
@@ -81,9 +81,15 @@ Eight trips have to be made, and the team starts with fewer imps than that. Play
 
 1. An imp has one route: take from one place, bring to another.
 2. To give a route, a player calls the imp, then chooses the first and the second place. The imp walks along until it has both.
-3. It carries one item at a time. If the target is occupied, it waits there with the item.
+3. It carries one item at a time and fetches only what its target takes. If the target is occupied, it waits there with the item.
 4. Imps stay in their room. They never gather and never fight.
-5. An imp that has had nothing to do for a while gets bored and puts an item on the floor somewhere. Nothing is destroyed. This rule can be switched off to compare.
+5. An imp with a route that waits too long for something to fetch gets bored: it takes some item in the room and puts it on the floor. Nothing is destroyed, and then it goes back to work. An imp without a route sleeps. This rule can be switched off to compare.
+
+### Station Pads
+
+1. The room has more pads than stations. The stations start in a poor layout: the line works, but its ways are long.
+2. A player with empty hands lifts a station at the lever of its pad and sets it down on any free pad. A station can't be lifted while an item lies on it.
+3. Imps keep their routes and find the new way by themselves.
 
 ### Contract
 
@@ -102,18 +108,19 @@ All values are first guesses.
 | Value | Start |
 | --- | --- |
 | Price of the room | 500 gold |
-| Work time of an engine | 12 s per step |
+| Work time of an engine | 12 s per item |
 | Imps at the start / at most | 4 / 8 |
 | Walking speed of an imp | 2.5 m/s |
-| Time until an imp is bored | 20 s |
+| Time until an imp is bored | 60 s, longer than a new line needs for its first sword |
 | Swords per contract | 12 |
 | Time for a contract | 20 min |
+| Pause until the next contract | 30 s |
 | Pay per sword | 60–75 gold |
 | Station pads in the room | 12, for 6 stations |
 | Distance from which the door shows the room | 25 m |
 
 - **Pay:** about half of what the [City Garrison](../GDD/06_Balancing/Orders.md#client-archetypes) pays per piece, so one contract doesn't pay for a whole workshop tier.
-- **Expected speed:** one blade and one hilt about every 16 s once the line runs, so 12 swords take roughly 4 minutes plus the supply runs.
+- **Measured speed** (EditMode test in the real room, eight imps, material on the shelves): one sword every 18.4 s in the starting layout and every 12.1 s in the best one. A contract takes 4.5 minutes in the starting layout, plus the supply runs. The longest trip sets the pace, until the engines do.
 
 ---
 
@@ -151,18 +158,18 @@ Magic Doors keep their closed surface: a realm is loaded only for the players in
 | Part | Module | Reuses |
 | --- | --- | --- |
 | Room definition, loading, door, window, supply hatch | Exploration | `DoorPurchase`, `AbstractBackpackReceiver`, `LocationAtmosphere`, `NetworkPlayer.TeleportTo` |
-| Rune engine, imps, routes, station pads | Automation (new, layer L3; references Core, Interaction, Crafting, Processing) | `Workstation`, `StationWork`, `AssemblyBench`, `ItemSocket` |
+| Rune engine, imps, routes, station pads | Automation (new, layer L3; references Core, Interaction, Crafting, Processing, Orders) | `Workstation`, `StationWork`, `AssemblyBench`, `ItemSocket` |
 | Ore and timber shelf | Interaction | `StorageShelf` with a `WorkshopStorage` of the room's own |
-| Contract and crate | Orders | `Letter`, `OrderManager` |
+| Contract and crate | Orders | `Letter`, `OrderManager`; new: `ContractDesk`, `LetterWriter` |
 
-- **Stops:** stations, bench, shelves and crate get one common interface, "give an item" and "accept an item", without a player. Today only a player's hands can load a station.
+- **Stops:** stations, bench, shelves and crate get one common interface, "give an item" and "accept an item", without a player. In the interaction list, the stop a player shows to an imp goes before everything else in reach.
 - **Lathe:** the output is chosen while the lathe is empty, or the engine would start before anyone can choose. The choice stays.
 - **Imps are replicated as jobs,** not as moving objects: from, to, item and start tick. Every peer calculates the position, so an imp costs traffic only when its job changes.
 - **Generated content:** the scene, the door and the prefabs are added to the greybox generator.
 
 ### Saving
 
-The prototype never touches a real save. The prototype start (`-prototype` in a development build, **Armotheca › Play Void Factory Prototype** in the Editor) uses its own save folder, starts at Tier 2 and has enough gold for the room. The ownership of the room is saved; what lies in the room and the routes are not.
+The prototype never touches a real save. The prototype start (`-prototype` in a development build, **Armotheca › Play Void Factory Prototype** in the Editor) uses its own save folder, starts at Tier 2 and has enough gold for the room. The ownership of the room is saved; what lies in the room, the layout, the routes and the hired imps are not. With `-calm-imps`, or **Armotheca › Calm Imps** in the Editor, imps never get bored.
 
 ---
 
@@ -179,6 +186,21 @@ Work happens on the branch `prototype/void-factory` of `Armotheca_unity`. Every 
 | 5 | Station pads | Players arrange the line themselves |
 | 6 | Bored imps and tuning | The version for the playtest |
 
+### State
+
+**2026-12-14:** all six steps are built and committed on the branch. 120 EditMode tests pass; 41 of them are new. The game has **not been run** with any of it: no play mode, no second player, no build.
+
+| Step | Checked without running the game | Still open |
+| --- | --- | --- |
+| 1 | The view in both directions; the light swap within one frame; the workshop's picture is identical with the window on and off | Buying and entering, a second player, joining late, a second room, frame time |
+| 2 | The real stations turn ore and timber into parts of baseline Quality; a player takes over and gets 95; the lathe's choice comes first and stays | The supply hatch, a disconnect at a station |
+| 3 | The real line makes swords, every item is accounted for, jobs change twice per item | The same picture on every peer, traffic with eight imps, how calling and showing feels |
+| 4 | 12 swords are paid once and bring an imp; Crude swords and wands are refused; a Flawless sword doesn't change the pay; a missed contract is followed by a new one | The letter on the board, delivery through the tube |
+| 5 | One player per station, one station per pad; a running line survives a new layout; a better layout is faster | Carrying a station looks and feels right |
+| 6 | Boredom, its switch, and that a supplied line never triggers it | Sounds in the game, frame time, a contract in 20–30 minutes with two players |
+
+The two looks of the plan that need people, after step 1 and after step 3, were skipped, so they come first now.
+
 ### Step 1: Detached Room and See-Through Door
 
 This is the riskiest part, so it comes first.
@@ -194,10 +216,6 @@ This is the riskiest part, so it comes first.
 - A player inside a realm is not disturbed when the room is bought.
 - A second, empty room works with only a new definition and a new scene.
 - The frame time with the window in view is measured on the development Mac and noted here.
-
-**State (2026-12-14):** built, EditMode tests pass, not played yet.
-- Checked in the Editor without running the game: the code compiles, the scenes have all their references, the view is correct in both directions, the light swap works within one frame, and the workshop's picture is identical with the window on and off.
-- Still open: everything under "Done when" that needs a running game, above all a second player, joining late, a second room and the frame time.
 
 **Gate:** if the light can't be swapped cleanly for one camera, rooms get only local lights and share the workshop's ambient light and fog. If the second camera costs too much, lower its resolution and its update rate first. The room stays detached in both cases.
 
@@ -233,7 +251,7 @@ This is the riskiest part, so it comes first.
 
 **Done when:**
 - 12 Standard swords through the crate complete the contract, pay once and bring an imp.
-- The crate refuses a Crude sword and a wand, and the imp that brings one waits visibly.
+- The crate refuses a Crude sword and a wand, and the imp leaves such a weapon on the bench and waits there.
 - One Flawless sword doesn't change the pay.
 
 ### Step 5: Station Pads
