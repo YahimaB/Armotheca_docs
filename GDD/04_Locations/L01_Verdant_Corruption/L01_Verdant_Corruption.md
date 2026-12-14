@@ -37,4 +37,4 @@ Each opening rolls new nodes from this table ([M_Node_Spawning](../../02_Systems
 
 ## Mood & Lighting
 
-Overgrown corrupted grove.
+Overgrown corrupted grove. Light and colours: [Visual Style §10](../../../Guidelines/Art_Direction/Visual_Style.md#10-locations); pictures: [prompts](../../../Guidelines/Art_Direction/04_Locations/L01_Verdant_Corruption_Prompts.md).

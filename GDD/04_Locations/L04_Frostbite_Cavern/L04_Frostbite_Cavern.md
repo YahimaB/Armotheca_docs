@@ -36,4 +36,4 @@ Each opening rolls new nodes from this table ([M_Node_Spawning](../../02_Systems
 
 ## Mood & Lighting
 
-Ice caves.
+Ice caves. Light and colours: [Visual Style §10](../../../Guidelines/Art_Direction/Visual_Style.md#10-locations); pictures: [prompts](../../../Guidelines/Art_Direction/04_Locations/L04_Frostbite_Cavern_Prompts.md).

@@ -25,7 +25,7 @@ Armotheca_docs/
 │   ├── Architectures/      # rules across modules
 │   └── <Module>/           # one folder per module
 ├── Guidelines/
-│   └── Art_Direction/      # + References/
+│   └── Art_Direction/      # + References/, 04_Locations/ (prompts)
 └── Development_Phases/
 ```
 
@@ -50,7 +50,8 @@ Armotheca_docs/
 - [Code Style](Guidelines/Code_Style.md): C# names and formatting
 - [UI Composition](Guidelines/UI_Composition.md): how an interface is put together
 - [3D Modeling Guidelines](Guidelines/Modeling_Guidelines.md): what a 3D model must meet
-- [Visual Style](Guidelines/Art_Direction/Visual_Style.md): shared colours and UI look
+- [Visual Style](Guidelines/Art_Direction/Visual_Style.md): how everything looks: colour, light, glow, locations, creatures
+- [Location prompts](Guidelines/Art_Direction/04_Locations): 3–4 ready prompts per place for an image AI
 - [Concept Art Workflow](Guidelines/Art_Direction/Concept_Art_Workflow.md): how concept art is made and recorded
 
 **Production**

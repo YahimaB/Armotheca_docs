@@ -31,7 +31,7 @@ Read letters at the board → process and assemble at stations → dispatch at t
 
 ## Mood & Lighting
 
-Cozy and daylit ([Modeling Guidelines §1](../../../Guidelines/Modeling_Guidelines.md#1-target-look-in-one-paragraph)).
+Cozy and daylit ([Modeling Guidelines §1](../../../Guidelines/Modeling_Guidelines.md#1-target-look-in-one-paragraph)). Light and colours: [Visual Style §10](../../../Guidelines/Art_Direction/Visual_Style.md#10-locations); pictures: [prompts](../../../Guidelines/Art_Direction/04_Locations/L00_Workshop_Prompts.md).
 
 ## UI
 

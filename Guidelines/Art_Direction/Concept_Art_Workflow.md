@@ -1,7 +1,7 @@
 # Concept Art Workflow
 
-> Who makes concept art of an entity follows this, so that concepts are made the same way and can be traced.
-> **Style:** [3D Modeling Guidelines](../Modeling_Guidelines.md) §1, §3, §6, §8 and the entity's Art doc · **References:** `Art_Direction/References/` · **Example:** [E_Player_Art](../../GDD/03_Entities/Player/E_Player/E_Player_Art.md)
+> Who makes concept art of an entity or a place follows this, so that concepts are made the same way and can be traced.
+> **Style:** [Visual Style](Visual_Style.md), [3D Modeling Guidelines](../Modeling_Guidelines.md) §1, §3, §6, §8 and the entity's Art doc · **References:** `Art_Direction/References/` · **Example:** [E_Player_Art](../../GDD/03_Entities/Player/E_Player/E_Player_Art.md)
 
 ## 1. Scope and Tools
 
@@ -20,6 +20,7 @@
 - Record every image you keep, concepts and reference sheets alike, in the History of the entity's Art doc (`E_<Name>_Art.md`), with its AI model and prompt. Rejected variants are not recorded.
 - A generated image records its full prompt. An edited image (a reference sheet, a view, or a fix to an earlier version) records only the prompt that changed the version it was made from.
 - The concept prompt is written for each entity and lives only in that History.
+- Places have no Art doc. Their prompts are in [04_Locations](04_Locations); a kept picture goes into `04_Locations/Art/` and is shown under the prompt it was made from, with its AI model.
 - Every generation request is also logged next to its images, in a `prompts.json` in the last-level folder of `_Concepts/` or `Art/` ([Assets Naming › Sources folder](../Assets_Naming.md#sources-folder)). The file is an array with one object per request, oldest first; `request_id` is `null` when the tool shows none. Rejected images stay in that folder.
 
   ```json

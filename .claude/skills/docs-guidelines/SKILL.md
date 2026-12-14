@@ -13,6 +13,7 @@ Rules shared by all documents, boundaries between types, and the link check: [do
 - Use tables for budgets, prefixes and per-asset rules. Give one correct example and, where useful, one incorrect.
 - Extend an existing guideline. Add a file only for a new discipline (`Audio_Guidelines.md`, `Code_Style.md`), from the [Guideline](templates/Guideline.md) template.
 - Put reference screenshots in `Art_Direction/References/<Source>/`, prefixed per source (`AF_1.jpg`).
+- Prompts for concept art of a location go in `Art_Direction/04_Locations/<Location ID>_Prompts.md`. Each prompt stands alone, with style and exclusions in it.
 
 ## Workflow
 
