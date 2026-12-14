@@ -141,7 +141,7 @@ The room is not behind the door in space, so the door shows a picture from a sec
 
 - The window camera stands to the room's door as the player's camera stands to the workshop's door, and cuts off everything in front of the room's door. Its picture is drawn on the door's surface in screen space.
 - **Light:** ambient light, fog and the sun apply to the whole game, and only those of the player's own location are on (`LocationAtmosphere`). For the window camera they are swapped to the room's and back within the same frame.
-- **Cost:** each player has one window camera, for the nearest visible door within range. Nothing is rendered while no door is on screen. It starts at half resolution. A window seen in a window shows a flat glow.
+- **Cost:** each player has one window camera, for the nearest visible door within range. Nothing is rendered while no door is in the camera's view; a wall in front of the door is not noticed. It starts at half resolution. A window seen in a window shows a flat glow.
 - **Name labels** of objects in the room are hidden in the window.
 
 Magic Doors keep their closed surface: a realm is loaded only for the players inside it, so there is nothing to show to the others.
@@ -162,7 +162,7 @@ Magic Doors keep their closed surface: a realm is loaded only for the players in
 
 ### Saving
 
-The prototype never touches a real save. A development build started with `-prototype` uses its own save folder, starts at Tier 2 and has enough gold for the room. The ownership of the room is saved; what lies in the room and the routes are not.
+The prototype never touches a real save. The prototype start (`-prototype` in a development build, **Armotheca › Play Void Factory Prototype** in the Editor) uses its own save folder, starts at Tier 2 and has enough gold for the room. The ownership of the room is saved; what lies in the room and the routes are not.
 
 ---
 
@@ -194,6 +194,10 @@ This is the riskiest part, so it comes first.
 - A player inside a realm is not disturbed when the room is bought.
 - A second, empty room works with only a new definition and a new scene.
 - The frame time with the window in view is measured on the development Mac and noted here.
+
+**State (2026-12-14):** built, EditMode tests pass, not played yet.
+- Checked in the Editor without running the game: the code compiles, the scenes have all their references, the view is correct in both directions, the light swap works within one frame, and the workshop's picture is identical with the window on and off.
+- Still open: everything under "Done when" that needs a running game, above all a second player, joining late, a second room and the frame time.
 
 **Gate:** if the light can't be swapped cleanly for one camera, rooms get only local lights and share the workshop's ambient light and fog. If the second camera costs too much, lower its resolution and its update rate first. The room stays detached in both cases.
 
