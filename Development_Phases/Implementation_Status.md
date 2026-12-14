@@ -2,7 +2,7 @@
 
 > Part of the [Development Roadmap](Development_Roadmap.md) · Values: [Balancing](../GDD/06_Balancing/Combat.md) · Modules: [_Module_Map](../Technical_Design/_Module_Map.md)
 
-**State of:** 2026-12-13, `master`: version 0.04.00 plus the six dependency-injection containers, the UI without presenters and the split gameplay classes (structure only, no change in play intended). The whole campaign can be played in white blocks, from the first letter to the Uber-Weapon and Prestige. No final art, no Steam, no playtests yet.
+**State of:** 2026-12-13, `master`: version 0.04.00 plus the six dependency-injection containers, the UI without presenters and the split gameplay classes (structure only, no change in play intended). The whole campaign can be played in white blocks, from the first letter to the Uber-Weapon and Prestige. No final art, no Steam, no playtests yet. The branch `prototype/void-factory` adds the [Void Factory](Prototype_Void_Factory.md) and the [Void Merchant](../GDD/02_Systems/Progression/M_Void_Merchant.md); this document does not cover them yet.
 
 **Contents:** [Versions](#versions) · [Where the Build Differs From the Docs](#where-the-build-differs-from-the-docs) · [Architecture Not Followed Yet](#architecture-not-followed-yet) · [How the Reference Classes Are Split](#how-the-reference-classes-are-split) · [Assets That Don't Follow the Naming Rules](#assets-that-dont-follow-the-naming-rules) · [Not Built](#not-built) · [Verified](#verified)
 

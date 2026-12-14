@@ -82,6 +82,7 @@ Assets/
 │   │   ├── Mobs/                               # Mob_, AttackPattern_
 │   │   ├── Guardians/                          # Guardian_, GuardianAttack_
 │   │   ├── Endgame/                            # Ritual_, Step_Ritual_
+│   │   ├── Market/                             # Goods_
 │   │   ├── Combat/                             # AttackProfile_
 │   │   └── Settings/                           # Settings_
 │   ├── Prefabs/

@@ -22,6 +22,7 @@ flowchart LR
     Bench --> Play
     Play -->|inside a realm| Pressure[UI_Realm_Pressure]
     Prompt -->|use the ledger| Ledger[Upgrade Ledger] --> Play
+    Prompt -->|use the stall| Market[UI_Void_Merchant] --> Play
     Menu[Main menu] -->|host or continue| Lobby --> Play
     Menu -->|join| Join --> Lobby
     Play -->|Escape| Pause --> Settings --> Controls
@@ -37,6 +38,7 @@ flowchart LR
 | [UI_Pinned_Letter](Hud/UI_Pinned_Letter.md) | Pinned letter criteria | Draft |
 | [UI_Realm_Pressure](Hud/UI_Realm_Pressure.md) | Current Realm Pressure level | Draft |
 | [UI_Assembly_Bench](World/UI_Assembly_Bench.md) | Sockets, preview, incompatibility | Draft |
+| [UI_Void_Merchant](Screens/UI_Void_Merchant.md) | Goods, prices, discounts and the time until new ones come | Draft |
 | [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | Button, verb, object, hold progress | Draft |
 
 ## Built Without a Doc

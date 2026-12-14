@@ -17,7 +17,7 @@ What the team earns and spends.
 
 | Currency | Earned From | Spent On |
 |---|---|---|
-| **Gold** | Completed commissions | Tier upgrades, Magic Door purchases |
+| **Gold** | Completed commissions | Tier upgrades, Magic Door purchases, goods of the [Void Merchant](M_Void_Merchant.md) |
 | **Reputation** | Completed commissions (lost on failures) | Gate for tier upgrades (not spent) |
 | **Emergency Tokens** | SOS commissions | Instant workshop buffs |
 | **Blueprints / Catalysts** | Academy and Collector commissions, Apex Guardians | New recipes, the Uber-Weapon |

@@ -19,6 +19,7 @@ The home base. Every session starts and ends here, and it grows with each worksh
 | --- | --- | --- |
 | **Workshop Hall** | Centre | The [E_Assembly_Bench](../../03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md) in the middle, the metal stations on the east side, the wood and essence stations on the west side ([_Prop_List](../../03_Entities/Props/_Prop_List.md)). Also storage, the upgrade ledger, the catalyst pedestal, the Weapon Rack, the Void Bin and the Training Dummy ([_Prop_List › Gaps](../../03_Entities/Props/_Prop_List.md#gaps)). |
 | **Mailbox Nexus** | South wall | [E_Mailbox_Nexus](../../03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) |
+| **Merchant's corner** | South wall, east side | [E_Void_Merchant](../../03_Entities/Props/Interactive/E_Void_Merchant/E_Void_Merchant.md) |
 | **Threshold of Portals** | North wall | One [E_Magic_Door](../../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md) per realm, each with a receiving basket beside it for what the [E_Aether_Chute](../../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md) sends |
 | **East Wing** | East of the hall | More storage |
 | **Crucible Hall** | West of the hall | [E_Great_Crucible](../../03_Entities/Props/Workstations/E_Great_Crucible/E_Great_Crucible.md) and the other stations of the ritual ([M_Forging_Ritual](../../02_Systems/Endgame/M_Forging_Ritual.md)) |
@@ -35,4 +36,4 @@ Cozy and daylit ([Modeling Guidelines §1](../../../Guidelines/Modeling_Guidelin
 
 ## UI
 
-- [UI_Letter_Commission_Board](../../05_UI/World/UI_Letter_Commission_Board.md), [UI_Assembly_Bench](../../05_UI/World/UI_Assembly_Bench.md)
+- [UI_Letter_Commission_Board](../../05_UI/World/UI_Letter_Commission_Board.md), [UI_Assembly_Bench](../../05_UI/World/UI_Assembly_Bench.md), [UI_Void_Merchant](../../05_UI/Screens/UI_Void_Merchant.md)

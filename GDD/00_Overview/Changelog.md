@@ -10,6 +10,7 @@ status: Draft
 
 Newest first. Required when a rule or number changes in an `Approved` or `Implemented` doc.
 
+- 2026-12-14 — [M_Void_Merchant](../02_Systems/Progression/M_Void_Merchant.md) — New mechanic: a stall in the workshop sells a few changing goods for gold.
 - 2026-12-14 — [Vision](Vision.md#locked-constraints) — Locked constraint 3 changed from "no automation at launch" to "hands make quality, factories make quantity", because the workshop tiers gave too little depth. The [Void Factory prototype](../../Development_Phases/Prototype_Void_Factory.md) tests it first.
 - 2026-12-13 — [UI_Pinned_Letter](../05_UI/Hud/UI_Pinned_Letter.md) — Pinning rules taken from the white-block build: one letter per player. Settled by the build: one shared reputation number without levels, and a prompt with one line for a press and one for a hold.
 - 2026-12-13 — [_World_Map](../04_Locations/_World_Map.md) — Nodes per band and workshop rooms taken from the white-block build. Settled by the build: the Apex Arena gate opens at Tier 3 in every realm, mobs can chase players into the Entry, Iron Veins also appear in L02 and L04, upgrades open the East Wing and the Crucible Hall, each door has its own receiving basket.

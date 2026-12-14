@@ -12,7 +12,7 @@ status: Draft
 
 World objects players interact with. Props are reused across locations, so behaviour lives here and each location lists which props it contains.
 
-- `Interactive/`: doors, portals, chutes, the mailbox.
+- `Interactive/`: doors, portals, chutes, the mailbox, the merchant.
 - `Workstations/`: processing and assembly stations in the workshop. Modeling requirements: [_Workstations_Art](Workstations/_Workstations_Art.md).
 - `Resource_Nodes/`: harvestable nodes in realms. Modeling requirements: [_Resource_Nodes_Art](Resource_Nodes/_Resource_Nodes_Art.md).
 
@@ -24,6 +24,7 @@ World objects players interact with. Props are reused across locations, so behav
 | [E_Exit_Portal](Interactive/E_Exit_Portal/E_Exit_Portal.md) | Exit Portal | Interactive | Every realm (Entry) | Draft |
 | [E_Aether_Chute](Interactive/E_Aether_Chute/E_Aether_Chute.md) | Aether Drop-Chute | Interactive | Every realm (Entry) → workshop basket | Draft |
 | [E_Mailbox_Nexus](Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) | Mailbox Nexus | Interactive | Workshop | Draft |
+| [E_Void_Merchant](Interactive/E_Void_Merchant/E_Void_Merchant.md) | Void Merchant | Interactive | Workshop | Draft |
 | [E_Smelting_Forge](Workstations/E_Smelting_Forge/E_Smelting_Forge.md) | Smelting Forge | Workstations | Workshop | Draft |
 | [E_Anvil](Workstations/E_Anvil/E_Anvil.md) | Anvil | Workstations | Workshop | Draft |
 | [E_Quenching_Basin](Workstations/E_Quenching_Basin/E_Quenching_Basin.md) | Quenching Basin | Workstations | Workshop | Draft |

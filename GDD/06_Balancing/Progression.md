@@ -31,3 +31,31 @@ Owner: [M_Door_Purchase](../02_Systems/Exploration/M_Door_Purchase.md)
 | [L02_Pyroclastic_Trench](../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) | Tier 2 | 1,000 |
 | [L03_Astral_Quarry](../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md) | Tier 3 | 2,000 |
 | [L04_Frostbite_Cavern](../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) | Tier 3 | 2,000 |
+
+## Void Merchant
+
+Owner: [M_Void_Merchant](../02_Systems/Progression/M_Void_Merchant.md)
+
+| Parameter | Value | Notes |
+| --- | --- | --- |
+| Time until new goods | 10 min* | Only while the workshop is open |
+| Places for ingredients / parts / helpers | 3 / 2 / 1* | |
+| Discount chance per offer | 25%* | |
+| Discount | 10, 20, 30 or 50%* | Equally likely |
+| Ingredients per bundle | 3* | |
+| Bundles per offer | 2–4* | |
+| Parts per offer | 1–2* | |
+| Quality of a part | 50* | Standard ([Crafting](Crafting.md)) |
+
+### Goods
+
+Prices in gold, for one bundle or one piece.
+
+| From tier | Ingredients | Parts | Helpers |
+| --- | --- | --- | --- |
+| Tier 1 | Bog Oak 30*, Iron Ore 36*, Ironwood 54*, Thorned Pelt 60*, Verdant Essence 75* | Bog Oak Hilt, Short Shaft or Long Shaft 55*, Iron Blade 70*, Verdant Core 80* | — |
+| Tier 2 | Obsidian 75*, Brimstone 90*, Salamander Ichor 120* | Ironwood Hilt 70*, Obsidian Blade 90*, Ember Core 105* | Imp 600* |
+| Tier 3 | Quartz 120*, Void Slime Core 135*, Glacial Ice-Ore 150*, Wraith Essence 150*, Star Metal Ore 165* | Void Core 120*, Glacial Blade 135*, Star Metal Blade 140* | — |
+
+- **Parts:** the cheapest hilt and blade together cost as much as a letter of the [Adventurers Guild](Orders.md#client-archetypes) pays before multipliers.
+- **Imp:** eight contract swords or more, so a finished contract stays the normal way to get one.

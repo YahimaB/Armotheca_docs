@@ -34,9 +34,11 @@ Progression bridges everyday shop management and the campaign's climactic object
 - [M_Currencies](../02_Systems/Progression/M_Currencies.md)
 - [M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md)
 - [M_Door_Purchase](../02_Systems/Exploration/M_Door_Purchase.md)
+- [M_Void_Merchant](../02_Systems/Progression/M_Void_Merchant.md): small purchases between the big ones.
 
 ## Entities
 
+- [E_Void_Merchant](../03_Entities/Props/Interactive/E_Void_Merchant/E_Void_Merchant.md): sells changing goods.
 - [E_Magic_Door](../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md): doors become available by tier.
 - Tier-gated workstations: [E_Woodworking_Lathe](../03_Entities/Props/Workstations/E_Woodworking_Lathe/E_Woodworking_Lathe.md), [E_Arcane_Extractor](../03_Entities/Props/Workstations/E_Arcane_Extractor/E_Arcane_Extractor.md), [E_Quenching_Basin](../03_Entities/Props/Workstations/E_Quenching_Basin/E_Quenching_Basin.md), [E_Great_Crucible](../03_Entities/Props/Workstations/E_Great_Crucible/E_Great_Crucible.md).
 
@@ -46,6 +48,7 @@ Progression bridges everyday shop management and the campaign's climactic object
 
 ## UI
 
+- [UI_Void_Merchant](../05_UI/Screens/UI_Void_Merchant.md): the goods on the stall.
 - Upgrade ledger: [_UI_Flow › Built Without a Doc](../05_UI/_UI_Flow.md#built-without-a-doc). The "upgrade affordable" HUD hint is planned.
 
 ## Scope

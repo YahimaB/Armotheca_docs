@@ -90,7 +90,7 @@ Eight trips have to be made, and the team starts with fewer imps than that. Play
 1. The floor of the room is a grid. Every station, both shelves and the contract crate cover a few cells and can be moved. The door can't.
 2. Everything starts in a poor layout: the line works, but its ways are long.
 3. A player with empty hands holds the button at the grip on the front corner of an object to lift it, carries it and sets it down. While carrying, the player can turn it in quarter turns or drop it, which puts it back where it was.
-4. The carrying player sees the lines of the grid and the cells the object would cover: green if it fits, red if not.
+4. The carrying player sees the lines of the grid and the cells the object would cover, in the colour for "good" if it fits and for "danger" if not. Both follow the colour vision setting.
 5. Every object needs one free cell before its front, where imps stand. A place is refused if it covers such a cell, the entrance or a player, or if somebody or something could not be reached any more.
 6. A station can't be lifted while an item lies on it. A shelf keeps its stock.
 7. Imps keep their routes and take the shortest way around whatever stands there.
@@ -100,7 +100,7 @@ Eight trips have to be made, and the team starts with fewer imps than that. Play
 1. While the void room is open, one contract at a time is on the board: equal Standard swords, all pieces paid together when the last one arrives. It takes one letter slot.
 2. Swords go into the contract crate in the room, without a menu. The Outgoing Tube works too.
 3. A contract pays no Flawless bonus. The current rule looks only at the last weapon, so one Flawless sword would raise the pay for all 12.
-4. Every finished contract brings one more imp, until every trip has one.
+4. Every finished contract brings one more imp, until every trip has one. The [Void Merchant](../GDD/02_Systems/Progression/M_Void_Merchant.md) sometimes sells one too.
 5. A missed contract costs nothing, and the next one arrives soon after.
 
 ---
@@ -201,7 +201,7 @@ Work happens on the branch `prototype/void-factory` of `Armotheca_unity`. Every 
 
 ### State
 
-**2026-12-14:** all six steps are built and committed on the branch, with a building grid in place of pads and with saving. 136 EditMode tests pass; 57 of them are new. The game was run twice by scripts that press the real keys; **no person has played it yet**.
+**2026-12-14:** all six steps are built and committed on the branch, with a building grid in place of pads and with saving. The code was then simplified twice, and the Void Merchant was added. 145 EditMode tests pass; 66 of them are new. The game was run twice by scripts that press the real keys; **no person has played it yet**, and these runs were before the simplification.
 
 | Run | What was done |
 | --- | --- |
