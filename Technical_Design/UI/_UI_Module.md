@@ -107,6 +107,7 @@ public class TreasuryPanel : MonoBehaviour
 | `UiNavigator` | `UiScope` | The open screens and the way back |
 | `MessageFeed` | `UiScope` | Messages waiting for their turn |
 | `NoticeService` | `UiScope` | The notice over everything else |
+| `SelectionKeeper` | `UiScope` | The last selected element; gives the gamepad its selection back |
 | `SessionConnector`, `LobbySearch` | `UiScope` | Hosting and joining; the lobbies found |
 | `LetterSelection` | `GameUiScope` | The selected and the pinned letter of this player |
 | `PlayerSurroundings` | `GameUiScope` | The realm around the player and its pressure |
@@ -136,6 +137,7 @@ stateDiagram-v2
 - **Application-level screens** (main menu, lobby, loading) are opened by the application flow ([Application_Architecture §4](../Architectures/Application_Architecture.md#4-application-state-machine)); gameplay code never opens them.
 - **Pausing does not stop the simulation** in a session. A pause screen changes the local input context only; `Time.timeScale` is not used as a gameplay mechanism in a networked game.
 - **World-space (diegetic) interfaces** are World Space canvases on their 3D objects and are not part of the layer stack. They are still opened and closed through the navigation service so that focus, input context and gamepad navigation behave like any other interface.
+- **The gamepad never loses its place.** Unity drops the selection when a button turns off. `SelectionKeeper` brings it back with the player's next step in a direction, never by itself: a press meant for the old button must not hit another one.
 
 ---
 

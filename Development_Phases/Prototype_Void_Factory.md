@@ -201,17 +201,23 @@ Work happens on the branch `prototype/void-factory` of `Armotheca_unity`. Every 
 
 ### State
 
-**2026-12-14:** all six steps are built and committed on the branch, with a building grid in place of pads and with saving. The code was then simplified twice, and the Void Merchant was added. 145 EditMode tests pass; 66 of them are new. The game was run twice by scripts that press the real keys; **no person has played it yet**, and these runs were before the simplification.
+**2026-12-14:** all six steps are built and committed on the branch, with a building grid in place of pads and with saving. The code was then simplified twice, and the Void Merchant was added. 145 EditMode tests passed then; 66 of them are new. Scripts that press the real keys have played the game since, alone and with a second player; **no person has played it yet**. The EditMode tests were not repeated after the two fixes below.
 
 | Run | What was done |
 | --- | --- |
 | Alone, in the Editor | Bought the door, looked in from the East Wing and the hall, filled the hatch, entered, moved and turned the anvil, put a lathe back, gave eight routes, got three swords into the crate, left the game and found the room as it was |
 | With a second player (development build on the same Mac) | Watched the purchase, looked in, entered, moved the anvil, left and joined late; host and client agreed on every place, hired imp and route each time |
+| Void Merchant, alone | Bought ingredients, a part and an imp with mouse and gamepad, at full price and at a discount; tried without gold, with a full crew and after a sell-out; saw new goods arrive; left and found the same goods and time |
+| Void Merchant, with a second player | Both pressed Buy for the last piece five times: sold once, paid once, the same on both sides |
+
+The runs found two faults, both fixed: the stall covered the parts on its counter, so nobody could pick them up, and the gamepad lost its selection when the last piece was sold.
 
 | Frame time, development Mac, in the Editor | Median |
 | --- | --- |
-| In the room with eight working imps | 3.4–3.9 ms |
-| At the door, window in view / looking away | 3.6–4.1 ms / 2.8–3.1 ms |
+| In the room with eight working imps | 3.4–5.7 ms |
+| At the door, window in view / looking away | 3.6–6.5 ms / 2.8–5.0 ms |
+
+The range comes from the Mac, not from the code: the version before the simplification, measured in the same hour, was as slow as the current one.
 
 Still open:
 - How calling imps, building and the preview feel to people, with the mouse and with a gamepad.

@@ -28,7 +28,7 @@ A stall in the workshop sells a few goods for the team's gold. The goods change 
 | Goods | Where they go |
 | --- | --- |
 | Ingredients, in bundles of one raw resource | Onto the shelves of the workshop |
-| Finished parts | Onto the counter, from where players pick them up |
+| Finished parts | Onto one end of the counter, from where players pick them up; the stall itself stays usable from the middle |
 | Imp ([Void Factory prototype](../../../Development_Phases/Prototype_Void_Factory.md)) | Into the void room |
 
 ## Player Input
@@ -76,5 +76,6 @@ Values: [Progression › Void Merchant](../../06_Balancing/Progression.md#void-m
 
 ## Open Questions
 
+- Bought parts that still lie on the counter when the team leaves the game are lost, like every item that lies around. Should they wait for the team?
 - Does buying ingredients make expeditions less attractive? If so: smaller stock before higher prices.
 - Should the merchant also sell what can't be made, such as looks for the workshop?

@@ -41,6 +41,8 @@ Shows everything on the stall at once, so a player decides in a few seconds. Ope
 
 Interact opens it. Close, Escape or the gamepad's Start button closes it.
 
+When the selected goods sell out, nothing is selected until the next step in a direction. So a press meant for them never buys something else.
+
 ## Feedback
 
 Coins and a message for every sale, also for the teammates.
