@@ -105,7 +105,7 @@ public class TreasuryPanel : MonoBehaviour
 | Shared service | Container | Holds |
 | --- | --- | --- |
 | `UiNavigator` | `UiScope` | The open screens and the way back |
-| `MessageFeed` | `UiScope` | Messages waiting for their turn; emptied when the in-game interface closes, so none carry over into the next game |
+| `MessageFeed` | `GameUiScope` | Messages waiting for their turn; it ends with the game, so none carry over into the next one |
 | `NoticeService` | `UiScope` | The notice over everything else |
 | `SelectionKeeper` | `UiScope` | The last selected element; gives the gamepad its selection back |
 | `SessionConnector`, `LobbySearch` | `UiScope` | Hosting and joining; the lobbies found |

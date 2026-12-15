@@ -38,24 +38,24 @@ flowchart TB
     SES --> REALM
     SES --> ME
     ME --> GUI
-    UI -. "creates it, hands over UiNavigator and MessageFeed" .-> GUI
+    UI -. "creates it, hands over UiNavigator" .-> GUI
 ```
 
 | Scope | Module | Where it lives | Lifetime | Holds | Filled by |
 | --- | --- | --- | --- | --- | --- |
 | `RootScope` | Core | Prefab set as **Root Lifetime Scope** in `VContainerSettings`; VContainer creates it before the first scene | Application | Network manager, session and lobby services, `AppFlow`, settings, input, camera, playback of sounds and music, `SaveStore` (the save file) | `<Module>Installer` of Core, Networking, Movement, Progression, Feedback |
-| `UiScope` | UI | On the UI root prefab, inside the root prefab | Application | `UiNavigator`, `MessageFeed`, `NoticeService`, hosting and joining, the lobby search; injects the menu screens | `UiInstaller` |
+| `UiScope` | UI | On the UI root prefab, inside the root prefab | Application | `UiNavigator`, `NoticeService`, hosting and joining, the lobby search; injects the menu screens | `UiInstaller` |
 | `SessionScope` | Core | Root object of the `Workshop` scene | The session: the scene is loaded on entering the workshop and unloaded on leaving | Host clock, leases, game data, the workshop's managers (orders, progression, pedestal, ritual, orbs), player, door, realm and place lists, realm loading, `SessionSave` | `<Module>SessionInstaller` of Core, Networking, Interaction, Crafting, Combat, Progression, Orders, Exploration, Endgame |
 | `RealmScope` | Exploration | Root object of every realm scene | One realm instance: up to four on the host, one on a client | `RealmLayout`, `MobDirector`, `RealmState` (seed, random streams, challenge, players inside) | Itself: layout, director and state |
 | `LocalPlayerScope` | Core | Child of the character prefab; opened for the local player's own character only | That character | Its `NetworkPlayer`, `PlayerCarrier`, `PlayerInteractor`, `PlayerVitals`; the place they stand in, the music for it, announcement sounds | `<Module>PlayerInstaller` of Movement, Interaction, Combat, Exploration, Feedback |
-| `GameUiScope` | UI | On the in-game UI prefab, created by `GameUiOpener` in `UiScope` when `LocalPlayerScope` opens | Same as its parent | `LetterSelection`, `PlayerSurroundings`, `GameScreens`, the announcers; injects the HUD and the in-game screens | `GameUiOpener`, which creates it |
+| `GameUiScope` | UI | On the in-game UI prefab, created by `GameUiOpener` in `UiScope` when `LocalPlayerScope` opens | Same as its parent | `LetterSelection`, `PlayerSurroundings`, `GameScreens`, the announcers and the `MessageFeed` they fill, so waiting messages end with the game; injects the HUD, the message toast and the in-game screens | `GameUiOpener`, which creates it |
 
 **Visibility follows the tree.** A container resolves from itself and its ancestors. It never sees its children or siblings. So the interface may ask for anything in the game, and the game cannot ask for the interface. When something below has to reach up:
 
 - **It only notifies:** it raises a C# event and the higher side subscribes.
 - **It needs an answer:** it declares a port in Core, and an ancestor holds an [`Anchor<T>`](#binding-a-port-to-its-implementer) that the higher side fills.
 
-**`GameUiScope` is a child of the player, not of `UiScope`,** because a container has one parent and this one needs the game. `UiScope` creates it and passes the two objects both share.
+**`GameUiScope` is a child of the player, not of `UiScope`,** because a container has one parent and this one needs the game. `UiScope` creates it and passes the one object both share, `UiNavigator`.
 
 **There is no scope for** the lobby (it decides whether a session exists, so it lives in root), for teammates' characters (a character is one prefab whose parts reference each other), or per module (assemblies already separate modules; scopes separate lifetimes).
 
@@ -286,7 +286,7 @@ namespace Armotheca.UI
     {
         [Inject] private OrderManager _orders;         // SessionScope
         [Inject] private LetterFormatter _formatter;   // GameUiScope
-        [Inject] private MessageFeed _messages;        // handed over by UiScope
+        [Inject] private MessageFeed _messages;        // GameUiScope
     }
 
     public class LetterDossierPanel : MonoBehaviour   // on the in-game UI prefab, filled by GameUiScope
