@@ -22,7 +22,7 @@ Two attacks, one per weapon family — a sword swing chain and a magic orb — p
 
 ## Interactions
 
-- **When a player can attack** depends on their state, e.g. empty hands: [_Movement_System › Interactions](../Movement/_Movement_System.md#interactions).
+- **When a player can attack** depends on their state, e.g. a weapon or nothing in the hands: [_Movement_System › Interactions](../Movement/_Movement_System.md#interactions).
 - **Roll is the defence.** [M_Roll](../Movement/M_Roll.md) cancels sword recovery and its invulnerability window answers telegraphed mob attacks.
 - **Quality and Element have no effect in combat at this stage.**
 - **Wand and staff share the orb attack**; their difference is handedness and visuals ([E_Wand](../../03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../../03_Entities/Items/Weapons/E_Staff/E_Staff.md)).

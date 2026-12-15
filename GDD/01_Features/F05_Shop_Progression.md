@@ -35,6 +35,7 @@ Progression bridges everyday shop management and the campaign's climactic object
 - [M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md)
 - [M_Door_Purchase](../02_Systems/Exploration/M_Door_Purchase.md)
 - [M_Void_Merchant](../02_Systems/Progression/M_Void_Merchant.md): small purchases between the big ones.
+- [M_Station_Building](../02_Systems/Processing/M_Station_Building.md): the stations the team could build; building itself comes later.
 
 ## Entities
 
@@ -49,6 +50,7 @@ Progression bridges everyday shop management and the campaign's climactic object
 ## UI
 
 - [UI_Void_Merchant](../05_UI/Screens/UI_Void_Merchant.md): the goods on the stall.
+- [UI_Building_Menu](../05_UI/Screens/UI_Building_Menu.md): the stations and their costs.
 - Upgrade ledger: [_UI_Flow › Built Without a Doc](../05_UI/_UI_Flow.md#built-without-a-doc). The "upgrade affordable" HUD hint is planned.
 
 ## Scope

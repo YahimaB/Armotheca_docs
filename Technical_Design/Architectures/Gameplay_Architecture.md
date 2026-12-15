@@ -194,7 +194,7 @@ flowchart TB
     end
     INTER -->|"adds and removes a movement lock"| MOVE
     INTER -. "subscribes to OnRollStarted" .-> MOVE
-    ATK -->|"reads equipped weapon"| CARRY
+    ATK -->|"reads the weapon in the hands"| CARRY
     HP -->|"RollGate asks if the roll makes it invulnerable"| MOVE
     VIEWS -. subscribes .-> MOVE
     VIEWS -. subscribes .-> HP

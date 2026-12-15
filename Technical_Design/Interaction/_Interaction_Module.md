@@ -66,7 +66,9 @@ status: Draft
 - Clients send intents: `RequestPress` and `RequestHold` carry the target and the option ID; `RequestStopHold` ends the hold.
 - The **host** checks the option again (distance, line of sight, busy state) and executes it; item ownership changes are host-authoritative.
 - When two players grab the same item, the first request the host processes wins; the other player gets a reason.
-- Carried items, the backpack and the equipped weapon replicate on change as `SyncVar` / `SyncList`.
+- The hands and the drawn slot replicate as `SyncVar`s, the weapon slots and the backpack as `SyncList`s that hold every slot, an empty one as `ItemValue.None`, so a slot keeps its place. The host fills them to their size on spawn.
+- `CarrierControls` sends the owner's wishes by RPC: drop the hands, draw the next weapon, swap the hands with a weapon or backpack slot. Keys 1–4 and the backpack screen use the same RPCs.
+- A weapon drawn from a slot does not fill the hands for interactables: `IInteractor.HandsEmpty` is true, and `TryTakeIntoHands` puts the weapon back into its slot first. `PlayerCarrier.HandsEmpty` itself stays literal (drop, movement).
 - Continuous progress is **ticked on the host** and replicated as a normalized value (≤ 10 Hz) for progress bars, which read `Progress01` of the current target. Clients predict the bar locally and correct on update.
 - Busy/exclusive locks (one player per anvil) live on the host to prevent double use.
 
@@ -76,7 +78,7 @@ status: Draft
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `PlayerCarrier` | backpack capacity | [Interaction › Carry Model](../../GDD/06_Balancing/Interaction.md#carry-model) |
+| `InteractionSettings` | backpack slots; weapon slots, each with the foundation part kinds it takes | [Interaction › Carry Model](../../GDD/06_Balancing/Interaction.md#carry-model) |
 | Owners of a `HoldProgress` | `ProgressRetentionSeconds`, helper bonus; duration and max helpers come from the sheet of the owner's system | [Interaction › Continuous Interaction](../../GDD/06_Balancing/Interaction.md#continuous-interaction) |
 | `PlayerInteractor` | reach | [Interaction › Targeting](../../GDD/06_Balancing/Interaction.md#targeting) |
 
@@ -86,7 +88,7 @@ status: Draft
 
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
-| `OnCarryChanged` | Hands, weapon slot or backpack change | Movement (`IsCarrying`), HUD |
+| `OnCarryChanged` | Hands, drawn slot, weapon slots or backpack change | Movement (`IsCarrying`, false for a weapon in the hands), Combat (the weapon to attack with), HUD |
 | `OnContinuousStateChanged` | A hold interaction starts / stops | Movement (`SetLock`), animation |
 | `OnPromptChanged` | The target or its options change | Interaction prompt |
 
@@ -324,6 +326,9 @@ namespace Armotheca.Interaction
 ```
 
 ### Player Components
+
+**Status**
+- The code below shows one weapon slot and a backpack list without gaps. The build has four weapon slots and fixed backpack slots, and attacks use the weapon in the hands ([M_Carry_Model](../../GDD/02_Systems/Interaction/M_Carry_Model.md)); see Networking above.
 
 ```csharp
 using System;

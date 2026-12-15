@@ -37,7 +37,8 @@ What each player state allows:
 | State | Can Sprint | Can Jump | Can Roll | Can Attack | Can Interact |
 |---|---|---|---|---|---|
 | Grounded, empty hands | Yes | Yes | Yes | Yes | Yes |
-| Grounded, carrying item | Yes | Yes | No | No | Yes (drop/place) |
+| Grounded, weapon in hands | Yes | Yes | Yes | Yes | Yes |
+| Grounded, carrying another item | Yes | Yes | No | No | Yes (drop/place) |
 | Airborne | — | No | No | Yes (orb only) | No |
 | Rolling | — | No | No | No | No |
 | In continuous interaction | No | No | Yes (cancels) | No | — |

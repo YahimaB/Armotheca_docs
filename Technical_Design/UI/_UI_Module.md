@@ -21,6 +21,10 @@ status: Draft
 | [UI_Assembly_Bench](../../GDD/05_UI/World/UI_Assembly_Bench.md) | [Assembly Bench](#assembly-bench) |
 | [UI_Interaction_Prompt](../../GDD/05_UI/Hud/UI_Interaction_Prompt.md) | [Interaction Prompt](#interaction-prompt) |
 | [UI_Realm_Pressure](../../GDD/05_UI/Hud/UI_Realm_Pressure.md) | [Realm Pressure](#realm-pressure) |
+| [UI_Weapon_Slots](../../GDD/05_UI/Hud/UI_Weapon_Slots.md) | [Weapon Slots](#weapon-slots) |
+| [UI_Hud_Hints](../../GDD/05_UI/Hud/UI_Hud_Hints.md) | [HUD Hints](#hud-hints) |
+| [UI_Backpack](../../GDD/05_UI/Screens/UI_Backpack.md) | [Backpack](#backpack) |
+| [UI_Building_Menu](../../GDD/05_UI/Screens/UI_Building_Menu.md) | [Building Menu](#building-menu) |
 
 ---
 
@@ -177,3 +181,25 @@ Views run on every client and only read replicated state; actions go through the
 ## Realm Pressure
 
 - `PressureOverlay` reads the level from `PlayerSurroundings`; a level-up pulses through `OnPressureRose` and adds a message.
+
+## Weapon Slots
+
+- `PF_UI_WeaponSlots_Panel` holds four `PF_UI_Weapon_Slot` instances in a rhombus; `WeaponSlotsPanel` fills them from `PlayerCarrier` (`WeaponAt`, `DrawnSlot`, `WeaponSlotSettings`) on `OnCarryChanged`, and their keys from `GameplayInput.WeaponSlots` on `InputBindings.OnChanged`.
+- The HUD and the backpack screen use the same panel. Its `_clickable` field is off on the HUD: the slot buttons are disabled, so gamepad navigation never reaches the HUD. In the backpack a click calls `CarrierControls.SwapWithWeaponSlot`.
+- Each slot is a diamond: the frame and fill are turned 45°, the name and key badge are not.
+
+## HUD Hints
+
+- `PF_UI_HudHints_Panel` sits left of the treasury. Each hint is an icon (`UI_Icon_Backpack`, `UI_Icon_Build`, white sprites tinted by the Image) and a `HudHint`, which shows the binding of the action named in `_actionName` for the device in use.
+
+## Backpack
+
+- `BackpackScreen` opens through `GameScreens`: the `Backpack` action toggles it when no other screen is open. `GameplayInput` keeps `Backpack` and `Build` enabled while a screen has the pointer, so the same key closes it.
+- `BackpackGrid` instantiates one `PF_UI_Item_Slot` per backpack slot (`PlayerCarrier.BackpackCapacity`) into a `GridLayoutGroup` of six columns; a click calls `CarrierControls.SwapWithBackpackSlot`. `HandsSlot` shows the hands in a slot whose button is off.
+- `ItemDetails` listens to the grid's and the weapon panel's `OnFocused` (pointer enter or selection) and shows the item's name and details.
+
+## Building Menu
+
+- `BuildingScreen` opens like the backpack, with the `Build` action. Its Build button is never interactable: building comes later.
+- `StationList` fills a `ScrollRect` with one `PF_UI_Station_Row` per `StationCatalog` entry ([_Processing_Module › Station Catalog](../Processing/_Processing_Module.md#station-catalog)) and keeps the row the gamepad reaches in view. Choosing or selecting a row sets `StationSelection`, a `GameUiScope` service.
+- `StationInfo` shows the selection's name, description and `StationDefinition.AcceptedInputs()`; a part input is named by its kind. `StationCost` shows the gold and materials, red where `ShopProgressionManager.Gold` or the workshop's `WorkshopStorage` falls short.

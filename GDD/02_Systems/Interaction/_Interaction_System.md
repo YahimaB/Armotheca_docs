@@ -25,7 +25,7 @@ References: **Overcooked / PlateUp!** (one-button pick up / put down, hold-to-ch
 
 | ID | Summary | Status |
 | --- | --- | --- |
-| [M_Carry_Model](M_Carry_Model.md) | Hands, weapon slot and backpack | Draft |
+| [M_Carry_Model](M_Carry_Model.md) | Hands, weapon slots and backpack | Draft |
 | [M_Instant_Interaction](M_Instant_Interaction.md) | One-press actions: pick up, place, hand over, open, dispatch | Draft |
 | [M_Continuous_Interaction](M_Continuous_Interaction.md) | Hold actions with progress: harvest, work station, revive | Draft |
 | [M_Targeting](M_Targeting.md) | Choosing the target and its prompt | Draft |

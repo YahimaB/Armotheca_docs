@@ -23,6 +23,8 @@ flowchart LR
     Play -->|inside a realm| Pressure[UI_Realm_Pressure]
     Prompt -->|use the ledger| Ledger[Upgrade Ledger] --> Play
     Prompt -->|use the stall| Market[UI_Void_Merchant] --> Play
+    Play -->|I| Backpack[UI_Backpack] --> Play
+    Play -->|B| Building[UI_Building_Menu] --> Play
     Menu[Main menu] -->|host or continue| Lobby --> Play
     Menu -->|join| Join --> Lobby
     Play -->|Escape| Pause --> Settings --> Controls
@@ -40,6 +42,10 @@ flowchart LR
 | [UI_Assembly_Bench](World/UI_Assembly_Bench.md) | Sockets, preview, incompatibility | Draft |
 | [UI_Void_Merchant](Screens/UI_Void_Merchant.md) | Goods, prices, discounts and the time until new ones come | Draft |
 | [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | Button, verb, object, hold progress | Draft |
+| [UI_Weapon_Slots](Hud/UI_Weapon_Slots.md) | The four weapon slots and their keys | Draft |
+| [UI_Hud_Hints](Hud/UI_Hud_Hints.md) | Keys of the backpack and the building menu | Draft |
+| [UI_Backpack](Screens/UI_Backpack.md) | Weapon slots, hands and the backpack grid | Draft |
+| [UI_Building_Menu](Screens/UI_Building_Menu.md) | Stations, what they take and what they cost | Draft |
 
 ## Built Without a Doc
 
@@ -49,7 +55,7 @@ These exist in the white-block build and still need their own UI docs. The categ
 | --- | --- | --- |
 | Main menu, Join, Lobby, Pause, Notice | Screens, Popups | Name, host or continue, start over, LAN search, direct address, ready state |
 | Settings and Controls | Screens | Volumes, look, display, skip mini-games, colour vision, remapping of keyboard and gamepad |
-| Vitals, treasury, backpack, hands | Hud | Health, equipped weapon, gold and reputation, carried items, downed countdown |
+| Vitals, treasury, hands | Hud | Health, the weapon in the hands, gold and reputation, the carried item, downed countdown |
 | Timing bar and gauge | Hud | Cursor with its good and perfect zones; heat with its target zone |
 | Objective bar | Hud | Guardian name and health, or the running ritual phases |
 | Upgrade Ledger | Screens | Current tier, next tier, price and what is missing |

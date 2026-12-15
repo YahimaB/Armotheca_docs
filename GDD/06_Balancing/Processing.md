@@ -23,6 +23,22 @@ Owner: [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md
 
 Speed bonus per extra helper: [Interaction › Continuous Interaction](Interaction.md#continuous-interaction).
 
+## Station Building
+
+Owner: [M_Station_Building](../02_Systems/Processing/M_Station_Building.md)
+
+Placeholders until building exists.
+
+| Station | Gold | Materials |
+| --- | --- | --- |
+| Smelting Forge | 400* | 6 Iron Ore* |
+| Anvil | 350* | 8 Iron Ore* |
+| Quenching Basin | 250* | 4 Bog Oak* |
+| Lathe | 300* | 6 Bog Oak* |
+| Carving Bench | 300* | 4 Bog Oak, 2 Thorned Pelt* |
+| Arcane Extractor | 500* | 4 Ironwood, 2 Verdant Essence* |
+| Purity Distiller | 600* | 4 Obsidian, 2 Verdant Essence* |
+
 ## Anvil Strike
 
 Owner: [M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.md)

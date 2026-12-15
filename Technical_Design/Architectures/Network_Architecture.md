@@ -38,7 +38,7 @@ One owner per piece of state. If two peers can write the same value, they diverg
 | Health, downed state | Host | [Combat](../Combat/_Combat_Module.md#networking) |
 | Attack resolution | Host | [Combat](../Combat/_Combat_Module.md#networking) |
 | Orb projectiles | Host resolves hits | [Combat](../Combat/_Combat_Module.md#networking) |
-| Carried items, backpack, equipped weapon | Host | [Interaction](../Interaction/_Interaction_Module.md#networking) |
+| Hands, weapon slots, backpack | Host | [Interaction](../Interaction/_Interaction_Module.md#networking) |
 | Continuous interaction progress | Host | [Interaction](../Interaction/_Interaction_Module.md#networking) |
 | Station contents and quality | Host | [Processing](../Processing/_Processing_Module.md#networking) |
 | Socket contents, assembled weapon | Host | [Crafting](../Crafting/_Crafting_Module.md#networking) |

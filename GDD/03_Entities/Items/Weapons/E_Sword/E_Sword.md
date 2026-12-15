@@ -21,7 +21,7 @@ Quality and Base Damage only ([M_Quality](../../../../02_Systems/Crafting/M_Qual
 
 - Attack: [M_Sword_Swing](../../../../02_Systems/Combat/M_Sword_Swing.md), dealing Base Damage per hit.
 - Named by [M_Weapon_Naming](../../../../02_Systems/Crafting/M_Weapon_Naming.md).
-- Carried in hands or the weapon slot ([M_Carry_Model](../../../../02_Systems/Interaction/M_Carry_Model.md)).
+- Carried in hands, a weapon slot or the backpack ([M_Carry_Model](../../../../02_Systems/Interaction/M_Carry_Model.md)).
 
 ## UI
 

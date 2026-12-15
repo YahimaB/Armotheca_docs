@@ -18,6 +18,7 @@ Raw materials from expeditions cannot go straight onto a weapon; they need physi
 | --- | --- | --- |
 | [M_Resource_Processing](M_Resource_Processing.md) | Station pipelines from raw material to component | Draft |
 | [M_Processing_Mini_Game](M_Processing_Mini_Game.md) | Optional timing that sets Quality | Draft |
+| [M_Station_Building](M_Station_Building.md) | What each station is for and would cost to build | Draft |
 
 ## Interactions
 
@@ -29,4 +30,4 @@ Raw materials from expeditions cannot go straight onto a weapon; they need physi
 
 ## UI
 
-- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md). Mini-game displays: [_UI_Flow › Built Without a Doc](../../05_UI/_UI_Flow.md#built-without-a-doc).
+- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Building_Menu](../../05_UI/Screens/UI_Building_Menu.md). Mini-game displays: [_UI_Flow › Built Without a Doc](../../05_UI/_UI_Flow.md#built-without-a-doc).

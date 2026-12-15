@@ -23,7 +23,7 @@ Wands and staves fire a glowing orb that hits the first enemy in its path.
 
 ## Player Input
 
-Attack button with a wand or staff equipped and empty hands; hold to repeat.
+Attack button with a wand or staff in the hands, or with empty hands, which draws one ([M_Carry_Model](../Interaction/M_Carry_Model.md)); hold to repeat.
 
 ## Tunable Parameters
 

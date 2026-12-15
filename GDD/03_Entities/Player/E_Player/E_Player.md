@@ -20,7 +20,7 @@ What each state allows is in [_Movement_System › Interactions](../../../02_Sys
 ## Stats
 
 - Health: [Combat › Health and Downed](../../../06_Balancing/Combat.md#health-and-downed).
-- Carry slots: hands, weapon slot, backpack ([M_Carry_Model](../../../02_Systems/Interaction/M_Carry_Model.md)).
+- Carry slots: hands, four weapon slots, backpack ([M_Carry_Model](../../../02_Systems/Interaction/M_Carry_Model.md)).
 
 ## Mechanics
 

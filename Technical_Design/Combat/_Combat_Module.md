@@ -61,6 +61,7 @@ status: Draft
 ## Networking
 
 - **Host-authoritative damage:** Clients call a `[ServerRpc] RequestAttack(aimDirection)`; the host runs hit detection and applies damage. The attacking client plays the swing/cast animation immediately for responsiveness; the other clients see the attack through a cosmetic `[ObserversRpc]`.
+- **The weapon in the hands attacks.** With empty hands, the host first draws one (`PlayerCarrier.DrawForAttack`: the slot drawn last, else the first filled one) ([M_Carry_Model](../../GDD/02_Systems/Interaction/M_Carry_Model.md)).
 - **Orbs:** Replicated as an `[ObserversRpc]` spawn event (origin, direction, tick) with deterministic flight on every client; only the host resolves hits. Preferred over spawning a networked object per orb for bandwidth.
 - **Health:** `SyncVar<int>` on the mob/player `NetworkBehaviour`, with `onChanged` callbacks for UI and hit flashes. The downed state is a `SyncVar` too.
 - **Lag compensation** is not used: [_Networking_Module › Setup](../Networking/_Networking_Module.md#setup).
@@ -248,7 +249,7 @@ namespace Armotheca.Combat
         public readonly uint Tick;
         public readonly Vector3 Origin;
         public readonly Vector3 Forward;
-        public readonly int BaseDamage;          // from the equipped weapon
+        public readonly int BaseDamage;          // from the weapon in the hands
         public readonly ulong SourceId;
         public readonly Team SourceTeam;
         public readonly ArraySegment<HitCandidate> Candidates;
@@ -458,7 +459,7 @@ using Armotheca.Core;
 
 namespace Armotheca.Combat
 {
-    /// <summary>Host-side: owns the current attack of the equipped weapon. Never branches on weapon category.</summary>
+    /// <summary>Host-side: owns the current attack of the weapon in the hands. Never branches on weapon category.</summary>
     [RequireComponent(typeof(TeamMember))]
     public class PlayerCombatController : MonoBehaviour
     {
@@ -476,7 +477,7 @@ namespace Armotheca.Combat
 
         private void Awake() => _team = GetComponent<TeamMember>();
 
-        /// <summary>Called when the equipped weapon changes: the profile of its category and its base damage.</summary>
+        /// <summary>Called when the weapon in the hands changes: the profile of its category and its base damage.</summary>
         public void Equip(AbstractAttackProfile profile, int weaponBaseDamage)
         {
             _attack = profile != null ? profile.CreateAttack(_clock, _orbs) : null;
@@ -608,4 +609,4 @@ Rules: [M_Health_And_Downed](../../GDD/02_Systems/Combat/M_Health_And_Downed.md)
 1. `Health.OnDepleted` on a player → `PlayerMovementController.SetLock(LockReason.Downed, true)`, add a downed gate to `Health`, start the bleed-out timer, enable a `ReviveInteractable` (an `IContinuousInteractable` whose `HoldProgress` lasts the revive duration).
 2. Revive completed → `Health.Restore(reviveHealth)`, `SetLock(LockReason.Downed, false)`, remove the downed gate.
 3. Nobody inside the realm can stand → cut the bleed-out timer short.
-4. Timer expired → eject to the workshop ([Door_Instances](../Exploration/Door_Instances.md)): drop backpack + hands at the downed position, keep the equipped weapon, `Health.Restore(1f)`.
+4. Timer expired → eject to the workshop ([Door_Instances](../Exploration/Door_Instances.md)): put a drawn weapon back into its slot, drop backpack + hands at the downed position, keep the weapon slots, `Health.Restore(1f)`.

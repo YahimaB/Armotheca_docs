@@ -17,7 +17,8 @@ Owner: [M_Carry_Model](../02_Systems/Interaction/M_Carry_Model.md)
 
 | Parameter | Value | Notes |
 | --- | --- | --- |
-| Backpack slots | 6* | Raw resources |
+| Backpack slots | 24* | Any item; six columns and four rows |
+| Weapon slots | 2 swords, 2 wands | A staff takes a wand slot |
 
 ## Continuous Interaction
 
