@@ -27,7 +27,7 @@ Each player has three places to hold things: hands, four weapon slots and a back
 4. Any weapon picked up from the world goes into the **hands** first (it may be a commission to deliver).
 5. In the backpack screen, choosing a slot swaps the hands with it: this puts items in and takes them out. A weapon slot only takes a weapon of its kind.
 6. Loose drops from nodes and mobs go into the backpack of any player who walks over them, or can be picked up into hands.
-7. The backpack can be emptied into the [E_Aether_Chute](../../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md) in a realm or onto the storage shelves in the workshop, one item per press or all at once with a hold. Only what the receiver accepts leaves the backpack; a shelf takes only its own resource, the chute takes everything.
+7. The backpack can be emptied into the [E_Aether_Chute](../../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md) in a realm or onto the storage shelves in the workshop, one item per press or all at once with a hold. Only what the receiver accepts leaves the backpack: the workshop's shelves and the void room's supply hatch take raw resources, the chute takes everything; parts and weapons stay in their slots.
 8. Weapons in the slots are not cargo: they stay with the player when cargo is dropped. What happens to the cargo of a player who bleeds out: [M_Health_And_Downed](../Combat/M_Health_And_Downed.md).
 9. When a player leaves the session, their hands, backpack and weapon slots drop where they stood.
 10. Every player starts with a starter sword in the first sword slot.
