@@ -310,7 +310,7 @@ namespace Armotheca.Crafting
                 return count;
             }
 
-            if (!interactor.HandsEmpty)
+            if (!interactor.HandsFree)
                 buffer[count++] = new InteractionOption(OptionPlace, InteractionTrigger.Press, "verb.place",
                                                         SocketFor(interactor.Hands)?.CanPlace(interactor) ?? BlockedReason.WrongItem);
             else if (Preview(out _) == AssemblyError.None)

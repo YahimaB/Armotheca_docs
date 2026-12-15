@@ -364,7 +364,7 @@ namespace Armotheca.Processing
 
         private BlockedReason CanWork(IInteractor interactor)
         {
-            if (!interactor.HandsEmpty) return BlockedReason.HandsFull;
+            if (!interactor.HandsFree) return BlockedReason.HandsFull;
             if (CurrentStep is IHoldStep hold) return hold.Hold.CanJoin(interactor.PlayerId) ? BlockedReason.None : BlockedReason.Busy;
             return _worker == NoWorker || _worker == interactor.PlayerId ? BlockedReason.None : BlockedReason.Busy;
         }

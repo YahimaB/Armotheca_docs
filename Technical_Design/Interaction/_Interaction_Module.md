@@ -68,7 +68,7 @@ status: Draft
 - When two players grab the same item, the first request the host processes wins; the other player gets a reason.
 - The hands and the drawn slot replicate as `SyncVar`s, the weapon slots and the backpack as `SyncList`s that hold every slot, an empty one as `ItemValue.None`, so a slot keeps its place. The host fills them to their size on spawn.
 - `CarrierControls` sends the owner's wishes by RPC: drop the hands, draw the next weapon, swap the hands with a weapon or backpack slot. Keys 1–4 and the backpack screen use the same RPCs.
-- A weapon drawn from a slot does not fill the hands for interactables: `IInteractor.HandsEmpty` is true, and `TryTakeIntoHands` puts the weapon back into its slot first. `PlayerCarrier.HandsEmpty` itself stays literal (drop, movement).
+- A weapon drawn from a slot does not fill the hands for interactables: `IInteractor.HandsFree` is true, and `TryTakeIntoHands` puts the weapon back into its slot first. `PlayerCarrier.HandsEmpty` means nothing at all in the hands (drop, combat).
 - Continuous progress is **ticked on the host** and replicated as a normalized value (≤ 10 Hz) for progress bars, which read `Progress01` of the current target. Clients predict the bar locally and correct on update.
 - Busy/exclusive locks (one player per anvil) live on the host to prevent double use.
 
@@ -158,7 +158,7 @@ namespace Armotheca.Interaction
     {
         ulong PlayerId { get; }
         ItemValue Hands { get; }
-        bool HandsEmpty { get; }
+        bool HandsFree { get; }   // nothing in the hands, or a drawn weapon
         bool TryTakeIntoHands(in ItemValue item);
         ItemValue ReleaseHands();
         bool TryAddToBackpack(in ItemValue item);
@@ -273,14 +273,14 @@ namespace Armotheca.Interaction
         public BlockedReason CanPlace(IInteractor interactor)
         {
             if (!IsEmpty) return BlockedReason.Occupied;
-            if (interactor.HandsEmpty) return BlockedReason.HandsEmpty;
+            if (interactor.HandsFree) return BlockedReason.HandsEmpty;
             return _accepts == null || _accepts(interactor.Hands) ? BlockedReason.None : BlockedReason.WrongItem;
         }
 
         public BlockedReason CanTake(IInteractor interactor)
         {
             if (IsEmpty) return BlockedReason.NotReady;
-            return interactor.HandsEmpty ? BlockedReason.None : BlockedReason.HandsFull;
+            return interactor.HandsFree ? BlockedReason.None : BlockedReason.HandsFull;
         }
 
         /// <summary>Hands → socket. One synchronous transfer, so an item is never duplicated or lost.</summary>

@@ -285,7 +285,7 @@ namespace Armotheca.Exploration
             if (_isHarvested) return 0;
 
             BlockedReason blocked =
-                !interactor.HandsEmpty ? BlockedReason.HandsFull
+                !interactor.HandsFree ? BlockedReason.HandsFull
                 : _strikeProgress.CanJoin(interactor.PlayerId) ? BlockedReason.None
                 : BlockedReason.Busy;
             string verb = _definition.Tool == HarvestTool.Pickaxe ? "verb.mine" : "verb.chop";
@@ -294,7 +294,7 @@ namespace Armotheca.Exploration
         }
 
         public bool Begin(byte optionId, IInteractor interactor) =>
-            optionId == OptionHarvest && !_isHarvested && interactor.HandsEmpty &&
+            optionId == OptionHarvest && !_isHarvested && interactor.HandsFree &&
             _strikeProgress.Join(interactor.PlayerId, _clock.Tick);
 
         public void End(IInteractor interactor) => ReleasePlayer(interactor.PlayerId);
