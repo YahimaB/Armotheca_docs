@@ -178,11 +178,11 @@ Magic Doors keep their closed surface: a realm is loaded only for the players in
 
 ### Saving
 
-The prototype start (`-prototype` in a development build, **Armotheca › Play Void Factory Prototype** in the Editor) uses its own save folder, starts at Tier 2 and has enough gold for the room, so the real workshop stays untouched. Started normally, the branch uses the real save.
+The prototype start (`-prototype` in a development build, **Armotheca › Play › Void Factory Prototype** in the Editor) uses its own save folder, starts at Tier 2 and has enough gold for the room, so the real workshop stays untouched. Started normally, the branch uses the real save.
 
 The host's save file keeps the ownership of the room and how it is set up: the place and turn of every object, the chosen output of the lathe, the hired imps, their routes and the stock of the shelves. It is written five seconds after a change and when the session ends. Items on stations and in the hands of imps, and the progress of a contract, are not saved, as in the workshop. If a saved layout breaks a rule of the grid, the room starts with its first layout; a route whose places are gone is left out.
 
-With `-calm-imps`, or **Armotheca › Calm Imps** in the Editor, imps never get bored.
+With `-calm-imps`, or **Armotheca › Play › Calm Imps** in the Editor, imps never get bored.
 
 ---
 

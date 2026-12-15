@@ -25,7 +25,7 @@ Each module is one assembly ([_Module_Map](../_Module_Map.md)). The assembly gra
 | `Armotheca.<Module>.Tests.EditMode` | `Tests/EditMode/<Module>/` | Its module, NUnit | Domain and data validation; no scene, no network |
 | `Armotheca.<Module>.Tests.PlayMode` | `Tests/PlayMode/<Module>/` | Its module, PurrNet, test helpers | Host + client behaviour |
 | `Armotheca.Editor` | `Scripts/Editor/` | Any module | Editor-only tooling (validators, catalog builder); never referenced by runtime assemblies |
-| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game (game driver, client bot, performance probe); never referenced by a module |
+| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game (game driver, client bot, performance probe) and the development starts: the void factory prototype and a sandbox with everything unlocked, each with its own save folder (**Armotheca › Play** in the Editor, `-prototype` or `-sandbox` in a development build); never referenced by a module |
 
 - Types are `internal` unless another module needs them; tests get access through `InternalsVisibleTo`. A small public surface is what keeps a module replaceable.
 - No code lives in `Assembly-CSharp`. A script outside an `.asmdef` folder has no boundaries and slows compilation; it fails review.

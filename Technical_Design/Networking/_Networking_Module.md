@@ -31,7 +31,7 @@ Session, lobby and transport bootstrap: hosting, joining through Steam lobbies, 
 - **Rejoin:** PurrNet cookies give a returning player the same identity (`OnOwnerReconnected` fires), so they are still a member of a running expedition. They get a new character: the old one despawned when they left (`despawnIfOwnerDisconnects`), after the host dropped what they held ([M_Carry_Model](../../GDD/02_Systems/Interaction/M_Carry_Model.md#rules)).
 - **Prediction / lag compensation:** Not used initially (co-op PvE, owner-authoritative movement). Both are free in PurrNet (PurrDiction for prediction, the collider rollback module for lag compensation) if playtests show combat, movement or roll timing problems under latency.
 - **Telemetry:** PurrNet sends anonymous usage telemetry (installation ID, versions, OS, transport, player count, Steam App ID); it is skipped in batch mode and CI. Decide before release whether to add the `PURRNET_NO_TELEMETRY` define to strip it from builds.
-- **Testing:** Unity Multiplayer Play Mode or a second build for local multiplayer testing (PurrNet gives editor clones their own cookies); `NetworkSimulation` for latency and packet loss; Steam relay tests with two Steam accounts. **Armotheca › Build Test Client** builds the second player: start it with `-join 127.0.0.1` to play along, or with `-bot perf` to measure the frame time.
+- **Testing:** Unity Multiplayer Play Mode or a second build for local multiplayer testing (PurrNet gives editor clones their own cookies); `NetworkSimulation` for latency and packet loss; Steam relay tests with two Steam accounts. **Armotheca › Build › Test Client** builds the second player: start it with `-join 127.0.0.1` to play along, or with `-bot perf` to measure the frame time.
 
 ---
 
