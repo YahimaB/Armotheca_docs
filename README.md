@@ -35,6 +35,7 @@ Armotheca_docs/
 - [Vision](GDD/00_Overview/Vision.md): pitch, setting, pillars and locked constraints
 - [Core Loop](GDD/00_Overview/Core_Loop.md): how play repeats
 - [Glossary](GDD/00_Overview/Glossary.md) and [Changelog](GDD/00_Overview/Changelog.md)
+- [Viral Ideas](GDD/00_Overview/Viral_Ideas.md): possible features meant to spread through clips and streams, not yet in the design
 - [_Feature_List](GDD/01_Features/_Feature_List.md): all features with priority and milestone
 - [_Module_Map](Technical_Design/_Module_Map.md): all systems with their design and technical docs; each system hub links its balancing sheet
 - Entities: [E_Player](GDD/03_Entities/Player/E_Player/E_Player.md) · [_Mob_Roster](GDD/03_Entities/Mobs/_Mob_Roster.md) · [_Client_Roster](GDD/03_Entities/NPCs/Clients/_Client_Roster.md) · [_Item_List](GDD/03_Entities/Items/_Item_List.md) · [_Prop_List](GDD/03_Entities/Props/_Prop_List.md)
