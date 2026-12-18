@@ -24,7 +24,11 @@ Each version is a git tag.
 | --- | --- | --- | --- |
 | Sessions | Steam lobby and transport | LAN search and direct address over UDP, behind the same `ILobbyProvider` | Needs a Steam app and SDK |
 | Stations by tier | Lathe and Extractor at Tier 2, Basins at Tier 3 | All stations from the start | [Phase 1](Phase_1_Core_Loop.md) needs the full crafting loop at Tier 1 |
-| What tiers unlock | Stations, doors, rooms | Doors, side wings, clients, arena gates, the crucible | Follows from the row above |
+| What tiers unlock | Stations, doors, rooms | Doors, the Tower of Void Rooms (Tier 2), the way along the horn to the Crucible Hall (Tier 3), clients, arena gates | Follows from the row above |
+| Workshop layout | [L00_Workshop › Layout](../GDD/04_Locations/L00_Workshop/L00_Workshop.md#layout): a rock island, the tower against the north-east wall, the Crucible Hall on its own rock behind a bridge | The Anvil Island of the [plan](../Guidelines/Art_Direction/04_Locations/L00_Workshop/L00_Workshop_Plan.png): the hall on the anvil's six-sided top with walls north and north-east only, the tower built into the east corner, the Crucible Hall on the horn's tip; built by `GreyboxAnvil` | The GDD's Layout is not updated to the plan yet |
+| Rune Lift | The only way up the tower ([L00_Workshop](../GDD/04_Locations/L00_Workshop/L00_Workshop.md#layout)) | Not built: a violet mark on the tower's floor; the upper walkways are scenery | No mechanic doc yet ([_Prop_List › Gaps](../GDD/03_Entities/Props/_Prop_List.md#gaps)) |
+| Doors in the tower | Eight per level | Eight slots round the ground level; a door with its hatch only for each void room that exists, so one | Only one void room is defined; the upper levels wait for the Rune Lift |
+| Crucible Hall's horn | The tip floats apart and drifts back at Tier 3 | The horn is whole; a tier barrier stands at the break | Needs a reconstruction moment that is not designed yet |
 | Player leaves during the ritual | Open question | The phase goes on with whoever is left | Player count is read at every phase start and strike |
 | Wielding the Uber-Weapon | Open question | No; it floats above the crucible | Left for design |
 | Emergency Tokens | Spent on instant workshop buffs ([M_Currencies](../GDD/02_Systems/Progression/M_Currencies.md)) | Counted and saved, no use yet | The docs don't say which buffs |

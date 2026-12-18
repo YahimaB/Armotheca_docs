@@ -26,9 +26,9 @@ Colour never carries a meaning alone. Every element also has its own glow shape,
 
 ## 2. The Idea
 
-**A warm workshop at the edge of an impossible night.**
+**An ancient workshop at the edge of an impossible night.**
 
-*Armotheca* is about craftspeople with oversized tools, living in a place that should not exist. Everything people made is honest: oak, iron, plaster, rope. Everything they did not make is wonder: light without a lamp, doors without a room behind them, ore that remembers the sky.
+*Armotheca* is about craftspeople with oversized tools, living in a place that should not exist. Everything people made is honest: stone, oak, iron, rope. Everything they did not make is wonder: light without a lamp, doors without a room behind them, ore that remembers the sky.
 
 The style lives from this contrast. The more ordinary the bench looks, the stranger the thing glowing on it. We never decorate the ordinary to make it magical; we put magic beside it and let the light do the talking.
 
@@ -67,7 +67,7 @@ What each image is for when modelling: [3D Modeling Guidelines §2](../Modeling_
 
 | Reference | What we take | What we change |
 |---|---|---|
-| [AF_1](References/Alchemy_Factory/AF_1.jpg), [AF_5](References/Alchemy_Factory/AF_5.jpg) | Warm wood against cool, slightly violet shadow. Painted surfaces that stay calm. Two candles are enough to make a hall feel lived in | Our hall is fuller and cosier, with a darker ceiling and stronger pools of light |
+| [AF_1](References/Alchemy_Factory/AF_1.jpg), [AF_5](References/Alchemy_Factory/AF_5.jpg) | Warm wood against cool, slightly violet shadow. Painted surfaces that stay calm. Two candles are enough to make a hall feel lived in | Our hall is stone and glass, not timber and plaster: an ancient six-sided hall under a glass dome, with stronger pools of light |
 | [AF_2](References/Alchemy_Factory/AF_2.jpg), [AF_3](References/Alchemy_Factory/AF_3.jpg) | Simple leaves in two or three clear greens. Glowing flasks as the only bright spots in a row of machines | Our plants outside the workshop are never healthy: something glows inside them |
 | [AF_4](References/Alchemy_Factory/AF_4.jpg) | A saturated portal in a pale, muted world: the eye goes there at once. Runes as a frame of small lights | Our portals show a place, not only a swirl, and stand in the half-dark |
 | [GC_1](References/Goblin_Cleanup/GC_1.jpg), [GC_2](References/Goblin_Cleanup/GC_2.jpg) | One great device of gold rings and blue light that gives a whole room its centre. Clutter that tells who works here | No modern objects. Our clutter is tools, letters, ingots and tea |
@@ -90,7 +90,7 @@ What each image is for when modelling: [3D Modeling Guidelines §2](../Modeling_
 |---|---|---|
 | Honey oak: benches, beams, crates | `#B98F5E` | `#5E4638` |
 | Grey oak: floors, old planks | `#93857A` | `#473F45` |
-| Plaster | `#DCD0C0` | `#8E8494` |
+| Dome glass, translucent and faintly lilac | `#C9B8E8` | `#5E5478` |
 | Cool stone | `#8F97A6` | `#3E4254` |
 | Blue iron | `#74829A` | `#2E3444` |
 | Brass, for what is precious or can be turned | `#CFA047` | `#6B4A24` |
@@ -114,10 +114,10 @@ Light is our main tool. A plain model in good light is finished; a rich model in
 
 | Rule | In the workshop | In the realms |
 |---|---|---|
-| Key light | A low, warm sun through high windows, in visible shafts | One coloured source that belongs to the place: lava, ice, a star, rot |
+| Key light | Warm golden light from one side, falling in through the hall's open sides | One coloured source that belongs to the place: lava, ice, a star, rot |
 | Fill | Soft violet-blue, strong enough to see every tool | Weak: shadows may be deep, but paths stay readable |
-| Accents | Candles, forge, flasks, runes: many small pools | Few and far apart; each marks something worth walking to |
-| Air | Golden dust in the shafts | Fog, ash, snow or spores that carry the light |
+| Accents | Portals, forge, sigils, the column of starlight through the dome's opening: many small pools | Few and far apart; each marks something worth walking to |
+| Air | Glowing motes in the shafts of light | Fog, ash, snow or spores that carry the light |
 
 - **Two colours of light per place,** one warm and one cool. A third only for a story moment.
 - **Rim light on everything that moves.** Players, creatures and carried items are always drawn off the background by a thin edge of light.
@@ -174,12 +174,12 @@ Each place has two light colours, one spectacle and one feeling. Full prompts to
 
 | Place | Feeling | World colours | Light: main / counter | The one spectacle |
 |---|---|---|---|---|
-| [L00 Workshop](04_Locations/L00_Workshop_Prompts.md) | Home at the end of the universe | Honey oak, cream plaster, blue iron | Low golden sun `#FFC98A` / violet shade `#6E6AA8` | The Threshold of Portals: a wall of doors into other worlds |
-| [L01 Verdant Corruption](04_Locations/L01_Verdant_Corruption_Prompts.md) | Beauty that is sick | Black-green bark, moss, wet earth | Sickly lime `#A8E04A` / magenta rot `#B23A8E` | The heart tree, open like a wound and glowing inside |
-| [L02 Pyroclastic Trench](04_Locations/L02_Pyroclastic_Trench_Prompts.md) | Walking on something that sleeps | Basalt, obsidian, ash | Lava orange `#FF6A2B` / smoke blue `#4C5A78` | Falls of lava from a torn sky into the trench |
-| [L03 Astral Quarry](04_Locations/L03_Astral_Quarry_Prompts.md) | Silence between the stars | Indigo rock, pale dust, old gold | Star violet `#9A6BFF` / lightning yellow `#FFD83D` | A broken moon held together by golden rings |
-| [L04 Frostbite Cavern](04_Locations/L04_Frostbite_Cavern_Prompts.md) | Holding your breath | Deep blue ice, snow, black rock | Glacier cyan `#4FD8F0` / ember `#FFB066` from what people left | A cathedral of ice with something huge frozen in its wall |
-| [Void Room](04_Locations/Void_Room_Prompts.md) | A toy factory in the night | Slate floor, brass, violet rims | Void violet `#7A5CFF` / lantern amber `#FFB45E` | The room itself: a lit platform hanging in nothing |
+| [L00 Workshop](04_Locations/L00_Workshop/L00_Workshop_Prompts.md) | An ancient sanctum at the end of the universe | Blue-grey stone, bronze, lilac glass, oak | Golden light from one side `#FFC98A` / violet shade `#6E6AA8` | The Threshold of Portals: a wall of doors into other worlds |
+| [L01 Verdant Corruption](04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption_Prompts.md) | Beauty that is sick | Black-green bark, moss, wet earth | Sickly lime `#A8E04A` / magenta rot `#B23A8E` | The heart tree, open like a wound and glowing inside |
+| [L02 Pyroclastic Trench](04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench_Prompts.md) | Walking on something that sleeps | Basalt, obsidian, ash | Lava orange `#FF6A2B` / smoke blue `#4C5A78` | Falls of lava from a torn sky into the trench |
+| [L03 Astral Quarry](04_Locations/L03_Astral_Quarry/L03_Astral_Quarry_Prompts.md) | Silence between the stars | Indigo rock, pale dust, old gold | Star violet `#9A6BFF` / lightning yellow `#FFD83D` | A broken moon held together by golden rings |
+| [L04 Frostbite Cavern](04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern_Prompts.md) | Holding your breath | Deep blue ice, snow, black rock | Glacier cyan `#4FD8F0` / ember `#FFB066` from what people left | A cathedral of ice with something huge frozen in its wall |
+| [Void Room](04_Locations/Void_Room/Void_Room_Prompts.md) | A toy factory in the night | Slate floor, brass, violet rims | Void violet `#7A5CFF` / lantern amber `#FFB45E` | The room itself: a lit platform hanging in nothing |
 
 **The same craft goes everywhere.** The Exit Portal, the Aether Chute and the marks of earlier smiths are oak, iron and brass in every realm. Players always recognise the way home.
 
@@ -248,4 +248,5 @@ The interface belongs to the same workshop: ink on warm parchment, dark iron fra
 ## 16. Open Questions
 
 - UI visual style in detail: fonts, frames and icon style are not designed yet; they go in §13.
-- Does the light of the workshop change with its tier, from a low cellar sun to open starlight? §10 describes the first tier.
+- Does the light of the workshop change with its tier, up to open starlight at the Astral Forge? §10 describes the first tier.
+- Concept art of the workshop now uses a photorealistic matte-painting style ([L00 prompts](04_Locations/L00_Workshop/L00_Workshop_Prompts.md)), while §8 asks for painted, not photographed surfaces. Is that only for concept art, or does the in-game look move towards stylized realism too?

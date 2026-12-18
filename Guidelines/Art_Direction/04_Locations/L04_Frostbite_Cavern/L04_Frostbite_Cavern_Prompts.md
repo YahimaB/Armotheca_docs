@@ -1,7 +1,7 @@
 # Frostbite Cavern: Prompts
 
 > Who draws concept art of this place starts from these prompts. Each one stands alone: paste it whole.
-> **Style:** [Visual Style](../Visual_Style.md) · **Place:** [L04_Frostbite_Cavern](../../../GDD/04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) · **Recording results:** [Concept Art Workflow §2](../Concept_Art_Workflow.md#2-recording-results)
+> **Style:** [Visual Style](../../Visual_Style.md) · **Place:** [L04_Frostbite_Cavern](../../../../GDD/04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) · **Recording results:** [Concept Art Workflow §2](../../Concept_Art_Workflow.md#2-recording-results)
 
 ## The Place in Short
 

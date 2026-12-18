@@ -48,3 +48,5 @@ Mentioned in the design or in the build, but without a doc yet:
 - Upgrade ledger ([M_Workshop_Tiers](../../02_Systems/Progression/M_Workshop_Tiers.md)).
 - Grand Assembly Bench and high-speed lathe used by the ritual ([M_Forging_Ritual](../../02_Systems/Endgame/M_Forging_Ritual.md)).
 - Runed Mallet and tongs (tools used at stations).
+- Rune Lift: a see-through rune platform that fills the open middle of the Tower of Void Rooms and is the only way between its levels; it fades when left empty and comes back when a player walks up to a walkway edge ([L00_Workshop](../../04_Locations/L00_Workshop/L00_Workshop.md)).
+- Void-room doors in the Tower of Void Rooms ([Prototype: Void Factory](../../../Development_Phases/Prototype_Void_Factory.md#void-room)).

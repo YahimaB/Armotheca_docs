@@ -9,7 +9,7 @@
 
 ## 1. Target Look in One Paragraph
 
-**Stylized, chunky, hand-crafted PBR.** Shapes are simplified and slightly exaggerated (thick planks, oversized rivets, heavy bevels), surfaces carry soft hand-painted color variation instead of photo noise, and lighting does the heavy lifting. No outlines, no cel shading. Everyday materials (wood, iron, stone, plaster) stay muted and warm; **magic is the only thing allowed to be saturated and glowing** (runes, cores, portals, potions). The workshop feels cozy and daylit; the realms behind the Magic Doors are darker and moodier, lit by strong colored accents.
+**Stylized, chunky, hand-crafted PBR.** Shapes are simplified and slightly exaggerated (thick planks, oversized rivets, heavy bevels), surfaces carry soft hand-painted color variation instead of photo noise, and lighting does the heavy lifting. No outlines, no cel shading. Everyday materials (stone, wood, iron, glass) stay muted; **magic is the only thing allowed to be saturated and glowing** (runes, cores, portals, potions). The workshop is an ancient six-sided stone hall under a glass dome, floating in the void and lit by a warm golden side and a cool violet side ([L00_Workshop](../GDD/04_Locations/L00_Workshop/L00_Workshop.md)); the realms behind the Magic Doors are darker and moodier, lit by strong colored accents.
 
 ---
 
@@ -19,21 +19,21 @@ Two shipped games define the target. Use them for **complexity and style**, not 
 
 | Reference | Use it for | Do not take |
 |---|---|---|
-| **Alchemy Factory** | Workshop architecture, props, workstations, daylight palette, foliage, the portal frame | HUD/UI style (ours is set in [Visual Style](Art_Direction/Visual_Style.md)) |
-| **Goblin Cleanup** | Realm (dungeon) environments, dark mood lighting, magical devices, creature/mob tone, character readability | First-person hands, gore decals, specific character costume designs |
+| **Alchemy Factory** | Props, workstations, foliage, the portal frame, warm wood against cool shadow | HUD/UI style (ours is set in [Visual Style](Art_Direction/Visual_Style.md)); its timber-and-plaster architecture, since our workshop is stone and glass |
+| **Goblin Cleanup** | Realm (dungeon) environments and the Gothic stone of the workshop hall, dark mood lighting, magical devices, creature/mob tone, character readability | First-person hands, gore decals, specific character costume designs |
 
 ### Per-image notes
 
 | Image | What to study |
 |---|---|
-| [AF_1](Art_Direction/References/Alchemy_Factory/AF_1.jpg) | Interior scale of the workshop: timber frame with large chamfered beams, plaster walls with soft painted variation, herringbone floor. Props stay simple; detail lives in silhouette and bevels. |
+| [AF_1](Art_Direction/References/Alchemy_Factory/AF_1.jpg) | Prop simplicity in a large interior: props stay simple; detail lives in silhouette and bevels. Its timber frame, plaster walls and herringbone floor no longer match our workshop, which is stone under a glass dome. |
 | [AF_2](Art_Direction/References/Alchemy_Factory/AF_2.jpg) | Foliage complexity: simple leaf shapes, berry clusters as a few spheres. Stone border blocks are chunky, irregular and heavily beveled — the target for all stone. |
 | [AF_3](Art_Direction/References/Alchemy_Factory/AF_3.jpg) | Mechanical props: pipes, stone planters, glowing flasks used as emissive accents. Shows how repeated props must stay cheap because they are instanced many times. |
 | [AF_4](Art_Direction/References/Alchemy_Factory/AF_4.jpg) | **Magic Door reference.** Stone arch with iron bands and glowing runes, ornament carved into a single panel, portal surface handled by VFX. Also: roof tiles and town buildings for silhouette density. |
 | [AF_5](Art_Direction/References/Alchemy_Factory/AF_5.jpg) | **The prop detail benchmark.** Barrels, mugs and crate: thick staves, iron bands with oversized rivets, brass tap, rope. Every edge beveled; wood grain lives in the normal map and albedo, not in geometry. |
 | [GC_1](Art_Direction/References/Goblin_Cleanup/GC_1.jpg) | Character readability: strong color blocking per character, clear silhouettes at distance. Hero magical device (gold rings + glowing orb) as the visual centerpiece of a room. |
-| [GC_2](Art_Direction/References/Goblin_Cleanup/GC_2.jpg) | Prop density in an interior hub: clutter that reads as cozy without hurting readability; emissive candles as light accents. |
-| [GC_3](Art_Direction/References/Goblin_Cleanup/GC_3.png) | **Realm environment reference.** Gothic stone corridors, chunky blocks, cracks in the normal map, teal/orange accent lighting, coffins and skeletons as themed set dressing. |
+| [GC_2](Art_Direction/References/Goblin_Cleanup/GC_2.jpg) | Prop density in an interior hub: clutter that reads as lived-in without hurting readability; emissive candles as light accents. |
+| [GC_3](Art_Direction/References/Goblin_Cleanup/GC_3.png) | **Realm environment reference, and the stone of the workshop hall.** Gothic stone corridors, chunky blocks, cracks in the normal map, teal/orange accent lighting, coffins and skeletons as themed set dressing. |
 | [GC_4](Art_Direction/References/Goblin_Cleanup/GC_4.png) | **Mob tone reference.** The mimic chest: exaggerated, slightly comedic creature design built from a recognizable object. Modular stone walls and arches. |
 
 ---
@@ -78,7 +78,7 @@ Triangle counts are for the final in-engine mesh (triangulated), LOD0. These are
 | **Magic Door** (frame) | Threshold of Portals doors, realm Exit Portal | 8,000 – 15,000 |
 | **Great Crucible** (endgame centerpiece) | Uber-Weapon forge | 20,000 – 35,000 |
 | **Resource node** (per state) | Ore vein, arcane tree, crystal cluster | 2,000 – 6,000 |
-| **Modular architecture piece** | Wall 2 m / 4 m, floor tile, beam, arch, stairs | 300 – 2,500 |
+| **Modular architecture piece** | Wall 2 m / 4 m, floor tile, beam, arch, pillar, dome rib, glass panel | 300 – 2,500 |
 | **Foliage** | Grass clump / bush / tree | 50 – 300 / 1,000 – 4,000 / 5,000 – 12,000 |
 
 Scene budgets per platform: Technical Overview §2.
@@ -160,12 +160,13 @@ File suffixes: Assets Naming §4.
 
 - **Max 2 materials per prop/workstation, 3 per character.**
 - **Exception, composite characters:** a character assembled from separate parts (garments, gear, hands, boots as their own meshes, e.g. [E_Player](../GDD/03_Entities/Player/E_Player/E_Player.md)) may have **one material per part**, beyond 3. Each part has its own 0-1 UV in the first channel (UV0) and its own texture set; the texel density above still applies to each part.
-- Use **shared trim sheets and tileables** for wood planks, iron bands, stone blocks, plaster and roof tiles (as in AF_1, AF_5). Unique textures are for hero objects only.
+- Use **shared trim sheets and tileables** for stone blocks, iron bands, wood planks, leaded glass panes and roof tiles (as in AF_5 and GC_3). Unique textures are for hero objects only.
 - Static environment meshes need a **second UV channel (UV1) for lightmaps**: non-overlapping, ~8 px padding at 1024.
 
 ### Palette rules
 
-- **Mundane materials:** muted and warm (honey/grey wood, blue-grey iron, cool grey stone, cream plaster). Smoothness mostly low (matte look).
+- **Mundane materials:** muted (blue-grey stone, honey/grey wood, blue-grey iron, bronze). Smoothness mostly low (matte look); worn floor stone may carry a soft sheen.
+- **Glass:** the workshop dome is translucent and faintly lilac. Transparent materials are costly, so the dome is mostly opaque frame and leading with few large panes, and the sky behind it can be painted rather than seen through.
 - **Magic and elements:** the only saturated colors, always with emission, in the [element colours](Art_Direction/Visual_Style.md#1-element-colours).
 
 ---
@@ -214,3 +215,4 @@ The principles that the Art docs of entities and groups build on (e.g. [_Worksta
 
 - Camera: final third-person distance and angle affect detail budgets; revisit §3–§4 once the camera is locked in the prototype.
 - Character style: closer to Alchemy Factory's semi-realistic people or Goblin Cleanup's more cartoony proportions? Lock this with a character style test.
+- Workshop concept art now uses a photorealistic matte-painting style ([L00 prompts](Art_Direction/04_Locations/L00_Workshop/L00_Workshop_Prompts.md)), and the chunky look of §1 and §3 made those pictures read as toys. Does the in-game environment stay chunky, or move towards stylized realism? See [Visual Style §16](Art_Direction/Visual_Style.md#16-open-questions).

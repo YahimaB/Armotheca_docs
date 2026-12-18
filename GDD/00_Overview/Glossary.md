@@ -37,6 +37,8 @@ status: Draft
 | Emergency Token | Currency earned from SOS letters. | [M_Currencies](../02_Systems/Progression/M_Currencies.md) |
 | Threshold of Portals | The side of the workshop where the Magic Doors stand. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
 | Magic Door | A purchasable door in the workshop that opens onto one realm. | [E_Magic_Door](../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md) |
+| Tower of Void Rooms | The round tower against the workshop hall that holds the doors to void rooms, level above level; also called the East Wing. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
+| Rune Lift | The see-through rune platform that carries players between the levels of the Tower of Void Rooms. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
 | Expedition | One run through an opened door. It ends when the realm is empty and the entry window has closed. | [M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md) |
 | Expedition Member | A player who entered during the entry window; only members may re-enter afterwards. | [M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md) |
 | Entry Window | The short period after opening during which anyone may enter a door. | [M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md) |

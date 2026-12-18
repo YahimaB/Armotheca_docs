@@ -1,7 +1,7 @@
 # Pyroclastic Trench: Prompts
 
 > Who draws concept art of this place starts from these prompts. Each one stands alone: paste it whole.
-> **Style:** [Visual Style](../Visual_Style.md) · **Place:** [L02_Pyroclastic_Trench](../../../GDD/04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) · **Recording results:** [Concept Art Workflow §2](../Concept_Art_Workflow.md#2-recording-results)
+> **Style:** [Visual Style](../../Visual_Style.md) · **Place:** [L02_Pyroclastic_Trench](../../../../GDD/04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) · **Recording results:** [Concept Art Workflow §2](../../Concept_Art_Workflow.md#2-recording-results)
 
 ## The Place in Short
 
