@@ -30,6 +30,10 @@ Drops: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops). Its
 
 Health display: [_UI_Flow › Built Without a Doc](../../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
+## Art & Audio References
+
+- Look: [L03_Mobs › Void Slime](../../../../../Art_Direction/02_Locations/L03_Astral_Quarry/L03_Mobs.md#void-slime).
+
 ## Appears In
 
 - [L03_Astral_Quarry](../../../../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md)

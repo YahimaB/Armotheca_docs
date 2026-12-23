@@ -25,6 +25,10 @@ A chute near the realm entry point that sends deposited items to a receiving bas
 
 - [UI_Interaction_Prompt](../../../../05_UI/Hud/UI_Interaction_Prompt.md)
 
+## Art & Audio References
+
+- Look: [Realm Props › Aether Chute](../../../../../Art_Direction/01_Shared/Realm_Props.md#aether-chute).
+
 ## Appears In
 
 - Entry area of every realm ([_World_Map](../../../../04_Locations/_World_Map.md)); the receiving basket is in [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md).

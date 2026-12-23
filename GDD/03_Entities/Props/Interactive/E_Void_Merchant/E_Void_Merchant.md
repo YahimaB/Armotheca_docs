@@ -33,7 +33,7 @@ Rules: [M_Void_Merchant](../../../../02_Systems/Progression/M_Void_Merchant.md).
 
 ## Art & Audio References
 
-- Look: an old crooked oak cart under a canopy of night sky, an hourglass on the counter, a tall stooped figure with three pale golden eyes. Prompt: [The Workshop › The Void Merchant's Stall](../../../../../Guidelines/Art_Direction/04_Locations/L00_Workshop/L00_Workshop_Prompts.md#04-the-void-merchants-stall).
+- Look: [L00_Characters › Void Merchant](../../../../../Art_Direction/02_Locations/L00_Workshop/L00_Characters.md#void-merchant).
 - Sound: coins for a sale; no voice.
 
 ## Appears In

@@ -1,0 +1,37 @@
+# The Workshop: Characters
+
+> The look of who lives in and visits the workshop, for whoever draws, models or prompts them.
+> **Scene:** [L00_Scene](L00_Scene.md) · **Family rules:** [Characters and Creatures](../../00_Basics/Characters_and_Creatures.md) · **Player:** [Player](../../01_Shared/Player.md) · **Budgets:** [3D Modeling Guidelines](../../../Guidelines/Modeling_Guidelines.md)
+
+## Void Merchant
+
+**Entity:** [E_Void_Merchant](../../../GDD/03_Entities/Props/Interactive/E_Void_Merchant/E_Void_Merchant.md) · **Picture:** [04 The Void Merchant's Stall](L00_Scene.md#selected), photoreal, so valid for the idea and not for the Hand-tier shapes
+
+- **Idea:** a travelling stall that looks as if it had grown there overnight.
+- **Tone:** curious, secret and a little uncanny, but friendly.
+
+**`VOID_MERCHANT`**
+
+```text
+the merchant: a tall, narrow, stooped figure in a wide midnight-blue coat with countless small pockets. Under a broad hat there is only darkness and three calm, pale golden eyes. Its long gloved hands rest on brass scales that weigh nothing visible, yet tilt.
+```
+
+**`MERCHANT_CART`**
+
+```text
+an old, crooked oak cart with a round canopy of deep indigo cloth embroidered with golden rings and stars; it hovers a hand's breadth above the floor, casting a soft violet glow beneath it. Two lanterns of warm amber light hang from the canopy over the goods. The inside of the canopy is a real piece of night sky with slowly turning stars, a few drifting out over the edge.
+```
+
+**`MERCHANT_GOODS`**
+
+```text
+The goods are few, each in its own place: a tray of three raw ores glinting cyan and violet, floating a finger's width above it; a bundle of dark timber tied with rope; a finished blade on red cloth; a brass cage with an open door where a small pot-bellied red imp with ember eyes sits dangling its legs. A large hourglass of luminous violet sand stands at the counter's edge, nearly run through; its sand falls upwards.
+```
+
+## Imps
+
+The household spirits that carry and work in void rooms. Their look is the family's: [Characters and Creatures §2](../../00_Basics/Characters_and_Creatures.md#2-families), piece `IMP`. No concept picture yet.
+
+## Not Described Yet
+
+Clients ([_Client_Roster](../../../GDD/03_Entities/NPCs/Clients/_Client_Roster.md)) have no look here.

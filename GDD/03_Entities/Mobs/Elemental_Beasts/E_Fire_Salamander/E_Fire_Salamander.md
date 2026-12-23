@@ -30,6 +30,10 @@ Drops: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops). Its
 
 Health display: [_UI_Flow › Built Without a Doc](../../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
+## Art & Audio References
+
+- Look: [L02_Mobs › Fire Salamander](../../../../../Art_Direction/02_Locations/L02_Pyroclastic_Trench/L02_Mobs.md#fire-salamander).
+
 ## Appears In
 
 - [L02_Pyroclastic_Trench](../../../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md)

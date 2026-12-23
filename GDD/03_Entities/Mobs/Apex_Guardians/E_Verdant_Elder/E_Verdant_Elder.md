@@ -35,6 +35,10 @@ Drops the [Sylvan Spire](../../../Items/Catalysts/E_Primordial_Catalyst/E_Primor
 
 Name and health bar: [_UI_Flow › Built Without a Doc](../../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
+## Art & Audio References
+
+- Look: [L01_Mobs › Verdant Elder](../../../../../Art_Direction/02_Locations/L01_Verdant_Corruption/L01_Mobs.md#verdant-elder).
+
 ## Appears In
 
 - [L01_Verdant_Corruption](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) (Apex Arena)

@@ -27,6 +27,10 @@ Turns arcane lumber into the rough shape of a foundation.
 
 [UI_Interaction_Prompt](../../../../05_UI/Hud/UI_Interaction_Prompt.md)
 
+## Art & Audio References
+
+- Look: [L00_Props › Workstations](../../../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#workstations).
+
 ## Appears In
 
 - [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md)

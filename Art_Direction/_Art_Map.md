@@ -15,22 +15,31 @@
 | [Prompting](00_Basics/Prompting.md) | How is a prompt built from the pieces, and how are results recorded? | |
 | [References](00_Basics/References/References.md) | What do we take from each reference image? | |
 
+## Shared
+
+What appears in every place.
+
+| Doc | Holds |
+|---|---|
+| [Player](01_Shared/Player.md) | The artisan: look, palette, model requirements, the `PLAYER` piece, selected pictures |
+| [Items](01_Shared/Items.md) | Weapon components |
+| [Realm Props](01_Shared/Realm_Props.md) | Exit Portal, Aether Chute, shared rules of resource nodes, marks of earlier smiths |
+
 ## Places
 
-Each place has two light colours, one spectacle and one feeling.
+Each place has two light colours, one spectacle and one feeling, all in its Scene doc with its `PLACE_`, `LIGHT_` and `SHOT_` pieces.
 
-| Place | Feeling | World colours | Light: main / counter | The one spectacle |
-|---|---|---|---|---|
-| [L00 Workshop](../Guidelines/Art_Direction/04_Locations/L00_Workshop/L00_Workshop_Prompts.md) | An ancient sanctum at the end of the universe | Blue-grey stone, bronze, lilac glass, oak | Golden light from one side `#FFC98A` / violet shade `#6E6AA8` | The Threshold of Portals: a wall of doors into other worlds |
-| [L01 Verdant Corruption](../Guidelines/Art_Direction/04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption_Prompts.md) | Beauty that is sick | Black-green bark, moss, wet earth | Sickly lime `#A8E04A` / magenta rot `#B23A8E` | The heart tree, open like a wound and glowing inside |
-| [L02 Pyroclastic Trench](../Guidelines/Art_Direction/04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench_Prompts.md) | Walking on something that sleeps | Basalt, obsidian, ash | Lava orange `#FF6A2B` / smoke blue `#4C5A78` | Falls of lava from a torn sky into the trench |
-| [L03 Astral Quarry](../Guidelines/Art_Direction/04_Locations/L03_Astral_Quarry/L03_Astral_Quarry_Prompts.md) | Silence between the stars | Indigo rock, pale dust, old gold | Star violet `#9A6BFF` / lightning yellow `#FFD83D` | A broken moon held together by golden rings |
-| [L04 Frostbite Cavern](../Guidelines/Art_Direction/04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern_Prompts.md) | Holding your breath | Deep blue ice, snow, black rock | Glacier cyan `#4FD8F0` / ember `#FFB066` from what people left | A cathedral of ice with something huge frozen in its wall |
-| [Void Room](../Guidelines/Art_Direction/04_Locations/Void_Room/Void_Room_Prompts.md) | A toy factory in the night | Slate floor, brass, violet rims | Void violet `#7A5CFF` / lantern amber `#FFB45E` | The room itself: a lit platform hanging in nothing |
+| Place | Feeling | Docs |
+|---|---|---|
+| **L00 Workshop** | An ancient forge at the end of the universe | [Scene](02_Locations/L00_Workshop/L00_Scene.md) · [Architecture](02_Locations/L00_Workshop/L00_Architecture.md) · [Plan](02_Locations/L00_Workshop/L00_Plan.md) · [Characters](02_Locations/L00_Workshop/L00_Characters.md) · [Props](02_Locations/L00_Workshop/L00_Props.md) |
+| **L01 Verdant Corruption** | Beauty that is sick | [Scene](02_Locations/L01_Verdant_Corruption/L01_Scene.md) · [Mobs](02_Locations/L01_Verdant_Corruption/L01_Mobs.md) · [Props](02_Locations/L01_Verdant_Corruption/L01_Props.md) |
+| **L02 Pyroclastic Trench** | Walking on something that sleeps | [Scene](02_Locations/L02_Pyroclastic_Trench/L02_Scene.md) · [Mobs](02_Locations/L02_Pyroclastic_Trench/L02_Mobs.md) · [Props](02_Locations/L02_Pyroclastic_Trench/L02_Props.md) |
+| **L03 Astral Quarry** | Silence between the stars | [Scene](02_Locations/L03_Astral_Quarry/L03_Scene.md) · [Mobs](02_Locations/L03_Astral_Quarry/L03_Mobs.md) · [Props](02_Locations/L03_Astral_Quarry/L03_Props.md) |
+| **L04 Frostbite Cavern** | Holding your breath | [Scene](02_Locations/L04_Frostbite_Cavern/L04_Scene.md) · [Mobs](02_Locations/L04_Frostbite_Cavern/L04_Mobs.md) · [Props](02_Locations/L04_Frostbite_Cavern/L04_Props.md) |
+| **Void Room** | A toy factory in the night | [Scene](02_Locations/Void_Room/Void_Room_Scene.md) · [Props](02_Locations/Void_Room/Void_Room_Props.md) |
 
-**The same craft goes everywhere.** The Exit Portal, the Aether Chute and the marks of earlier smiths are oak, iron and brass in every realm. Players always recognise the way home.
-
-## Not Moved Yet
-
-- The prompts of each place are still in [Guidelines/Art_Direction/04_Locations](../Guidelines/Art_Direction/04_Locations). Their style paragraphs predate the stylised-realism target; use the `STYLE` piece instead.
-- The look of each entity is still in its Art doc in `GDD/03_Entities/`.
+| Doc | Holds |
+|---|---|
+| Scene | The place in short, its light, its key shots, selected pictures |
+| Mobs, Characters | One section per creature or character: idea, tone, its piece |
+| Props | Resource nodes, stations, devices and set dressing |

@@ -36,4 +36,4 @@ Each opening rolls new nodes from this table ([M_Node_Spawning](../../02_Systems
 
 ## Mood & Lighting
 
-Volcanic chasm. Light and colours: [_Art_Map › Places](../../../Art_Direction/_Art_Map.md#places); pictures: [prompts](../../../Guidelines/Art_Direction/04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench_Prompts.md).
+Volcanic chasm. Look, light and prompts: [L02_Scene](../../../Art_Direction/02_Locations/L02_Pyroclastic_Trench/L02_Scene.md).

@@ -1,7 +1,7 @@
 # Prompting
 
 > Who makes concept art of an entity or a place follows this, so that concepts are built from the same pieces and can be traced.
-> **Map:** [_Art_Map](../_Art_Map.md) · **Look:** [Style](Style.md) · **References:** [References](References/References.md) · **Example:** [E_Player_Art](../../GDD/03_Entities/Player/E_Player/E_Player_Art.md)
+> **Map:** [_Art_Map](../_Art_Map.md) · **Look:** [Style](Style.md) · **References:** [References](References/References.md) · **Examples:** [Player](../01_Shared/Player.md), [L01_Scene](../02_Locations/L01_Verdant_Corruption/L01_Scene.md)
 
 ## 1. Scope and Tools
 
@@ -17,10 +17,10 @@
 
 ## 2. Recording Results
 
-- Record every image you keep, concepts and reference sheets alike, in the History of the entity's Art doc (`E_<Name>_Art.md`), with its AI model and prompt. Rejected variants are not recorded.
-- A generated image records its full prompt. An edited image (a reference sheet, a view, or a fix to an earlier version) records only the prompt that changed the version it was made from.
-- Places have no Art doc. Each place has a folder in [04_Locations](../../Guidelines/Art_Direction/04_Locations), `04_Locations/<Location ID>/`, with its prompts; a kept picture goes into that folder's `Art/` as `<Location ID>_Art_<NN>_<Name>`, and is shown under the prompt it was made from, with its AI model.
-- Every generation request is also logged next to its images, in a `prompts.json` in the last-level folder of `_Concepts/` or `Art/` ([Assets Naming › Sources folder](../../Guidelines/Assets_Naming.md#sources-folder)). The file is an array with one object per request, oldest first; `request_id` is `null` when the tool shows none. Rejected images stay in that folder.
+- A kept image goes into the `Art/` folder beside the doc that describes its subject, named `<ID>_Art_<NN>_<Name>` (`E_Player_Art_01_Male.png`, `L00_Workshop_Art_03_Forge_Corner_at_Work.jpg`). `<ID>` is the entity or location ID; numbers have two digits and are never reused. Rejected variants are not kept in the docs.
+- The doc shows a kept image under **Selected**, as an `<img>` capped at 400×400, with one line on what it is valid for. Docs hold no prompt history.
+- The request behind every kept image is logged in the `prompts.json` of that `Art/` folder: an array with one object per request, oldest first. `model` is the AI model, `kept` the files kept from that request; `request_id` and any value the tool does not show are `null`. An edit of an earlier image adds `edit_prompt` (only the prompt that changed it) and `reference_images`.
+- Working folders in `Sources/` keep the same log for every request, kept or not ([Assets Naming › Sources folder](../../Guidelines/Assets_Naming.md#sources-folder)).
 
   ```json
   [
@@ -28,24 +28,26 @@
       "name": "01 Male",
       "date_time": "2026-11-03T14:05:00+01:00",
       "request_id": "a1b2c3d4-...",
+      "model": "Gemini 4 Argon",
       "prompt": "A mysterious hooded artisan...",
       "aspect_ratio": "3:4",
       "resolution": "2K",
-      "num_images": 4
+      "num_images": 4,
+      "kept": ["E_Player_Art_01_Male.png"]
     }
   ]
   ```
 
 ## 3. Building a Prompt
 
-A prompt is plain paragraphs, joined from pieces in this order. Each basics doc keeps its pieces under **Prompt Pieces**, named in capitals.
+A prompt is plain paragraphs, joined from pieces in this order. Every art doc keeps its pieces as a name in capitals with a `text` block; inside a piece, `<NAME>` stands for another piece to paste in.
 
 | # | Paragraph | Pieces |
 |---|---|---|
 | 1 | Style opener: the first sentence of the style piece | [`STYLE` or `STYLE_ENTITY`](Style.md#6-prompt-pieces) |
-| 2 | Shot and subject: camera, who or what, each part in its own sentence | [`ARTISAN`, `IMP`, `CREATURE`, `GUARDIAN`](Characters_and_Creatures.md#3-prompt-pieces), [materials](Shapes_and_Materials.md#3-materials) |
-| 3 | Place: what stands where, and the one spectacle | [`COMPOSITION`](Shapes_and_Materials.md#5-prompt-pieces), the place's own lines |
-| 4 | Light and magic | [`LIGHT_WORKSHOP` or `LIGHT_REALM`, `GLOW_<ELEMENT>`](Colour_and_Light.md#6-prompt-pieces), [`VFX`](VFX_and_UI.md#3-prompt-pieces) |
+| 2 | Subject: a `SHOT_` piece of a place, or the piece of one entity (`PLAYER`, `MOB_`, `NODE_`, `STATION_`) | The place's Scene doc; the entity's section |
+| 3 | Place: what stands around the subject | `PLACE_<ID>` of the Scene doc, [`COMPOSITION`](Shapes_and_Materials.md#5-prompt-pieces) |
+| 4 | Light and magic | `LIGHT_<ID>` of the Scene doc, [`GLOW_<ELEMENT>`](Colour_and_Light.md#6-prompt-pieces), [`VFX`](VFX_and_UI.md#3-prompt-pieces) |
 | 5 | The rest of the style piece | `STYLE` or `STYLE_ENTITY` |
 | 6 | Exclusions, then the aspect ratio | [`NEGATIVE`](Style.md#6-prompt-pieces) |
 
@@ -63,12 +65,9 @@ A prompt is plain paragraphs, joined from pieces in this order. Each basics doc 
 
 ## 4. Common Failures and Fixes
 
-Fixes found on the Player's concept; reuse the wording when the same failure appears.
+Fixes for one entity or place are in its doc, under **Known Failures** ([Player](../01_Shared/Player.md#known-failures), [L00_Architecture](../02_Locations/L00_Workshop/L00_Architecture.md#known-failures)). For every picture:
 
-- The teeth read as creepy → replace the smile phrase with `a small, friendly glowing smile drawn as a single soft curved line`.
-- A human face or chin appears inside the hood → repeat `the hood opening shows only flat black darkness; no skin, nose, chin or hair is visible`.
-- The hood tip grows into a long tail → `the hood ends in a short point that stays close to the back of the head`.
-- The cape drapes down the sides of the shoulders or over the upper arms → `the cape lies only on top of the shoulders and ends exactly at the shoulder points`.
-- The coat grows to the thighs or knees → `the coat is short and ends at the hips, with the trousers visible from the hips down`.
-- Hands vanish inside the sleeves → `the sleeves end at the wrists and the whole hand is visible`.
-- Trying another player accent colour → change only `cobalt-blue` (e.g. `forest-green`, `crimson`, `mustard-yellow`); the grey hood and leather stay shared ([GC_1](References/Goblin_Cleanup/GC_1.jpg) colour blocking).
+- "No X" is often ignored → describe what should be there instead.
+- Given a kept picture as the reference image, the model edits that picture instead of drawing a new scene → pass a reference only for the shot it shows; use a blockout to fix a shape.
+- A new picture does not match an earlier one → give both and ask to repaint the new one in the materials, colours and light of the earlier one, keeping its composition.
+- Text in a picture comes out garbled → ask for no text, and tell areas apart by colour.

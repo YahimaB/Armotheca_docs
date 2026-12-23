@@ -27,6 +27,10 @@ The central work counter: a Foundation socket, a Payload socket and a lock mecha
 
 [UI_Assembly_Bench](../../../../05_UI/World/UI_Assembly_Bench.md)
 
+## Art & Audio References
+
+- Look: [L00_Props › Workstations](../../../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#workstations).
+
 ## Appears In
 
 - [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md)

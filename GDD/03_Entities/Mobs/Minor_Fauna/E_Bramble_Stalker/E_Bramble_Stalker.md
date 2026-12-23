@@ -30,6 +30,10 @@ Drops: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops). Its
 
 Health display: [_UI_Flow › Built Without a Doc](../../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
+## Art & Audio References
+
+- Look: [L01_Mobs › Bramble Stalker](../../../../../Art_Direction/02_Locations/L01_Verdant_Corruption/L01_Mobs.md#bramble-stalker).
+
 ## Appears In
 
 - [L01_Verdant_Corruption](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md)

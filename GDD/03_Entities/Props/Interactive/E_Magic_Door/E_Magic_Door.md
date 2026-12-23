@@ -40,7 +40,7 @@ Realm, price and required tier: [Progression › Doors](../../../../06_Balancing
 
 ## Art & Audio References
 
-- Art: [E_Magic_Door_Art](E_Magic_Door_Art.md).
+- Look: [L00_Props › Magic Door](../../../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#magic-door).
 
 ## Appears In
 

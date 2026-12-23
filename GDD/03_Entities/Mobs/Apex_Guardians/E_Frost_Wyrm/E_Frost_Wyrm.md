@@ -35,6 +35,10 @@ Drops the [Glacial Heart](../../../Items/Catalysts/E_Primordial_Catalyst/E_Primo
 
 Name and health bar: [_UI_Flow › Built Without a Doc](../../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
+## Art & Audio References
+
+- Look: [L04_Mobs › Frost Wyrm](../../../../../Art_Direction/02_Locations/L04_Frostbite_Cavern/L04_Mobs.md#frost-wyrm).
+
 ## Appears In
 
 - [L04_Frostbite_Cavern](../../../../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) (Apex Arena)

@@ -157,7 +157,7 @@ File suffixes: Assets Naming §4.
 
 ## 8. Parts, States and Effects
 
-The principles that the Art docs of entities and groups build on (e.g. [_Workstations_Art](../GDD/03_Entities/Props/Workstations/_Workstations_Art.md), [_Components_Art](../GDD/03_Entities/Items/Components/_Components_Art.md)).
+The principles that the **Model must have** lists of the art docs build on (e.g. [L00_Props › Workstations](../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#workstations), [Items › Weapon Components](../Art_Direction/01_Shared/Items.md#weapon-components)).
 
 - **Attachment and interaction points** are named empties in the model, never offsets in code.
 - **Moving parts** are separate objects, each with its own pivot, so they can be animated.
@@ -176,7 +176,7 @@ The principles that the Art docs of entities and groups build on (e.g. [_Worksta
 - [ ] UV1 lightmap channel for static environment meshes
 - [ ] Real-world scale, pivot per §7, transforms applied
 - [ ] Rig within the budget (§4)
-- [ ] Requirements of the entity's and its group's Art docs met (sockets, moving parts, states)
+- [ ] The **Model must have** lists of the entity and its group in `Art_Direction/` are met (sockets, moving parts, states)
 - [ ] Turntable render + one in-engine screenshot next to a reference image
 
 ---

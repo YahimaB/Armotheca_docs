@@ -48,7 +48,7 @@ Light is physically based, with soft shadows and haze that carries it. A plain m
 | Accents | Many small pools: portals, forge, sigils, starlight through the dome | Few and far apart; each marks something worth walking to |
 | Air | Glowing motes in the shafts of light | Fog, ash, snow or spores |
 
-- Two colours of light per place, one warm and one cool. A third only for a story moment. The pair of each place: [_Art_Map › Places](../_Art_Map.md#places).
+- Two colours of light per place, one warm and one cool. A third only for a story moment. The pair of each place is in its Scene doc ([_Art_Map › Places](../_Art_Map.md#places)).
 - Rim light on everything that moves: players, creatures, carried items.
 - Light leads: the next door, the exit and a rare vein are brighter than what surrounds them.
 - Every light has a source one can point at.
@@ -74,7 +74,7 @@ Light is physically based, with soft shadows and haze that carries it. A plain m
 Warm golden key light from one side, soft violet-blue fill, small pools of forge, candle and rune light, glowing motes in the shafts of light. Shadows are deep violet-blue, not black.
 ```
 
-**`LIGHT_REALM`**: fill the two colours and the air from the place's row in [_Art_Map › Places](../_Art_Map.md#places).
+**`LIGHT_REALM`**: the pattern of the `LIGHT_<ID>` piece in each place's Scene doc.
 
 ```text
 One strong <main colour> light that comes from <source>, against a weak <counter colour> fill. Deep shadows in <dark colour of the realm>, never neutral black; the path stays readable. <Fog | ash | snow | spores> in the air carries the light.

@@ -34,7 +34,7 @@ What each state allows is in [_Movement_System › Interactions](../../../02_Sys
 
 ## Art & Audio References
 
-- Concept art: [E_Player_Art](E_Player_Art.md).
+- Look and concept art: [Player](../../../../Art_Direction/01_Shared/Player.md).
 
 ## Appears In
 

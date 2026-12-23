@@ -28,6 +28,10 @@ Shapes hot metal into a blade. One player at a time.
 - [UI_Interaction_Prompt](../../../../05_UI/Hud/UI_Interaction_Prompt.md)
 - Timing bar and gauge: [_UI_Flow › Built Without a Doc](../../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
+## Art & Audio References
+
+- Look: [L00_Props › Workstations](../../../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#workstations).
+
 ## Appears In
 
 - [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md)

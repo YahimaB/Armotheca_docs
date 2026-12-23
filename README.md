@@ -26,9 +26,10 @@ Armotheca_docs/
 │   ├── Architectures/      # rules across modules
 │   └── <Module>/           # one folder per module
 ├── Guidelines/
-│   └── Art_Direction/      # 04_Locations/ (prompts), not moved yet
 ├── Art_Direction/
-│   └── 00_Basics/          # the look, prompt pieces, References/
+│   ├── 00_Basics/          # the look, prompt pieces, References/
+│   ├── 01_Shared/          # player, items, what stands in every realm
+│   └── 02_Locations/       # per place: Scene, Mobs or Characters, Props, Art/
 └── Development_Phases/
 ```
 
@@ -61,7 +62,8 @@ Armotheca_docs/
 - [Colour and Light](Art_Direction/00_Basics/Colour_and_Light.md) · [Shapes and Materials](Art_Direction/00_Basics/Shapes_and_Materials.md) · [Characters and Creatures](Art_Direction/00_Basics/Characters_and_Creatures.md) · [VFX and UI](Art_Direction/00_Basics/VFX_and_UI.md)
 - [Prompting](Art_Direction/00_Basics/Prompting.md): how a prompt is built from the docs' prompt pieces, and how results are recorded
 - [References](Art_Direction/00_Basics/References/References.md): what we take from each reference image
-- [Location prompts](Guidelines/Art_Direction/04_Locations): 3–4 ready prompts per place for an image AI
+- Shared: [Player](Art_Direction/01_Shared/Player.md) · [Items](Art_Direction/01_Shared/Items.md) · [Realm Props](Art_Direction/01_Shared/Realm_Props.md)
+- Places: each has a Scene doc with its look, light and key shots, and docs for its mobs or characters and its props; all are listed in [_Art_Map › Places](Art_Direction/_Art_Map.md#places)
 
 **Production**
 - [Development Roadmap](Development_Phases/Development_Roadmap.md): the four phases

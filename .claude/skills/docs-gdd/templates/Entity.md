@@ -41,7 +41,7 @@ status: Draft
 
 ## Art & Audio References
 
-<!-- Art: [E_<Name>_Art](E_<Name>_Art.md) and the group's [_<Group>_Art](../_<Group>_Art.md). Sound intent. -->
+<!-- - Look: a link to the entity's section in Art_Direction/ (01_Shared/ or its location's Mobs, Characters or Props doc). Sound intent. -->
 
 ## Appears In
 

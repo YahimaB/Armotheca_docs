@@ -17,7 +17,7 @@ The home base. Every session starts and ends here, and it grows with each worksh
 
 The workshop is one island of rock floating in the void. A six-sided hall stands on it, with a round tower built against its north-east wall; the Crucible Hall floats apart on its own rock to the west. Measurements are in the plan.
 
-![Plan](../../../Guidelines/Art_Direction/04_Locations/L00_Workshop/L00_Workshop_Plan.png)
+![Plan](../../../Art_Direction/02_Locations/L00_Workshop/L00_Workshop_Plan.png)
 
 | Room | Where | What stands there |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ Read letters at the board → process and assemble at stations → dispatch at t
 
 ## Mood & Lighting
 
-An ancient sanctum of craft floating at the end of the universe, where magic is visibly at work: awe first, home second. A warm golden side and a cool violet side; the portals and the forge-heart are the brightest lights. Pictures and their prompts: [L00_Workshop_Prompts](../../../Guidelines/Art_Direction/04_Locations/L00_Workshop/L00_Workshop_Prompts.md). Light and colours: [_Art_Map › Places](../../../Art_Direction/_Art_Map.md#places); target look: [Style §2](../../../Art_Direction/00_Basics/Style.md#2-target-look).
+An ancient sanctum of craft floating at the end of the universe, where magic is visibly at work: awe first, home second. A warm golden side and a cool violet side; the portals and the forge-heart are the brightest lights. Look, pictures and prompts: [L00_Scene](../../../Art_Direction/02_Locations/L00_Workshop/L00_Scene.md); target look: [Style §2](../../../Art_Direction/00_Basics/Style.md#2-target-look).
 
 ## Connections
 

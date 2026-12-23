@@ -35,6 +35,10 @@ Drops the [Astral Prism](../../../Items/Catalysts/E_Primordial_Catalyst/E_Primor
 
 Name and health bar: [_UI_Flow › Built Without a Doc](../../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
+## Art & Audio References
+
+- Look: [L03_Mobs › Astral Sovereign](../../../../../Art_Direction/02_Locations/L03_Astral_Quarry/L03_Mobs.md#astral-sovereign).
+
 ## Appears In
 
 - [L03_Astral_Quarry](../../../../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md) (Apex Arena)

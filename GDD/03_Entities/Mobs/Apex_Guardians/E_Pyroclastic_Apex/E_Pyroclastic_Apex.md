@@ -35,6 +35,10 @@ Drops the [Ignis Core](../../../Items/Catalysts/E_Primordial_Catalyst/E_Primordi
 
 Name and health bar: [_UI_Flow › Built Without a Doc](../../../../05_UI/_UI_Flow.md#built-without-a-doc).
 
+## Art & Audio References
+
+- Look: [L02_Mobs › Pyroclastic Apex](../../../../../Art_Direction/02_Locations/L02_Pyroclastic_Trench/L02_Mobs.md#pyroclastic-apex).
+
 ## Appears In
 
 - [L02_Pyroclastic_Trench](../../../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) (Apex Arena)

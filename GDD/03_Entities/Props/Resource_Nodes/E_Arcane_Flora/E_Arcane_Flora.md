@@ -29,6 +29,10 @@ Yields Bog Oak or Ironwood ([_Item_List › Materials](../../../Items/_Item_List
 
 [UI_Interaction_Prompt](../../../../05_UI/Hud/UI_Interaction_Prompt.md)
 
+## Art & Audio References
+
+- Look: [Realm Props › Resource Nodes](../../../../../Art_Direction/01_Shared/Realm_Props.md#resource-nodes), and each realm's Props doc for its trees.
+
 ## Appears In
 
 - Node types: Bog Oak and Ironwood ([L01](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md))

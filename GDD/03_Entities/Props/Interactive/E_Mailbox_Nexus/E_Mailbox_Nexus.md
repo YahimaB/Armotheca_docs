@@ -29,6 +29,10 @@ Rules: [M_Letter_Flow](../../../../02_Systems/Orders/M_Letter_Flow.md).
 
 - [UI_Letter_Commission_Board](../../../../05_UI/World/UI_Letter_Commission_Board.md)
 
+## Art & Audio References
+
+- Look: [L00_Props › Mailbox Nexus](../../../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#mailbox-nexus).
+
 ## Appears In
 
 - [L00_Workshop](../../../../04_Locations/L00_Workshop/L00_Workshop.md)

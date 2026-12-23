@@ -39,7 +39,7 @@ status: Draft
 
 ## Mood & Lighting
 
-<!-- Intent only; the look and its references live in Art_Direction/. -->
+<!-- Intent only; one sentence, then a link to the place's Scene doc in Art_Direction/02_Locations/. -->
 
 ## Connections
 

@@ -29,6 +29,10 @@ Yields ores and crystals ([_Item_List › Materials](../../../Items/_Item_List.m
 
 [UI_Interaction_Prompt](../../../../05_UI/Hud/UI_Interaction_Prompt.md)
 
+## Art & Audio References
+
+- Look: [Realm Props › Resource Nodes](../../../../../Art_Direction/01_Shared/Realm_Props.md#resource-nodes), and each realm's Props doc for its veins.
+
 ## Appears In
 
 - Node types: Iron Vein ([L01](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md), L02 and L04), Obsidian and Brimstone ([L02](../../../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md)), Quartz and Star Metal ([L03](../../../../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md)), Glacial Ice-Ore ([L04](../../../../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md))

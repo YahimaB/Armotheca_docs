@@ -35,10 +35,10 @@ description: "Chooses which document type an Armotheca documentation request bel
 | UI layout, states and feedback | `GDD/` |
 | UI categories, element vocabulary and hierarchy naming | `Guidelines/UI_Composition.md` |
 | UI view bindings and code | `Technical_Design/` |
-| Look and modeling requirements of one entity or group, with its concept images and prompts | Its Art doc in `GDD/` |
+| Look and modeling requirements of one entity or group, its prompt piece and selected pictures | Its section in `Art_Direction/01_Shared/` or `Art_Direction/02_Locations/<Location ID>/`; the entity doc in `GDD/` links to it |
 | Visual style, colour, light, shape and surface rules, reference screenshots, prompt pieces, how concept art is produced | `Art_Direction/00_Basics/` |
 | Technical rules for every model: budgets, LODs, texture sets, export | `Guidelines/Modeling_Guidelines.md` |
-| Concept-art prompts of one place | `Guidelines/Art_Direction/04_Locations/`, until they move to `Art_Direction/` |
+| Look, light, key shots and pictures of one place | `Art_Direction/02_Locations/<Location ID>/` |
 
 ## Shared rules
 

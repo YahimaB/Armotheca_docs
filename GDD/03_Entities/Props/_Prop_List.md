@@ -13,8 +13,8 @@ status: Draft
 World objects players interact with. Props are reused across locations, so behaviour lives here and each location lists which props it contains.
 
 - `Interactive/`: doors, portals, chutes, the mailbox, the merchant.
-- `Workstations/`: processing and assembly stations in the workshop. Modeling requirements: [_Workstations_Art](Workstations/_Workstations_Art.md).
-- `Resource_Nodes/`: harvestable nodes in realms. Modeling requirements: [_Resource_Nodes_Art](Resource_Nodes/_Resource_Nodes_Art.md).
+- `Workstations/`: processing and assembly stations in the workshop. Look and modeling requirements: [L00_Props › Workstations](../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#workstations).
+- `Resource_Nodes/`: harvestable nodes in realms. Look and modeling requirements: [Realm Props › Resource Nodes](../../../Art_Direction/01_Shared/Realm_Props.md#resource-nodes).
 
 ## Roster
 

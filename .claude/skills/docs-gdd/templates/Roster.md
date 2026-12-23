@@ -12,7 +12,7 @@ status: Draft
 
 ## Overview
 
-<!-- How this category is grouped (subfolders), what every member must define, and links to its _<Folder>_Art docs. -->
+<!-- How this category is grouped (subfolders), what every member must define, and links to the look and modeling requirements of its groups in Art_Direction/. -->
 
 ## Roster
 
