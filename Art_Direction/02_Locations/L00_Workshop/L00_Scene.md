@@ -9,7 +9,7 @@
 |---|---|
 | **Feeling** | An ancient forge floating at the end of the universe, where magic is always at work: awe first, home second |
 | **World colours** | Blue-grey stone, dark iron, bronze, lilac glass, oak |
-| **Light** | Golden light from one side `#FFC98A` / violet shade `#6E6AA8`; the forge-heart is the only orange |
+| **Light** | Golden light from one side `#FFC98A` / violet shade `#6E6AA8`; the portals, the forge and the forge-heart are the brightest lights; orange only where something burns: the forge-heart, the forge, the lava behind one door |
 | **Shadows and air** | Deep violet-blue shadows; glowing motes everywhere |
 | **The one spectacle** | The Threshold of Portals: a wall of doors into other worlds |
 | **Must be recognisable** | A giant anvil floating in the void; on it the six-sided hall under a glass dome on six ribs; the bench on a crystal window above the forge-heart; the wall of four rune doors; open sides; the broken horn with the ruined Crucible Hall; the round tower of void-room doors on the heel |
@@ -21,7 +21,7 @@ The building: [L00_Architecture](L00_Architecture.md). The light is [`LIGHT_WORK
 **`LIGHT_L00`**
 
 ```text
-Warm golden light falls in from the open side; the far side stays cool violet from the sigils, with pale starlight through the glass. The portals, the forge and the forge-heart are the brightest lights, and the forge-heart is the only orange one. Shadows are deep violet-blue, not black.
+Warm golden light falls in from the open side; the far side stays cool violet from the sigils, with pale starlight through the glass. The brightest lights are the hall's magic and its fires; orange comes only from fire and molten metal. Shadows are deep violet-blue, not black.
 ```
 
 ## Key Shots
