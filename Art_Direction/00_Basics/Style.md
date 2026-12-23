@@ -56,10 +56,12 @@ A realistic wall behind a chunky anvil is right. A chunky wall, or a thin realis
 
 ## 6. Prompt Pieces
 
-**`STYLE`**: the look of a scene. Goes into every prompt of a place.
+**`STYLE`**: the look of a scene. Goes into every prompt of a place: its first paragraph opens the prompt, its second follows the light.
 
 ```text
-Stylized-realism 3D game render, like a screenshot from a high-end stylized fantasy game: simplified hand-crafted shapes with realistic materials and light. Realism rises with size: sky, terrain, rock and architecture are near-realistic, in almost real proportions, with real stone pores, weathering, wood grain and true glass reflections. Things that hands touch (tools, workstations, items, barrels, crates) are more stylized: about 15% thicker than in real life, with clearly bevelled, worn edges, slightly oversized rivets and iron bands, and simplified but real wood grain and metal roughness. Characters and creatures are stylized, with clean shapes and realistic cloth, leather, hide or bark. Physically based light with soft shadows, volumetric haze, moderate bloom. Everyday materials are muted; only magic and fire are saturated, and they light their surroundings.
+A real-time 3D game render with physically based materials and light, like a screenshot from a modern high-end fantasy game: near-realistic architecture and landscape, and in front of them props and characters with simplified, chunkier hand-crafted shapes in the same realistic materials. It is a rendered 3D scene, not a painting or an illustration.
+
+Realism rises with size. Sky, terrain, rock and architecture are near-realistic, in real proportions: stone with real pores, soot, weathering and chipped corners, wood with real grain, glass with true reflections. Things that hands touch (tools, workstations, items, barrels, crates) are more stylized: about 15% thicker than in real life, with clearly bevelled, worn edges, slightly oversized rivets and iron bands, and simplified but real wood grain and metal roughness. The contrast is deliberate: near-realistic surroundings stand behind chunky props. Characters and creatures are stylized, with clean shapes and realistic cloth, leather, hide or bark. Every surface shows the fine detail of its real material: pores in stone, fibres in wood, scratches in iron, weave in cloth. Physically based light with soft shadows, volumetric haze, moderate bloom. Everyday materials are muted; only magic and fire are saturated, and they light their surroundings.
 ```
 
 **`STYLE_ENTITY`**: the look of one object or character on a plain background.
@@ -71,5 +73,5 @@ Stylized-realism 3D game asset render: clean, slightly chunky hand-crafted shape
 **`NEGATIVE`**: closes every prompt.
 
 ```text
-Sigils are simple circles, dots and strokes, never letters. No photo noise, no outlines, no cel shading; not a cartoon and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border.
+Sigils are simple circles, dots and strokes, never letters. No photo noise, no outlines, no cel shading; not a cartoon, not a hand-painted illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border.
 ```

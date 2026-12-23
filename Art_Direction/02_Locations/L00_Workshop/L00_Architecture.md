@@ -46,13 +46,13 @@ In the middle of the anvil's waist, between the two bronze rings and seen throug
 **`L00_WALL`**
 
 ```text
-A high wall of ancient blue-grey stone, built of small weathered blocks with bands of glowing violet sigils. A massive Gothic corner pillar with a glowing violet sigil panel and a faceted bronze capital stands at each end. A carved beam with glowing sigils runs along the top of the wall.
+A high wall of ancient blue-grey stone, built of small weathered blocks at real size, each no bigger than a loaf of bread, with bands of glowing violet sigils. A massive Gothic corner pillar with a glowing violet sigil panel and a faceted bronze capital stands at each end. A carved beam with glowing sigils runs along the top of the wall.
 ```
 
 **`L00_DOME_INSIDE`**
 
 ```text
-High above, the inside of a curved glass dome rises on thick stone-and-iron ribs: translucent lilac glass made of small rounded panes overlapping like fish scales, with gold-glinting leading, not Gothic window tracery, stars faintly showing through.
+High above, the inside of a curved glass dome rises on thick stone-and-iron ribs: translucent lilac glass made of small panes shaped like fish scales, each row overlapping the row below like roof shingles, with gold-glinting leading, not Gothic window tracery, stars faintly showing through.
 ```
 
 **`L00_FLOOR`**
@@ -77,4 +77,6 @@ The inside of a round stone tower, fourteen metres across. At ground level the w
 
 - **Six, not eight.** Image models turn a "six-sided" domed hall into an octagonal gazebo. Count the sides and the pillars, say what stands at each corner, make the sides long ("only three sides face us"), and describe the roof as six broad glass faces with one rib per corner: a "dome" with many ribs comes out with eight sides. If it still comes out with eight, give the model the [blockout](L00_Workshop_Blockout.png) as the reference image.
 - **Tracery in the dome** → keep `not Gothic window tracery` in the dome piece.
+- **Dome panes as a grid of circles** → `each row overlapping the row below like roof shingles`.
+- **The hall shrinks to a small room; walls of big rounded blocks** → give the wall's height in artisans (`nine metres high, five times the artisan's height`) and the size of a block (`no bigger than a loaf of bread`).
 - **A waiting void-room door with a seam** → it is a single stone slab with no seam down the middle.

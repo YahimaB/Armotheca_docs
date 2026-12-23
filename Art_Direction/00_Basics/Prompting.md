@@ -17,7 +17,7 @@
 
 ## 2. Recording Results
 
-- A kept image goes into the `Art/` folder beside the doc that describes its subject, named `<ID>_Art_<NN>_<Name>` (`E_Player_Art_01_Male.png`, `L00_Workshop_Art_03_Forge_Corner_at_Work.jpg`). `<ID>` is the entity or location ID; numbers have two digits and are never reused. Rejected variants are not kept in the docs.
+- A kept image goes into the `Art/` folder beside the doc that describes its subject, named `<ID>_Art_<NN>_<Name>` (`E_Player_Art_01_Male.png`, `L00_Workshop_Art_06_Forge_Corner_at_Work.webp`). `<ID>` is the entity or location ID; numbers have two digits and are never reused. Rejected variants are not kept in the docs.
 - The doc shows a kept image under **Selected**, as an `<img>` capped at 400×400, with one line on what it is valid for. Docs hold no prompt history.
 - The request behind every kept image is logged in the `prompts.json` of that `Art/` folder: an array with one object per request, oldest first. `model` is the AI model, `kept` the files kept from that request; `request_id` and any value the tool does not show are `null`. An edit of an earlier image adds `edit_prompt` (only the prompt that changed it) and `reference_images`.
 - Working folders in `Sources/` keep the same log for every request, kept or not ([Assets Naming › Sources folder](../../Guidelines/Assets_Naming.md#sources-folder)).
@@ -44,7 +44,7 @@ A prompt is plain paragraphs, joined from pieces in this order. Every art doc ke
 
 | # | Paragraph | Pieces |
 |---|---|---|
-| 1 | Style opener: the first sentence of the style piece | [`STYLE` or `STYLE_ENTITY`](Style.md#6-prompt-pieces) |
+| 1 | Style opener: the first paragraph of the style piece | [`STYLE` or `STYLE_ENTITY`](Style.md#6-prompt-pieces) |
 | 2 | Subject: a `SHOT_` piece of a place, or the piece of one entity (`PLAYER`, `MOB_`, `NODE_`, `STATION_`) | The place's Scene doc; the entity's section |
 | 3 | Place: what stands around the subject | `PLACE_<ID>` of the Scene doc, [`COMPOSITION`](Shapes_and_Materials.md#5-prompt-pieces) |
 | 4 | Light and magic | `LIGHT_<ID>` of the Scene doc, [`GLOW_<ELEMENT>`](Colour_and_Light.md#6-prompt-pieces), [`VFX`](VFX_and_UI.md#3-prompt-pieces) |
@@ -56,9 +56,10 @@ A prompt is plain paragraphs, joined from pieces in this order. Every art doc ke
 | Aspect ratio | 3:4 (portrait, full body) | 16:9 |
 | Resolution | 2K for exploration, highest available for the final pick | 2K |
 | Variants | 4 per pass | 4 per prompt |
-| Reference images | None for the first pass; pass the best result back when refining | None for the first pass |
+| Reference images | None | None; a blockout only where a shape must be fixed |
 
 - Paste pieces unchanged; write only the subject and the place by hand.
+- A prompt is text only and complete in itself; what it shares with other prompts, it shares through pieces. When a picture misses, change the wording and run the prompt again, instead of passing an earlier picture as a reference.
 - Don't name a reference game in a prompt: describe what we take from it.
 - Look at the 4 variants of one prompt before writing the next ones.
 - A failure seen twice becomes a line in §4, or in `NEGATIVE` when it concerns every picture.
@@ -68,6 +69,8 @@ A prompt is plain paragraphs, joined from pieces in this order. Every art doc ke
 Fixes for one entity or place are in its doc, under **Known Failures** ([Player](../01_Shared/Player.md#known-failures), [L00_Architecture](../02_Locations/L00_Workshop/L00_Architecture.md#known-failures)). For every picture:
 
 - "No X" is often ignored → describe what should be there instead.
-- Given a kept picture as the reference image, the model edits that picture instead of drawing a new scene → pass a reference only for the shot it shows; use a blockout to fix a shape.
-- A new picture does not match an earlier one → give both and ask to repaint the new one in the materials, colours and light of the earlier one, keeping its composition.
+- Given a kept picture as the reference image, the model edits that picture instead of drawing a new scene → pass no kept pictures; use a blockout to fix a shape.
+- A new picture does not match an earlier one → name what differs (materials, colours, light, proportions) in the prompt and run it again.
+- The whole picture comes out as a painted illustration, the building as stylised as the props → the word "stylized" in the opening line pulls everything that way; open with the rendered scene and its near-realistic architecture, as `STYLE` does.
+- A place shrinks or a figure turns squat → give sizes by comparison (`five times the artisan's height`), and avoid "small" for anything that is not.
 - Text in a picture comes out garbled → ask for no text, and tell areas apart by colour.

@@ -26,13 +26,13 @@
 **`ARTISAN`**: replace the coat colour per player (`cobalt-blue`, `forest-green`, `crimson`, `mustard-yellow`).
 
 ```text
-A small sturdy artisan, about six heads tall, in a pointed grey felted-wool hood with a short shoulder cape, a short <colour> linen work coat, a broad leather belt with hammer and tongs, grey trousers and heavy brown boots, with oversized hands. Inside the hood there is only flat darkness, two round, warm glowing eyes and a small friendly smile drawn as one soft curved line.
+A sturdy artisan with the proportions of a grown adult, about six heads tall, with long legs, in a pointed grey felted-wool hood with a short shoulder cape, a short <colour> linen work coat, a broad leather belt with hammer and tongs, grey trousers and heavy brown boots, with oversized bare hands of warm-toned skin. Inside the hood there is only flat darkness, two round, warm glowing eyes and a small friendly smile drawn as one soft curved line.
 ```
 
 **`IMP`**
 
 ```text
-A small pot-bellied, brick-red imp, a household spirit and not a demon, much smaller than the artisan, with short dark horns and two ember-glowing eyes, carrying more than it can hold.
+A little brick-red imp, round as a pear with a big pot belly, a household spirit and not a demon, much smaller than the artisan, with short dark horns, small ears and two ember-glowing eyes, carrying more than it can hold.
 ```
 
 **`CREATURE`**: the pattern of a `MOB_` piece in a realm's Mobs doc.

@@ -44,6 +44,7 @@ Proportions: about six heads tall counting the hood, sturdy build with broad sho
 
 ## Known Failures
 
+- The figure comes out four heads tall, like a gnome → never call the artisan small; write `the proportions of a grown adult, about six heads tall, with long legs`.
 - The teeth read as creepy → keep the smile as `a single soft curved line`, with no teeth.
 - A human face or chin appears inside the hood → repeat `the hood opening shows only flat black darkness; no skin, nose, chin or hair is visible`.
 - The hood tip grows into a long tail → `the hood ends in a short point that stays close to the back of the head`.

@@ -10,9 +10,10 @@
 | **Alchemy Factory** (`AF_`) | Hand tier shapes: props, workstations, the portal frame. Warm wood against cool shadow | Its flat painted surfaces, timber-and-plaster architecture, HUD |
 | **Goblin Cleanup** (`GC_`) | Interiors, dark mood light, magical devices, creature tone, character readability | First-person hands, gore, costume designs, modern objects |
 | **Palworld** | World tier: terrain, sky, rock and nature at near-real scale and detail. Creatures as round, simple bodies built from one idea | Its realistic structures and props, and the lack of a rule between its two looks. No screenshots are stored yet; they go in `Palworld/` as `PW_<n>` |
-| **Workshop concept pictures** [01–05](../../02_Locations/L00_Workshop/L00_Scene.md#selected) | World tier: stone, glass, the void, scale; and what stands where | Their props and artisans, which are photoreal and not Hand tier |
+| **Workshop concept pictures** [01, 02, 05](../../02_Locations/L00_Workshop/L00_Scene.md#selected) | World tier: stone, glass, the void, scale; and what stands where | Their props and artisans, which are photoreal and not Hand tier |
+| **Style anchor:** [06 The Forge Corner at Work](../../02_Locations/L00_Workshop/Art/L00_Workshop_Art_06_Forge_Corner_at_Work.webp) | The whole target look in one picture: a near-realistic hall behind Hand-tier props and artisan | The artisan's height, about five heads where six are asked |
 
-The style anchor, the winning stylised-realism test of the Forge Corner, is not stored yet. Once saved in `Armotheca/` as `AR_1`, it is the reference image passed along with the `STYLE` piece.
+New pictures are compared with the style anchor by eye. It is not passed to the image model: prompts are text only ([Prompting §3](../Prompting.md#3-building-a-prompt)).
 
 ## 2. Per Image
 
