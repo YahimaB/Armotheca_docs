@@ -37,7 +37,8 @@ status: Draft
 | Emergency Token | Currency earned from SOS letters. | [M_Currencies](../02_Systems/Progression/M_Currencies.md) |
 | Threshold of Portals | The side of the workshop where the Magic Doors stand. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
 | Magic Door | A purchasable door in the workshop that opens onto one realm. | [E_Magic_Door](../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md) |
-| Tower of Void Rooms | The round tower against the workshop hall that holds the doors to void rooms, level above level; also called the East Wing. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
+| Anvil Island | The giant anvil floating in the void that the workshop stands on: the hall on its top, the tower on its heel, the Crucible Hall on the tip of its horn. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
+| Tower of Void Rooms | The round tower built into the east corner of the workshop hall that holds the doors to void rooms, level above level; also called the East Wing. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
 | Rune Lift | The see-through rune platform that carries players between the levels of the Tower of Void Rooms. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
 | Expedition | One run through an opened door. It ends when the realm is empty and the entry window has closed. | [M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md) |
 | Expedition Member | A player who entered during the entry window; only members may re-enter afterwards. | [M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md) |
@@ -53,3 +54,11 @@ status: Draft
 | Prestige | Endless mode after the campaign; its rank counts how often the Uber-Weapon was forged. | [M_Prestige](../02_Systems/Endgame/M_Prestige.md) |
 | Chaos Modifier | A twist every realm opening gets in Prestige mode. | [M_Prestige](../02_Systems/Endgame/M_Prestige.md) |
 | White-block build | The playable build with placeholder art that these docs are compared with. | [Implementation_Status](../../Development_Phases/Implementation_Status.md) |
+
+## Art Terms
+
+| Term | Definition | Canonical doc |
+| --- | --- | --- |
+| Stylised realism | The target look: simplified, hand-crafted shapes with realistic materials and light. | [Style §2](../../Art_Direction/00_Basics/Style.md#2-target-look) |
+| Art tier | World, Set or Hand: how stylised an asset is, decided by its size and by whether hands touch it. Not a Workshop Tier and not a Quality Tier. | [Style §2](../../Art_Direction/00_Basics/Style.md#2-target-look) |
+| Prompt piece | A named block of prompt text, written in capitals (`STYLE`), from which image prompts are put together. | [Prompting §3](../../Art_Direction/00_Basics/Prompting.md#3-building-a-prompt) |

@@ -3,7 +3,7 @@
 > Where every area of the workshop lies, before any mood, for whoever lays out, draws or prompts it. Settle the layout here, then use the plan or the blockout as the reference image of a scene.
 > **Place:** [L00_Workshop](../../../GDD/04_Locations/L00_Workshop/L00_Workshop.md) · **Scene:** [L00_Scene](L00_Scene.md) · **Parts of the building:** [L00_Architecture](L00_Architecture.md)
 
-**Exact plan:** [L00_Workshop_Plan.svg](L00_Workshop_Plan.svg) ([PNG](L00_Workshop_Plan.png)): top view and a section along the anvil's axis, at true scale. Where the prompt below and the plan disagree, the plan wins. The plan is a proposal for [L00_Workshop › Layout](../../../GDD/04_Locations/L00_Workshop/L00_Workshop.md#layout): the anvil island, the hexagonal hall, the glass dome, the tower on the heel and the Crucible Hall on the broken horn.
+**Exact plan:** [L00_Workshop_Plan.svg](L00_Workshop_Plan.svg) ([PNG](L00_Workshop_Plan.png)): top view and a section along the anvil's axis, at true scale. Where the prompt below and the plan disagree, the plan wins. The plan draws [L00_Workshop › Layout](../../../GDD/04_Locations/L00_Workshop/L00_Workshop.md#layout), which owns what stands where: the Anvil Island, the hexagonal hall, the glass dome, the tower on the heel and the Crucible Hall on the broken horn.
 
 The picture has no text on purpose: image models garble labels. Areas are told apart by their colour:
 

@@ -93,4 +93,4 @@ Physical: no glow, only a clean steel glint along the edge.
 
 ## 7. Open Questions
 
-- Does the light of the workshop change with its tier, up to open starlight at the Astral Forge? §4 describes the first tier.
+- Does the light of the workshop change with its workshop tier, up to open starlight at the Astral Forge? §4 describes the first workshop tier.

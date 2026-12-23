@@ -13,7 +13,7 @@
 | **Async** | **UniTask (Cysharp) 2.x** | Scene loading, timed sequences and awaiting network events. Used instead of coroutines and `System.Threading.Tasks.Task`. |
 | **Dependency injection** | **VContainer 1.x** | Scopes and rules: [Dependency_Injection](Core/Dependency_Injection.md). |
 | **Save format** | **JSON** | One file on the host's machine ([Data_Architecture §6](Architectures/Data_Architecture.md#6-persistence)). |
-| **Rendering** | **URP** (Universal Render Pipeline 17.x) | Standard Lit shader, metallic workflow; stylization comes from painted textures and lighting, not a toon shader. |
+| **Rendering** | **URP** (Universal Render Pipeline 17.x) | Standard Lit shader, metallic workflow. The look is stylised realism ([Style §2](../Art_Direction/00_Basics/Style.md#2-target-look)): realistic PBR materials and physically based light on simplified shapes; no toon shader, no outlines. |
 | **UI** | **uGUI only** (+ TextMeshPro) | Screen Space canvases for menus/HUD, World Space canvases for diegetic UI. UI Toolkit is not used. |
 | **Input** | Unity Input System | Action maps for keyboard/mouse and gamepad; full remapping. |
 | **Platforms** | PC (Steam): Windows; Steam Deck (Linux/Proton) | PurrNet's Steam transport supports Windows, macOS, Linux. |
@@ -72,3 +72,4 @@
 |---|---|---|
 | Realm loading | Additive scenes authored at fixed offsets vs offsets applied at runtime vs separate physics scenes (`PurrSceneSettings.physicsMode`) | [Realm_Loading](Exploration/Realm_Loading.md#architecture--implementation-approaches) selects authored fixed offsets; confirm in the Phase 1 spike. |
 | Host migration | None (session ends if host leaves) vs PurrNet host migration | Default: session ends and players return to the main menu; progression is saved on the host's machine. PurrNet's host migration is still maturing (1.26 betas) and its support over the Steam transport is unverified; revisit once it is in a stable release. |
+| Cost of the target look | Per platform (Desktop, Deck): real-time vs baked shadows for the main light; volumetric haze vs height fog or fog cards; bloom on or off; texture size of World-tier surfaces | The budgets in §2 and the baked lighting in [Performance_Architecture §5](Architectures/Performance_Architecture.md#5-loading-and-rendering-structure) were set before the look became stylised realism, which asks for soft shadows, haze, moderate bloom and near-realistic large surfaces ([Style §2](../Art_Direction/00_Basics/Style.md#2-target-look)). Measure one finished scene, the workshop hall, on both targets before fixing these settings; the budgets stay as they are until then. |

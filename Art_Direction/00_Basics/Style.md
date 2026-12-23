@@ -13,9 +13,9 @@ What people made is honest: stone, oak, iron, rope. What they did not make is wo
 
 **Stylised realism:** simplified, hand-crafted shapes with realistic materials and light. No outlines, no cel shading, not a photograph.
 
-**Realism rises with size and distance; stylisation rises with what hands touch.** Every asset belongs to one tier:
+**Realism rises with size and distance; stylisation rises with what hands touch.** Every asset belongs to one art tier:
 
-| Tier | What | Thicker than real | Bevel, of the part's smaller side | Surface |
+| Art tier | What | Thicker than real | Bevel, of the part's smaller side | Surface |
 |---|---|---|---|---|
 | **World** | Sky, void, terrain, rock, water, fog, walls, floors, pillars, the dome | 0–10% | 1–3%, worn not rounded | Near-realistic: pores, weathering, true reflections |
 | **Set** | Furniture, large props, doors and portal frames, trees | 10–15% | 3–5% | Real grain and roughness, simplified |
