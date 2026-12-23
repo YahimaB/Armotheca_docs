@@ -29,11 +29,13 @@ flowchart TB
     MENU["MainMenu<br/>menu and lobby screens"]
     subgraph SESSION["Session (loaded by PurrNet)"]
         WS["Workshop<br/>public scene: every player"]
+        WA["Workshop_Art<br/>public scene, additive: art on top"]
         R1["Realm instance 1<br/>private scene"]
         R2["Realm instance 2<br/>private scene"]
     end
     BOOT --> MENU
     MENU -->|host or join| WS
+    WS -.- WA
     WS -->|door opens| R1
     WS -->|door opens| R2
     WS -->|leave or host lost| MENU
@@ -47,14 +49,16 @@ flowchart TB
 | `Boot` | Unity (build index 0) | Single | Until `MainMenu` is loaded | Nothing but the entry point trigger; kept empty so startup cost is the root scope |
 | `MainMenu` | Application flow | Single | Until a session starts | Menu, lobby, settings screens |
 | `Workshop` | PurrNet `ScenesModule`, **public** | Single | The session | `SessionScope`, stations, doors, mailbox, session managers (`OrderManager`, `ShopProgressionManager`) |
+| `Workshop_Art` | PurrNet `ScenesModule`, **public**, queued behind `Workshop` | Additive | The session | Hand-made art on top of the generated `Workshop`: meshes, lights, colliders of props, `GreyboxCover`, `AtmosphereDressing`. No scope, no networked objects. Optional: without it in the build list the workshop stays greybox |
 | `Realm_<Name>` | PurrNet `ScenesModule`, **private**, additive | Additive | One expedition ([Realm_Loading](../Exploration/Realm_Loading.md)) | Realm layout, `RealmScope`, spawned nodes and mobs |
 | `Sandbox/<Person>/*` | Developer | — | — | Never referenced by the game |
 
 Rules:
 
 - **Gameplay scenes are loaded only through PurrNet** during a session, so every peer agrees on scene identity and observers. Calling `SceneManager.LoadSceneAsync` for a gameplay scene is a defect.
+- **Art for a generated scene lives in its own scene** (`<Scene>_Art`), loaded additively behind it, so Rebuild Greybox cannot erase it. `GreyboxCover` stops drawing the greybox shapes the art replaces. What reaches beyond the place, such as a global volume, is listed in `AtmosphereDressing` and is active only while the location's atmosphere is.
 - **No scene contains a manager that must outlive it.** Anything that outlives a scene is a service in the root scope.
-- **Play in the Editor works from `Boot`, `MainMenu` and `Workshop`.** Started from `Workshop`, the game hosts a session through the normal flow, so iteration does not depend on walking through the menu. A realm scene reports an error: a realm needs a session and a door.
+- **Play in the Editor works from `Boot`, `MainMenu`, `Workshop` and `Workshop_Art`.** Started from `Workshop` or its art scene, the game hosts a session through the normal flow, so iteration does not depend on walking through the menu. A realm scene reports an error: a realm needs a session and a door.
 
 ---
 
