@@ -65,4 +65,4 @@ These exist in the white-block build and still need their own UI docs. The categ
 | Location name and controls hint | Hud | Where the player is; the most important keys |
 | Hurt and fade overlays | Undecided | A hit taken; hiding a change of place |
 
-The UI visual style (fonts, colours, icons) is set in [Visual Style](../../Guidelines/Art_Direction/Visual_Style.md).
+The UI visual style (fonts, colours, icons) is set in [VFX and UI §2](../../Art_Direction/00_Basics/VFX_and_UI.md#2-interface).

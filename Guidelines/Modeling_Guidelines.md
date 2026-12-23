@@ -1,60 +1,34 @@
 # 3D Modeling Guidelines
 
 > Who makes a 3D model for *Armotheca* follows this, so that every model matches the same style, complexity and technical budget.
-> **Visual references:** `Art_Direction/References/` (see §2) · **Concept art:** [Concept Art Workflow](Art_Direction/Concept_Art_Workflow.md) · **Names, folders and delivery:** [Assets Naming](Assets_Naming.md) · **Game context:** [Vision](../GDD/00_Overview/Vision.md) · **Tech stack:** [Technical Overview](../Technical_Design/Technical_Overview.md)
+> **Look:** [Style](../Art_Direction/00_Basics/Style.md) · **Shapes and surfaces:** [Shapes and Materials](../Art_Direction/00_Basics/Shapes_and_Materials.md) · **Concept art:** [Prompting](../Art_Direction/00_Basics/Prompting.md) · **Names, folders and delivery:** [Assets Naming](Assets_Naming.md) · **Game context:** [Vision](../GDD/00_Overview/Vision.md) · **Tech stack:** [Technical Overview](../Technical_Design/Technical_Overview.md)
 
-**Contents:** [1. Target Look in One Paragraph](#1-target-look-in-one-paragraph) · [2. Reference Breakdown](#2-reference-breakdown) · [3. Shape Language](#3-shape-language) · [4. Polygon and Rig Budgets](#4-polygon-and-rig-budgets) · [5. LODs](#5-lods) · [6. Textures & Materials](#6-textures--materials) · [7. Scale, Pivots & Export](#7-scale-pivots--export) · [8. Parts, States and Effects](#8-parts-states-and-effects) · [9. Delivery Checklist](#9-delivery-checklist) · [10. Open Questions](#10-open-questions)
-
----
-
-## 1. Target Look in One Paragraph
-
-**Stylized, chunky, hand-crafted PBR.** Shapes are simplified and slightly exaggerated (thick planks, oversized rivets, heavy bevels), surfaces carry soft hand-painted color variation instead of photo noise, and lighting does the heavy lifting. No outlines, no cel shading. Everyday materials (stone, wood, iron, glass) stay muted; **magic is the only thing allowed to be saturated and glowing** (runes, cores, portals, potions). The workshop is an ancient six-sided stone hall under a glass dome, floating in the void and lit by a warm golden side and a cool violet side ([L00_Workshop](../GDD/04_Locations/L00_Workshop/L00_Workshop.md)); the realms behind the Magic Doors are darker and moodier, lit by strong colored accents.
+**Contents:** [1. Target Look](#1-target-look) · [2. References](#2-references) · [3. Where Detail Goes](#3-where-detail-goes) · [4. Polygon and Rig Budgets](#4-polygon-and-rig-budgets) · [5. LODs](#5-lods) · [6. Textures & Materials](#6-textures--materials) · [7. Scale, Pivots & Export](#7-scale-pivots--export) · [8. Parts, States and Effects](#8-parts-states-and-effects) · [9. Delivery Checklist](#9-delivery-checklist) · [10. Open Questions](#10-open-questions)
 
 ---
 
-## 2. Reference Breakdown
+## 1. Target Look
 
-Two shipped games define the target. Use them for **complexity and style**, not for copying designs.
-
-| Reference | Use it for | Do not take |
-|---|---|---|
-| **Alchemy Factory** | Props, workstations, foliage, the portal frame, warm wood against cool shadow | HUD/UI style (ours is set in [Visual Style](Art_Direction/Visual_Style.md)); its timber-and-plaster architecture, since our workshop is stone and glass |
-| **Goblin Cleanup** | Realm (dungeon) environments and the Gothic stone of the workshop hall, dark mood lighting, magical devices, creature/mob tone, character readability | First-person hands, gore decals, specific character costume designs |
-
-### Per-image notes
-
-| Image | What to study |
-|---|---|
-| [AF_1](Art_Direction/References/Alchemy_Factory/AF_1.jpg) | Prop simplicity in a large interior: props stay simple; detail lives in silhouette and bevels. Its timber frame, plaster walls and herringbone floor no longer match our workshop, which is stone under a glass dome. |
-| [AF_2](Art_Direction/References/Alchemy_Factory/AF_2.jpg) | Foliage complexity: simple leaf shapes, berry clusters as a few spheres. Stone border blocks are chunky, irregular and heavily beveled — the target for all stone. |
-| [AF_3](Art_Direction/References/Alchemy_Factory/AF_3.jpg) | Mechanical props: pipes, stone planters, glowing flasks used as emissive accents. Shows how repeated props must stay cheap because they are instanced many times. |
-| [AF_4](Art_Direction/References/Alchemy_Factory/AF_4.jpg) | **Magic Door reference.** Stone arch with iron bands and glowing runes, ornament carved into a single panel, portal surface handled by VFX. Also: roof tiles and town buildings for silhouette density. |
-| [AF_5](Art_Direction/References/Alchemy_Factory/AF_5.jpg) | **The prop detail benchmark.** Barrels, mugs and crate: thick staves, iron bands with oversized rivets, brass tap, rope. Every edge beveled; wood grain lives in the normal map and albedo, not in geometry. |
-| [GC_1](Art_Direction/References/Goblin_Cleanup/GC_1.jpg) | Character readability: strong color blocking per character, clear silhouettes at distance. Hero magical device (gold rings + glowing orb) as the visual centerpiece of a room. |
-| [GC_2](Art_Direction/References/Goblin_Cleanup/GC_2.jpg) | Prop density in an interior hub: clutter that reads as lived-in without hurting readability; emissive candles as light accents. |
-| [GC_3](Art_Direction/References/Goblin_Cleanup/GC_3.png) | **Realm environment reference, and the stone of the workshop hall.** Gothic stone corridors, chunky blocks, cracks in the normal map, teal/orange accent lighting, coffins and skeletons as themed set dressing. |
-| [GC_4](Art_Direction/References/Goblin_Cleanup/GC_4.png) | **Mob tone reference.** The mimic chest: exaggerated, slightly comedic creature design built from a recognizable object. Modular stone walls and arches. |
+Stylised realism: simplified shapes with realistic materials and light. Before modelling, find the asset's tier (World, Set or Hand) in [Style §2](../Art_Direction/00_Basics/Style.md#2-target-look): it sets how much thicker than real the asset is, how wide its bevels are and how detailed its surface is. Shape and surface rules: [Shapes and Materials](../Art_Direction/00_Basics/Shapes_and_Materials.md).
 
 ---
 
-## 3. Shape Language
+## 2. References
 
-1. **Silhouette first.** Every model must be recognizable as a flat black shape, and by its colour blocking, from the gameplay camera (third person, roughly 4–8 m away).
-2. **Chunky proportions.** Make things 20–40% thicker than real life: planks, beams, iron bands, handles, rims. Thin parts disappear at gameplay distance.
-3. **No sharp edges.** Every hard edge gets a visible bevel/chamfer. Rule of thumb: bevel width ≈ 5–10% of the smaller dimension of the part (a 10 cm beam gets a 0.5–1 cm chamfer, 1–2 segments).
-4. **Hand-made imperfection.** Slight warps, uneven plank lengths, stones that are not perfect boxes, edges that lean a few degrees. Avoid CAD-perfect symmetry on environment and props (weapons and stations may be more regular).
-5. **Oversized key details.** Rivets, bolts, hinges, knots and runes are larger and fewer than in reality.
-6. **Simplify the rest.** If a detail does not change the silhouette, it belongs in the normal map or the albedo, not in geometry.
+What to take from each reference image: [References](../Art_Direction/00_Basics/References/References.md). Images are cited by ID (`AF_5`, `GC_3`).
 
-### What goes where
+---
 
-| Detail | Geometry | Normal map | Albedo paint |
+## 3. Where Detail Goes
+
+If a detail does not change the silhouette, it belongs in the normal map or the albedo, not in geometry.
+
+| Detail | Geometry | Normal map | Albedo |
 |---|---|---|---|
 | Overall form, bevels, large ornaments | ✅ | | |
 | Rivets / bolts on hero objects and workstations | ✅ | | |
 | Rivets / bolts on small or repeated props | | ✅ | |
-| Wood grain, plank seams on one surface, stone chips, cracks | | ✅ | ✅ (soft) |
+| Wood grain, plank seams on one surface, stone pores, chips, cracks | | ✅ | ✅ |
 | Wear, dirt, edge highlights, color variation | | | ✅ |
 | Runes and magical glyphs | ✅ or ✅ normal | | ✅ + emission mask |
 
@@ -125,7 +99,7 @@ Unity receives up to four textures per material:
 
 | Map | Content | Colour space |
 |---|---|---|
-| Base Color | Hand-painted albedo, soft gradients, subtle edge wear. No baked hard shadows. | sRGB |
+| Base Color | Albedo of the real material, simplified: clear grain and pores, subtle edge wear, no photo noise. No baked hard shadows. | sRGB |
 | Normal | OpenGL format (Y+), as Unity expects | Linear (imported as Normal map) |
 | Metallic / AO / Smoothness | The three grayscale maps packed into one texture (see below) | Linear |
 | Emission (only when needed) | Runes, cores, flasks, portals | sRGB |
@@ -162,18 +136,14 @@ File suffixes: Assets Naming §4.
 - **Exception, composite characters:** a character assembled from separate parts (garments, gear, hands, boots as their own meshes, e.g. [E_Player](../GDD/03_Entities/Player/E_Player/E_Player.md)) may have **one material per part**, beyond 3. Each part has its own 0-1 UV in the first channel (UV0) and its own texture set; the texel density above still applies to each part.
 - Use **shared trim sheets and tileables** for stone blocks, iron bands, wood planks, leaded glass panes and roof tiles (as in AF_5 and GC_3). Unique textures are for hero objects only.
 - Static environment meshes need a **second UV channel (UV1) for lightmaps**: non-overlapping, ~8 px padding at 1024.
-
-### Palette rules
-
-- **Mundane materials:** muted (blue-grey stone, honey/grey wood, blue-grey iron, bronze). Smoothness mostly low (matte look); worn floor stone may carry a soft sheen.
-- **Glass:** the workshop dome is translucent and faintly lilac. Transparent materials are costly, so the dome is mostly opaque frame and leading with few large panes, and the sky behind it can be painted rather than seen through.
-- **Magic and elements:** the only saturated colors, always with emission, in the [element colours](Art_Direction/Visual_Style.md#1-element-colours).
+- **Glass:** transparent materials are costly, so the workshop dome is mostly opaque frame and leading with few large panes, and the sky behind it can be painted rather than seen through.
+- Colours and smoothness per material: [Shapes and Materials §3](../Art_Direction/00_Basics/Shapes_and_Materials.md#3-materials). Emission colours: [element colours](../Art_Direction/00_Basics/Colour_and_Light.md#3-element-colours).
 
 ---
 
 ## 7. Scale, Pivots & Export
 
-- **Units:** 1 unit = 1 m. Model at real scale, then apply the chunky exaggeration from §3.
+- **Units:** 1 unit = 1 m. Model at real scale, then add the extra thickness of the asset's tier (§1).
 - **Reference heights:** player character ~1.8 m; workstation working surface 0.9–1.0 m (waist height, so items on it stay visible); doorways at least 1.4 m wide × 2.4 m tall (players carry items and pass side by side).
 - **Pivots:**
   - Props and furniture: bottom center.
@@ -199,7 +169,7 @@ The principles that the Art docs of entities and groups build on (e.g. [_Worksta
 ## 9. Delivery Checklist
 
 - [ ] Triangle count within the category budget (§4)
-- [ ] Silhouette readable from 4–8 m; bevels on all hard edges
+- [ ] Silhouette readable from 4–8 m; thickness and bevels match the asset's tier (§1)
 - [ ] LODs present and named per §5
 - [ ] Texel density within ±20% of target (§6); maps named with correct suffixes
 - [ ] ≤ 2 materials (≤ 3 for characters, one per part for composite characters, §6); trim sheets used where possible
@@ -213,6 +183,5 @@ The principles that the Art docs of entities and groups build on (e.g. [_Worksta
 
 ## 10. Open Questions
 
-- Camera: final third-person distance and angle affect detail budgets; revisit §3–§4 once the camera is locked in the prototype.
-- Character style: closer to Alchemy Factory's semi-realistic people or Goblin Cleanup's more cartoony proportions? Lock this with a character style test.
-- Workshop concept art now uses a photorealistic matte-painting style ([L00 prompts](Art_Direction/04_Locations/L00_Workshop/L00_Workshop_Prompts.md)), and the chunky look of §1 and §3 made those pictures read as toys. Does the in-game environment stay chunky, or move towards stylized realism? See [Visual Style §16](Art_Direction/Visual_Style.md#16-open-questions).
+- Camera: final third-person distance and angle affect detail budgets; revisit §4 and the tier values of [Style §2](../Art_Direction/00_Basics/Style.md#2-target-look) once the camera is locked in the prototype.
+- World-tier surfaces are now near-realistic. Is 512 px/m enough for walls and floors seen from 4–8 m, or do they need a higher density or a detail map? Test on the first wall piece.

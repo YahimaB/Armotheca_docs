@@ -1,6 +1,6 @@
 ---
 name: docs-guidelines
-description: "Writes and maintains Armotheca production standards in Guidelines/: asset structure and naming, code naming, UI composition, 3D modeling rules, visual style, art references and the concept art workflow. Use for conventions, budgets and checklists that every contributor must follow, whatever the feature."
+description: "Writes and maintains Armotheca production standards in Guidelines/: asset structure and naming, code naming, UI composition, technical 3D modeling rules and the concept-art prompts of each location. Use for conventions, budgets and checklists that every contributor must follow, whatever the feature."
 ---
 
 # Guidelines documents
@@ -12,8 +12,7 @@ Rules shared by all documents, boundaries between types, and the link check: [do
 - Write requirements with concrete values, not preferences or discussion.
 - Use tables for budgets, prefixes and per-asset rules. Give one correct example and, where useful, one incorrect.
 - Extend an existing guideline. Add a file only for a new discipline (`Audio_Guidelines.md`, `Code_Style.md`), from the [Guideline](templates/Guideline.md) template.
-- Put reference screenshots in `Art_Direction/References/<Source>/`, prefixed per source (`AF_1.jpg`).
-- Each location has its own folder, `Art_Direction/04_Locations/<Location ID>/`: its concept-art prompts in `<Location ID>_Prompts.md`, its plan and blockout if it has them, and kept pictures in `Art/`. Each prompt stands alone, with style and exclusions in it.
+- Each location has its own folder, `Art_Direction/04_Locations/<Location ID>/`: its concept-art prompts in `<Location ID>_Prompts.md`, its plan and blockout if it has them, and kept pictures in `Art/`. Each prompt stands alone, with style and exclusions in it; a new prompt takes them from the `STYLE` and `NEGATIVE` pieces of [docs-art-direction](../docs-art-direction/SKILL.md).
 
 ## Workflow
 
@@ -23,4 +22,4 @@ Rules shared by all documents, boundaries between types, and the link check: [do
 
 ## Checks
 
-- Every reference image cited by ID (`GC_1`) exists in `Art_Direction/References/`.
+- Every reference image cited by ID (`GC_1`) exists in `Art_Direction/00_Basics/References/`.

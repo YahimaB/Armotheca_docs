@@ -36,4 +36,4 @@ Each opening rolls new nodes from this table ([M_Node_Spawning](../../02_Systems
 
 ## Mood & Lighting
 
-Floating starlit rock. Light and colours: [Visual Style §10](../../../Guidelines/Art_Direction/Visual_Style.md#10-locations); pictures: [prompts](../../../Guidelines/Art_Direction/04_Locations/L03_Astral_Quarry/L03_Astral_Quarry_Prompts.md).
+Floating starlit rock. Light and colours: [_Art_Map › Places](../../../Art_Direction/_Art_Map.md#places); pictures: [prompts](../../../Guidelines/Art_Direction/04_Locations/L03_Astral_Quarry/L03_Astral_Quarry_Prompts.md).

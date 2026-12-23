@@ -12,4 +12,4 @@ status: Draft
 ## Modeling Requirements
 
 - Model one mesh per state in the node's Behaviour & States; all states share one pivot. Damage between two states may be shown by VFX instead of a mesh of its own.
-- Each node type reads by colour from far away: a distinct hue per ore, wood or crystal, consistent with its [element colour](../../../../Guidelines/Art_Direction/Visual_Style.md#1-element-colours).
+- Each node type reads by colour from far away: a distinct hue per ore, wood or crystal, consistent with its [element colour](../../../../Art_Direction/00_Basics/Colour_and_Light.md#3-element-colours).

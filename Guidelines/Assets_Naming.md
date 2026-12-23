@@ -144,7 +144,7 @@ Each `<ID>` folder uses the parts of this layout it needs:
 └── Review/                     # captures and evidence records: OFF/ON comparisons, listening captures, verdicts
 ```
 
-Each last-level folder in `_Concepts/` and `Art/` may hold a `prompts.json` that logs its generation requests ([Concept Art Workflow §2](Art_Direction/Concept_Art_Workflow.md#2-recording-results)).
+Each last-level folder in `_Concepts/` and `Art/` may hold a `prompts.json` that logs its generation requests ([Prompting §2](../Art_Direction/00_Basics/Prompting.md#2-recording-results)).
 
 ---
 

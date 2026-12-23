@@ -50,7 +50,7 @@ Read letters at the board → process and assemble at stations → dispatch at t
 
 ## Mood & Lighting
 
-An ancient sanctum of craft floating at the end of the universe, where magic is visibly at work: awe first, home second. A warm golden side and a cool violet side; the portals and the forge-heart are the brightest lights. Pictures and their prompts: [L00_Workshop_Prompts](../../../Guidelines/Art_Direction/04_Locations/L00_Workshop/L00_Workshop_Prompts.md). Light and colours: [Visual Style §10](../../../Guidelines/Art_Direction/Visual_Style.md#10-locations); target look: [Modeling Guidelines §1](../../../Guidelines/Modeling_Guidelines.md#1-target-look-in-one-paragraph).
+An ancient sanctum of craft floating at the end of the universe, where magic is visibly at work: awe first, home second. A warm golden side and a cool violet side; the portals and the forge-heart are the brightest lights. Pictures and their prompts: [L00_Workshop_Prompts](../../../Guidelines/Art_Direction/04_Locations/L00_Workshop/L00_Workshop_Prompts.md). Light and colours: [_Art_Map › Places](../../../Art_Direction/_Art_Map.md#places); target look: [Style §2](../../../Art_Direction/00_Basics/Style.md#2-target-look).
 
 ## Connections
 

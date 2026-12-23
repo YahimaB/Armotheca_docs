@@ -39,7 +39,7 @@ status: Draft
 
 ## Mood & Lighting
 
-<!-- Intent only; references live in Guidelines/Art_Direction. -->
+<!-- Intent only; the look and its references live in Art_Direction/. -->
 
 ## Connections
 

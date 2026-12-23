@@ -1,6 +1,6 @@
 ---
 name: docs-routing
-description: "Chooses which document type an Armotheca documentation request belongs to (GDD, Technical_Design, Guidelines or Development_Phases) and holds the rules shared by all documents: file naming, language, sections, links, statuses, deletion and the link check. Use first for any request to write, update, move, rename, split, delete, review or index documentation in Armotheca_docs."
+description: "Chooses which document type an Armotheca documentation request belongs to (GDD, Technical_Design, Guidelines, Art_Direction or Development_Phases) and holds the rules shared by all documents: file naming, language, sections, links, statuses, deletion and the link check. Use first for any request to write, update, move, rename, split, delete, review or index documentation in Armotheca_docs."
 ---
 
 # Armotheca documentation
@@ -15,6 +15,7 @@ description: "Chooses which document type an Armotheca documentation request bel
    | What does the player do, and why? | `GDD/` | `docs-gdd` |
    | How is it built in Unity? | `Technical_Design/` | `docs-technical-design` |
    | How must every contributor produce assets or code, whatever the feature? | `Guidelines/` | `docs-guidelines` |
+   | How does it look, and how is a picture of it prompted? | `Art_Direction/` | `docs-art-direction` |
    | When, and in what order, does work happen? | `Development_Phases/` | `docs-development-phases` |
 
 3. Split a request that touches several types into one document per type, and tell the user how it was split.
@@ -35,7 +36,9 @@ description: "Chooses which document type an Armotheca documentation request bel
 | UI categories, element vocabulary and hierarchy naming | `Guidelines/UI_Composition.md` |
 | UI view bindings and code | `Technical_Design/` |
 | Look and modeling requirements of one entity or group, with its concept images and prompts | Its Art doc in `GDD/` |
-| Art rules for every asset, visual style, reference screenshots, how concept art is produced | `Guidelines/` |
+| Visual style, colour, light, shape and surface rules, reference screenshots, prompt pieces, how concept art is produced | `Art_Direction/00_Basics/` |
+| Technical rules for every model: budgets, LODs, texture sets, export | `Guidelines/Modeling_Guidelines.md` |
+| Concept-art prompts of one place | `Guidelines/Art_Direction/04_Locations/`, until they move to `Art_Direction/` |
 
 ## Shared rules
 

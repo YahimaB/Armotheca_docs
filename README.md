@@ -9,6 +9,7 @@
 | `GDD/` | What does the player do, and why? | Type of thing. Features are hubs that link the mechanics, entities, locations and UI they use; every thing is described in exactly one place, and tuning values live only in balancing sheets. |
 | `Technical_Design/` | How is it built in Unity? | Code module. One module = one `Armotheca.<Module>` namespace = one folder, named like its GDD system. |
 | `Guidelines/` | Which standards does every contributor follow? | Discipline |
+| `Art_Direction/` | How does it look, and how is a picture of it prompted? | Basics first, then place |
 | `Development_Phases/` | When and in what order is it built, and how far is it? | Phase |
 
 ```
@@ -25,7 +26,9 @@ Armotheca_docs/
 │   ├── Architectures/      # rules across modules
 │   └── <Module>/           # one folder per module
 ├── Guidelines/
-│   └── Art_Direction/      # + References/, 04_Locations/ (prompts)
+│   └── Art_Direction/      # 04_Locations/ (prompts), not moved yet
+├── Art_Direction/
+│   └── 00_Basics/          # the look, prompt pieces, References/
 └── Development_Phases/
 ```
 
@@ -51,9 +54,14 @@ Armotheca_docs/
 - [Code Style](Guidelines/Code_Style.md): C# names and formatting
 - [UI Composition](Guidelines/UI_Composition.md): how an interface is put together
 - [3D Modeling Guidelines](Guidelines/Modeling_Guidelines.md): what a 3D model must meet
-- [Visual Style](Guidelines/Art_Direction/Visual_Style.md): how everything looks: colour, light, glow, locations, creatures
+
+**Art direction**
+- [_Art_Map](Art_Direction/_Art_Map.md): which art doc answers what, and the look of each place in one row
+- [Style](Art_Direction/00_Basics/Style.md): the target look, stylised realism, and how real each kind of asset is
+- [Colour and Light](Art_Direction/00_Basics/Colour_and_Light.md) · [Shapes and Materials](Art_Direction/00_Basics/Shapes_and_Materials.md) · [Characters and Creatures](Art_Direction/00_Basics/Characters_and_Creatures.md) · [VFX and UI](Art_Direction/00_Basics/VFX_and_UI.md)
+- [Prompting](Art_Direction/00_Basics/Prompting.md): how a prompt is built from the docs' prompt pieces, and how results are recorded
+- [References](Art_Direction/00_Basics/References/References.md): what we take from each reference image
 - [Location prompts](Guidelines/Art_Direction/04_Locations): 3–4 ready prompts per place for an image AI
-- [Concept Art Workflow](Guidelines/Art_Direction/Concept_Art_Workflow.md): how concept art is made and recorded
 
 **Production**
 - [Development Roadmap](Development_Phases/Development_Roadmap.md): the four phases
@@ -63,4 +71,4 @@ Armotheca_docs/
 
 ## Writing Documentation
 
-Claude's skills in `.claude/skills/` hold the rules and templates. `docs-routing` decides which type a document belongs to and how files are named; `docs-gdd`, `docs-technical-design`, `docs-guidelines` and `docs-development-phases` cover one folder each.
+Claude's skills in `.claude/skills/` hold the rules and templates. `docs-routing` decides which type a document belongs to and how files are named; `docs-gdd`, `docs-technical-design`, `docs-guidelines`, `docs-art-direction` and `docs-development-phases` cover one folder each.

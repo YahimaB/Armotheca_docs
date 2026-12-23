@@ -1,7 +1,8 @@
 # Verdant Corruption: Prompts
 
 > Who draws concept art of this place starts from these prompts. Each one stands alone: paste it whole.
-> **Style:** [Visual Style](../../Visual_Style.md) · **Place:** [L01_Verdant_Corruption](../../../../GDD/04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) · **Recording results:** [Concept Art Workflow §2](../../Concept_Art_Workflow.md#2-recording-results)
+> **Style:** [Style](../../../../Art_Direction/00_Basics/Style.md) · **Place:** [L01_Verdant_Corruption](../../../../GDD/04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) · **Recording results:** [Prompting §2](../../../../Art_Direction/00_Basics/Prompting.md#2-recording-results)
+> The style paragraph inside each prompt predates the stylised-realism target of [Style §2](../../../../Art_Direction/00_Basics/Style.md#2-target-look). For a new picture, replace it with the `STYLE` and `NEGATIVE` pieces.
 
 ## The Place in Short
 

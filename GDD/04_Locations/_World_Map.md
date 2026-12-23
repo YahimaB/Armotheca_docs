@@ -31,7 +31,7 @@ Every realm has the same four bands, one behind the other:
 3. **Deep Grounds:** further away, with the rarer nodes and the stronger mobs or larger groups. Reaching them means staying longer under rising Realm Pressure ([M_Realm_Pressure](../02_Systems/Exploration/M_Realm_Pressure.md)).
 4. **Apex Arena:** holds the realm's Apex Guardian behind a gate that opens with a workshop tier ([M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md)). Since realms have no time limit, the fight fits in a normal expedition.
 
-Players enter a realm through its [E_Magic_Door](../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md) in the workshop and see [UI_Realm_Pressure](../05_UI/Hud/UI_Realm_Pressure.md) while inside. The shared lighting of realms: [Modeling Guidelines §1](../../Guidelines/Modeling_Guidelines.md#1-target-look-in-one-paragraph). Layout targets (crossing time): [Exploration › Targets](../06_Balancing/Exploration.md#targets).
+Players enter a realm through its [E_Magic_Door](../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md) in the workshop and see [UI_Realm_Pressure](../05_UI/Hud/UI_Realm_Pressure.md) while inside. The shared lighting of realms: [Colour and Light §4](../../Art_Direction/00_Basics/Colour_and_Light.md#4-light). Layout targets (crossing time): [Exploration › Targets](../06_Balancing/Exploration.md#targets).
 
 ## Open Questions
 

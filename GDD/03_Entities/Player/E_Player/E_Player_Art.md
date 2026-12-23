@@ -36,7 +36,7 @@ A mysterious hooded artisan: a weapon-smith from a magical workshop that floats 
 
 ## Modeling Requirements
 
-- Clear colour blocking: only the coat accent changes per player, so four players read apart at a glance (GC_1 in [Modeling Guidelines §2](../../../../Guidelines/Modeling_Guidelines.md#per-image-notes)).
+- Clear colour blocking: only the coat accent changes per player, so four players read apart at a glance (GC_1 in [References §2](../../../../Art_Direction/00_Basics/References/References.md#2-per-image)).
 - Hands slightly oversized so held items read.
 
 ## Selected
