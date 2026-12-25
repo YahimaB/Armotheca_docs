@@ -39,7 +39,7 @@ One colour per element. Models and VFX use it for emission, UI for element icons
 
 ## 4. Light
 
-Light is physically based, with soft shadows and haze that carries it. A plain model in good light is finished; a rich model in flat light is not.
+Light is physically based: soft shadows that darken where things touch, colour bounced from one surface onto the next, each material's own highlight, and haze that carries the light. A plain model in good light is finished; a rich model in flat light is not.
 
 | Rule | In the workshop | In the realms |
 |---|---|---|
@@ -52,6 +52,7 @@ Light is physically based, with soft shadows and haze that carries it. A plain m
 - Rim light on everything that moves: players, creatures, carried items.
 - Light leads: the next door, the exit and a rare vein are brighter than what surrounds them.
 - Every light has a source one can point at.
+- No place a player can stand falls to black.
 
 ## 5. Glow Budget
 
@@ -68,10 +69,10 @@ Light is physically based, with soft shadows and haze that carries it. A plain m
 
 ## 6. Prompt Pieces
 
-**`LIGHT_WORKSHOP`**
+**`LIGHT_WORKSHOP`**: what every picture inside the hall shares. The key light is written in each shot.
 
 ```text
-Warm golden key light from one side, soft violet-blue fill, small pools of forge, candle and rune light, glowing motes in the shafts of light. Shadows are deep violet-blue, not black.
+Soft violet-blue fill, small pools of forge, candle and rune light, glowing motes in the shafts of light. Shadows are luminous violet-blue, never black.
 ```
 
 **`LIGHT_REALM`**: the pattern of the `LIGHT_<ID>` piece in each place's Scene doc.
@@ -93,4 +94,5 @@ Physical: no glow, only a clean steel glint along the edge.
 
 ## 7. Open Questions
 
+- The workshop's warm gold key light comes "through the hall's open sides" (§4) from no named source, against "every light has a source". Name it.
 - Does the light of the workshop change with its workshop tier, up to open starlight at the Astral Forge? §4 describes the first workshop tier.

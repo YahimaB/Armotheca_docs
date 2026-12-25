@@ -9,7 +9,7 @@
 
 ## 1. Target Look
 
-Stylised realism: simplified shapes with realistic materials and light. Before modelling, find the asset's tier (World, Set or Hand) in [Style §2](../Art_Direction/00_Basics/Style.md#2-target-look): it sets how much thicker than real the asset is, how wide its bevels are and how detailed its surface is. Shape and surface rules: [Shapes and Materials](../Art_Direction/00_Basics/Shapes_and_Materials.md).
+Soft stylised: simple sculpted shapes with clean surfaces, in physically based light. Before modelling, find the asset's tier (World, Set or Hand) in [Style §2](../Art_Direction/00_Basics/Style.md#2-target-look): it sets how much thicker than real the asset is, how wide its bevels are and how much detail it carries. Surfaces are clean on every tier. Shape and surface rules: [Shapes and Materials](../Art_Direction/00_Basics/Shapes_and_Materials.md).
 
 ---
 
@@ -27,9 +27,10 @@ If a detail does not change the silhouette, it belongs in the normal map or the 
 |---|---|---|---|
 | Overall form, bevels, large ornaments | ✅ | | |
 | Rivets / bolts on hero objects and workstations | ✅ | | |
+| Thickness of hems, straps and boot tops; broad folds of cloth | ✅ | | |
 | Rivets / bolts on small or repeated props | | ✅ | |
-| Wood grain, plank seams on one surface, stone pores, chips, cracks | | ✅ | ✅ |
-| Wear, dirt, edge highlights, color variation | | | ✅ |
+| A material's few marks: grain grooves, plank seams on one surface, cracks, chips, dents | | ✅ | ✅ |
+| Lighter worn edges, tone from part to part, dirt | | | ✅ |
 | Runes and magical glyphs | ✅ or ✅ normal | | ✅ + emission mask |
 
 ---
@@ -99,7 +100,7 @@ Unity receives up to four textures per material:
 
 | Map | Content | Colour space |
 |---|---|---|
-| Base Color | Albedo of the real material, simplified: clear grain and pores, subtle edge wear, no photo noise. No baked hard shadows. | sRGB |
+| Base Color | The clean surface of [Shapes and Materials §2](../Art_Direction/00_Basics/Shapes_and_Materials.md#2-surface), with lighter worn edges. No baked hard shadows. | sRGB |
 | Normal | OpenGL format (Y+), as Unity expects | Linear (imported as Normal map) |
 | Metallic / AO / Smoothness | The three grayscale maps packed into one texture (see below) | Linear |
 | Emission (only when needed) | Runes, cores, flasks, portals | sRGB |
@@ -136,7 +137,7 @@ File suffixes: Assets Naming §4.
 - **Exception, composite characters:** a character assembled from separate parts (garments, gear, hands, boots as their own meshes, e.g. [E_Player](../GDD/03_Entities/Player/E_Player/E_Player.md)) may have **one material per part**, beyond 3. Each part has its own 0-1 UV in the first channel (UV0) and its own texture set; the texel density above still applies to each part.
 - Use **shared trim sheets and tileables** for stone blocks, iron bands, wood planks, leaded glass panes and roof tiles (as in AF_5 and GC_3). Unique textures are for hero objects only.
 - Static environment meshes need a **second UV channel (UV1) for lightmaps**: non-overlapping, ~8 px padding at 1024.
-- **Glass:** transparent materials are costly, so the workshop dome is mostly opaque frame and leading with few large panes, and the sky behind it can be painted rather than seen through.
+- **Glass:** transparent materials are costly, so the workshop dome is mostly opaque frame and leading, its many small panes share one glass material, and the sky behind it can be painted rather than seen through.
 - Colours and smoothness per material: [Shapes and Materials §3](../Art_Direction/00_Basics/Shapes_and_Materials.md#3-materials). Emission colours: [element colours](../Art_Direction/00_Basics/Colour_and_Light.md#3-element-colours).
 
 ### Material families
@@ -145,7 +146,7 @@ One structure in several kinds, such as oak, birch and pine planks. Different la
 
 | What differs | Where it is set |
 |---|---|
-| Structure: grain, pores, knots, plank layout | A preset of the family's one MaterialCraft graph, baked to that kind's texture set |
+| Structure: grain grooves, knots, plank layout | A preset of the family's one MaterialCraft graph, baked to that kind's texture set |
 | Tint, smoothness, wear, dirt within a kind | A Material Variant in Unity |
 | Several kinds on one mesh | One trim sheet with a row per kind; each plank's UVs lie on its row |
 
@@ -188,6 +189,7 @@ The principles that the **Model must have** lists of the art docs build on (e.g.
 - [ ] Silhouette readable from 4–8 m; thickness and bevels match the asset's tier (§1)
 - [ ] LODs present and named per §5
 - [ ] Texel density within ±20% of target (§6); maps named with correct suffixes
+- [ ] Surfaces are clean: no pores, fibres, weave or noise in Base Color or Normal; smoothness within [Shapes and Materials §3](../Art_Direction/00_Basics/Shapes_and_Materials.md#3-materials)
 - [ ] ≤ 2 materials (≤ 3 for characters, one per part for composite characters, §6); trim sheets used where possible
 - [ ] UV1 lightmap channel for static environment meshes
 - [ ] Real-world scale, pivot per §7, transforms applied
@@ -201,5 +203,6 @@ The principles that the **Model must have** lists of the art docs build on (e.g.
 
 - Camera: final third-person distance and angle affect detail budgets; revisit §4 and the tier values of [Style §2](../Art_Direction/00_Basics/Style.md#2-target-look) once the camera is locked in the prototype.
 - Material families (§6) are untested. Confirm them on the first wood family.
-- World-tier surfaces are now near-realistic. Is 512 px/m enough for walls and floors seen from 4–8 m, or do they need a higher density or a detail map? Test on the first wall piece.
+- Surfaces are now clean on every tier ([Style §2](../Art_Direction/00_Basics/Style.md#2-target-look)). Can the texture sizes of §6 drop a step for Hand and Set tier? World tier carries small, dense detail and may not. Test on the first rebuilt material.
+- Not yet at the look of Style §2: the workshop's materials ([Built Materials](../Art_Direction/02_Locations/L00_Workshop/L00_Architecture.md#built-materials)) and the Player model, rigged at six heads with a slimmer build and baked cloth detail ([Player](../Art_Direction/01_Shared/Player.md#model-must-have)).
 - The workshop's models (2026-12) were built look first, on the user's decision: the forge has about 40,000 triangles against 15,000, pillar and forge use three 2048 sets, several small props 1024, no LODs and no lightmap UVs. Decide after the first performance test whether §4 to §6 are raised to these values or the models get LODs and smaller textures.

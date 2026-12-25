@@ -10,57 +10,97 @@
 | **Feeling** | An ancient forge floating at the end of the universe, where magic is always at work: awe first, home second |
 | **World colours** | Blue-grey stone, dark iron, bronze, lilac glass, oak |
 | **Light** | Golden light from one side `#FFC98A` / violet shade `#6E6AA8`; the portals, the forge and the forge-heart are the brightest lights; orange only where something burns: the forge-heart, the forge, the lava behind one door |
-| **Shadows and air** | Deep violet-blue shadows; glowing motes everywhere |
+| **Shadows and air** | Luminous violet-blue shadows; glowing motes everywhere |
 | **The one spectacle** | The Threshold of Portals: a wall of doors into other worlds |
 | **Must be recognisable** | A giant anvil floating in the void; on it the six-sided hall under a glass dome on six ribs; the bench on a crystal window above the forge-heart; the wall of four rune doors; open sides; the broken horn with the ruined Crucible Hall; the round tower of void-room doors on the heel |
 
 ## Prompt Pieces
 
-The building: [L00_Architecture](L00_Architecture.md). The light is [`LIGHT_WORKSHOP`](../../00_Basics/Colour_and_Light.md#6-prompt-pieces), plus:
+The building: [L00_Architecture](L00_Architecture.md). The light is [`LIGHT_WORKSHOP`](../../00_Basics/Colour_and_Light.md#6-prompt-pieces), followed by:
 
 **`LIGHT_L00`**
 
 ```text
-Warm golden light falls in from the open side; the far side stays cool violet from the sigils, with pale starlight through the glass. The brightest lights are the hall's magic and its fires; orange comes only from fire and molten metal. Shadows are deep violet-blue, not black.
+The far side stays cool violet from the sigils, with pale starlight through the glass. The brightest lights are the hall's magic and its fires; orange comes only from fire and molten metal.
 ```
 
 ## Key Shots
 
-Each shot is the subject of one picture. Replace every `<NAME>` with the piece of that name: [`ARTISAN`](../../00_Basics/Characters_and_Creatures.md#3-prompt-pieces) in the given coat colour, `L00_` pieces from [L00_Architecture](L00_Architecture.md), the others from [L00_Props](L00_Props.md) and [L00_Characters](L00_Characters.md).
+Each shot is the subject of one picture, in the sections of [Prompting §3](../../00_Basics/Prompting.md#3-building-a-prompt). Its `LIGHT.` section names the key light by hand: warm gold through the open sides, unless the shot has another. Replace every `<NAME>` with the piece of that name: [`ARTISAN` and `ARTISAN_FAR`](../../00_Basics/Characters_and_Creatures.md#3-prompt-pieces) in the given coat colour, [`LIGHT_WORKSHOP`](../../00_Basics/Colour_and_Light.md#6-prompt-pieces), `L00_` pieces from [L00_Architecture](L00_Architecture.md), the others from [L00_Props](L00_Props.md) and [L00_Characters](L00_Characters.md).
 
-**`SHOT_L00_01` The Workshop in the Void**: the whole workshop from outside, at the moment a Flawless weapon is made; the picture that explains the game. Reference image: the [blockout](L00_Workshop_Blockout.png), with this line before the prompt: `Turn this grey blockout into a finished picture. Keep its shapes, proportions and camera exactly; replace every grey surface with the materials described below.`
+**`SHOT_L00_01` The Workshop in the Void**: the whole workshop from outside, at the moment a Flawless weapon is made; the picture that explains the game. Reference image: the [blockout](L00_Workshop_Blockout.png), with this line before the prompt: `Turn this grey blockout into a finished 3D game render. Keep its shapes, proportions and camera exactly; replace every grey surface with the materials described below.`
 
 ```text
-<L00_ANVIL> Seen from the side, from a little above the level of the hall's floor, looking straight at the anvil's long side through a wide-angle lens, so that the anvil's whole outline shows against the stars: the horn points to the left, and the heel with the tower is on the right. The whole anvil fills most of the frame. No people. <L00_HORN> <L00_HALL_OUTSIDE> Near the front edge, in the middle, stands <MAILBOX_NEXUS>. <L00_ROOF_OUTSIDE> <L00_TOWER_OUTSIDE> <L00_FORGE_HEART> At this very moment the light bursts out of the dome's open top as a single brilliant beam of white-gold light shooting into space, lighting the dome from inside. The beam is the brightest light. The mood is awe and pride, with one wound: an ancient forge at the end of everything, whole except for its broken horn.
+FRAME. Seen from far away through a long lens, in deep focus, sharp from front to back: a straight side view from a little above the hall's floor, the horn pointing left, the heel with the tower on the right. The whole anvil fills most of the frame, against a dense field of small stars and a faint violet nebula. The hall stands empty of people.
+
+ANVIL. <L00_ANVIL> <L00_HORN> <L00_FORGE_HEART>
+
+HALL. <L00_HALL_OUTSIDE> Near the front edge, in the middle, one quarter of a pillar's height, stands <MAILBOX_NEXUS>. <L00_ROOF_OUTSIDE> <L00_TOWER_OUTSIDE>
+
+LIGHT. At this very moment the light of the forge-heart bursts out of the roof's open top ring as one single brilliant beam of white-gold light shooting straight up into space, lighting the glass from inside. The beam is the brightest light; orange comes only from the forge-heart and the lava doorway. Warm golden light from the left, from a source far out of frame, lies on the horn and the left pillars; the right side and the tower stay in cool violet light. Shadows are luminous violet-blue. The mood is awe and pride, with one wound: an ancient forge at the end of everything, whole except for its broken horn.
 ```
 
 **`SHOT_L00_02` The Threshold of Portals**: the spectacle of the workshop; four doors, four worlds, in the straight north wall.
 
 ```text
-A symmetrical, slightly low-angle view inside a vast six-sided stone hall, looking straight at one wall, eighteen metres long and nine high: <L00_WALL> Beyond the left pillar the hall is open to the stars; beyond the right pillar the next wall turns back towards us at the wide angle of a hexagon. <L00_DOME_INSIDE> In the middle of the wall stand <MAGIC_DOORS> Before the second arch stands <ARTISAN crimson>, seen from behind, one hand raised against the light. The arch is one and a half times the artisan's height; the wall towers far above. A wind from the doors pulls at the hood and coat. Beside each arch stands <PORTAL_BASKET>; one holds ore that still smokes. <L00_FLOOR> Glowing lines cut into the floor run from each arch towards the crystal window, each in the colour of its door. The arches are the light: lime, orange and violet spill across the glossy floor and draw a bright rim around the figure. The mood is a held breath before a journey; the air hums with power.
+FRAME. A symmetrical, low-angle wide shot inside a vast six-sided stone hall, looking straight at one wall, eighteen metres long. The wall fills the frame from side to side, and the dome shows above it.
+
+HALL. <L00_WALL> At each end stands <L00_PILLAR>. <L00_BEAM> Beyond the left pillar the hall is open to the stars; beyond the right pillar the next wall turns back towards us at the wide angle of a hexagon. <L00_DOME_INSIDE> <L00_FLOOR> Glowing lines cut into the floor run from each arch towards the crystal window, each in the colour of its door.
+
+DOORS. In the middle of the wall stand <MAGIC_DOORS> Beside each arch stands <PORTAL_BASKET>; one holds ore that still smokes.
+
+FIGURE. Exactly one. <ARTISAN crimson> The artisan stands before the second arch, seen from behind, one hand raised against the light. A wind from the doors pulls at the hood and coat.
+
+LIGHT. The arches are the key light: lime, orange and violet spill across the floor and draw a bright rim around the figure. Warm golden light falls in from the open side on the left. <LIGHT_WORKSHOP> <LIGHT_L00> The mood is a held breath before a journey; the air hums with power.
 ```
 
-**`SHOT_L00_03` The Forge Corner at Work**: craft at close range; heat, weight, and magic forged into metal. The metal stations stand along the north-east wall, between the corner pillar beside the portals and the tower. The forge is the key light here: leave out the first clause of `LIGHT_WORKSHOP` and the first sentence of `LIGHT_L00`.
+**`SHOT_L00_03` The Forge Corner at Work**: craft at close range; heat, weight, and magic forged into metal. The metal stations stand along the north-east wall, between the corner pillar beside the portals and the tower.
 
 ```text
-A medium-wide shot from a slightly low camera of the metal stations along one wall of a vast six-sided stone hall, during work. <ARTISAN forest-green> Seen from the side, the artisan brings a hammer down on a glowing orange blade on <STATION_ANVIL>. Behind the anvil rises <STATION_FORGE>. On the left stands <STATION_QUENCHING_BASIN>. An oak rail with brass hooks holds tools only: tongs, hammers and rough, unfinished wooden hilts. The stations stand against <L00_WALL> The wall is nine metres high, five times the artisan's height: the forge with its hood reaches less than half-way up, and bare wall continues far above it before the roof begins. At the right end the wall runs straight into a round stone tower, open towards the hall in one wide arch almost as tall as the wall, with violet and cyan light deep inside. <L00_DOME_INSIDE> At the moment of the strike a line of violet sigils flares along the blade. Sparks leave it in one clear fan of gold, and a few turn violet and hang in the air as tiny sigils before they fade. The forge is the key light: strong orange from behind and to the left. The mood is concentrated, hot and charged, as if every strike seals something.
+FRAME. A medium-wide shot from a low camera of the metal stations along one wall of a vast six-sided stone hall, during work. The artisan at the anvil is in the middle of the frame, seen from the side; the wall rises out of the top of the frame.
+
+HALL. <L00_WALL> The stations stand against it: the forge with its hood reaches less than half-way up, and bare wall continues far above it. At its left end stands <L00_PILLAR>. At the right end the wall runs straight into a round stone tower, open towards the hall in one wide arch almost as tall as the wall, with violet and cyan light deep inside.
+
+STATIONS. Exactly three. On the left stands <STATION_QUENCHING_BASIN>. In the middle stands <STATION_ANVIL>. Behind the anvil rises <STATION_FORGE>. An oak rail with brass hooks on the wall holds tools only: tongs, hammers and rough, unfinished wooden hilts.
+
+FIGURE. Exactly one. <ARTISAN forest-green> The artisan brings a hammer down on a glowing orange blade on the anvil. At the moment of the strike a line of violet sigils flares along the blade. Sparks leave it in one clear fan of gold, and a few turn violet and hang in the air as tiny sigils before they fade.
+
+LIGHT. The forge is the key light: strong orange from behind and to the left, on the artisan, the anvil and the wall beside it. <LIGHT_WORKSHOP> <LIGHT_L00> The mood is concentrated, hot and charged, as if every strike seals something.
 ```
 
 **`SHOT_L00_04` The Void Merchant's Stall**: the small shop that brings strange goods into the hall, at its open south-east side.
 
 ```text
-A wide view from inside a vast six-sided stone hall, looking straight out through one of its open sides, where a travelling market stall stands as if it had grown there overnight. The camera is slightly low and far enough back that the stall fills only the lower half of the frame. At the left edge of the frame rises the curved wall of a round tower, at the right edge a massive Gothic corner pillar; both are ancient blue-grey stone, built of small weathered blocks at real size, each no bigger than a loaf of bread, and the pillar carries a glowing violet sigil panel and a faceted bronze capital. A carved stone beam runs from the tower to the pillar nine metres above the floor, five times the artisan's height; the stall's canopy reaches only a third of the way up to it. From the tower to the pillar and from the floor to that beam the hall is completely open: behind the stall, above its counter and between its posts we see only black space full of stars. The flagstones end at a flat strip of worn dark iron, level with the floor and three metres wide, and beyond its straight, polished edge golden dust drifts off into the void. The stall is <MERCHANT_CART> <ARTISAN mustard-yellow> The artisan leans over the counter, half turned away from us. Behind the counter waits <VOID_MERCHANT> <MERCHANT_GOODS> <L00_DOME_INSIDE> The mood is curious, secret and a little uncanny, but friendly.
+FRAME. A low-angle wide shot with a 20mm wide-angle lens: the camera is at knee height, a few steps behind the artisan, tilted upwards, inside a vast six-sided stone hall and looking out through one of its open sides. The cart and the artisan standing at it fill the lower half of the frame. At the left edge the curved wall of a round tower, and at the right edge one corner pillar, soar up in strong perspective. Far overhead a beam joins them, crossing the frame near its top. The opening between tower and pillar, under the beam, is a single tall empty rectangle of black space full of stars, three times taller than the cart. The hall's other pillars stand behind the camera.
+
+HALL. The tower is <L00_STONE>, solid and unbroken from the floor up to the beam. At the right edge stands <L00_PILLAR>. <L00_BEAM> <L00_OPEN_SIDE> <L00_DOME_INSIDE>
+
+CART. In the middle of the frame stands <MERCHANT_CART>
+
+FIGURES. Exactly two. <ARTISAN mustard-yellow> The artisan stands at the counter, close enough to rest a hand on it, seen from behind. Behind the counter, between the two lanterns, stands <VOID_MERCHANT>
+
+COUNTER. <MERCHANT_GOODS>
+
+LIGHT. The key light is the warm golden glow of the forge inside the hall, out of frame behind the camera on the left: it falls in broad shafts through the haze and lies in warm bands on the tower wall, the floor, the artisan's back and the near side of the cart. Amber from the two lanterns lights the goods and the merchant. <LIGHT_WORKSHOP> <LIGHT_L00> The mood is curious, secret and a little uncanny, but friendly.
 ```
 
 **`SHOT_L00_05` The Tower of Void Rooms**: the inside of the tower; eight doors on every level, the rune lift as the only way up, and room to grow upwards.
 
 ```text
-<L00_TOWER_INSIDE> Seen from the ground floor looking steeply up through a wide-angle lens; warm golden light spills in from the hall across the floor. About a third of the doors are in use: <VOID_DOOR_LIT> The other doors are dark stone slabs with a faint trace of sigils, waiting. The whole open middle is filled by <RUNE_LIFT>, hovering between the second and third levels. On it stands <ARTISAN mustard-yellow>, rising, small against the tower. The lit doors are the warm light, a ring of amber windows on every level; pale blue starlight falls from the open top in soft shafts. The mood is ambition and quiet wonder: many small factories at work, and room for many more.
+FRAME. Seen from the ground floor of the tower, looking steeply up through a wide-angle lens: the walkways ring the frame, and the open top is in its middle.
+
+TOWER. <L00_TOWER_INSIDE> About a third of the doors are in use: <VOID_DOOR_LIT> The other doors are dark stone slabs with a faint trace of sigils, waiting.
+
+LIFT. Between the second and third levels hovers <RUNE_LIFT>.
+
+FIGURE. Exactly one. <ARTISAN_FAR mustard-yellow> The artisan stands on the lift, rising, small against the tower.
+
+LIGHT. The lit doors are the warm light, amber windows scattered over the three levels. Warm golden light spills in from the hall across the floor; pale blue starlight falls from the open top in soft shafts. Shadows are luminous violet-blue. The mood is ambition and quiet wonder: many small factories at work, and room for many more.
 ```
 
 ## Selected
 
-**06 The Forge Corner at Work** and **07 The Void Merchant's Stall** show the whole target look: a near-realistic hall behind Hand-tier props and characters. Their artisans are about five heads tall where six are asked; in 07 the stall stands beside the opening, not in it. The other three were made as photoreal matte paintings, before the stylised-realism target: valid for World tier (stone, iron, glass, the void, scale) and for what stands where; their props and artisans are not Hand tier ([References §1](../../00_Basics/References/References.md#1-roles)). 03 was replaced by 06, 04 by 07. Prompts and AI model: [Art/prompts.json](Art/prompts.json).
+None of the five shows the soft stylised look of [Style §2](../../00_Basics/Style.md#2-target-look). 06 and 07 are valid for light, colour, mood and what stands where (in 07 the stall stands beside the opening, not in it); 01, 02 and 05 for scale and layout only ([References §1](../../00_Basics/References/References.md#1-roles)). 03 was replaced by 06, 04 by 07. Prompts and AI model: [Art/prompts.json](Art/prompts.json).
 
 | 01 The Workshop in the Void | 02 The Threshold of Portals | 06 The Forge Corner at Work |
 | --- | --- | --- |

@@ -58,7 +58,7 @@ Armotheca_docs/
 
 **Art direction**
 - [_Art_Map](Art_Direction/_Art_Map.md): which art doc answers what, and the look of each place in one row
-- [Style](Art_Direction/00_Basics/Style.md): the target look, stylised realism, and how real each kind of asset is
+- [Style](Art_Direction/00_Basics/Style.md): the target look, soft stylised, and how chunky each kind of asset is
 - [Colour and Light](Art_Direction/00_Basics/Colour_and_Light.md) · [Shapes and Materials](Art_Direction/00_Basics/Shapes_and_Materials.md) · [Characters and Creatures](Art_Direction/00_Basics/Characters_and_Creatures.md) · [VFX and UI](Art_Direction/00_Basics/VFX_and_UI.md)
 - [Prompting](Art_Direction/00_Basics/Prompting.md): how a prompt is built from the docs' prompt pieces, and how results are recorded
 - [References](Art_Direction/00_Basics/References/References.md): what we take from each reference image

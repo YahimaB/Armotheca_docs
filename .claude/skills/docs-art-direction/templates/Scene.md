@@ -32,14 +32,20 @@
 
 ## Key Shots
 
-<!-- One entry per picture. The text holds only camera, who does what, and the mood; everything else is a <NAME> of another piece. -->
+<!-- One entry per picture, in the labelled sections 2 to 5 of Prompting §3. The text holds only camera, who does what, the key light and the mood; everything else is a <NAME> of another piece. -->
 
 Each shot is the subject of one picture. Replace every `<NAME>` with the piece of that name.
 
 **`SHOT_<ID>_01` <Title>**: <what the picture shows>.
 
 ```text
-<Camera and framing. <ARTISAN colour> does something with <NODE_…> or faces <MOB_…>. The moment. The mood in one sentence.>
+FRAME. <Camera height, lens, what fills which part of the frame.>
+
+<PLACE NAME>. <PLACE_<ID>>
+
+FIGURES. Exactly <n>. <ARTISAN colour> <does something with <NODE_…> or faces <MOB_…>. The moment.>
+
+LIGHT. <LIGHT_<ID>> <The key light of this picture and what it falls on. The mood in one sentence.>
 ```
 
 ## Selected

@@ -1,6 +1,6 @@
 ---
 name: docs-art-direction
-description: "Writes and maintains Armotheca art direction in Art_Direction/: the target look (stylised realism and its tiers), colour, light, glow, shapes, materials, characters and creatures, the look of VFX and UI, reference images, the look of each place and of each entity (scene, mobs, characters, props, player, items), what a model must have, selected concept pictures, reusable prompt pieces for image AI and how concept art is produced and recorded. Use for any rule about how something looks, for a new place, mob or prop that needs a look, and for any piece of prompt text."
+description: "Writes and maintains Armotheca art direction in Art_Direction/: the target look (soft stylised and its tiers), colour, light, glow, shapes, materials, characters and creatures, the look of VFX and UI, reference images, the look of each place and of each entity (scene, mobs, characters, props, player, items), what a model must have, selected concept pictures, reusable prompt pieces for image AI and how concept art is produced and recorded. Use for any rule about how something looks, for a new place, mob or prop that needs a look, and for any piece of prompt text."
 ---
 
 # Art direction documents
@@ -25,7 +25,7 @@ Rules shared by all documents, boundaries between types, and the link check: [do
 - **Checkable.** Every rule can be answered with yes or no on an asset or a picture. Write a value, a hex colour or a tier name, not an adjective.
 - **The decision, not the debate.** No history of how a rule came about, and no image without a rule attached.
 - **One rule, one place.** A place or entity doc never repeats a basics rule; it names what is particular to it.
-- **Tiers first.** A rule about thickness, bevel or surface detail names the tier it applies to (World, Set, Hand: [Style §2](../../../Art_Direction/00_Basics/Style.md#2-target-look)).
+- **Tiers first.** A rule about thickness, bevel or amount of detail names the tier it applies to (World, Set, Hand: [Style §2](../../../Art_Direction/00_Basics/Style.md#2-target-look)).
 - **Sections** of a basics doc are numbered, so other docs can cite them (`Style §2`); `Prompt Pieces` and then `Open Questions` come last. Place and entity docs use named sections.
 - **Prompt pieces** are the only prompt text in these docs. Each has a name in capitals, in bold code, followed by a `text` code block that can be pasted unchanged. Inside a piece, `<NAME>` stands for another piece and `<like this>` for a slot to fill. How pieces are joined: [Prompting §3](../../../Art_Direction/00_Basics/Prompting.md#3-building-a-prompt).
 

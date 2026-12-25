@@ -9,7 +9,7 @@ No concept picture of a single prop yet; the pieces below come from the scene pr
 
 Hand tier. For all of them:
 
-- **Look:** workstations are hero objects: the highest detail in the workshop, with a unique silhouette per station so players tell them apart across the room.
+- **Look:** workstations are hero objects: the largest key details in the workshop and a unique silhouette per station, so players tell them apart across the room.
 - **Model must have:**
   - Sockets and interaction points as named empties (`Socket_Input`, `Socket_Output`, `Interact_Point`) for the interaction system.
   - Moving parts (bellows, lathe chuck, mallet, valves) as separate objects named `Part_<Name>`, each with its own pivot, so they can be animated.
@@ -95,7 +95,7 @@ the lift: a round platform of see-through violet light with a ring of glowing si
 
 ## Built Models
 
-Every prop of the workshop is our own model, shaped after pictures 06 and 07 where they show it and after the pieces above where they do not. Sources: `Sources/Models/E_<Name>/` for entities, `Sources/Models/L00_Workshop/` for the rest. In Unity: `Art/Shop/Workstations/<Name>/` and `Art/Shop/Props/<Name>/`. Surfaces come from our material families ([L00_Architecture › Built Materials](L00_Architecture.md#built-materials)), baked per prop.
+Every prop of the workshop is our own model, shaped after pictures 06 and 07 where they show it and after the pieces above where they do not. Sources: `Sources/Models/E_<Name>/` for entities, `Sources/Models/L00_Workshop/` for the rest. In Unity: `Art/Shop/Workstations/<Name>/` and `Art/Shop/Props/<Name>/`. Surfaces come from our material families, baked per prop, and need the same pass to clean surfaces ([L00_Architecture › Built Materials](L00_Architecture.md#built-materials)); the shapes stay.
 
 | Prop | Model | As built |
 |---|---|---|

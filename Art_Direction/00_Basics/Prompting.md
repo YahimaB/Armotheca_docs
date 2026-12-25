@@ -1,14 +1,14 @@
 # Prompting
 
 > Who makes concept art of an entity or a place follows this, so that concepts are built from the same pieces and can be traced.
-> **Map:** [_Art_Map](../_Art_Map.md) · **Look:** [Style](Style.md) · **References:** [References](References/References.md) · **Examples:** [Player](../01_Shared/Player.md), [L01_Scene](../02_Locations/L01_Verdant_Corruption/L01_Scene.md)
+> **Map:** [_Art_Map](../_Art_Map.md) · **Look:** [Style](Style.md) · **References:** [References](References/References.md) · **Examples:** [Player](../01_Shared/Player.md), [L00_Scene](../02_Locations/L00_Workshop/L00_Scene.md)
 
 ## 1. Scope and Tools
 
 - The goal is an image that best shows the entity or place as it should look in game. No pose, camera or framing is imposed.
 - Reference sheets for modeling (a strict-front sheet in a T-pose or A-pose, isolated parts, side and back views) are made from the approved concept as a separate step.
 - Tools:
-  - Concept: `Gemini` {Argon -> Medium}.
+  - Concept: `Gemini` app {Images (Nano Banana 3) -> Neon -> Thinking level High}. The thinking level falls back to Low in every new chat: set it each time.
   - Reference sheets: `Tripo3D` {Generate Image -> T-Pose -> Nano Banana Pro}, or the providers in `character-sheet-pipeline`.
 - AI agents use three skills, in `.claude/skills/` of the Armotheca repository unless noted:
   - `image-reference-workflow`: concept exploration and faithful edits of an accepted image.
@@ -40,16 +40,19 @@
 
 ## 3. Building a Prompt
 
-A prompt is plain paragraphs, joined from pieces in this order. Every art doc keeps its pieces as a name in capitals with a `text` block; inside a piece, `<NAME>` stands for another piece to paste in.
+A prompt is short labelled sections in this order. Every art doc keeps its pieces as a name in capitals with a `text` block; inside a piece, `<NAME>` stands for another piece to paste in.
 
-| # | Paragraph | Pieces |
-|---|---|---|
-| 1 | Style opener: the first paragraph of the style piece | [`STYLE` or `STYLE_ENTITY`](Style.md#6-prompt-pieces) |
-| 2 | Subject: a `SHOT_` piece of a place, or the piece of one entity (`PLAYER`, `MOB_`, `NODE_`, `STATION_`) | The place's Scene doc; the entity's section |
-| 3 | Place: what stands around the subject | `PLACE_<ID>` of the Scene doc, [`COMPOSITION`](Shapes_and_Materials.md#5-prompt-pieces) |
-| 4 | Light and magic | `LIGHT_<ID>` of the Scene doc, [`GLOW_<ELEMENT>`](Colour_and_Light.md#6-prompt-pieces), [`VFX`](VFX_and_UI.md#3-prompt-pieces) |
-| 5 | The rest of the style piece | `STYLE` or `STYLE_ENTITY` |
-| 6 | Exclusions, then the aspect ratio | [`NEGATIVE`](Style.md#6-prompt-pieces) |
+| # | Section | Holds | Pieces |
+|---|---|---|---|
+| 1 | Opener, no label | What the picture is and how it is rendered | First paragraph of [`STYLE` or `STYLE_ENTITY`](Style.md#6-prompt-pieces) |
+| 2 | `FRAME.` | Camera height, lens, what fills which part of the frame, where the focus lies | Written by hand in the `SHOT_` piece |
+| 3 | The place, named by what it is (`HALL.`, `FOREST.`) | What it is built of and what stands in it | `PLACE_<ID>`, the pieces of the building |
+| 4 | One section per group of subjects (`FIGURES.`, `CREATURES.`, `COUNTER.`) | Who or what, how many, where, doing what | `ARTISAN`, `MOB_`, `NODE_`, `STATION_`, a prop's own piece |
+| 5 | `LIGHT.` | Every source by name, with what it falls on; the air; then the mood in one sentence | `LIGHT_<ID>`, [`GLOW_<ELEMENT>`](Colour_and_Light.md#6-prompt-pieces), [`VFX`](VFX_and_UI.md#3-prompt-pieces) |
+| 6 | `STYLE.` | Tiers and how each material catches light | Second paragraph of `STYLE` |
+| 7 | Exclusions, then the aspect ratio | | [`NEGATIVE`](Style.md#6-prompt-pieces) |
+
+A `SHOT_` piece is sections 2 to 5 of one picture, with their labels; it names the other pieces as `<NAME>`. An entity on a plain background needs only 1, 4 and 7. The realms' and the void room's shots are still single paragraphs: lay them out into sections 2 to 5 when building.
 
 | Setting | Entity | Place |
 |---|---|---|
@@ -58,19 +61,24 @@ A prompt is plain paragraphs, joined from pieces in this order. Every art doc ke
 | Variants | 4 per pass | 4 per prompt |
 | Reference images | None | None; a blockout only where a shape must be fixed |
 
-- Paste pieces unchanged; write only the subject and the place by hand.
-- A prompt is text only and complete in itself; what it shares with other prompts, it shares through pieces. When a picture misses, change the wording and run the prompt again, instead of passing an earlier picture as a reference.
+- **Text only, one new chat per prompt,** with no image attached and no saved style. A prompt is complete in itself; what it shares with other prompts, it shares through pieces. When a picture misses, change the wording and run it again. One detail that misses three times with the rest right is fixed as an edit of that picture, naming what must stay unchanged.
+- **Paste pieces unchanged;** write only the frame, who does what and the key light by hand.
+- **Count and place.** Write the number beside the noun, with `exactly` where it must hold. Place each thing by a region of the frame, or list things left to right.
+- **Size by comparison:** a subject's size is given against the artisan or another thing in the frame. `small` is for counted parts (`small blocks`).
+- **Say what is there.** "No X" is often ignored; it stays in a piece only as a recorded fix.
+- **Describe light as behaviour, surfaces as material.** Words for painting (`painted`, `flat colours`, `gradients`, `simple shapes`, `comic`) turn the picture into a drawing.
+- **At most three groups of subjects** in one picture, and a counter or shelf holds five things at most.
 - Don't name a reference game in a prompt: describe what we take from it.
-- Look at the 4 variants of one prompt before writing the next ones.
-- A failure seen twice becomes a line in §4, or in `NEGATIVE` when it concerns every picture.
+- A failure seen twice becomes a line in §4.
 
 ## 4. Common Failures and Fixes
 
 Fixes for one entity or place are in its doc, under **Known Failures** ([Player](../01_Shared/Player.md#known-failures), [L00_Architecture](../02_Locations/L00_Workshop/L00_Architecture.md#known-failures)). For every picture:
 
-- "No X" is often ignored → describe what should be there instead.
-- Given a kept picture as the reference image, the model edits that picture instead of drawing a new scene → pass no kept pictures; use a blockout to fix a shape.
-- A new picture does not match an earlier one → name what differs (materials, colours, light, proportions) in the prompt and run it again.
-- The whole picture comes out as a painted illustration, the building as stylised as the props → the word "stylized" in the opening line pulls everything that way; open with the rendered scene and its near-realistic architecture, as `STYLE` does.
-- A place shrinks or a figure turns squat → give sizes by comparison (`five times the artisan's height`), and avoid "small" for anything that is not.
-- Text in a picture comes out garbled → ask for no text, and tell areas apart by colour.
+- The picture comes out as a drawing or a painted illustration → paste `STYLE` unchanged as the opener and remove every painting word (§3).
+- Figures look drawn in front of a modelled building → paste `ARTISAN` unchanged, and write no style sentence for figures alone.
+- A big place or thing reads as a miniature, or a hall looks low → the cues of [Shapes and Materials §4](Shapes_and_Materials.md#4-space-and-composition), as counts (`more than forty courses high`, `five times the artisan's height`), with `deep focus, sharp from front to back`; show height by perspective (`low-angle wide shot with a 20mm lens`), not by moving the camera away.
+- A light without a source appears, such as a sunlit window → name every source, say where it is (`out of frame behind the camera on the left`) and what it falls on.
+- A subject of an earlier picture appears, or the model edits a kept picture instead of drawing a new scene → the first rule of §3; a blockout only to fix a shape.
+- A new picture does not match an earlier one → name what differs (materials, colours, light, proportions) and run it again.
+- Sigils or text come out as letters or garbled → `NEGATIVE` unchanged; at a distance, `too small to make out`; tell areas apart by colour.

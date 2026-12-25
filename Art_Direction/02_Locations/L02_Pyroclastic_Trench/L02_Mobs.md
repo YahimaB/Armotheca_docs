@@ -16,7 +16,7 @@ Both are made of the trench: dark rock crust over living fire. Their inner light
 **`MOB_FIRE_SALAMANDER`**
 
 ```text
-A fire salamander: a chunky lizard as big as an ox, with a rounded head, a crust of dark rock on its back and a glowing orange throat. It is slightly comic at rest and clearly dangerous.
+A fire salamander: a chunky lizard as big as an ox, with a rounded head, a crust of dark rock on its back and a glowing orange throat that is clearly dangerous.
 ```
 
 ## Pyroclastic Apex

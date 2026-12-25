@@ -59,6 +59,6 @@ status: Draft
 
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
-| Stylised realism | The target look: simplified, hand-crafted shapes with realistic materials and light. | [Style §2](../../Art_Direction/00_Basics/Style.md#2-target-look) |
-| Art tier | World, Set or Hand: how stylised an asset is, decided by its size and by whether hands touch it. Not a Workshop Tier and not a Quality Tier. | [Style §2](../../Art_Direction/00_Basics/Style.md#2-target-look) |
+| Soft stylised | The target look: simple sculpted shapes with clean surfaces, in physically based light. | [Style §2](../../Art_Direction/00_Basics/Style.md#2-target-look) |
+| Art tier | World, Set or Hand: how chunky an asset's shape is, decided by its size and by whether hands touch it. Not a Workshop Tier and not a Quality Tier. | [Style §2](../../Art_Direction/00_Basics/Style.md#2-target-look) |
 | Prompt piece | A named block of prompt text, written in capitals (`STYLE`), from which image prompts are put together. | [Prompting §3](../../Art_Direction/00_Basics/Prompting.md#3-building-a-prompt) |

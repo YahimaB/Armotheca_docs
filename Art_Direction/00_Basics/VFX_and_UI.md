@@ -10,7 +10,7 @@
 - **Big shapes, few particles.** One clear ring says more than a hundred sparks. Sparks are the last 10%.
 - **Danger has its own language.** Ground warnings are flat, hard-edged and red-orange in every realm, and no friendly effect looks like that.
 - **Reward goes up, danger comes down or across.** Gold, levels and finished weapons rise; attacks fall or sweep.
-- Effects stay stylised whatever they touch: they are Hand tier ([Style §2](Style.md#2-target-look)), in the [element colours](Colour_and_Light.md#3-element-colours) and volumes of the [glow budget](Colour_and_Light.md#5-glow-budget).
+- Effects keep their big, simple shapes whatever they touch, in the [element colours](Colour_and_Light.md#3-element-colours) and the volumes of the [glow budget](Colour_and_Light.md#5-glow-budget).
 
 ## 2. Interface
 

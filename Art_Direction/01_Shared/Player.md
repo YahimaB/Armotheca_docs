@@ -5,13 +5,13 @@
 
 ## Look
 
-A mysterious hooded artisan: a weapon-smith from a magical workshop that floats between worlds. The face is hidden in the hood's darkness, where only two glowing eyes and a small crooked smile float, giving a cozy, mischievous personality. Hand tier: about six heads tall counting the hood, sturdy, with oversized hands and boots. The forge identity comes from the tools on the belt; there is no smith's apron.
+A mysterious hooded artisan: a weapon-smith from a magical workshop that floats between worlds. The face is hidden in the hood's darkness, where only two glowing eyes and a small crooked smile float, giving a cozy, mischievous personality. Hand tier, with the proportions of an artisan ([Characters and Creatures §2](../00_Basics/Characters_and_Creatures.md#2-families)). The forge identity comes from the tools on the belt; there is no smith's apron.
 
-- **Hood:** heather-grey felted wool ending in a short point, sewn to a short shoulder cape (a medieval gugel) with a laced front and a small bow at the throat.
+- **Hood:** thick heather-grey felt ending in a short point, sewn to a short shoulder cape (a medieval gugel) with a laced front and a small bow at the throat.
 - **Face:** the hood opening is flat black, with pale-gold glowing eyes and a glowing smile, the only glowing elements on the character.
-- **Coat:** hip-length cobalt-blue linen canvas, closed by black leather straps with iron hook clasps. The coat is the per-player accent colour; the grey hood and the leather stay shared.
+- **Coat:** hip-length cobalt-blue heavy cloth in a few deep folds, closed by black leather straps with iron hook clasps. The coat is the per-player accent colour; the grey hood and the leather stay shared.
 - **Belt:** broad dark-brown leather with a large brass buckle, carrying a hammer, tongs and chisel on the right hip and a honey-brown satchel on the left.
-- **Legs:** dark grey linen canvas trousers tucked into chunky brown leather boots with blue-grey iron toe caps.
+- **Legs:** dark grey trousers tucked into chunky brown leather boots with blue-grey iron toe caps.
 
 **Palette**, most dominant first: <span style="color:#3A4A61;">■</span> `#3A4A61` <span style="color:#858087;">■</span> `#858087` <span style="color:#4C4240;">■</span> `#4C4240` <span style="color:#50332B;">■</span> `#50332B` <span style="color:#975C24;">■</span> `#975C24` <span style="color:#785E47;">■</span> `#785E47` <span style="color:#64697C;">■</span> `#64697C` <span style="color:#C89B7E;">■</span> `#C89B7E` <span style="color:#DBBB8A;">■</span> `#DBBB8A` <span style="color:#010005;">■</span> `#010005`
 
@@ -19,6 +19,7 @@ A mysterious hooded artisan: a weapon-smith from a magical workshop that floats 
 
 - Clear colour blocking: only the coat accent changes per player, so four players read apart at a glance ([GC_1](../00_Basics/References/Goblin_Cleanup/GC_1.jpg)).
 - Hands slightly oversized so held items read.
+- The artisan proportions and clean surfaces of the Look.
 
 ## Prompt Pieces
 
@@ -27,24 +28,25 @@ A mysterious hooded artisan: a weapon-smith from a magical workshop that floats 
 ```text
 A mysterious hooded artisan, a weapon-smith from a magical workshop that floats between worlds. Full-body three-quarter front view, standing in a relaxed, confident pose with one hand resting on the belt. A single character alone in the frame.
 
-Face: the character has no visible face. The opening of the hood is filled with flat, pure black darkness, with no skin, hair, nose or ears. Floating in this darkness are two large, rounded, softly glowing pale-gold eyes and a small, friendly glowing smile drawn as a single soft curved line.
+Face: the character has no visible face. The opening of the hood is filled with flat, pure black darkness, with no skin, hair, nose or ears. Floating in this darkness are two large, rounded, softly glowing pale-gold eyes and a small, friendly glowing smile, a single soft curved line.
 
-Hood and cape: a deep hood of soft heather-grey felted wool, stiff enough that its thick rim keeps the inside in complete shadow. The hood ends in a short point that stays close to the back of the head. It is sewn to a short shoulder cape of the same wool, in the style of a medieval gugel. The cape lies only on top of the shoulders and ends exactly at the shoulder points. It closes down the chest with four large cross-laces of dark cord and a small tied bow at the throat.
+Hood and cape: a deep hood of thick heather-grey felt, stiff enough that its thick rim keeps the inside in complete shadow. The hood ends in a short point that stays close to the back of the head. It is sewn to a short shoulder cape of the same felt, in the style of a medieval gugel. The cape lies only on top of the shoulders and ends exactly at the shoulder points. It closes down the chest with four large cross-laces of dark cord and a small tied bow at the throat.
 
-Coat: a fitted long-sleeve work coat of deep cobalt-blue heavy linen canvas that is short and ends at the hips, closed down the front by three thick black leather straps with dark iron hook clasps. The sleeves end at the wrists in a wide cuff band, and the whole hand is visible.
+Coat: a fitted long-sleeve work coat of deep cobalt-blue heavy cloth, in a few deep rounded folds, that is short and ends at the hips, closed down the front by three thick black leather straps with dark iron hook clasps. The sleeves end at the wrists in a wide cuff band, and the whole hand is visible.
 
 Belt: a broad dark-brown leather belt, about a hand wide, with a large brass buckle, worn over the coat. On it hang a small forging hammer in a leather loop at the right hip, a pair of iron tongs and a chisel in a tool sheath beside it, and a sturdy honey-brown leather satchel with a brass clasp on the left hip.
 
 Hands: large, sturdy human hands with warm-toned skin and short nails.
 
-Lower body: dark grey linen canvas trousers tucked into heavy brown leather boots with blue-grey iron toe caps.
+Lower body: dark grey trousers tucked into big heavy brown leather boots with blue-grey iron toe caps.
 
-Proportions: about six heads tall counting the hood, sturdy build with broad shoulders, oversized hands and boots that read clearly from a distance. The eyes and smile are the only glowing elements. The inside of the hood stays in complete darkness.
+Proportions: a sturdy adult six heads tall counting the hood, with broad round shoulders and long strong legs: the belt sits at half the figure's height. Oversized hands and boots that read clearly from a distance. Every hem, strap and boot top has visible thickness and catches a thin line of light on its edge. The eyes and smile are the only glowing elements. The inside of the hood stays in complete darkness.
 ```
 
 ## Known Failures
 
-- The figure comes out four heads tall, like a gnome → never call the artisan small; write `the proportions of a grown adult, about six heads tall, with long legs`.
+- The figure comes out four heads tall, like a gnome, or grows a beard → never call the artisan small, heavy-set or barrel-chested; write `a sturdy adult six heads tall` and `the belt sits at half the figure's height`. The pieces ask for six heads to land at five and a half.
+- The figure comes out slim, like a mannequin among chunky props → don't write `slim` or `natural proportions`; keep `sturdy`, `broad round shoulders` and the thick gear.
 - The teeth read as creepy → keep the smile as `a single soft curved line`, with no teeth.
 - A human face or chin appears inside the hood → repeat `the hood opening shows only flat black darkness; no skin, nose, chin or hair is visible`.
 - The hood tip grows into a long tail → `the hood ends in a short point that stays close to the back of the head`.
@@ -54,7 +56,7 @@ Proportions: about six heads tall counting the hood, sturdy build with broad sho
 
 ## Selected
 
-Both pictures predate the stylised-realism target: their shapes are thicker and their cloth plainer than [Style §2](../00_Basics/Style.md#2-target-look) asks.
+Valid for the costume and its colours only, not for the proportions or surfaces of [Style §2](../00_Basics/Style.md#2-target-look).
 
 | 01 Male | 02 Female |
 | --- | --- |

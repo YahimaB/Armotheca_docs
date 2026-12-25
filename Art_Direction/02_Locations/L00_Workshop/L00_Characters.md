@@ -5,7 +5,7 @@
 
 ## Void Merchant
 
-**Entity:** [E_Void_Merchant](../../../GDD/03_Entities/Props/Interactive/E_Void_Merchant/E_Void_Merchant.md) · **Picture:** [07 The Void Merchant's Stall](L00_Scene.md#selected), valid for the merchant, the cart and the goods
+**Entity:** [E_Void_Merchant](../../../GDD/03_Entities/Props/Interactive/E_Void_Merchant/E_Void_Merchant.md) · **Picture:** [07 The Void Merchant's Stall](L00_Scene.md#selected), valid for what stands where and for the colours
 
 - **Idea:** a travelling stall that looks as if it had grown there overnight.
 - **Tone:** curious, secret and a little uncanny, but friendly.
@@ -13,26 +13,29 @@
 **`VOID_MERCHANT`**
 
 ```text
-the merchant: a very tall, thin figure, a head and a half taller than the artisan and narrow as a coat stand, stooping forward over the counter so that its broad hat almost touches the canopy, in a wide midnight-blue coat with countless small pockets. Under the hat there is only darkness and three calm, pale golden eyes: two side by side and a third above and between them. Its long gloved hands rest on brass scales that weigh nothing visible, yet tilt.
+the merchant, clearly visible from the waist up above the goods: half as tall again as the artisan and very thin, stooping forward, its broad flat-brimmed hat level with the lanterns, in a heavy midnight-blue coat with a thick collar and rows of small buttoned pockets that stand out in relief. Under the hat is a deep shadowed hollow with exactly three pale golden eyes in a triangle, glowing and lighting the inside of the brim. Its long gloved hands rest on the counter, one on each side of the scales.
 ```
 
 **`MERCHANT_CART`**
 
 ```text
-an old, crooked oak cart under a round, domed canopy like a great parasol, of deep indigo cloth embroidered with golden rings and stars. Its posts, shafts and wheel spokes are thick and sturdy. The whole cart floats: its wheels hang a hand's breadth above the flagstones without touching them, with a clear gap of soft violet light between the wheels and the floor. Two lanterns of warm amber light hang from the canopy over the goods. The inside of the canopy is a real piece of night sky with slowly turning stars, a few drifting out over the edge.
+a crooked oak market cart with a long counter and thick posts and spokes, under a round domed canopy like a great parasol, of indigo cloth with a few large golden rings and stars. The underside of the canopy is a starry night sky. Exactly two amber lanterns hang from it. The cart hovers: there is a clear gap of air under all its wheels, and its shadow lies separately on the floor with a pool of violet light in it.
 ```
 
 **`MERCHANT_GOODS`**
 
 ```text
-The goods are few, each in its own place: a tray of three raw ores glinting cyan and violet, floating a finger's width above it; a bundle of dark timber tied with rope; a finished sword blade of bright steel lying on a red cloth at the front of the counter, clearly visible; a brass cage with an open door where a little imp sits dangling its legs: brick-red, round as a pear with a big pot belly, short dark horns, small ears and ember-glowing eyes. A large hourglass of luminous violet sand stands at the counter's edge, nearly run through; its sand falls upwards.
+On the counter, left to right: a tray with exactly three fist-sized lumps of grey ore with cyan and violet veins; a bright steel sword blade on a red cloth hanging over the front edge; the tilted brass scales; a brass cage with an open door and a small pot-bellied brick-red imp sitting in the doorway, without wings; a large hourglass of glowing violet sand.
 ```
+
+Left out of the piece, to keep five goods: a bundle of dark timber tied with rope; the hourglass nearly run through, its sand falling upwards.
 
 **Known failures**
 
-- The merchant comes out as an ordinary seated figure → give its height against the artisan and its posture: `a head and a half taller than the artisan and narrow as a coat stand, stooping forward`.
-- The canopy becomes a barrel-shaped tilt, the cart rests on its wheels → `a round, domed canopy like a great parasol`; `its wheels hang a hand's breadth above the flagstones without touching them`.
-- The imp comes out lean with big ears → `round as a pear with a big pot belly, short dark horns, small ears`.
+- The merchant comes out as an ordinary seated figure, or with two eyes → give its height against the artisan and its posture (`half as tall again as the artisan and very thin, stooping forward`) and count the eyes (`exactly three pale golden eyes in a triangle`).
+- The canopy becomes a barrel-shaped tilt or a flat disc → `a round domed canopy like a great parasol`.
+- The cart rests on its wheels → `a clear gap of air under all its wheels, and its shadow lies separately on the floor`; keep things that lean on the cart or stand under it out of the picture; if it still rests, fix it as an edit.
+- The imp comes out lean with big ears → `small pot-bellied`; alone in a picture, use `IMP`.
 
 ## Imps
 

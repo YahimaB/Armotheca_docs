@@ -7,9 +7,9 @@
 
 | Doc | Answers | Prompt pieces |
 |---|---|---|
-| [Style](00_Basics/Style.md) | What is the target look, and how real is each kind of asset? | `STYLE`, `STYLE_ENTITY`, `NEGATIVE` |
+| [Style](00_Basics/Style.md) | What is the target look, and how chunky is each kind of asset? | `STYLE`, `STYLE_ENTITY`, `NEGATIVE` |
 | [Colour and Light](00_Basics/Colour_and_Light.md) | Which colours, which light, how much glow? | `LIGHT_WORKSHOP`, `LIGHT_REALM`, `GLOW_<ELEMENT>` |
-| [Shapes and Materials](00_Basics/Shapes_and_Materials.md) | How thick, how worn, which surface, how is a frame built? | `COMPOSITION`, one per material |
+| [Shapes and Materials](00_Basics/Shapes_and_Materials.md) | How thick, how clean, which material, how is a frame built? | `COMPOSITION`, one per material |
 | [Characters and Creatures](00_Basics/Characters_and_Creatures.md) | How does everything alive look? | `ARTISAN`, `IMP`, `CREATURE`, `GUARDIAN` |
 | [VFX and UI](00_Basics/VFX_and_UI.md) | How does magic move, how does the interface look? | `VFX`, `UI` |
 | [Prompting](00_Basics/Prompting.md) | How is a prompt built from the pieces, and how are results recorded? | |

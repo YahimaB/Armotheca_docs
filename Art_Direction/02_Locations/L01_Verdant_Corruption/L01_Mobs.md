@@ -16,7 +16,7 @@ Both grow out of the realm's material: bark, thorn, root and stone. Their eyes a
 **`MOB_BRAMBLE_STALKER`**
 
 ```text
-A bramble stalker: a low, hedge-like beast whose body is woven thorns, with wide jaws of splintered wood and two small magenta glowing eyes. It is a little comic and clearly dangerous.
+A bramble stalker: a low, hedge-like beast, waist-high to the artisan, shaped like a barrel-sized ball of thick woven thorny vines on four short, stubby legs, with a broad, blunt head, a wide wedge-shaped jaw of pale splintered wood set with large pointed wooden teeth, and two small glowing magenta eyes. It is stocky and big-headed, and its jaws and thorns are clearly dangerous.
 ```
 
 ## Verdant Elder

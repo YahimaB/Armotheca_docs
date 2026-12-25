@@ -11,17 +11,19 @@ What people made is honest: stone, oak, iron, rope. What they did not make is wo
 
 ## 2. Target Look
 
-**Stylised realism:** simplified, hand-crafted shapes with realistic materials and light. No outlines, no cel shading, not a photograph.
+**Soft stylised:** simple sculpted shapes with clean surfaces, in physically based light. No outlines, no cel shading, no fine surface texture, not a photograph.
 
-**Realism rises with size and distance; stylisation rises with what hands touch.** Every asset belongs to one art tier:
+**Surfaces are clean on everything; shapes get chunkier with what hands touch.** Every asset belongs to one art tier:
 
-| Art tier | What | Thicker than real | Bevel, of the part's smaller side | Surface |
+| Art tier | What | Thicker than real | Bevel, of the part's smaller side | Detail |
 |---|---|---|---|---|
-| **World** | Sky, void, terrain, rock, water, fog, walls, floors, pillars, the dome | 0–10% | 1–3%, worn not rounded | Near-realistic: pores, weathering, true reflections |
-| **Set** | Furniture, large props, doors and portal frames, trees | 10–15% | 3–5% | Real grain and roughness, simplified |
-| **Hand** | Tools, workstations, items, weapons, resource nodes, creatures, artisans | 15–20% | 5–8% | Fewest details; key details oversized |
+| **World** | Sky, void, terrain, rock, water, fog, walls, floors, pillars, the dome | 0–10% | 1–3%, crisp | Small and many: blocks, panes, courses |
+| **Set** | Furniture, large props, doors and portal frames, trees | 10–15% | 3–5% | Few and large |
+| **Hand** | Tools, workstations, items, weapons, resource nodes, creatures, artisans | 15–20% | 5–8%, rounded | Fewest; key details oversized |
 
-A realistic wall behind a chunky anvil is right. A chunky wall, or a thin realistic anvil, is wrong.
+Surface and light are the same on every tier: [Shapes and Materials §2](Shapes_and_Materials.md#2-surface), [Colour and Light §4](Colour_and_Light.md#4-light).
+
+A crisp wall of small blocks behind a chunky anvil is right. A chunky wall reads as a toy; a thin anvil disappears.
 
 ## 3. Pillars
 
@@ -36,8 +38,8 @@ A realistic wall behind a chunky anvil is right. A chunky wall, or a thin realis
 | Do | Don't |
 |---|---|
 | One glowing core on a plain oak bench | Glowing trims on every edge |
-| Oak with clear, simplified grain | Flat painted planks, or scanned photo noise |
-| A near-realistic stone wall behind a chunky forge | The same thickness and detail on everything |
+| Oak with a few long grain grooves | Fine grain, pores or photo noise; unlit flat fills |
+| A crisp wall of small blocks behind a chunky forge | Rounded, chunky architecture; the same thickness on everything |
 | Violet-blue shadows | Black or grey shadows |
 | A single huge ring behind a small figure | Ten medium effects at once |
 | Runes cut deep, lit from inside | Runes as flat decals |
@@ -47,7 +49,8 @@ A realistic wall behind a chunky anvil is right. A chunky wall, or a thin realis
 ## 5. Review Checklist
 
 - [ ] I can say in five words what this place or object is
-- [ ] Each asset sits in one tier, and its thickness, bevel and surface match it
+- [ ] Each asset sits in one tier, and its thickness, bevel and detail match it
+- [ ] No surface shows pores, fibres, weave or noise, and no form is edged by a drawn line
 - [ ] Each pillar has something in the picture that earns it
 - [ ] In black and white it still reads, and the eye goes where it should
 - [ ] A warm and a cool side; shadows have a colour
@@ -56,22 +59,22 @@ A realistic wall behind a chunky anvil is right. A chunky wall, or a thin realis
 
 ## 6. Prompt Pieces
 
-**`STYLE`**: the look of a scene. Goes into every prompt of a place: its first paragraph opens the prompt, its second follows the light.
+**`STYLE`**: the look of a scene. Goes into every prompt of a place: its first paragraph opens the prompt, its second is the `STYLE` section after the light.
 
 ```text
-A real-time 3D game render with physically based materials and light, like a screenshot from a modern high-end fantasy game: near-realistic architecture and landscape, and in front of them props and characters with simplified, chunkier hand-crafted shapes in the same realistic materials. It is a rendered 3D scene, not a painting or an illustration.
+A cinematic frame from a stylised 3D fantasy game, rendered in a real-time 3D engine with physically based materials and light. Everything in the frame is solid 3D geometry lit by real light: soft shadows that darken where things touch, shading in every crease, colour bouncing from one surface onto the next, light glowing through thin leaves and cloth edges, soft highlights on smooth things, seen through a real camera lens. The models are those of a stylised game: sculpted forms with smooth, clean surfaces and almost no fine texture.
 
-Realism rises with size. Sky, terrain, rock and architecture are near-realistic, in real proportions: stone with real pores, soot, weathering and chipped corners, wood with real grain, glass with true reflections. Things that hands touch (tools, workstations, items, barrels, crates) are more stylized: about 15% thicker than in real life, with clearly bevelled, worn edges, slightly oversized rivets and iron bands, and simplified but real wood grain and metal roughness. The contrast is deliberate: near-realistic surroundings stand behind chunky props. Characters and creatures are stylized, with clean shapes and realistic cloth, leather, hide or bark. Every surface shows the fine detail of its real material: pores in stone, fibres in wood, scratches in iron, weave in cloth. Physically based light with soft shadows, volumetric haze, moderate bloom. Everyday materials are muted; only magic and fire are saturated, and they light their surroundings.
+Rendered, not drawn: forms are separated by light and shadow. Creatures, characters and things that hands touch are thick and rounded, with oversized key details. Terrain, rock and buildings keep real proportions, thin crisp edges and their full size, with small, dense detail. Furniture, doors and trees are a little thicker, with a few large details. Stone, iron and cloth are matte; wood and leather are satin; only polished metal and glass are glossy. Everyday materials are calm in colour; only magic and fire are saturated, and they light their surroundings.
 ```
 
 **`STYLE_ENTITY`**: the look of one object or character on a plain background.
 
 ```text
-Stylized-realism 3D game asset render: clean, slightly chunky hand-crafted shapes, about 15% thicker than in real life, with bevelled, worn edges and a few oversized key details, in realistic materials with simplified but real grain, weave and roughness. Muted colours; only magic is saturated and emits light. Soft, even studio light, plain neutral grey background, whole subject in frame.
+A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.
 ```
 
 **`NEGATIVE`**: closes every prompt.
 
 ```text
-Sigils are simple circles, dots and strokes, never letters. No photo noise, no outlines, no cel shading; not a cartoon, not a hand-painted illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border.
+Sigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border.
 ```
