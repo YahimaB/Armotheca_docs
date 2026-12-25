@@ -77,6 +77,23 @@ Between the pillars there is nothing, no wall, arch or vault: the flagstones end
 The inside of a round stone tower, fourteen metres across. At ground level the wall opens in one wide, tall arch straight onto the hall, with no door. The wall is ancient blue-grey stone with bands of glowing violet sigils, rising in three levels five metres apart. On every level eight tall arched door frames of stone, iron and brass stand evenly round the wall, each one and a half times a person's height. In front of them a flat stone walkway, two people wide, rings the wall, with a faint glowing rim on its inner edge. Nothing joins the levels: the walkways are flat rings one above another, with open air between them. Above the third level the tower is open and unfinished: loose stone blocks hang still in a ring, and the outline of a fourth level with its eight door frames is drawn faintly in glowing violet lines against the sky.
 ```
 
+## Built Materials
+
+Every surface of the building is our own procedural material, made from pictures 06 and 07 only. Sources: `Sources/Materials/`. Rule for kinds and presets: [3D Modeling Guidelines §6](../../../Guidelines/Modeling_Guidelines.md#6-textures--materials).
+
+| Surface | Material | Kinds |
+|---|---|---|
+| Hall and tower walls; the ruined Crucible Hall | `Stone/Weathered_Blocks` | Wall, Ruin |
+| Floors | `Stone/Worn_Flagstone` | |
+| Pillars, beams, sigil courses, ribs; stone props | `Stone/Dressed_Stone` | Ashlar, Band, Plain |
+| Anvil island, ribs, hood, anvil, racks, tools | `Metal/Forged_Iron` | Plate, Wrought, Face |
+| Capitals, rings, fittings | `Metal/Bronze_Brass` | Bronze, Brass |
+| Bench, crates, racks, cart | `Wood/Oak` | Solid, Planks (grey: not baked yet) |
+| Bellows | `Leather/Thick_Leather` | |
+| Canopy, cloth | `Fabric/Linen_Weave` | undyed; dyed in Unity |
+
+Soot, water runs, floor dirt and puddles are decals (`Sources/Materials/Modifiers/`). Not in a texture, so still missing: the carving of beams and capitals, bright worn edges on iron and bronze, end grain and long splits on the cart.
+
 ## Known Failures
 
 - **Six, not eight.** Image models turn a "six-sided" domed hall into an octagonal gazebo. Count the sides and the pillars, say what stands at each corner, make the sides long ("only three sides face us"), and describe the roof as six broad glass faces with one rib per corner: a "dome" with many ribs comes out with eight sides. If it still comes out with eight, give the model the [blockout](L00_Workshop_Blockout.png) as the reference image.
