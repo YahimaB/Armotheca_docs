@@ -49,6 +49,8 @@ In the middle of the anvil's waist, between the two bronze rings and seen throug
 A high wall of ancient blue-grey stone, built of small weathered blocks at real size, each no bigger than a loaf of bread, with bands of glowing violet sigils. A massive Gothic corner pillar with a glowing violet sigil panel and a faceted bronze capital stands at each end. A carved beam with glowing sigils runs along the top of the wall.
 ```
 
+Built as the material `Weathered_Blocks`: blocks about 48 × 28 cm in even courses, worn and chipped, as in picture 07. The prompt names a smaller block because image models enlarge it. Soot and water runs are decals over the wall.
+
 **`L00_DOME_INSIDE`**
 
 ```text
@@ -60,6 +62,8 @@ High above, the inside of a curved glass dome rises on thick stone-and-iron ribs
 ```text
 The floor is worn, glossy flagstone. At the centre of the hall a round window of clear crystal is set flush into the floor, ringed with glowing violet sigils, with a faint orange glow deep below it.
 ```
+
+Built as the material `Worn_Flagstone`: slabs about 1.2 m long with worn edges and earth in the joints, as in pictures 06 and 07.
 
 **`L00_OPEN_SIDE`**: where the hall has no wall.
 

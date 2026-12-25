@@ -139,6 +139,22 @@ File suffixes: Assets Naming §4.
 - **Glass:** transparent materials are costly, so the workshop dome is mostly opaque frame and leading with few large panes, and the sky behind it can be painted rather than seen through.
 - Colours and smoothness per material: [Shapes and Materials §3](../Art_Direction/00_Basics/Shapes_and_Materials.md#3-materials). Emission colours: [element colours](../Art_Direction/00_Basics/Colour_and_Light.md#3-element-colours).
 
+### Material families
+
+One structure in several kinds, such as oak, birch and pine planks. Different layings of one stone, such as coursed wall blocks and floor flagstones, are separate materials: each has its own graph, and what they have in common (grain, noise, colour) lies in a shared module.
+
+| What differs | Where it is set |
+|---|---|
+| Structure: grain, pores, knots, plank layout | A preset of the family's one MaterialCraft graph, baked to that kind's texture set |
+| Tint, smoothness, wear, dirt within a kind | A Material Variant in Unity |
+| Several kinds on one mesh | One trim sheet with a row per kind; each plank's UVs lie on its row |
+
+- **One graph per family, not per kind.** A new kind is a new preset.
+- **No structure in shaders.** Unity never generates grain or knots; it only adjusts what the table gives it.
+- **Mixed kinds stay one material** on props and set pieces. A slot per kind breaks the limits above. Use a texture array only when the kinds no longer fit one sheet.
+- **Tiling architecture is the exception.** A wall or floor that repeats one tile over metres keeps its own material and slot: a shared sheet would cut its sharpness.
+- A new kind first gets its row in [Shapes and Materials §3](../Art_Direction/00_Basics/Shapes_and_Materials.md#3-materials).
+
 ---
 
 ## 7. Scale, Pivots & Export
@@ -184,4 +200,5 @@ The principles that the **Model must have** lists of the art docs build on (e.g.
 ## 10. Open Questions
 
 - Camera: final third-person distance and angle affect detail budgets; revisit §4 and the tier values of [Style §2](../Art_Direction/00_Basics/Style.md#2-target-look) once the camera is locked in the prototype.
+- Material families (§6) are untested. Confirm them on the first wood family.
 - World-tier surfaces are now near-realistic. Is 512 px/m enough for walls and floors seen from 4–8 m, or do they need a higher density or a detail map? Test on the first wall piece.
