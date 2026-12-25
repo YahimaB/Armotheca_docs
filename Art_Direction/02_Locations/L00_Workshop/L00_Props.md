@@ -3,7 +3,7 @@
 > The look of the workshop's stations and devices, for whoever draws, models or prompts them.
 > **Scene:** [L00_Scene](L00_Scene.md) · **Entities:** [_Prop_List](../../../GDD/03_Entities/Props/_Prop_List.md) · **Tiers:** [Style §2](../../00_Basics/Style.md#2-target-look) · **Budgets:** [3D Modeling Guidelines](../../../Guidelines/Modeling_Guidelines.md)
 
-No concept picture of a single prop yet; the pieces below come from the scene prompts.
+No concept picture of a single prop yet; the pieces below come from the scene prompts. All of them are modelled: [Built Models](#built-models).
 
 ## Workstations
 
@@ -92,3 +92,30 @@ their surfaces are clear like glass, each showing a different small room hanging
 ```text
 the lift: a round platform of see-through violet light with a ring of glowing sigils, as wide as the open middle of the tower, its edge meeting the walkway, casting violet light onto the walkways around it
 ```
+
+## Built Models
+
+Every prop of the workshop is our own model, shaped after pictures 06 and 07 where they show it and after the pieces above where they do not. Sources: `Sources/Models/E_<Name>/` for entities, `Sources/Models/L00_Workshop/` for the rest. In Unity: `Art/Shop/Workstations/<Name>/` and `Art/Shop/Props/<Name>/`. Surfaces come from our material families ([L00_Architecture › Built Materials](L00_Architecture.md#built-materials)), baked per prop.
+
+| Prop | Model | As built |
+|---|---|---|
+| `STATION_FORGE` | `SmeltingForge` | Round hearth of about 200 cut stones on a plinth with a wood store, four cut sigils, riveted iron hood with a flue to the wall; `Part_Bellows` in an oak frame |
+| `STATION_ANVIL` | `Anvil` | Stands on the floor, face 0.95 m high |
+| `STATION_QUENCHING_BASIN` | `QuenchingBasin` | Octagon of long blocks under a thick rim; the water is its own object |
+| `STATION_ASSEMBLY_BENCH` | `AssemblyBench` | Brass ring let into the top with `Part_Lock` beside it |
+| `STATION_GREAT_CRUCIBLE` | `GreatCrucible` | Riveted plates on three legs, broken rim, trunnions |
+| Woodworking lathe | `WoodLathe` | Oak bed on trestles, brass `Part_Chuck`, `Part_Flywheel`, `Part_Treadle` |
+| Carving bench | `CarvingBench` | Thick top on splayed trestles, leather-lined `Part_Clamp`, chisel rack, `Part_Mallet` |
+| Arcane extractor | `ArcaneExtractor` | Stone mortar with twelve cut sigils, iron `Part_Pestle` on an arm, `Part_Crystal` in brass claws |
+| Purity distiller | `PurityDistiller` | Copper pot still with swan neck, coil and flask on an oak table; two `Part_Valve` wheels, a thermometer dial |
+| Catalyst pedestals | `CatalystPedestal` | Four stone pedestals with brass dishes, one sigil each |
+| Upgrade ledger, void bin | `UpgradeLedger`, `VoidBin` | Lectern with a book whose lines glow; black iron tub with a violet surface |
+| `MAGIC_DOORS` | `MagicDoor` | Pointed frame in two orders with iron bands; an apex stone with one large sigil closes the tip above the portal's surface; sigils are white in the emission map and tinted per realm by a material variant |
+| `PORTAL_BASKET` | `PortalBasket` | 0.8 m across, two staves as handles |
+| `MAILBOX_NEXUS` | `MailboxNexus` | 2.44 m brass post, round `Part_Hatch` with a lit glass disc, `Part_Flap` letter slot |
+| Void-room door | `VoidRoomDoor` | Round-headed frame with a brass sigil band; a separate stone slab for a waiting door |
+| Merchant's cart | `MerchantCart`, `StallLantern`, `BalanceScale`, `Birdcage`, `Hourglass`, `LogBundle`, `CrystalDish` | As picture 07, without the sword and the keg |
+| Dressing | `ToolRail`, `ToolRack`, `IngotStack`, `OreHeap_Iron`, `OreHeap_Copper`, `Barrel`, `Crate`, `Crate_Long`, `Bucket`, `Chest`, `WickerBasket`, `StorageBin`, `Stool`, `Bookshelf`, `Cabinet`, `CandleStand`, `WallLantern`, `BladeRack`, `Dummy`, `Boulder` | Set and Hand tier; no finished weapons on the racks |
+
+The models put the look first: several pass the triangle and texture limits of the [3D Modeling Guidelines](../../../Guidelines/Modeling_Guidelines.md) ([Open Questions](../../../Guidelines/Modeling_Guidelines.md#10-open-questions)).
+

@@ -91,8 +91,26 @@ Every surface of the building is our own procedural material, made from pictures
 | Bench, crates, racks, cart | `Wood/Oak` | Solid, Planks (grey: not baked yet) |
 | Bellows | `Leather/Thick_Leather` | |
 | Canopy, cloth | `Fabric/Linen_Weave` | undyed; dyed in Unity |
+| Dome glass | `Glass/Scale_Glass` | |
 
-Soot, water runs, floor dirt and puddles are decals (`Sources/Materials/Modifiers/`). Not in a texture, so still missing: the carving of beams and capitals, bright worn edges on iron and bronze, end grain and long splits on the cart.
+Soot, water runs, floor dirt and puddles are decals (`Sources/Materials/Modifiers/`).
+
+## Built Models
+
+The walls, floors, tower shell and anvil island are generated surfaces with the materials above. Everything carved or moulded is a model, shaped after pictures 06 and 07 (the door after 02, the window after 01 and 02). Sources: `Sources/Models/L00_Workshop/`; in Unity: `Art/Shop/Architecture/HallKit/`.
+
+| Piece | Model | As built |
+|---|---|---|
+| Corner pillar | `Pillar` | 8.4 m: stepped stone foot, chamfered shaft of blocks, one sigil panel in a bronze frame towards the hall's centre, bronze capital with crossing ribs |
+| Beam | `Beam`, `Beam_02` | 4.5 m segments, four to a side: a carved plant frieze with a glowing sigil in each medallion, on both faces |
+| Sigil course | `SigilCourse` | 4.5 m segments on the two walls, from 4.45 to 5.45 m |
+| Blind wall arches | `WallArch` | Between sigil course and beam: a moulded pointed arch with tracery per 4.5 m, as at the top left of 06 |
+| Tower entrance | `TowerArch` | Three orders of wedge stones on piers with imposts, on the outer and the inner face |
+| Dome | `DomeRib`, `DomeRing` | Six stone ribs 0.85 m wide with iron rails and a sigil channel, to a ring of 5 m radius |
+| Floor centre | `CrystalWindow` | Faceted crystal of 2.64 m radius in a brass ring, and a stone ring of 48 cut sigils at 5.3 to 6.3 m |
+| Ruined Crucible Hall | `RuinWall_01`, `RuinWall_02` | Curved wall stumps of dark red-brown blocks with fallen stones |
+
+Not in the prompt pieces above, added by the build: the blind wall arches, and the carved frieze under the beam's sigils.
 
 ## Known Failures
 

@@ -57,5 +57,5 @@ Material pieces: the last column of §3. Name each material once, where the subj
 
 ## 6. Open Questions
 
-- The thickness and bevel values of the tiers and the smoothness ranges of §3 are first targets. Confirm them on the first modelled asset of each tier.
+- The thickness and bevel values of the tiers and the smoothness ranges of §3 held on the workshop's models (Hand: forge, anvil, tools; Set: cart, doors, furniture; World: pillar, beam, arches). Plain iron reads best at smoothness 0.3 to 0.4, below the 0.4 to 0.6 of §3: lower the range, or keep it for worn faces only?
 - First World-tier surfaces, the workshop wall and floor: the smoothness ranges hold (wall 0.1–0.3, floor up to 0.5). The most worn wall blocks are rounder than the 1–3% bevel of [Style §2](Style.md#2-target-look), to match picture 07. Widen the tier's value, or keep it and treat old masonry as the exception?

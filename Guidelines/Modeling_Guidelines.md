@@ -202,3 +202,4 @@ The principles that the **Model must have** lists of the art docs build on (e.g.
 - Camera: final third-person distance and angle affect detail budgets; revisit §4 and the tier values of [Style §2](../Art_Direction/00_Basics/Style.md#2-target-look) once the camera is locked in the prototype.
 - Material families (§6) are untested. Confirm them on the first wood family.
 - World-tier surfaces are now near-realistic. Is 512 px/m enough for walls and floors seen from 4–8 m, or do they need a higher density or a detail map? Test on the first wall piece.
+- The workshop's models (2026-12) were built look first, on the user's decision: the forge has about 40,000 triangles against 15,000, pillar and forge use three 2048 sets, several small props 1024, no LODs and no lightmap UVs. Decide after the first performance test whether §4 to §6 are raised to these values or the models get LODs and smaller textures.
