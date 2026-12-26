@@ -29,10 +29,10 @@ Colours: [Colour and Light §2](Colour_and_Light.md#2-craft-palette). Smoothness
 | Material | Look | Smoothness | Prompt piece |
 |---|---|---|---|
 | Oak | Honey or grey, satin, a few long shallow grain grooves | 0.25–0.4 | `solid oak, satin, with a few long shallow grain grooves` |
-| Stone | Blue-grey, matte, each block one even tone, lighter worn edges, a few cracks and chipped corners | 0.1–0.25 | `matte blue-grey stone, each block one even tone, with lighter worn edges and a few modelled cracks` |
+| Stone | Blue-grey, matte, each block one even tone, lighter worn edges, a few cracks and chipped corners. Floor slabs are satin, so that they carry coloured light | 0.1–0.25; floor slabs up to 0.36 | `matte blue-grey stone, each block one even tone, with lighter worn edges and a few modelled cracks` |
 | Iron | Blue-grey, dull satin, edges worn lighter, a few shallow hammer dents | 0.3–0.4 | `dark blue-grey forged iron, matte, with edges worn lighter and a few shallow hammer dents` |
 | Steel | Struck faces and blades only: bright, glossy | 0.6–0.75 | `bright polished steel` |
-| Brass and bronze | Brass only on what is precious or can be turned; bronze on capitals and rings; glossy, one broad highlight | 0.6–0.75 | `glossy brass with one broad soft highlight` |
+| Brass and bronze | Brass only on what is precious or can be turned: glossy, one broad highlight. Bronze on capitals and rings: dark, dull, satin | Brass 0.6–0.75; bronze 0.35–0.45 | `glossy brass with one broad soft highlight; dark, dull bronze` |
 | Leather and rope | Thick, satin, rounded edges, heavy stitching | 0.25–0.4 | `thick satin leather with rounded edges and heavy stitching, coarse rope` |
 | Glass | Translucent, faintly lilac, in leaded panes, softly glowing where light passes | 0.85–0.95 | `translucent, faintly lilac glass in leaded panes, glowing softly` |
 | Cloth | Felted wool: thick, matte, in a few broad soft folds. Linen canvas: heavy, rough, matte, in a coarse plain weave of thick uneven threads that stays visible, with a few large heavy folds | 0.05–0.2 | `thick matte felted wool in a few broad soft folds; heavy, rough, matte linen canvas in a coarse plain weave of thick, slightly uneven threads, with a few large heavy folds` |

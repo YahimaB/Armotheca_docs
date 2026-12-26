@@ -95,13 +95,13 @@ the lift: a round platform of see-through violet light with a ring of glowing si
 
 ## Built Models
 
-Every prop of the workshop is our own model, shaped after pictures 06 and 07 where they show it and after the pieces above where they do not. Sources: `Sources/Models/E_<Name>/` for entities, `Sources/Models/L00_Workshop/` for the rest. In Unity: `Art/Shop/Workstations/<Name>/` and `Art/Shop/Props/<Name>/`. Surfaces come from our material families, baked per prop, and need the same pass to clean surfaces ([L00_Architecture › Built Materials](L00_Architecture.md#built-materials)); the shapes stay.
+Every prop of the workshop is our own model, shaped after pictures 08 to 12 where they show it and after the pieces above where they do not. Sources: `Sources/Models/E_<Name>/` for entities, `Sources/Models/L00_Workshop/` for the rest. In Unity: `Art/Shop/Workstations/<Name>/` and `Art/Shop/Props/<Name>/`. Surfaces are clean, one calm tone per material, baked per prop.
 
 | Prop | Model | As built |
 |---|---|---|
-| `STATION_FORGE` | `SmeltingForge` | Round hearth of about 200 cut stones on a plinth with a wood store, four cut sigils, riveted iron hood with a flue to the wall; `Part_Bellows` in an oak frame |
-| `STATION_ANVIL` | `Anvil` | Stands on the floor, face 0.95 m high |
-| `STATION_QUENCHING_BASIN` | `QuenchingBasin` | Octagon of long blocks under a thick rim; the water is its own object |
+| `STATION_FORGE` | `SmeltingForge` | Round hearth of about 200 cut stones on a plinth with a wood store, a row of small sigils on the base, riveted iron hood, round flue pipe with an elbow to the wall; `Part_Bellows` in an oak frame |
+| `STATION_ANVIL` | `Anvil` | Stands on a round, split block of oak with an iron hoop, face 0.95 m high |
+| `STATION_QUENCHING_BASIN` | `QuenchingBasin` | Deep, thick-walled stone tub 2 m across with a heavy rim on a foot ring; the violet liquid is its own object |
 | `STATION_ASSEMBLY_BENCH` | `AssemblyBench` | Brass ring let into the top with `Part_Lock` beside it |
 | `STATION_GREAT_CRUCIBLE` | `GreatCrucible` | Riveted plates on three legs, broken rim, trunnions |
 | Woodworking lathe | `WoodLathe` | Oak bed on trestles, brass `Part_Chuck`, `Part_Flywheel`, `Part_Treadle` |
@@ -110,11 +110,11 @@ Every prop of the workshop is our own model, shaped after pictures 06 and 07 whe
 | Purity distiller | `PurityDistiller` | Copper pot still with swan neck, coil and flask on an oak table; two `Part_Valve` wheels, a thermometer dial |
 | Catalyst pedestals | `CatalystPedestal` | Four stone pedestals with brass dishes, one sigil each |
 | Upgrade ledger, void bin | `UpgradeLedger`, `VoidBin` | Lectern with a book whose lines glow; black iron tub with a violet surface |
-| `MAGIC_DOORS` | `MagicDoor` | Pointed frame in two orders with iron bands; an apex stone with one large sigil closes the tip above the portal's surface; sigils are white in the emission map and tinted per realm by a material variant |
-| `PORTAL_BASKET` | `PortalBasket` | 0.8 m across, two staves as handles |
+| `MAGIC_DOORS` | `MagicDoor` | Pointed arch of plain, chunky blocks with iron clasps, without sigils; behind the portal's surface stands the closed door of dark iron with bands and a brass plate. The realm's view, its rim of light and the opening are the shader `Armotheca/Portal` on the surface |
+| `PORTAL_BASKET` | `PortalBasket` | Tub 0.84 m across and 0.5 m high, two staves as handles; `PortalBasket_Ore` is a heap for it |
 | `MAILBOX_NEXUS` | `MailboxNexus` | 2.44 m brass post, round `Part_Hatch` with a lit glass disc, `Part_Flap` letter slot |
 | Void-room door | `VoidRoomDoor` | Round-headed frame with a brass sigil band; a separate stone slab for a waiting door |
-| Merchant's cart | `MerchantCart`, `StallLantern`, `BalanceScale`, `Birdcage`, `Hourglass`, `LogBundle`, `CrystalDish` | As picture 07, without the sword and the keg |
+| Merchant's cart | `MerchantCart`, `StallLantern`, `BalanceScale`, `Birdcage`, `Hourglass`, `LogBundle`, `CrystalDish` | As picture 11: canopy in indigo with one large gold ring to a panel; without the sword and the imp |
 | Dressing | `ToolRail`, `ToolRack`, `IngotStack`, `OreHeap_Iron`, `OreHeap_Copper`, `Barrel`, `Crate`, `Crate_Long`, `Bucket`, `Chest`, `WickerBasket`, `StorageBin`, `Stool`, `Bookshelf`, `Cabinet`, `CandleStand`, `WallLantern`, `BladeRack`, `Dummy`, `Boulder` | Set and Hand tier; no finished weapons on the racks |
 
 The models put the look first: several pass the triangle and texture limits of the [3D Modeling Guidelines](../../../Guidelines/Modeling_Guidelines.md) ([Open Questions](../../../Guidelines/Modeling_Guidelines.md#10-open-questions)).

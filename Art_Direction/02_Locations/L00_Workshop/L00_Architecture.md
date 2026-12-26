@@ -26,7 +26,7 @@ The hall is wide and low, with exactly six sides, like a honeycomb cell. Each si
 **`L00_ROOF_OUTSIDE`**
 
 ```text
-The roof is a six-faced glass vault, like the roof of a hexagonal lantern. Exactly six thick stone-and-iron ribs with glowing sigil channels, one rising from each corner, curve up to a round stone ring at the top; there are no other ribs. Between each pair of ribs lies one broad, gently bulging triangle of translucent lilac glass, as wide at its base as the whole side below it, made of hundreds of small U-shaped panes like fish scales, round edge down, in staggered rows that overlap like roof shingles, more than thirty rows from the beam to the ring, with hair-thin gold leading. From outside the roof reads as six big faces.
+The roof is a six-faced glass vault, like the roof of a hexagonal lantern. Exactly six thick stone-and-iron ribs with glowing sigil channels, one rising from each corner, curve up to a round stone ring at the top; there are no other ribs. Between each pair of ribs lies one broad, gently bulging triangle of translucent lilac glass, as wide at its base as the whole side below it, made of hundreds of small arch-shaped panes like fish scales, round end up, in staggered rows that overlap like roof shingles, more than thirty rows from the beam to the ring, with hair-thin gold leading. From outside the roof reads as six big faces.
 ```
 
 **`L00_TOWER_OUTSIDE`**
@@ -115,20 +115,25 @@ Soot, water runs, floor dirt and puddles are decals (`Sources/Materials/Modifier
 
 ## Built Models
 
-The walls, floors, tower shell and anvil island are generated surfaces with the materials above. Everything carved or moulded is a model, shaped after pictures 06 and 07 (the door after 02, the window after 01 and 02). Sources: `Sources/Models/L00_Workshop/`; in Unity: `Art/Shop/Architecture/HallKit/`.
+Walls and floors are generated surfaces with the materials above. Everything carved, moulded or cut is a model, shaped after pictures 08 to 12. Sources: `Sources/Models/L00_Workshop/`; in Unity: `Art/Shop/Architecture/HallKit/`, `TowerKit/` and `AnvilIsle/`.
 
 | Piece | Model | As built |
 |---|---|---|
-| Corner pillar | `Pillar` | 8.4 m: stepped stone foot, chamfered shaft of blocks, one sigil panel in a bronze frame towards the hall's centre, bronze capital with crossing ribs |
-| Beam | `Beam`, `Beam_02` | 4.5 m segments, four to a side: a carved plant frieze with a glowing sigil in each medallion, on both faces |
-| Sigil course | `SigilCourse` | 4.5 m segments on the two walls, from 4.45 to 5.45 m |
-| Blind wall arches | `WallArch` | Between sigil course and beam: a moulded pointed arch with tracery per 4.5 m, as at the top left of 06 |
+| Corner pillar | `Pillar` | 8.4 m: two heavy stone steps with a thin bronze band, shaft of large blocks, one inset panel that glows violet behind thick sigils, in a dark bronze frame, plain faceted bronze capital |
+| Beam | `Beam`, `Beam_02` | 4.5 m segments, four to a side: plain long stones, one line of sigils between two ledges, on both faces |
+| Sigil band | `SigilCourse`, `SigilCourse_Short` | 42 cm course of dark blocks with thick sigils 25 cm high: one continuous band on the two walls at 6.15 m, short pieces between the portals at 1 m; bent round the tower outside at 8 and 12.9 m; short flush pieces without ledges between the portals and beside every tower door |
 | Tower entrance | `TowerArch` | Three orders of wedge stones on piers with imposts, on the outer and the inner face |
-| Dome | `DomeRib`, `DomeRing` | Six stone ribs 0.85 m wide with iron rails and a sigil channel, to a ring of 5 m radius |
-| Floor centre | `CrystalWindow` | Faceted crystal of 2.64 m radius in a brass ring, and a stone ring of 48 cut sigils at 5.3 to 6.3 m |
+| Dome | `DomeRib`, `DomeRing` | Six stone ribs with a riveted strap of dark bronze, two thin bronze ribs in every bay, a stone crown of 5 m radius |
+| Floor centre | `CrystalWindow` | Round step 3.9 m across and 6 cm high: ring of cut sigils, bronze lip, disc of dark amber crystal; a violet line in the floor runs from it to each portal |
+| Tower, inside | `TowerGallery`, `TowerBracket`, `TowerDoor` with `_Lit` or `_Dark`, `RuneLift` | Two walkways on brackets with pilasters, up to eight doors to a level, about a third of them lit; the lift disc hangs between the levels and does not move yet; the fourth level is drawn in violet lines |
+| Tower, top | `TowerCrown`, `TowerBlock` | Broken battlement of heavy slabs, 16 loose stones above it |
+| Anvil | `AnvilIsle`, `ForgeHeart` | Flat struck planes with riveted corners: six-sided top, heel, stump of the horn, waist, base on four feet; the heart is a caged ball of molten metal in a framed panel split by veins of fire |
+| Horn tip | `CrucibleIslet` | Broken islet of red-brown rock with a kerb of stones and the torn iron collar; the gap is a step wide at the top, so that the way over it stays walkable |
 | Ruined Crucible Hall | `RuinWall_01`, `RuinWall_02` | Curved wall stumps of dark red-brown blocks with fallen stones |
 
-Not in the prompt pieces above, added by the build: the blind wall arches, and the carved frieze under the beam's sigils.
+Other than in the prompt pieces above: the waist carries a framed panel as in picture 12, not two bronze rings; the ribs have a bronze strap, not sigil channels.
+
+The tower's galleries are built 1.4 m wide, so that the upper doors and the open top show from below as in picture 10. The game's walkway at the same place is 2.4 m wide, has no collision, and nobody walks on it yet: whoever makes the galleries walkable has to bring the two widths together.
 
 ## Known Failures
 
