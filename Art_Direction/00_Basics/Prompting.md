@@ -17,7 +17,7 @@
 
 ## 2. Recording Results
 
-- A kept image goes into the `Art/` folder beside the doc that describes its subject, named `<ID>_Art_<NN>_<Name>` (`E_Player_Art_03_Male.webp`, `L00_Workshop_Art_09_Forge_Corner_at_Work.webp`). `<ID>` is the entity or location ID; numbers have two digits and are never reused. Rejected variants are not kept in the docs.
+- A kept image goes into the `Art/` folder beside the doc that describes its subject, named `<ID>_Art_<NN>_<Name>` (`E_Player_Art_05_Male.webp`, `L00_Workshop_Art_09_Forge_Corner_at_Work.webp`). `<ID>` is the entity or location ID; numbers have two digits and are never reused. Rejected variants are not kept in the docs.
 - The doc shows a kept image under **Selected**, as an `<img>` capped at 400×400, with one line on what it is valid for. Docs hold no prompt history.
 - The request behind every kept image is logged in the `prompts.json` of that `Art/` folder: an array with one object per request, oldest first. `model` is the AI model, `kept` the files kept from that request; `request_id` and any value the tool does not show are `null`. An edit of an earlier image adds `edit_prompt` (only the prompt that changed it) and `reference_images`.
 - Working folders in `Sources/` keep the same log for every request, kept or not ([Assets Naming › Sources folder](../../Guidelines/Assets_Naming.md#sources-folder)).

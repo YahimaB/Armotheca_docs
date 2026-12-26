@@ -14,7 +14,7 @@
 
 ## 2. Surface
 
-- **Clean, with a few marks.** A flat tone with a gentle gradient and a few large marks of its material: cracks and chips in stone, long grooves in wood, dents in iron, broad folds in cloth. No pores, fibres, weave or noise. Which marks are geometry: [3D Modeling Guidelines §3](../../Guidelines/Modeling_Guidelines.md#3-where-detail-goes).
+- **Clean, with a few marks.** A flat tone with a gentle gradient and a few large marks of its material: cracks and chips in stone, long grooves in wood, dents in iron, broad folds in cloth. No pores, fibres, weave or noise; the one exception is the coarse weave of linen canvas (§3). Which marks are geometry: [3D Modeling Guidelines §3](../../Guidelines/Modeling_Guidelines.md#3-where-detail-goes).
 - **Told by finish.** Each material is matte, satin or glossy (§3).
 - **Edges by light.** An edge is a lit bevel and a soft shadow, never a drawn line.
 - **Touched by hands.** Edges are worn where people grab, corners chipped where carts hit, the anvil bright only where it is struck.
@@ -35,7 +35,7 @@ Colours: [Colour and Light §2](Colour_and_Light.md#2-craft-palette). Smoothness
 | Brass and bronze | Brass only on what is precious or can be turned; bronze on capitals and rings; glossy, one broad highlight | 0.6–0.75 | `glossy brass with one broad soft highlight` |
 | Leather and rope | Thick, satin, rounded edges, heavy stitching | 0.25–0.4 | `thick satin leather with rounded edges and heavy stitching, coarse rope` |
 | Glass | Translucent, faintly lilac, in leaded panes, softly glowing where light passes | 0.85–0.95 | `translucent, faintly lilac glass in leaded panes, glowing softly` |
-| Cloth | Thick felt and heavy canvas, matte, in a few broad soft folds | 0.05–0.2 | `thick matte felt and heavy cloth in a few broad soft folds` |
+| Cloth | Felted wool: thick, matte, in a few broad soft folds. Linen canvas: heavy, rough, matte, in a coarse plain weave of thick uneven threads that stays visible, with a few large heavy folds | 0.05–0.2 | `thick matte felted wool in a few broad soft folds; heavy, rough, matte linen canvas in a coarse plain weave of thick, slightly uneven threads, with a few large heavy folds` |
 
 Matte is below 0.25, satin 0.25 to 0.5, glossy 0.6 and above. The iron piece says matte because image models over-polish iron.
 

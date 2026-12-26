@@ -50,7 +50,7 @@ A crisp wall of small blocks behind a chunky anvil is right. A chunky wall reads
 
 - [ ] I can say in five words what this place or object is
 - [ ] Each asset sits in one tier, and its thickness, bevel and detail match it
-- [ ] No surface shows pores, fibres, weave or noise, and no form is edged by a drawn line
+- [ ] No surface shows pores, fibres, weave or noise (linen canvas keeps its coarse weave), and no form is edged by a drawn line
 - [ ] Each pillar has something in the picture that earns it
 - [ ] In black and white it still reads, and the eye goes where it should
 - [ ] A warm and a cool side; shadows have a colour

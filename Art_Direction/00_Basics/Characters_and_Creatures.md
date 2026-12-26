@@ -5,7 +5,7 @@
 
 ## 1. Shared Rules
 
-- Everything alive is **Hand tier**. Its material (felt, leather, bark, ice, hide) shows in a few marks: folds, seams, ridges.
+- Everything alive is **Hand tier**. Its material (wool, linen, leather, bark, ice, hide) shows in a few marks: folds, seams, ridges.
 - **Thickness shows.** Every hem, strap and boot top has visible thickness and a lit edge.
 - **One clear idea** per creature, readable as a black shape at 8 m.
 - **One strong colour** per figure on shared neutrals; a thin rim of light draws it off the background.
@@ -27,7 +27,7 @@
 **`ARTISAN`**: replace the coat colour per player (`cobalt-blue`, `forest-green`, `crimson`, `mustard-yellow`). It says six heads to land at the five and a half of §2. Seen from behind, replace its last sentence with `The hood hides the head completely.`
 
 ```text
-A sturdy adult artisan, six heads tall counting the hood, with broad round shoulders and long strong legs: the belt sits at half the figure's height. A pointed grey hood with a short shoulder cape, both of thick felt that stands away from the body; a short <colour> coat of heavy cloth in deep rounded folds that ends at the hips; a broad leather belt as thick as a finger with a large brass buckle, a hammer and tongs; grey trousers tucked into big heavy brown boots; large bare hands of warm-toned skin. Every hem, strap and boot top has visible thickness and catches a thin line of light on its edge. Inside the hood there is only flat darkness, two round, warm glowing eyes and a small friendly smile, one soft curved line.
+A sturdy adult artisan, six heads tall counting the hood, with broad round shoulders and long strong legs: the belt sits at half the figure's height. A pointed grey hood with a short shoulder cape, both of thick felted wool that stands away from the body; a short <colour> coat of heavy, rough linen canvas with a coarse visible weave and a few large folds, which ends at the hips; a broad leather belt as thick as a finger with a large brass buckle, a hammer and tongs; grey trousers of the same canvas tucked into big heavy brown boots; large bare hands of warm-toned skin. Every hem, strap and boot top has visible thickness and catches a thin line of light on its edge. Inside the hood there is only flat darkness, two round, warm glowing eyes and a small friendly smile, one soft curved line.
 ```
 
 **`ARTISAN_FAR`**: for a figure that is small in the frame.

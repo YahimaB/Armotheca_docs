@@ -189,7 +189,7 @@ The principles that the **Model must have** lists of the art docs build on (e.g.
 - [ ] Silhouette readable from 4–8 m; thickness and bevels match the asset's tier (§1)
 - [ ] LODs present and named per §5
 - [ ] Texel density within ±20% of target (§6); maps named with correct suffixes
-- [ ] Surfaces are clean: no pores, fibres, weave or noise in Base Color or Normal; smoothness within [Shapes and Materials §3](../Art_Direction/00_Basics/Shapes_and_Materials.md#3-materials)
+- [ ] Surfaces are clean: no pores, fibres, weave or noise in Base Color or Normal (linen canvas keeps its coarse weave); smoothness within [Shapes and Materials §3](../Art_Direction/00_Basics/Shapes_and_Materials.md#3-materials)
 - [ ] ≤ 2 materials (≤ 3 for characters, one per part for composite characters, §6); trim sheets used where possible
 - [ ] UV1 lightmap channel for static environment meshes
 - [ ] Real-world scale, pivot per §7, transforms applied
