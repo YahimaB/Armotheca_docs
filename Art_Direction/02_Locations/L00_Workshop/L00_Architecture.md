@@ -14,7 +14,7 @@ A colossal blacksmith's anvil, the size of a mountain, floats alone in black spa
 **`L00_HORN`**: the broken horn with the ruined Crucible Hall.
 
 ```text
-The horn is short, thick and blunt, no longer than a third of the hall's width, bare iron with no path or bridge. Near its root it has snapped clean through: the stump ends in a jagged face edged with a thin line of violet sigils. A few metres beyond, across an empty gap with iron fragments hanging in it, floats the broken-off tip, the same dark iron and the same curve, tilted down and drifting away. On it stands the ruined Crucible Hall: roofless round walls of dark red-brown stone fallen to jagged stumps, and at its centre a great crucible of black iron, cold and dark. Nothing there glows.
+The horn is short, thick and blunt, no longer than a third of the hall's width, bare iron with no path or bridge. Near its root it has snapped clean through: the stump ends in a jagged face edged with a thin line of violet sigils. A few metres beyond, across an empty gap with iron fragments hanging in it, floats the broken-off tip: a thick blunt cone of the same iron, continuing the horn's curve to its rounded point, tilted down and drifting away. On it stands the ruined Crucible Hall: roofless round walls of dark red-brown stone fallen to jagged stumps, and at its centre a great crucible of black iron, cold and dark. Nothing there glows.
 ```
 
 **`L00_HALL_OUTSIDE`**
@@ -26,7 +26,7 @@ The hall is wide and low, with exactly six sides, like a honeycomb cell. Each si
 **`L00_ROOF_OUTSIDE`**
 
 ```text
-The roof is a six-faced glass vault, like the roof of a hexagonal lantern. Exactly six thick stone-and-iron ribs with glowing sigil channels, one rising from each corner, curve up to a round stone ring at the top; there are no other ribs. Between each pair of ribs lies one broad, gently bulging triangle of translucent lilac glass, as wide at its base as the whole side below it, made of hundreds of small panes shaped like fish scales, each row overlapping the row below like roof shingles, in more than thirty rows from the beam to the ring, with hair-thin gold leading. From outside the roof reads as six big faces.
+The roof is a six-faced glass vault, like the roof of a hexagonal lantern. Exactly six thick stone-and-iron ribs with glowing sigil channels, one rising from each corner, curve up to a round stone ring at the top; there are no other ribs. Between each pair of ribs lies one broad, gently bulging triangle of translucent lilac glass, as wide at its base as the whole side below it, made of hundreds of small U-shaped panes like fish scales, round edge down, in staggered rows that overlap like roof shingles, more than thirty rows from the beam to the ring, with hair-thin gold leading. From outside the roof reads as six big faces.
 ```
 
 **`L00_TOWER_OUTSIDE`**
@@ -136,6 +136,6 @@ Not in the prompt pieces above, added by the build: the blind wall arches, and t
 - **Tracery in the dome** → keep `not Gothic window tracery` in the dome piece.
 - **Dome panes as a grid of circles** → `each row overlapping the row below like roof shingles`.
 - **The hall shrinks to a small room; walls of big rounded blocks** → keep the wall's height in artisans (`L00_WALL`, `L00_BEAM`) and the size of a block (`L00_STONE`).
-- **From outside, the anvil reads as a tabletop model** → not fixed for the side view of `SHOT_L00_01`, which reads as an overview. For size, show it from its foot, looking up, with the hall small on the rim.
+- **From outside, the anvil reads as a tabletop model** → not fixed for the side view, `SHOT_L00_01`, which reads as an overview. For size, show it from its foot, looking up, with the hall small on the rim: `SHOT_L00_06`.
 - **An extra wall or pillar closes an open side** → say what the opening holds: `a single empty rectangle of black space full of stars`, and `the hall's other pillars stand behind the camera`.
 - **A waiting void-room door with a seam** → it is a single stone slab with no seam down the middle.

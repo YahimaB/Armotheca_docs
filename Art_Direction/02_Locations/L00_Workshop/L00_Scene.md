@@ -31,7 +31,7 @@ Each shot is the subject of one picture, in the sections of [Prompting §3](../.
 **`SHOT_L00_01` The Workshop in the Void**: the whole workshop from outside, at the moment a Flawless weapon is made; the picture that explains the game. Reference image: the [blockout](L00_Workshop_Blockout.png), with this line before the prompt: `Turn this grey blockout into a finished 3D game render. Keep its shapes, proportions and camera exactly; replace every grey surface with the materials described below.`
 
 ```text
-FRAME. Seen from far away through a long lens, in deep focus, sharp from front to back: a straight side view from a little above the hall's floor, the horn pointing left, the heel with the tower on the right. The whole anvil fills most of the frame, against a dense field of small stars and a faint violet nebula. The hall stands empty of people.
+FRAME. Seen from far away through a long lens, in deep focus, sharp from front to back: a straight side view from a little above the hall's floor, the horn pointing left, the heel with the tower on the right. The anvil with its broken horn spans four fifths of the frame's width, against a dense field of small stars and a faint violet nebula. The hall stands empty of people.
 
 ANVIL. <L00_ANVIL> <L00_HORN> <L00_FORGE_HEART>
 
@@ -98,14 +98,26 @@ FIGURE. Exactly one. <ARTISAN_FAR mustard-yellow> The artisan stands on the lift
 LIGHT. The lit doors are the warm light, amber windows scattered over the three levels. Warm golden light spills in from the hall across the floor; pale blue starlight falls from the open top in soft shafts. Shadows are luminous violet-blue. The mood is ambition and quiet wonder: many small factories at work, and room for many more.
 ```
 
+**`SHOT_L00_06` The Anvil from Below**: the anvil from its foot, at the moment a Flawless weapon is made; the picture that shows how large the workshop is.
+
+```text
+FRAME. An extreme low-angle wide shot with a 16mm lens, in deep focus, sharp from front to back. The camera floats in open space beside the foot of the anvil and looks steeply up along its side. The anvil's flank fills the left two thirds of the frame like a cliff face, narrowing upwards in strong perspective; its base is cut off by the bottom edge of the frame, and far overhead its thick top juts out like an overhanging ledge. The right third of the frame is black space with a dense field of small stars and a faint violet nebula.
+
+ANVIL. A blacksmith's anvil the size of a mountain, of dark blue-grey forged iron in smooth planes, with thin crisp edges worn slightly lighter and many small shallow hammer dents. From the bottom of the frame upwards: a wide heavy base with one great arch between its feet; a narrower waist; then the body swelling out to the overhanging top. Exactly two bronze rings circle the waist, each as tall as a house, each with one thin line of tiny glowing violet marks, too small to make out. <L00_FORGE_HEART>
+
+RIM. On the edge of the top, far above and small with distance, stands the edge of a stone hall: exactly three blue-grey stone pillars with bronze capitals, one face of a lilac glass roof in small fish-scale panes, and a round stone tower at the right end. Each pillar is no taller than a thumbnail in the frame. Beside the nearest pillar, at the very edge, stands one tiny artisan in a mustard-yellow coat and a grey hood, a speck, looking down. Thin veils of fine golden dust fall from the rim, drift down past the camera and fade into the void below.
+
+LIGHT. At this very moment one thin, brilliant beam of white-gold light shoots straight up from the top of the glass roof and out of the frame. The forge-heart is the strongest light near the camera: orange on the iron around it and on the underside of the overhang, fading quickly with distance. The beam and the falling dust give a faint golden glow at the top; cool violet starlight fills everything else. Shadows are luminous violet-blue. Haze thickens with height: the base is dark and sharp, the rim is pale and soft. The mood is awe: an ancient forge at the end of everything.
+```
+
 ## Selected
 
-None of the five shows the soft stylised look of [Style §2](../../00_Basics/Style.md#2-target-look). 06 and 07 are valid for light, colour, mood and what stands where (in 07 the stall stands beside the opening, not in it); 01, 02 and 05 for scale and layout only ([References §1](../../00_Basics/References/References.md#1-roles)). 03 was replaced by 06, 04 by 07. Prompts and AI model: [Art/prompts.json](Art/prompts.json).
+All five show the soft stylised look of [Style §2](../../00_Basics/Style.md#2-target-look). Their misses: 12 reads as a model, not as a mountain, with round roof panes and a slab for the horn tip; in 08 the wall is about three artisans high, not five; in 09 the wall's sigil bands read as letters and the artisan is about four and a half heads tall; in 11 the beam is about three artisans high and the gap under the cart's wheels is small; in 10 the blocks are larger and rounder than World tier asks. 01 was replaced by 12, 02 by 08, 03 by 06 and then 09, 04 by 07 and then 11, 05 by 10. Prompts and AI model: [Art/prompts.json](Art/prompts.json).
 
-| 01 The Workshop in the Void | 02 The Threshold of Portals | 06 The Forge Corner at Work |
+| 12 The Workshop in the Void | 08 The Threshold of Portals | 09 The Forge Corner at Work |
 | --- | --- | --- |
-| <img src="Art/L00_Workshop_Art_01_Workshop_in_the_Void.jpg" alt="01 The Workshop in the Void" style="max-width:400px; max-height:400px;"> | <img src="Art/L00_Workshop_Art_02_Threshold_of_Portals.webp" alt="02 The Threshold of Portals" style="max-width:400px; max-height:400px;"> | <img src="Art/L00_Workshop_Art_06_Forge_Corner_at_Work.webp" alt="06 The Forge Corner at Work" style="max-width:400px; max-height:400px;"> |
+| <img src="Art/L00_Workshop_Art_12_Workshop_in_the_Void.webp" alt="12 The Workshop in the Void" style="max-width:400px; max-height:400px;"> | <img src="Art/L00_Workshop_Art_08_Threshold_of_Portals.webp" alt="08 The Threshold of Portals" style="max-width:400px; max-height:400px;"> | <img src="Art/L00_Workshop_Art_09_Forge_Corner_at_Work.webp" alt="09 The Forge Corner at Work" style="max-width:400px; max-height:400px;"> |
 
-| 07 The Void Merchant's Stall | 05 The Tower of Void Rooms |
+| 11 The Void Merchant's Stall | 10 The Tower of Void Rooms |
 | --- | --- |
-| <img src="Art/L00_Workshop_Art_07_Void_Merchants_Stall.webp" alt="07 The Void Merchant's Stall" style="max-width:400px; max-height:400px;"> | <img src="Art/L00_Workshop_Art_05_Tower_of_Void_Rooms.webp" alt="05 The Tower of Void Rooms" style="max-width:400px; max-height:400px;"> |
+| <img src="Art/L00_Workshop_Art_11_Void_Merchants_Stall.webp" alt="11 The Void Merchant's Stall" style="max-width:400px; max-height:400px;"> | <img src="Art/L00_Workshop_Art_10_Tower_of_Void_Rooms.webp" alt="10 The Tower of Void Rooms" style="max-width:400px; max-height:400px;"> |

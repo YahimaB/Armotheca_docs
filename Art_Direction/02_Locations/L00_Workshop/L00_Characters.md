@@ -5,7 +5,7 @@
 
 ## Void Merchant
 
-**Entity:** [E_Void_Merchant](../../../GDD/03_Entities/Props/Interactive/E_Void_Merchant/E_Void_Merchant.md) · **Picture:** [07 The Void Merchant's Stall](L00_Scene.md#selected), valid for what stands where and for the colours
+**Entity:** [E_Void_Merchant](../../../GDD/03_Entities/Props/Interactive/E_Void_Merchant/E_Void_Merchant.md) · **Picture:** [11 The Void Merchant's Stall](L00_Scene.md#selected), valid for the merchant, the cart and the goods
 
 - **Idea:** a travelling stall that looks as if it had grown there overnight.
 - **Tone:** curious, secret and a little uncanny, but friendly.

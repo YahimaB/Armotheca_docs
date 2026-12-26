@@ -10,10 +10,10 @@
 | **Alchemy Factory** (`AF_`) | Hand tier shapes and clean surfaces: props, workstations, the portal frame. Warm wood against cool shadow | Its flat light, timber-and-plaster architecture, HUD |
 | **Goblin Cleanup** (`GC_`) | Interiors, dark mood light, magical devices, creature tone, character readability | First-person hands, gore, costume designs, modern objects |
 | **Palworld** | World tier: terrain, sky, rock and nature at real scale and proportions. Creatures as round, simple bodies built from one idea | Its realistic surface detail, structures and props, and the lack of a rule between its two looks. No screenshots are stored yet; they go in `Palworld/` as `PW_<n>` |
-| **Workshop concept pictures** [01, 02, 05](../../02_Locations/L00_Workshop/L00_Scene.md#selected) | Scale, the void, and what stands where | Their photoreal surfaces, props and artisans |
-| **Mood anchor:** [06 The Forge Corner at Work](../../02_Locations/L00_Workshop/Art/L00_Workshop_Art_06_Forge_Corner_at_Work.webp) | Light, colour and mood of the workshop; the chunky Hand-tier shapes in front of a hall at real scale | Its fine surface detail: pores, grain and weathering |
+| **Workshop overview:** [12 The Workshop in the Void](../../02_Locations/L00_Workshop/L00_Scene.md#selected) | What stands where on the anvil | Its tabletop scale: the anvil is the size of a mountain |
+| **Style anchor:** [09 The Forge Corner at Work](../../02_Locations/L00_Workshop/Art/L00_Workshop_Art_09_Forge_Corner_at_Work.webp) | The whole target look in one picture: clean surfaces, a hall at real scale behind chunky Hand-tier stations and a sturdy artisan | Its letter-like sigil bands; the artisan's height, about four and a half heads |
 
-There is no style anchor yet: the first kept picture in the look of [Style §2](../Style.md#2-target-look) becomes it. Test pictures in that look: `Sources/Models/_Shared/Style_Tests/`. An anchor is compared with new pictures by eye and never passed to the image model ([Prompting §3](../Prompting.md#3-building-a-prompt)).
+New pictures are compared with the style anchor by eye. It is never passed to the image model: prompts are text only ([Prompting §3](../Prompting.md#3-building-a-prompt)). Test pictures in the same look: `Sources/Models/_Shared/Style_Tests/`.
 
 ## 2. Per Image
 
