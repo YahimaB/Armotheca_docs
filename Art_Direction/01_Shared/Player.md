@@ -5,7 +5,7 @@
 
 ## Look
 
-A mysterious hooded artisan: a weapon-smith from a magical workshop that floats between worlds. The face is hidden in the hood's darkness, where only two glowing eyes and a small crooked smile float, giving a cozy, mischievous personality. Hand tier, with the proportions of an artisan ([Characters and Creatures §2](../00_Basics/Characters_and_Creatures.md#2-families)). The forge identity comes from the tools on the belt; there is no smith's apron.
+A mysterious hooded artisan: a weapon-smith from a magical workshop that floats between worlds. The face is hidden in the hood's darkness, where only two glowing eyes and a small crooked smile float, giving a cozy, mischievous personality. Hand tier, with the proportions of an artisan ([Characters and Creatures §2](../00_Basics/Characters_and_Creatures.md#2-families)). The forge identity comes from the tools on the belt; there is no smith's apron. Two builds wear the same costume: a man's, with broad shoulders and a straight torso, and a woman's, with slightly narrower shoulders and a defined waist.
 
 - **Hood:** thick heather-grey felt ending in a short point, sewn to a short shoulder cape (a medieval gugel) with a laced front and a small bow at the throat.
 - **Face:** the hood opening is flat black, with pale-gold glowing eyes and a glowing smile, the only glowing elements on the character.
@@ -23,7 +23,7 @@ A mysterious hooded artisan: a weapon-smith from a magical workshop that floats 
 
 ## Prompt Pieces
 
-**`PLAYER`**: the full character for a concept or a reference sheet. In a scene, use the short [`ARTISAN`](../00_Basics/Characters_and_Creatures.md#3-prompt-pieces) piece instead. Change only `cobalt-blue` for another player (`forest-green`, `crimson`, `mustard-yellow`).
+**`PLAYER`**: the full character for a concept or a reference sheet. In a scene, use the short [`ARTISAN`](../00_Basics/Characters_and_Creatures.md#3-prompt-pieces) piece instead. Change only `cobalt-blue` for another player (`forest-green`, `crimson`, `mustard-yellow`), and keep one of the two builds.
 
 ```text
 A mysterious hooded artisan, a weapon-smith from a magical workshop that floats between worlds. Full-body three-quarter front view, standing in a relaxed, confident pose with one hand resting on the belt. A single character alone in the frame.
@@ -32,7 +32,7 @@ Face: the character has no visible face. The opening of the hood is filled with 
 
 Hood and cape: a deep hood of thick heather-grey felt, stiff enough that its thick rim keeps the inside in complete shadow. The hood ends in a short point that stays close to the back of the head. It is sewn to a short shoulder cape of the same felt, in the style of a medieval gugel. The cape lies only on top of the shoulders and ends exactly at the shoulder points. It closes down the chest with four large cross-laces of dark cord and a small tied bow at the throat.
 
-Coat: a fitted long-sleeve work coat of deep cobalt-blue heavy cloth, in a few deep rounded folds, that is short and ends at the hips, closed down the front by three thick black leather straps with dark iron hook clasps. The sleeves end at the wrists in a wide cuff band, and the whole hand is visible.
+Coat: a fitted long-sleeve work coat of deep cobalt-blue heavy cloth, in a few deep rounded folds, closed down the front by exactly three thick black leather straps with dark iron hook clasps, all of them above the belt. The coat is short: its hem lies just below the belt, at the hips, and the trousers are visible from the hips down. The sleeves end at the wrists in a wide cuff band, and the whole hand is visible.
 
 Belt: a broad dark-brown leather belt, about a hand wide, with a large brass buckle, worn over the coat. On it hang a small forging hammer in a leather loop at the right hip, a pair of iron tongs and a chisel in a tool sheath beside it, and a sturdy honey-brown leather satchel with a brass clasp on the left hip.
 
@@ -40,7 +40,9 @@ Hands: large, sturdy human hands with warm-toned skin and short nails.
 
 Lower body: dark grey trousers tucked into big heavy brown leather boots with blue-grey iron toe caps.
 
-Proportions: a sturdy adult six heads tall counting the hood, with broad round shoulders and long strong legs: the belt sits at half the figure's height. Oversized hands and boots that read clearly from a distance. Every hem, strap and boot top has visible thickness and catches a thin line of light on its edge. The eyes and smile are the only glowing elements. The inside of the hood stays in complete darkness.
+Build: <a man, with broad shoulders and a straight, solid torso | a woman, with slightly narrower shoulders, a defined waist and hips, and the same height, hands and boots>.
+
+Proportions: a sturdy adult six heads tall counting the hood, with broad round shoulders and long strong legs: the belt sits at half the figure's height, and the legs from hip to sole are as long as the torso and head together. Oversized hands and boots that read clearly from a distance. Every hem, strap and boot top has visible thickness and catches a thin line of light on its edge. The eyes and smile are the only glowing elements. The inside of the hood stays in complete darkness.
 ```
 
 ## Known Failures
@@ -51,13 +53,13 @@ Proportions: a sturdy adult six heads tall counting the hood, with broad round s
 - A human face or chin appears inside the hood → repeat `the hood opening shows only flat black darkness; no skin, nose, chin or hair is visible`.
 - The hood tip grows into a long tail → `the hood ends in a short point that stays close to the back of the head`.
 - The cape drapes down the sides of the shoulders or over the upper arms → `the cape lies only on top of the shoulders and ends exactly at the shoulder points`.
-- The coat grows to the thighs or knees → `the coat is short and ends at the hips, with the trousers visible from the hips down`.
+- The coat grows to the thighs or knees → `its hem lies just below the belt, at the hips, and the trousers are visible from the hips down`, with all three straps above the belt. It still reaches the top of the thighs, as in 03 and 04.
 - Hands vanish inside the sleeves → `the sleeves end at the wrists and the whole hand is visible`.
 
 ## Selected
 
-Valid for the costume and its colours only, not for the proportions or surfaces of [Style §2](../00_Basics/Style.md#2-target-look).
+Both show the soft stylised look of [Style §2](../00_Basics/Style.md#2-target-look). Their misses: the coat's hem reaches the top of the thighs instead of ending at the hips, and the man is about five heads tall. 01 was replaced by 03, 02 by 04. Prompts and AI model: [Art/prompts.json](Art/prompts.json).
 
-| 01 Male | 02 Female |
+| 03 Male | 04 Female |
 | --- | --- |
-| <img src="Art/E_Player_Art_01_Male.png" alt="01 Male" style="max-width:400px; max-height:400px;"> | <img src="Art/E_Player_Art_02_Female.png" alt="02 Female" style="max-width:400px; max-height:400px;"> |
+| <img src="Art/E_Player_Art_03_Male.webp" alt="03 Male" style="max-width:400px; max-height:400px;"> | <img src="Art/E_Player_Art_04_Female.webp" alt="04 Female" style="max-width:400px; max-height:400px;"> |
