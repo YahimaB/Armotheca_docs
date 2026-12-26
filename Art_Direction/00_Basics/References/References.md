@@ -11,9 +11,9 @@
 | **Goblin Cleanup** (`GC_`) | Interiors, dark mood light, magical devices, creature tone, character readability | First-person hands, gore, costume designs, modern objects |
 | **Palworld** | World tier: terrain, sky, rock and nature at real scale and proportions. Creatures as round, simple bodies built from one idea | Its realistic surface detail, structures and props, and the lack of a rule between its two looks. No screenshots are stored yet; they go in `Palworld/` as `PW_<n>` |
 | **Workshop overview:** [12 The Workshop in the Void](../../02_Locations/L00_Workshop/L00_Scene.md#selected) | What stands where on the anvil | Its tabletop scale: the anvil is the size of a mountain |
-| **Style anchor:** [09 The Forge Corner at Work](../../02_Locations/L00_Workshop/Art/L00_Workshop_Art_09_Forge_Corner_at_Work.webp) | The whole target look in one picture: clean surfaces, a hall at real scale behind chunky Hand-tier stations and a sturdy artisan | Its letter-like sigil bands; the artisan's height, about four and a half heads |
+| **Style anchor:** [09 The Forge Corner at Work](../../02_Locations/L00_Workshop/_Concepts/L00_Workshop_Art_09_Forge_Corner_at_Work.webp) | The whole target look in one picture: clean surfaces, a hall at real scale behind chunky Hand-tier stations and a sturdy artisan | Its letter-like sigil bands; the artisan's height, about four and a half heads |
 
-New pictures are compared with the style anchor by eye. It is never passed to the image model: prompts are text only ([Prompting §3](../Prompting.md#3-building-a-prompt)). Test pictures in the same look: `Sources/Models/_Shared/Style_Tests/`.
+New pictures are compared with the style anchor by eye. It is never passed to the image model: prompts are text only ([Prompting §3](../Prompting.md#3-building-a-prompt)). Test pictures in the same look: [01 Forest threat, film wording](../_Concepts/Style_Art_01_Forest_Threat_Film_Wording.webp) and [02 Forest threat, game wording](../_Concepts/Style_Art_02_Forest_Threat_Game_Wording.webp).
 
 ## 2. Per Image
 

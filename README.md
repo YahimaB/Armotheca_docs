@@ -29,7 +29,7 @@ Armotheca_docs/
 ├── Art_Direction/
 │   ├── 00_Basics/          # the look, prompt pieces, References/
 │   ├── 01_Shared/          # player, items, what stands in every realm
-│   └── 02_Locations/       # per place: Scene, Mobs or Characters, Props, Art/
+│   └── 02_Locations/       # per place: Scene, Mobs or Characters, Props, _Concepts/
 └── Development_Phases/
 ```
 

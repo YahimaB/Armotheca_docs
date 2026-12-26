@@ -1,0 +1,58 @@
+[
+ {
+  "name": "05 Male",
+  "date_time": "2026-12-26T05:02:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Medium; then two edits of the picture)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nA mysterious hooded artisan, a weapon-smith from a magical workshop that floats between worlds. Full-body three-quarter front view, standing in a relaxed, confident pose with one hand resting on the belt. A single character alone in the frame.\n\nFace: the character has no visible face. The opening of the hood is filled with flat, pure black darkness, with no skin, hair, nose or ears. Floating in this darkness are two large, rounded, softly glowing pale-gold eyes and a small, friendly glowing smile, a single soft curved line.\n\nHood and cape: a deep hood of thick heather-grey felt, stiff enough that its thick rim keeps the inside in complete shadow. The hood ends in a short point that stays close to the back of the head. It is sewn to a short shoulder cape of the same felt, in the style of a medieval gugel. The cape lies only on top of the shoulders and ends exactly at the shoulder points. It closes down the chest with four large cross-laces of dark cord and a small tied bow at the throat.\n\nCoat: a fitted long-sleeve work coat of deep cobalt-blue heavy cloth, in a few deep rounded folds, closed down the front by exactly three thick black leather straps with dark iron hook clasps, all of them above the belt. The coat is short: its hem lies just below the belt, at the hips, and the trousers are visible from the hips down. The sleeves end at the wrists in a wide cuff band, and the whole hand is visible.\n\nBelt: a broad dark-brown leather belt, about a hand wide, with a large brass buckle, worn over the coat. On it hang a small forging hammer in a leather loop at the right hip, a pair of iron tongs and a chisel in a tool sheath beside it, and a sturdy honey-brown leather satchel with a brass clasp on the left hip.\n\nHands: large, sturdy human hands with warm-toned skin and short nails.\n\nLower body: dark grey trousers tucked into big heavy brown leather boots with blue-grey iron toe caps.\n\nBuild: a man, with broad shoulders and a straight, solid torso.\n\nProportions: a sturdy adult six heads tall counting the hood, with broad round shoulders and long strong legs: the belt sits at half the figure's height, and the legs from hip to sole are as long as the torso and head together. Oversized hands and boots that read clearly from a distance. Every hem, strap and boot top has visible thickness and catches a thin line of light on its edge. The eyes and smile are the only glowing elements. The inside of the hood stays in complete darkness.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "edit_prompt": "Edit 1:\nChange only the cloth of the coat and of the trousers. Both are now linen canvas: a thin, crisp, matte cloth instead of thick felt or wool, with a few sharp creases at the elbows, the waist and the knees, and thin edges at the hem and the cuffs. The coat stays cobalt-blue and the trousers stay dark grey. The hood and the shoulder cape stay thick grey felted wool. Keep everything else exactly as it is: the figure's shape and proportions, the pose, the hood with its eyes and smile, the laces, the three straps, the belt, the tools, the satchel, the boots, the hands, the light, the background, the camera and the framing.\n\nEdit 2:\nChange only the cloth of the coat and the trousers. Both become heavy, rough linen canvas: a thick, stiff, matte cloth in a coarse plain weave. The threads are thick and flattened, slightly uneven in thickness, with a few thicker threads (slubs) running along the weave, so the weave is clearly visible as a coarse, slightly irregular grid over the whole coat and the whole trousers, at one size everywhere, following the cloth around the sleeves and the legs. The coat stays cobalt-blue and the trousers stay dark grey, with a soft change of tone from thread to thread; no stains, no worn edges, no shine. Because the canvas is thick and stiff, it makes only a few large, heavy folds at the elbows, the waist and the knees, and the cuffs and the hem are thick turned edges. Keep everything else exactly as it is: the figure's shape and proportions, the pose, the hood and shoulder cape with the eyes and smile, the laces, the three straps, the belt, the tools, the satchel, the boots, the hands, the background, the camera and the framing.",
+  "reference_images": [],
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "E_Player_Art_05_Male.webp"
+  ]
+ },
+ {
+  "name": "06 Female",
+  "date_time": "2026-12-26T05:02:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Medium; then two edits of the picture)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nA mysterious hooded artisan, a weapon-smith from a magical workshop that floats between worlds. Full-body three-quarter front view, standing in a relaxed, confident pose with one hand resting on the belt. A single character alone in the frame.\n\nFace: the character has no visible face. The opening of the hood is filled with flat, pure black darkness, with no skin, hair, nose or ears. Floating in this darkness are two large, rounded, softly glowing pale-gold eyes and a small, friendly glowing smile, a single soft curved line.\n\nHood and cape: a deep hood of thick heather-grey felt, stiff enough that its thick rim keeps the inside in complete shadow. The hood ends in a short point that stays close to the back of the head. It is sewn to a short shoulder cape of the same felt, in the style of a medieval gugel. The cape lies only on top of the shoulders and ends exactly at the shoulder points. It closes down the chest with four large cross-laces of dark cord and a small tied bow at the throat.\n\nCoat: a fitted long-sleeve work coat of deep cobalt-blue heavy cloth, in a few deep rounded folds, closed down the front by exactly three thick black leather straps with dark iron hook clasps, all of them above the belt. The coat is short: its hem lies just below the belt, at the hips, and the trousers are visible from the hips down. The sleeves end at the wrists in a wide cuff band, and the whole hand is visible.\n\nBelt: a broad dark-brown leather belt, about a hand wide, with a large brass buckle, worn over the coat. On it hang a small forging hammer in a leather loop at the right hip, a pair of iron tongs and a chisel in a tool sheath beside it, and a sturdy honey-brown leather satchel with a brass clasp on the left hip.\n\nHands: large, sturdy human hands with warm-toned skin and short nails.\n\nLower body: dark grey trousers tucked into big heavy brown leather boots with blue-grey iron toe caps.\n\nBuild: a woman, with slightly narrower shoulders, a defined waist and hips, and the same height, hands and boots.\n\nProportions: a sturdy adult six heads tall counting the hood, with broad round shoulders and long strong legs: the belt sits at half the figure's height, and the legs from hip to sole are as long as the torso and head together. Oversized hands and boots that read clearly from a distance. Every hem, strap and boot top has visible thickness and catches a thin line of light on its edge. The eyes and smile are the only glowing elements. The inside of the hood stays in complete darkness.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "edit_prompt": "Edit 1:\nChange only the cloth of the coat and of the trousers. Both are now linen canvas: a thin, crisp, matte cloth instead of thick felt or wool, with a few sharp creases at the elbows, the waist and the knees, and thin edges at the hem and the cuffs. The coat stays cobalt-blue and the trousers stay dark grey. The hood and the shoulder cape stay thick grey felted wool. Keep everything else exactly as it is: the figure's shape and proportions, the pose, the hood with its eyes and smile, the laces, the three straps, the belt, the tools, the satchel, the boots, the hands, the light, the background, the camera and the framing.\n\nEdit 2:\nChange only the cloth of the coat and the trousers. Both become heavy, rough linen canvas: a thick, stiff, matte cloth in a coarse plain weave. The threads are thick and flattened, slightly uneven in thickness, with a few thicker threads (slubs) running along the weave, so the weave is clearly visible as a coarse, slightly irregular grid over the whole coat and the whole trousers, at one size everywhere, following the cloth around the sleeves and the legs. The coat stays cobalt-blue and the trousers stay dark grey, with a soft change of tone from thread to thread; no stains, no worn edges, no shine. Because the canvas is thick and stiff, it makes only a few large, heavy folds at the elbows, the waist and the knees, and the cuffs and the hem are thick turned edges. Keep everything else exactly as it is: the figure's shape and proportions, the pose, the hood and shoulder cape with the eyes and smile, the laces, the three straps, the belt, the tools, the satchel, the boots, the hands, the background, the camera and the framing.",
+  "reference_images": [],
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "E_Player_Art_06_Female.webp"
+  ]
+ },
+ {
+  "name": "07 Dressed front",
+  "date_time": null,
+  "request_id": null,
+  "model": null,
+  "prompt": null,
+  "aspect_ratio": "1:1",
+  "resolution": null,
+  "num_images": null,
+  "kept": [
+   "E_Player_Art_07_Dressed_Front.jpg"
+  ]
+ },
+ {
+  "name": "08 Parts sheet",
+  "date_time": null,
+  "request_id": null,
+  "model": null,
+  "prompt": null,
+  "aspect_ratio": "16:9",
+  "resolution": null,
+  "num_images": null,
+  "kept": [
+   "E_Player_Art_08_Parts_Sheet.jpg"
+  ]
+ }
+]

@@ -112,12 +112,12 @@ LIGHT. At this very moment one thin, brilliant beam of white-gold light shoots s
 
 ## Selected
 
-All five show the soft stylised look of [Style §2](../../00_Basics/Style.md#2-target-look). Their misses: 12 reads as a model, not as a mountain, with round roof panes and a slab for the horn tip; in 08 the wall is about three artisans high, not five; in 09 the wall's sigil bands read as letters and the artisan is about four and a half heads tall; in 11 the beam is about three artisans high and the gap under the cart's wheels is small; in 10 the blocks are larger and rounder than World tier asks. 01 was replaced by 12, 02 by 08, 03 by 06 and then 09, 04 by 07 and then 11, 05 by 10. Prompts and AI model: [Art/prompts.json](Art/prompts.json).
+All five show the soft stylised look of [Style §2](../../00_Basics/Style.md#2-target-look). Their misses: 12 reads as a model, not as a mountain, with round roof panes and a slab for the horn tip; in 08 the wall is about three artisans high, not five; in 09 the wall's sigil bands read as letters and the artisan is about four and a half heads tall; in 11 the beam is about three artisans high and the gap under the cart's wheels is small; in 10 the blocks are larger and rounder than World tier asks. 01 was replaced by 12, 02 by 08, 03 by 06 and then 09, 04 by 07 and then 11, 05 by 10. Prompts and AI model: [_Concepts/prompts.json](_Concepts/prompts.json).
 
 | 12 The Workshop in the Void | 08 The Threshold of Portals | 09 The Forge Corner at Work |
 | --- | --- | --- |
-| <img src="Art/L00_Workshop_Art_12_Workshop_in_the_Void.webp" alt="12 The Workshop in the Void" style="max-width:400px; max-height:400px;"> | <img src="Art/L00_Workshop_Art_08_Threshold_of_Portals.webp" alt="08 The Threshold of Portals" style="max-width:400px; max-height:400px;"> | <img src="Art/L00_Workshop_Art_09_Forge_Corner_at_Work.webp" alt="09 The Forge Corner at Work" style="max-width:400px; max-height:400px;"> |
+| <img src="_Concepts/L00_Workshop_Art_12_Workshop_in_the_Void.webp" alt="12 The Workshop in the Void" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_08_Threshold_of_Portals.webp" alt="08 The Threshold of Portals" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_09_Forge_Corner_at_Work.webp" alt="09 The Forge Corner at Work" style="max-width:400px; max-height:400px;"> |
 
 | 11 The Void Merchant's Stall | 10 The Tower of Void Rooms |
 | --- | --- |
-| <img src="Art/L00_Workshop_Art_11_Void_Merchants_Stall.webp" alt="11 The Void Merchant's Stall" style="max-width:400px; max-height:400px;"> | <img src="Art/L00_Workshop_Art_10_Tower_of_Void_Rooms.webp" alt="10 The Tower of Void Rooms" style="max-width:400px; max-height:400px;"> |
+| <img src="_Concepts/L00_Workshop_Art_11_Void_Merchants_Stall.webp" alt="11 The Void Merchant's Stall" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_10_Tower_of_Void_Rooms.webp" alt="10 The Tower of Void Rooms" style="max-width:400px; max-height:400px;"> |

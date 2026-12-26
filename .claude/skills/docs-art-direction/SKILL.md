@@ -11,9 +11,9 @@ Rules shared by all documents, boundaries between types, and the link check: [do
 
 | Folder | Holds | Template |
 | --- | --- | --- |
-| `00_Basics/` | Rules for everything: one doc per subject, with its global prompt pieces | [Basics](templates/Basics.md) |
+| `00_Basics/` | Rules for everything: one doc per subject, with its global prompt pieces; style test pictures in `_Concepts/` (`Style_Art_<NN>_<Name>`) | [Basics](templates/Basics.md) |
 | `01_Shared/` | The look of what appears in every place: player, items, realm props | [Entities](templates/Entities.md) |
-| `02_Locations/<Location ID>/` | One place: `<ID>_Scene.md`, then `<ID>_Mobs.md` or `<ID>_Characters.md`, and `<ID>_Props.md`; kept pictures in `Art/` | [Scene](templates/Scene.md), [Entities](templates/Entities.md) |
+| `02_Locations/<Location ID>/` | One place: `<ID>_Scene.md`, then `<ID>_Mobs.md` or `<ID>_Characters.md`, and `<ID>_Props.md`; kept pictures in `_Concepts/` | [Scene](templates/Scene.md), [Entities](templates/Entities.md) |
 
 - `<ID>` is the short location ID (`L01`); a place without one uses its folder name (`Void_Room`).
 - An entity is described where it lives: a mob in its realm, a station in the workshop, what travels everywhere in `01_Shared/`. Its GDD entity doc links to that section and holds no look.
@@ -35,7 +35,7 @@ Rules shared by all documents, boundaries between types, and the link check: [do
   | `PLACE_<ID>`, `LIGHT_<ID>`, `SHOT_<ID>_<NN>` | A place, its light, one picture of it | `<ID>_Scene.md` |
   | `MOB_<NAME>`, `NODE_<NAME>`, `STATION_<NAME>`, or the thing's own name | One entity; the piece is its look, so the look is not written twice | Its section |
 
-- **No full prompts and no prompt history** in a doc: a prompt is built from pieces, and the request behind a kept picture is logged in `Art/prompts.json` ([Prompting §2](../../../Art_Direction/00_Basics/Prompting.md#2-recording-results)).
+- **No full prompts and no prompt history** in a doc: a prompt is built from pieces, and the request behind a kept picture is logged in `_Concepts/prompts.json` ([Prompting §2](../../../Art_Direction/00_Basics/Prompting.md#2-recording-results)).
 - **Nothing invented.** A look that no doc or picture gives is written as "not described yet", not made up.
 - **References.** Screenshots go in `00_Basics/References/<Source>/`, prefixed per source (`AF_1.jpg`), each with a Take and Change entry in [References](../../../Art_Direction/00_Basics/References/References.md).
 
@@ -46,11 +46,12 @@ Rules shared by all documents, boundaries between types, and the link check: [do
 3. New or changed entity look: write its section, and link it from the entity doc's Art & Audio References in `GDD/`.
 4. When a rule changes, change the prompt pieces that state it in the same change.
 5. After renumbering a section or renaming a prompt piece, search all docs and skills for `§<n>` and the old name, and update them.
-6. A change to the tier values, materials or a **Model must have** list affects models: tell the user which rules in `Guidelines/Modeling_Guidelines.md` and which existing models it touches.
+6. New or redone reference pictures: skill `image-reference-workflow` (in `.claude/skills/` of the Armotheca repository). It writes the prompt into `_Concepts/prompts.json`, generates outside the docs and places the approved picture here.
+7. A change to the tier values, materials or a **Model must have** list affects models: tell the user which rules in `Guidelines/Modeling_Guidelines.md` and which existing models it touches.
 
 ## Checks
 
 - Every `<NAME>` used inside a piece exists as a piece.
-- Every image under Selected exists in the doc folder's `Art/`, named `<ID>_Art_<NN>_<Name>`, and is listed as `kept` in that folder's `prompts.json`.
+- Every image under Selected exists in the doc folder's `_Concepts/`, named `<ID>_Art_<NN>_<Name>`, and is listed as `kept` in that folder's `prompts.json`.
 - Every reference image cited by ID (`GC_1`) exists in `Art_Direction/00_Basics/References/`.
 - Every place and shared doc is listed in `_Art_Map.md`.

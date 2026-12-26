@@ -58,8 +58,14 @@ Proportions: a sturdy adult six heads tall counting the hood, with broad round s
 
 ## Selected
 
-Both show the soft stylised look of [Style §2](../00_Basics/Style.md#2-target-look). Their misses: the coat's hem reaches the top of the thighs instead of ending at the hips, and the man is about five heads tall. 05 and 06 are 03 and 04 with the coat and trousers edited to rough linen canvas; 01 and 02 were replaced by 03 and 04. Prompts and AI model: [Art/prompts.json](Art/prompts.json).
+Both show the soft stylised look of [Style §2](../00_Basics/Style.md#2-target-look). Their misses: the coat's hem reaches the top of the thighs instead of ending at the hips, and the man is about five heads tall. 05 and 06 are 03 and 04 with the coat and trousers edited to rough linen canvas; 01 and 02 were replaced by 03 and 04. Prompts and AI model: [_Concepts/prompts.json](_Concepts/prompts.json).
 
 | 05 Male | 06 Female |
 | --- | --- |
-| <img src="Art/E_Player_Art_05_Male.webp" alt="05 Male" style="max-width:400px; max-height:400px;"> | <img src="Art/E_Player_Art_06_Female.webp" alt="06 Female" style="max-width:400px; max-height:400px;"> |
+| <img src="_Concepts/E_Player_Art_05_Male.webp" alt="05 Male" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/E_Player_Art_06_Female.webp" alt="06 Female" style="max-width:400px; max-height:400px;"> |
+
+07 and 08 are the design sheets the model's parts were built from, made before the soft stylised look. They are valid for the list and build of the parts only, not for the look, the cloth or the pose. Their requests were not recorded.
+
+| 07 Dressed front | 08 Parts sheet |
+| --- | --- |
+| <img src="_Concepts/E_Player_Art_07_Dressed_Front.jpg" alt="07 Dressed front" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/E_Player_Art_08_Parts_Sheet.jpg" alt="08 Parts sheet" style="max-width:400px; max-height:400px;"> |

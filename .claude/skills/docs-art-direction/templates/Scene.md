@@ -50,4 +50,4 @@ LIGHT. <LIGHT_<ID>> <The key light of this picture and what it falls on. The moo
 
 ## Selected
 
-<!-- Only when pictures are kept. One line on what they are valid for, then the images, each an <img> capped at 400x400. Prompts are in Art/prompts.json. -->
+<!-- Only when pictures are kept. One line on what they are valid for, then the images, each an <img> capped at 400x400. Prompts are in _Concepts/prompts.json. -->

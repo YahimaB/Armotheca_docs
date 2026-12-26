@@ -123,6 +123,7 @@ Sources/
 ├── Models/  Sprites/  Audio/  VFX/
 │   └── <ID>/                   # E_<Name>, L<NN>_<Name>, UI_<Name>, M_<Name>
 ├── Materials/                  # procedural materials shared by several models
+├── Generation/                 # working files of pictures and other assets being generated; empty between runs
 └── _Shared/                    # project-wide work: music, ambience, mixer, shared VFX
 ```
 
@@ -132,7 +133,6 @@ Each `<ID>` folder uses the parts of this layout it needs:
 <ID>/
 ├── Requirements.json           # what this resource must be, taken from the docs
 ├── _References/                # files made outside the project
-├── _Concepts/<NN>/             # concept images, one folder per concept version (01, 02, ...)
 ├── Art/                        # generated working images
 │   ├── _Character_Sheet/       # full-figure reference sheets
 │   └── <PartName>_Sheet/       # reference sheets of one part (Hood_Sheet)
@@ -144,7 +144,7 @@ Each `<ID>` folder uses the parts of this layout it needs:
 └── Review/                     # captures and evidence records: OFF/ON comparisons, listening captures, verdicts
 ```
 
-Each last-level folder in `_Concepts/` and `Art/` may hold a `prompts.json` that logs its generation requests ([Prompting §2](../Art_Direction/00_Basics/Prompting.md#2-recording-results)).
+Each last-level folder in `Art/` may hold a `prompts.json` that logs its generation requests ([Prompting §2](../Art_Direction/00_Basics/Prompting.md#2-recording-results)). Concept and reference pictures for the art docs are not kept in `Sources/`: they are generated in `Generation/<ID>_<NN>_<Name>/`, the approved one moves into the `_Concepts/` folder beside its art doc in `Art_Direction/`, and the working folder is deleted.
 
 ---
 

@@ -10,17 +10,17 @@
 - Tools:
   - Concept: `Gemini` app {Images (Nano Banana 3) -> Neon -> Thinking level Medium}. The thinking level falls back to Low in every new chat: set it each time. At High a long prompt can end without a picture (`the tool call limit was reached`).
   - Reference sheets: `Tripo3D` {Generate Image -> T-Pose -> Nano Banana Pro}, or the providers in `character-sheet-pipeline`.
-- AI agents use three skills, in `.claude/skills/` of the Armotheca repository unless noted:
-  - `image-reference-workflow`: concept exploration and faithful edits of an accepted image.
+- AI agents use these skills, in `.claude/skills/` of the Armotheca repository unless noted:
+  - `image-reference-workflow`: the whole cycle, from the list of pictures needed to approved pictures here, with concept exploration and faithful edits of an accepted image; it calls `nano-banana-browser` (in `Sources/.claude/skills/`) or `fal-ai-generation` to generate.
   - `character-sheet-pipeline`: reference sheets for modeling from the approved concept, with `{CHARACTER_POSE}` set to T-pose or A-pose.
   - `multiview-sheet-pipeline` (in `Sources/.claude/skills/`): 2×2 turnaround sheets made from those references, split into four views (front, left, back, right) for Tripo3D Multi View.
 
 ## 2. Recording Results
 
-- A kept image goes into the `Art/` folder beside the doc that describes its subject, named `<ID>_Art_<NN>_<Name>` (`E_Player_Art_05_Male.webp`, `L00_Workshop_Art_09_Forge_Corner_at_Work.webp`). `<ID>` is the entity or location ID; numbers have two digits and are never reused. Rejected variants are not kept in the docs.
+- A kept image goes into the `_Concepts/` folder beside the doc that describes its subject, named `<ID>_Art_<NN>_<Name>` (`E_Player_Art_05_Male.webp`, `L00_Workshop_Art_09_Forge_Corner_at_Work.webp`). `<ID>` is the entity or location ID; numbers have two digits and are never reused. A newly kept image is saved as WebP at full size. Rejected variants are not kept in the docs.
 - The doc shows a kept image under **Selected**, as an `<img>` capped at 400×400, with one line on what it is valid for. Docs hold no prompt history.
-- The request behind every kept image is logged in the `prompts.json` of that `Art/` folder: an array with one object per request, oldest first. `model` is the AI model, `kept` the files kept from that request; `request_id` and any value the tool does not show are `null`. An edit of an earlier image adds `edit_prompt` (only the prompt that changed it) and `reference_images`.
-- Working folders in `Sources/` keep the same log for every request, kept or not ([Assets Naming › Sources folder](../../Guidelines/Assets_Naming.md#sources-folder)).
+- The request behind every kept image is logged in the `prompts.json` of that `_Concepts/` folder: an array with one object per kept image, oldest first. A new prompt for an image replaces its object; prompts are not stacked, and an image that is deleted takes its object with it. `model` is the AI model, `kept` the file; `request_id` and any value the tool does not show are `null`. An image that was edited carries `edit_prompt` (the edits that led to it) and `reference_images`.
+- The object is written before the first run, with `kept: []`, and completed when the image is approved; an image that is dropped takes its object with it. Runs, edits and stand-ins live only in `Sources/Generation/` ([Assets Naming › Sources folder](../../Guidelines/Assets_Naming.md#sources-folder)) and are deleted once the image is approved or dropped.
 
   ```json
   [
@@ -33,7 +33,7 @@
       "aspect_ratio": "3:4",
       "resolution": "2K",
       "num_images": 4,
-      "kept": ["E_Player_Art_01_Male.png"]
+      "kept": ["E_Player_Art_01_Male.webp"]
     }
   ]
   ```
