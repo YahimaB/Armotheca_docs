@@ -227,9 +227,9 @@ Views run on every client and only read replicated state; actions go through the
 ## Technology Tree
 
 - `TechnologyTreeScreen` opens through `GameScreens` on `ArmouryLectern.OnOpened`.
-- `TierList` fills a `ScrollRect` with eight `PF_UI_Tier_Row`s; each spawns one `PF_UI_Research_Widget` per research of its tier from `ResearchCatalog`. Rows are built once and refreshed on `ResearchManager.OnChanged`.
-- `ResearchInfo`, `ResearchCost` and `ResearchUnlocks` show `ResearchSelection`. What a station makes comes from its recipes; which weapon counts from the tier (a sword, or the three modifiers of the tier before).
-- `ChooseButton` calls `ResearchManager.RequestChoose`.
+- `TierList` fills a `ScrollRect` with eight `PF_UI_Tier_Row`s; each (`TierRowWidget`) spawns one `PF_UI_Research_Widget` per research of its tier from `ResearchCatalog`. Rows are built once and refreshed on `ResearchManager.OnChanged`.
+- `ResearchInfo` and `ResearchCost` show `ResearchSelection`; `ResearchFormatter` puts it into words. What a station makes comes from its recipes; which weapon counts from the tier (a sword, or the three modifiers of the tier before).
+- The Choose button of `ResearchCost` calls `ResearchManager.RequestChoose`.
 - `ResearchAnnouncer` puts "chosen", "delivered" (with points) and "done" (with what it opens) into the `MessageFeed`.
 
 ## Door Forecast

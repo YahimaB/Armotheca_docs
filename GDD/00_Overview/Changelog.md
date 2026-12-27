@@ -50,7 +50,7 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
 
   **Interface:** new docs for the technology tree, a station's output, a weapon's modifiers, the door forecast and a rig's state ([_UI_Flow](../05_UI/_UI_Flow.md#screens)).
 
-  **Found while building** (F1 to F6 of the [Build Plan](../../Development_Phases/Build_Plan_Factory_And_Combat.md))
+  **Found while building** (F1 to F7 of the [Build Plan](../../Development_Phases/Build_Plan_Factory_And_Combat.md))
   - The new campaign is saved as `workshop_v2.json`. The old save is neither read nor changed.
   - A unit in the hands sets a station to the recipe that takes it, if what lies there already fits too. A station that is set to a modifier keeps its setting: a finished blade there is refused with "no room" when it carries two modifiers already.
   - Taking a unit back out of a station and carrying an ember are short holds of half a second, so that a press never does them by accident.
@@ -58,6 +58,8 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
   - The Assembly Bench says in its prompt why a part does not fit, before it is put down.
   - A station is taken down with the building key while it is carried. What still lies on it falls to the floor there.
   - Every void room comes with a contract crate and an Assembly Bench of its own, which can be moved but not taken down.
+  - The Armoury fills the whole north-east wall, so the first stations stand on the floor before it, not along the wall.
+  - The upgrade ledger is gone; the technology tree stands on the lectern before the Armoury.
   - Building needs empty hands, as lifting does.
   - A link is taken away by showing its two places again; there is no menu entry for cutting.
   - The supply hatch no longer falls back on the workshop's shelves: what the room has no store for lies behind the door.

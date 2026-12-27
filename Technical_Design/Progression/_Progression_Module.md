@@ -41,7 +41,7 @@ status: Draft
 - **Kept from the build:** `Wallet`, `Offer`, `PurchaseRules`, `ShopProgressionManager` for currencies and doors, `SessionSave` with its sections.
 - **Replaced:** `TierLadder`, `ShopTierDefinition` and `RequestUpgrade` by `ResearchTree`, a plain model over a `ResearchCatalog`; `TierBarrier` by `ResearchGate`; the upgrade ledger by the lectern.
 - `ResearchTree` knows what is done, what is chosen and how many points each research has. It answers every question others ask: is a tier open, reached, complete; is a research done; is this weapon a pattern weapon for the chosen research and what is it worth.
-- `ResearchManager` is its host authority and a save section of its own.
+- `ResearchManager` is its host authority and a save section of its own. The weapons on the wall belong to `Armoury`, with the section `armoury`.
 - **What a research unlocks is not listed anywhere.** Whoever offers something asks for its ID: `RecipeBook` for a station and a modifier, the building menu, the merchant, letters, gates. A new unlock needs no change here.
 - Requirements of doors, rooms and gates are the same small value, `Requirement`.
 
@@ -61,7 +61,8 @@ status: Draft
 
 ## Networking
 
-- `ShopProgressionManager` and `ResearchManager` are host-only authorities. Values replicate as absolute state: gold, reputation, tokens as `SyncVar`s; finished researches and owned doors as `SyncList`s of IDs; the chosen research as a `SyncVar`; points as a `SyncList` of `{id, points}`; the collection as a `SyncList<PatternWeapon>`.
+- `ShopProgressionManager` and `ResearchManager` are host-only authorities. Values replicate as absolute state: gold, reputation, tokens as `SyncVar`s; finished researches and owned doors as `SyncList`s of IDs; the chosen research as a `SyncVar`; points as a `SyncList` of `{id, points}`; the collection as a `SyncList<PatternWeapon>` on `Armoury`.
+- **Traffic of the collection:** PurrNet sends a whole `SyncList` again after each change, about 30 KB per client with a full wall. Deliveries are minutes apart, so this is accepted.
 - **Intents:** `RequestChoose(researchId)` from the lectern's screen. Delivering is an interaction option of the Armoury, so it runs through the interaction pipeline and takes the weapon from the hands on the host.
 - **Two deliveries in one tick:** each is judged against the state after the one before. The second is refused if the first finished the research, and the player keeps the weapon.
 - Door purchase is a host RPC from the door's price plaque (hold time: [Exploration › Doors](../../GDD/06_Balancing/Exploration.md#doors)).
@@ -86,8 +87,9 @@ status: Draft
 | --- | --- | --- |
 | `OnCurrencyChanged` | Gold or reputation changes | HUD, board header |
 | `OnDoorPurchased` | A door or a void room is bought | Door state, plaque |
+| `ShopProgressionManager.OnRequirementsChanged` | The tree or the owned offers have changed, so a requirement may be met | Gates, free offers |
 | `ResearchManager.OnChosen` | Another research is chosen | Tree screen, lectern, messages |
-| `ResearchManager.OnDelivered` | A pattern weapon was hung up: weapon, points, by whom | Rack view, messages, audio |
+| `Armoury.OnDelivered` | A pattern weapon was hung up: weapon, points, by whom | Rack view, messages, audio |
 | `ResearchManager.OnResearched` | A research is done | `RecipeBook`, gates, messages, music |
 | `ResearchManager.OnChanged` | Any of the above, or a save was loaded | Whoever only refreshes |
 
@@ -98,7 +100,7 @@ status: Draft
 - **Chosen research.** Exactly one or none. It has to be open and not done. When it is done, none is chosen until a player picks the next; nothing is chosen automatically, because the choice is the point.
 - **Pattern weapon** (`ResearchTree.Judge`), first failing reason wins:
 
-  | Check | Code |
+  | Check | `BlockedReason` |
   | --- | --- |
   | A research is chosen | `NothingChosen` |
   | Tier I or II: the weapon is a sword. Above: it carries a modifier whose tier is one below the research's (`AssembledWeapon.Has`, so a spent treatment does not count) | `NotAPattern` |
@@ -119,7 +121,7 @@ public enum RequirementKind : byte { None, Research, OpenTier, ReachedTier, Comp
 public struct Requirement { public RequirementKind Kind; public string Id; public int Tier; }
 ```
 
-`ResearchGate` replaces `TierBarrier`: a scene object with a `Requirement` and the object that closes the way. It is local on every peer and refreshes on `ResearchManager.OnChanged`.
+`ResearchGate` replaces `TierBarrier`: a scene object with a `Requirement` and the object that closes the way. It is local on every peer and refreshes on `ShopProgressionManager.OnRequirementsChanged`. `ShopProgressionManager.Meets` answers every requirement: an owned offer itself, the rest through the tree.
 
 | Gate | Requirement |
 | --- | --- |
@@ -131,16 +133,16 @@ public struct Requirement { public RequirementKind Kind; public string Id; publi
 | Second, third, fourth void room | `OwnedOffer` of the room before, and gold |
 | The ritual | None ([_Endgame_Module](../Endgame/_Endgame_Module.md)) |
 
-An `IDoorOffer` carries `RequiredTier` (0 for none) and `RequiredId`; an ID that is a research asks for that, any other for an owned offer. The drifting tip of the horn stays a barrier in the white-block build, as before.
+An `IDoorOffer` carries a `Requirement`. `DoorPurchase` claims an offer that costs nothing as soon as its requirement is met. The drifting tip of the horn stays a barrier in the white-block build, as before.
 
 ---
 
 ## The Armoury
 
-- **`Armoury`**, one networked object on the north-east wall, offers "deliver" to a player with a weapon in the hands, with the code of `Judge` as blocked reason (`BlockedReason` gains `NothingChosen`, `NotAPattern` and `TooCrude`). With anything else in the hands or nothing it offers nothing.
+- **`Armoury`**, one networked object on the north-east wall, offers "deliver" to a player with a weapon in the hands, with the `BlockedReason` that `Judge` returns: `NothingChosen`, `NotAPattern` or `TooCrude`. Its text shows the chosen research and its points. With anything else in the hands or nothing it offers nothing.
 - **`ArmouryLectern`** before it is an `ILocalInteractable` like the merchant's stall: it raises `OnOpened` for the acting player, and `GameScreens` opens `TechnologyTreeScreen`.
-- **`ArmouryRackView`**, one per tier, shows the weapons of the collection that paid for its tier, in the order of delivery. Its number of pegs is the sum of the costs of the tier's researches that are not known at the start. Columns stand 0.4 m apart, rows 0.32 m, ten rows at most, so a rack is as wide as its tier is dear and all eight take about 14 m of the wall. The generator checks that this fits between the corner and the tower.
-- **Drawing up to 300 weapons:** the visual that `IItemPresenter` makes is baked into one mesh with vertex colours when a weapon is hung up, all with one material, and never moves again. Beyond 20 m a rack is not drawn. A name label shows for the weapon the player looks at from less than 3 m.
+- **`ArmouryRackView`**, one per tier, shows the weapons of the collection that paid for its tier, in the order of delivery. Its number of pegs is the sum of the costs of the tier's researches that are not known at the start. Columns stand 0.38 m apart, rows 0.32 m, ten rows at most, so a rack is as wide as its tier is dear and all eight take about 14 m of the wall. The generator checks that this fits between the corner and the tower.
+- **Drawing up to 300 weapons** (planned; the build draws the blocks of each weapon without shadows and particles): the visual that `IItemPresenter` makes is baked into one mesh with vertex colours when a weapon is hung up, all with one material, and never moves again. Beyond 20 m a rack is not drawn. A name label shows for the weapon the player looks at from less than 3 m.
 
 ---
 
@@ -186,8 +188,6 @@ namespace Armotheca.Progression
         }
     }
 
-    public enum PatternVerdict : byte { Accepted, NothingChosen, NotAPattern, TooCrude }
-
     /// <summary>What the team knows and what it is working on. Plain C#; the manager replicates and saves it.</summary>
     public sealed class ResearchTree
     {
@@ -218,11 +218,11 @@ namespace Armotheca.Progression
             return true;
         }
 
-        public PatternVerdict Judge(AssembledWeapon weapon)
+        public BlockedReason Judge(AssembledWeapon weapon)
         {
-            if (Chosen == null) return PatternVerdict.NothingChosen;
-            if (!IsPattern(weapon, Chosen.Tier)) return PatternVerdict.NotAPattern;
-            return _catalog.PointsFor(weapon.Tier) > 0 ? PatternVerdict.Accepted : PatternVerdict.TooCrude;
+            if (Chosen == null) return BlockedReason.NothingChosen;
+            if (!IsPattern(weapon, Chosen.Tier)) return BlockedReason.NotAPattern;
+            return _catalog.PointsFor(weapon.Tier) > 0 ? BlockedReason.None : BlockedReason.TooCrude;
         }
 
         /// <summary>Pays for the chosen research. Returns true if it is done now. Ask Judge first.</summary>
@@ -239,14 +239,15 @@ namespace Armotheca.Progression
             return true;
         }
 
-        public bool Meets(in Requirement requirement, Func<string, bool> ownsOffer) => requirement.Kind switch
+        /// <summary>Everything but an owned offer, of which the tree knows nothing.</summary>
+        public bool Meets(Requirement requirement) => requirement.Kind switch
         {
             RequirementKind.Research => IsDone(requirement.Id),
             RequirementKind.OpenTier => IsOpen(requirement.Tier),
             RequirementKind.ReachedTier => IsReached(requirement.Tier),
             RequirementKind.CompleteTier => IsComplete(requirement.Tier),
             RequirementKind.AnyStationOfTier => AnyStationOf(requirement.Tier),
-            RequirementKind.OwnedOffer => ownsOffer(requirement.Id),
+            RequirementKind.OwnedOffer => false,
             _ => true,
         };
 
