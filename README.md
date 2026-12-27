@@ -51,6 +51,8 @@ Armotheca_docs/
 **Technical design**
 - [Technical Overview](Technical_Design/Technical_Overview.md): tech stack, targets and principles
 - [_Architecture_Map](Technical_Design/Architectures/_Architecture_Map.md): which architecture doc answers what
+- [Tech_Tree_Data](Technical_Design/Processing/Tech_Tree_Data.md): the one table behind stations, materials, recipes, modifiers and researches
+- [Test_Labs](Technical_Design/Automation/Test_Labs.md): scenes with running chains for every tier, and the combat arena
 
 **Guidelines**
 - [Assets Structure & Naming](Guidelines/Assets_Naming.md): where files go and what they are called
@@ -71,6 +73,7 @@ Armotheca_docs/
 - [Development Roadmap](Development_Phases/Development_Roadmap.md): the four phases
 - [Phase 1 Weekly Plan](Development_Phases/Phase_1_Core_Loop.md): weeks, sources and done criteria
 - [Void Factory Prototype](Development_Phases/Prototype_Void_Factory.md): factories in void rooms, tested before they enter the design
+- [Build Plan: Factory, Then Combat](Development_Phases/Build_Plan_Factory_And_Combat.md): the order in which the technology tree and the horde come into the build
 - [Implementation Status](Development_Phases/Implementation_Status.md): what the build contains and where it differs from these docs
 
 ## Writing Documentation
