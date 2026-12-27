@@ -31,7 +31,7 @@ Each place has two light colours, one spectacle and one feeling, all in its Scen
 
 | Place | Feeling | Docs |
 |---|---|---|
-| **L00 Workshop** | An ancient forge at the end of the universe | [Scene](02_Locations/L00_Workshop/L00_Scene.md) · [Architecture](02_Locations/L00_Workshop/L00_Architecture.md) · [Plan](02_Locations/L00_Workshop/L00_Plan.md) · [Characters](02_Locations/L00_Workshop/L00_Characters.md) · [Props](02_Locations/L00_Workshop/L00_Props.md) |
+| **L00 Workshop** | An ancient forge at the end of the universe | [Scene](02_Locations/L00_Workshop/L00_Scene.md) · [Architecture](02_Locations/L00_Workshop/L00_Architecture.md) · [Plan](02_Locations/L00_Workshop/L00_Plan.md) · [Characters](02_Locations/L00_Workshop/L00_Characters.md) · [Props](02_Locations/L00_Workshop/L00_Props.md) · [Stations](02_Locations/L00_Workshop/L00_Stations.md) |
 | **L01 Verdant Corruption** | Beauty that is sick | [Scene](02_Locations/L01_Verdant_Corruption/L01_Scene.md) · [Mobs](02_Locations/L01_Verdant_Corruption/L01_Mobs.md) · [Props](02_Locations/L01_Verdant_Corruption/L01_Props.md) |
 | **L02 Pyroclastic Trench** | Walking on something that sleeps | [Scene](02_Locations/L02_Pyroclastic_Trench/L02_Scene.md) · [Mobs](02_Locations/L02_Pyroclastic_Trench/L02_Mobs.md) · [Props](02_Locations/L02_Pyroclastic_Trench/L02_Props.md) |
 | **L03 Astral Quarry** | Silence between the stars | [Scene](02_Locations/L03_Astral_Quarry/L03_Scene.md) · [Mobs](02_Locations/L03_Astral_Quarry/L03_Mobs.md) · [Props](02_Locations/L03_Astral_Quarry/L03_Props.md) |

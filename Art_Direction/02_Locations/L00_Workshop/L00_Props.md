@@ -63,7 +63,7 @@ Hand tier. The 42 stations the team researches ([_Prop_List](../../../GDD/03_Ent
 - No station has a roof, a hood or a flue: the rooms have no ceiling ([M_Material_States](../../../GDD/02_Systems/Processing/M_Material_States.md)).
 - An icon of every station, drawn for the picture of the tree: [Technology tree](../../../GDD/02_Systems/Progression/Technology_Tree.png).
 
-Not described yet: the look of each single station beyond its icon, their prompt pieces, and which models of the cut stations are reused.
+The look and the prompt piece of each station: [L00_Stations](L00_Stations.md).
 
 ## Magic Door
 
@@ -134,6 +134,8 @@ Every prop of the workshop is our own model, shaped after pictures 08 to 12 wher
 | `MAILBOX_NEXUS` | `MailboxNexus` | 2.44 m brass post, round `Part_Hatch` with a lit glass disc, `Part_Flap` letter slot |
 | Void-room door | `VoidRoomDoor` | Round-headed frame with a brass sigil band; a separate stone slab for a waiting door |
 | Merchant's cart | `MerchantCart`, `StallLantern`, `BalanceScale`, `Birdcage`, `Hourglass`, `LogBundle`, `CrystalDish` | As picture 11: canopy in indigo with one large gold ring to a panel; without the sword and the imp |
+| The 42 [stations of the technology tree](L00_Stations.md) | One folder per station, named by the station's name without spaces: `CinderKiln` to `HourglassStand` | First playable pass of 2026-12-28, all 42: plain shapes after the icons, flat colours without textures, the glow as a plain glowing part. What floats or moves is a `Part_` object (`Part_Sign` on every stand, `Part_Swirl` on every mixer). The thirteen stands share one plinth. Built by script: `Sources/Models/L00_Workshop/Blender/stations/`, previews in `Sources/Models/L00_Workshop/Review/Stations/` |
+| Vessels, links and stores of [M_Material_Transport](../../../GDD/02_Systems/Processing/M_Material_Transport.md) | In `Art/Shop/Props/`: `EmberPot`, `Pot`, `Ladle`, `Sack`, `Phial`, `Jar`; `Channel`, `Hopper`, `Pipe`, `Pipe_Corner`; `Rack`, `LiddedPot`, `Bin`, `Tank` | First playable pass of 2026-12-28, built like the stations; no look is written for them yet. A vessel's pivot is its grip, with an empty `Rest_Point` under its base; what it holds is `Part_Content`, white, for the game to colour or hide. A link piece is 1 m long. A store has the sockets of a station; the Rack takes 2 x 1 cells, the others 1 x 1 |
 | Dressing | `ToolRail`, `ToolRack`, `IngotStack`, `OreHeap_Iron`, `OreHeap_Copper`, `Barrel`, `Crate`, `Crate_Long`, `Bucket`, `Chest`, `WickerBasket`, `StorageBin`, `Stool`, `Bookshelf`, `Cabinet`, `CandleStand`, `WallLantern`, `BladeRack`, `Dummy`, `Boulder` | Set and Hand tier; no finished weapons on the racks |
 
 The models put the look first: several pass the triangle and texture limits of the [3D Modeling Guidelines](../../../Guidelines/Modeling_Guidelines.md) ([Open Questions](../../../Guidelines/Modeling_Guidelines.md#10-open-questions)).
