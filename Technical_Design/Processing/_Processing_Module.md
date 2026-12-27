@@ -96,8 +96,8 @@ What one station does with what lies on it. How units get to it and where it sta
   | --- | --- |
   | `Workstation` | `SyncVar<byte>` recipe, `SyncVar<StationState>`, `SyncVar<StationStall>` |
   | `ItemTray` (input), `ItemSocket` (output), `LeftoverTray` | the units |
-  | `StationWork` | step index, helper count, worker, progress (at most 10 Hz), gauge |
-  | `Hearth` | jobs left, tick at which the glow ends |
+  | `StationWork` | step index, helper count, worker, progress of work by hand (at most 10 Hz), gauge; for a step that runs alone its first and last tick, from which every peer counts |
+  | `Hearth` | jobs left, whether it is alight |
   | `ToolSlot` | whether a tool sits there |
 
 - **Late joiners** get all of it with the object's spawn; nothing is announced by RPC except the strike feedback.
@@ -155,7 +155,7 @@ The types and the pure rules are in [_Core_Module › Items and Materials](../Co
 1. A unit the set recipe takes.
 2. Charcoal, or an ember, if it has a hearth that can use it.
 3. **Hands only:** a Bound Tool, if the station has a `ToolSlot` that is empty. This comes before the next point, or a tool at the Rivet Stamp would always start a rig.
-4. **Hands only:** a unit that a researched recipe of this station takes, while the tray is empty. The station is set to the first such recipe, then takes the unit; a player who wants another one of those that fit changes it afterwards.
+4. **Hands only:** a unit that a researched recipe of this station takes together with what lies there. The station is set to the first such recipe, then takes the unit; a player who wants another one of those that fit changes it afterwards. So a Blade and then a Forged Head on the Rune Anvil are Pierce without a menu.
 5. **Hands only:** a lump of one of its products, while the tray is empty.
 
 ### Which recipes are offered
@@ -184,6 +184,7 @@ A recipe names its steps; without any it uses the station's default step. `Stati
 
 - **A Bound Tool** is `ToolSlot`: one replicated flag, the host-side worker of the build's `RuneEngine`, and the rule that it only works while nobody attends (`StationWork.IsAttended`). It advances a hold step by its pace; timed steps and gauges take it the seconds of `ProcessingSettings`, count as skipped and give the baseline. `RuneEngine`, `AutomationSettings.EngineSeconds` and `Workstation.HasEngine` go.
 - A station that runs alone has no `ToolSlot`.
+- **`StartingQuality`** is a field of the timed step settings; the highest of a job's steps counts, and work without a quality has none.
 - **Quality** is collected only by recipes whose product is a component. Fitting keeps the workpiece's quality.
 
 ---
@@ -230,6 +231,7 @@ Another session makes the models while the code is written, so a prefab must wor
 ## Unity C# Reference Code
 
 **Status**
+- **In the build** the class is split: `StationHands` holds the options and what a player's press or hold does, `StationStop` is the `IItemStop`, `StationIntake` answers what fits, `StationJobs` starts and ends jobs on the host (a `StationJob` is the recipe, or softening a lump), and `StationGrip` is the short hold for a second thing at the same button (take back, take an ember). `StationChoice`, a session service, carries the wish to choose a product to the interface.
 - `StationWork`, `AbstractWorkplace`, `HoldToWorkStep`, `TimingStrikeStep` and `TemperatureHoldStep` are not repeated here: the build's versions stay, apart from what [Work Steps](#work-steps) says.
 
 ### Definitions
