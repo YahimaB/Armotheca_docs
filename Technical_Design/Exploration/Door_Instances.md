@@ -9,7 +9,7 @@ status: Draft
 
 > **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [M_Door_Lifecycle](../../GDD/02_Systems/Exploration/M_Door_Lifecycle.md)
 
-**Contents:** [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes)
+**Contents:** [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Counting Treatments](#counting-treatments) · [Baskets and Hatches](#baskets-and-hatches) · [Void Rooms](#void-rooms) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes)
 
 ---
 
@@ -19,7 +19,8 @@ status: Draft
 - **Deadlines:** `EntryClosesAt` and `ReadyAt` are absolute host ticks. Clients compute countdowns from them; no "seconds remaining" value is sent.
 - **Leaving:** The `ExitPortal` in the realm and the ejection after bleeding out both go through `DimensionalDoor`.
 - **Realm:** The door owns its `RealmInstance`, one at a time, and unloads it when the expedition ends.
-- **Aether Drop-Chute:** Deposited items appear in the workshop's receiving basket of the same door.
+- **Aether Drop-Chute:** Deposited items appear in the workshop's receiving basket of the same door ([Baskets and Hatches](#baskets-and-hatches)).
+- **Forecast:** a `DoorForecast` beside the door ([Horde › Forecast](Horde.md#forecast)).
 
 ---
 
@@ -92,6 +93,27 @@ sequenceDiagram
 | `Door_AstralQuarry` | [L03_Astral_Quarry](../../GDD/04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md) |
 | `Door_FrostbiteCavern` | [L04_Frostbite_Cavern](../../GDD/04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) |
 
+## Counting Treatments
+
+Design: [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md#rules), rule 13. The rule itself is `TreatmentRules.Enter` ([_Crafting_Module › Modifiers](../Crafting/_Crafting_Module.md#modifiers)).
+
+- `ExpeditionCounter`, a host-side session service, gives each opened realm a number from 1 to 255 and saves the last one. `RealmState` carries it.
+- `Expedition` calls `Enter` for the weapons in a player's two slots when the player arrives, and again on `PlayerCarrier.OnCarryChanged` while they are in the realm. The result goes back with `ReplaceWeapon`. The number inside the mark makes repeated calls harmless.
+- It runs before `PlayerCombat.EnterField`, so the attack is compiled without the treatments that have just ended.
+- A weapon in the hands or the backpack is not counted.
+
+## Baskets and Hatches
+
+- **`ReceivingBasket`**, one beside each Magic Door, has a `WorkshopStorage` of its own for raws (section `basket.<DoorId>` of the save). A press takes one unit into the hands, a hold fills the backpack. The chute and the rigs of the door's realm add to it.
+- Materials, components and weapons from the chute are not raws: they appear as `WorldItem`s in the basket, as in the build.
+- **`SupplyHatch`** of a void room takes raws and materials, from the hands also in vessels. `RoomSupply` offers each unit to the stores of the room (`StoreRegister`, [_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores)): first those that hold the same kind, then empty Raw Shelves for a raw. What finds no place appears as a `WorldItem` inside the room behind its door, not in the workshop.
+
+## Void Rooms
+
+- Scene, window and travel are as built ([Prototype › How It Is Built](../../Development_Phases/Prototype_Void_Factory.md#how-it-is-built)). `VoidRoomDefinition` is an `IDoorOffer` with a `RequiredId`: the Spirit Stand for the first room, the room before for each other ([_Progression_Module › Gates](../Progression/_Progression_Module.md#gates)).
+- The first room costs nothing, so it is owned the moment its research is done, and its door opens by itself.
+- Four definitions and scenes, `VoidRoom_01` to `VoidRoom_04`, come from one method of the generator. A new room is an empty floor: exit, hatch and contract crate stand, everything else is built by the team ([_Automation_Module › Building](../Automation/_Automation_Module.md#building)).
+
 ---
 
 ## Unity C# Reference Code
@@ -114,7 +136,8 @@ namespace Armotheca.Exploration
         [field: SerializeField] public RealmDefinition Realm { get; private set; }
 
         // Progression › Doors
-        [field: SerializeField, Min(1)] public int RequiredTier { get; private set; } = 1;
+        [field: SerializeField, Min(0)] public int RequiredTier { get; private set; } = 1;   // must be open for research
+        [field: SerializeField] public string RequiredId { get; private set; }               // empty for the four realm doors
         [field: SerializeField, Min(0)] public int GoldPrice { get; private set; }
         [field: SerializeField] public bool OwnedAtStart { get; private set; }
 
@@ -404,7 +427,7 @@ namespace Armotheca.Exploration
 
 ## Testing Notes
 
-- Door stays `Locked` below the required tier even with enough gold; purchase moves it to `Ready` and persists.
+- Door stays `Locked` while its tier is not open even with enough gold; purchase moves it to `Ready` and persists.
 - A non-member is refused after the entry window; a member who used the Exit Portal can re-enter while a teammate is inside.
 - Last player leaving during `InProgress` unloads the realm and starts cooldown; leaving during `EntryOpen` does not.
 - Entry window closing with nobody inside ends the expedition immediately.

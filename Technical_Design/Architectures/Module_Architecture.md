@@ -25,7 +25,7 @@ Each module is one assembly ([_Module_Map](../_Module_Map.md)). The assembly gra
 | `Armotheca.<Module>.Tests.EditMode` | `Tests/EditMode/<Module>/` | Its module, NUnit | Domain and data validation; no scene, no network |
 | `Armotheca.<Module>.Tests.PlayMode` | `Tests/PlayMode/<Module>/` | Its module, PurrNet, test helpers | Host + client behaviour |
 | `Armotheca.Editor` | `Scripts/Editor/` | Any module | Editor-only tooling (validators, catalog builder); never referenced by runtime assemblies |
-| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game (game driver, client bot, performance probe) and the development starts: the void factory prototype and a sandbox with everything unlocked, each with its own save folder (**Armotheca › Play** in the Editor, `-prototype` or `-sandbox` in a development build); never referenced by a module |
+| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game (game driver, client bot, performance probe) and the development starts: the void factory prototype, a sandbox with everything unlocked and the [Test_Labs](../Automation/Test_Labs.md), each with its own save folder (**Armotheca › Play** and **Armotheca › Labs** in the Editor, `-prototype`, `-sandbox` or `-lab` in a development build); never referenced by a module |
 
 - Types are `internal` unless another module needs them; tests get access through `InternalsVisibleTo`. A small public surface is what keeps a module replaceable.
 - No code lives in `Assembly-CSharp`. A script outside an `.asmdef` folder has no boundaries and slows compilation; it fails review.
@@ -41,8 +41,8 @@ Modules are grouped into five layers. A layer is a ranking for dependencies, not
 | --- | --- | --- |
 | L0 Foundation | Core, Networking | Shared value types, contracts (ports), dependency-injection base, rule-free local services; session, lobby and transport |
 | L1 Mechanics | Movement, Interaction, Combat, Crafting | What a player character and an item can do, independent of the workshop loop |
-| L2 Team state | Progression | The team's persistent state: tier, currencies, owned doors, save |
-| L3 Features | Processing, Orders, Exploration, Endgame, Market | The game loop built from mechanics and team state |
+| L2 Team state | Progression | The team's persistent state: research, currencies, owned doors, save |
+| L3 Features | Processing, Orders, Automation, Exploration, Endgame, Market | The game loop built from mechanics and team state. Within the layer Automation references Processing and Orders, Endgame Processing, Market Automation |
 | L4 Presentation | UI, Feedback | Views, sounds, music and particles of every module; nothing depends on them |
 
 Every module may reference Core, and L4 may reference every module below it. Which module references which: [_Module_Map](../_Module_Map.md#modules).
@@ -152,9 +152,10 @@ Known crossings and their ports. All are declared in [Core › Shared Types](../
 
 | Crossing | Port (in Core) | Implemented by | Consumed by |
 | --- | --- | --- | --- |
-| Door price, required tier, owned-at-start flag | `IDoorOffer` | Exploration (`DoorDefinition`) | Progression (`PurchaseDoor`) |
+| Door price, required tier and ID, owned-at-start flag | `IDoorOffer` | Exploration (`DoorDefinition`) | Progression (`PurchaseDoor`) |
 | Materials required by active letters | `IRequiredMaterialsSource` | Orders | Exploration (population guarantees) |
-| Materials obtainable through owned doors | `IObtainableMaterialsSource` (**proposed**; today the caller passes the list to `OrderManager.TryAddOrder`) | Exploration | Orders (letter generation) |
+| Materials obtainable through owned doors | `IObtainableMaterialsSource` | Exploration | Orders (letter generation) |
+| Strength of a treatment in this realm | `ITreatmentForecast` (declared in Combat, since Exploration references it) | Exploration (`DoorForecast`) | Combat (`AttackCompiler`) |
 | Releasing what a leaving player held | `IPlayerBound`, collected by `PlayerBindings` | Every host-side lock or membership (stations, nodes, doors) | Networking (player left) |
 
 Port rules:
@@ -186,5 +187,4 @@ If domain purity is violated repeatedly, the fallback is a second assembly per m
 
 ## Open Technical Questions
 
-- `IObtainableMaterialsSource` (§5): add the port to Core, or keep passing the list in from the caller.
 - Port members in Core are reference code; they are final when the first consumer is implemented.

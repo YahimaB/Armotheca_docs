@@ -164,13 +164,14 @@ The structural pattern each module uses. Why it was selected is in the Key decis
 | --- | --- |
 | [Movement](../Movement/_Movement_Module.md) | **State** pattern behind a context interface: one class per movement state, plain motor, lock set |
 | [Interaction](../Interaction/_Interaction_Module.md) | **Interface contracts** with options, an `IInteractor` context and one **central interactor**; shared `ItemSocket` |
-| [Combat](../Combat/_Combat_Module.md) | **Strategy** + **Factory Method**: an attack profile creates its `IAttack`; damage gates; one orb system; `IDamageable` as the hit contract |
-| [Crafting](../Crafting/_Crafting_Module.md) | **Pure functions over value objects** (`WeaponAssembler`, `QualityRules`, `WeaponComponentData`), categories as weapon type data |
-| [Processing](../Processing/_Processing_Module.md) | **Template shell + Strategy**: one `Workstation` state machine with composed `IProcessStep`s |
+| [Combat](../Combat/_Combat_Module.md) | **Compiler**: weapon, modifiers and forecast become one flat `AttackSpec`; **Strategy** for attacks and Actions; one **hit resolver** and one orb system; `ITarget` as the contract for enemies, `Health` with gates for players |
+| [Crafting](../Crafting/_Crafting_Module.md) | **Pure functions over value objects** (`WeaponAssembler`, `ModifierRules`, `TreatmentRules`, `QualityRules`), categories, stocks and modifiers as data |
+| [Processing](../Processing/_Processing_Module.md) | **Template shell + Strategy**: one `Workstation` state machine over pure `RecipeRules`, with composed `IProcessStep`s; all content from one table |
+| [Automation](../Automation/_Automation_Module.md) | Pure **grid** with way-finding, the same on every peer; imps as **replicated jobs**; links as pairs of stops with one loop per floor |
 | [Orders](../Orders/_Orders_Module.md) | **Data-driven archetypes** + **Specification** (ordered criteria, one evaluator per kind) |
-| [Progression](../Progression/_Progression_Module.md) | **Data-driven tier ladder**, wallet and generic **offers** with one purchase rule |
+| [Progression](../Progression/_Progression_Module.md) | Plain **research tree model**, wallet and generic **offers** with one `Requirement` value for every gate |
 | [Endgame](../Endgame/_Endgame_Module.md) | **Phase state machine** over a data-defined sequence that reuses process steps |
-| [Exploration](../Exploration/_Exploration_Module.md) | Pure **expedition model** behind the door; **Director** (`MobDirector`) for pacing and AI scheduling; **FSM with archetype strategies** and a phase controller for guardians; **seeded placement planner** |
+| [Exploration](../Exploration/_Exploration_Module.md) | Pure **expedition model** behind the door; **data-oriented horde** with a shared flow field and batched snapshots; **Director** (`MobDirector`) with an FSM for beasts and a phase controller for guardians; **seeded placement planner** |
 | [UI](../UI/_UI_Module.md) | **Injected components and services**: small `MonoBehaviour`s that show one thing, shared state in plain C# |
 
 ---
@@ -219,7 +220,7 @@ An item is a value, not an object. This is the Flyweight pattern: all shared dat
 
 | Where the item is | Representation | Networked as |
 | --- | --- | --- |
-| In a backpack, socket, station or mailbox | An [`ItemValue`](../Core/_Core_Module.md#shared-types): category, definition ID, and up to two `ItemPart`s (a component has one, a weapon has two) | An element of the container's `SyncList` / `SyncVar` |
+| In a backpack, socket, station or mailbox | An [`ItemValue`](../Core/_Core_Module.md#shared-types): category; for a material its substance, stock, conditions and one clock; up to two `ItemPart`s with their modifiers (a component has one, a weapon has two) | An element of the container's `SyncList` / `SyncVar` |
 | In a player's hands, or lying in the world | One `WorldItem` networked object holding that same value | A spawned object with the value in a `SyncVar` |
 | Its look | A visual instantiated locally from the definition | Not networked |
 
@@ -267,7 +268,7 @@ sequenceDiagram
     participant CR as Crafting
     participant PG as Progression
 
-    OR->>PG: Read shop tier
+    OR->>PG: Read reputation and research
     OR->>OR: Generate letter (obtainable materials are passed in)
     Note over OR,EX: Exploration reads required materials<br/>through IRequiredMaterialsSource (port)
     EX->>EX: Open door, populate realm with guarantees
@@ -283,7 +284,7 @@ sequenceDiagram
     PG->>PG: Tier upgrade available, save
 ```
 
-Orders calls down into Progression for the shop tier and for rewards; `OnOrderCompleted` is raised afterwards as a notification for views. One input is still passed in by the caller: the materials obtainable through owned doors ([Module_Architecture §5](Module_Architecture.md#5-ports)).
+Orders calls down into Progression for reputation, research and rewards; `OnOrderCompleted` is raised afterwards as a notification for views. One input is still passed in by the caller: the materials obtainable through owned doors ([Module_Architecture §5](Module_Architecture.md#5-ports)).
 
 When to call, raise an event or declare a port: Module_Architecture §3. Rules for events:
 
@@ -316,12 +317,14 @@ What a typical content or feature addition touches. Anything larger than this ta
 
 | Addition | Data | Code | Other modules |
 | --- | --- | --- | --- |
-| New material, recipe, client archetype, shop tier | New asset, catalog rebuild | None | None |
+| New material, recipe, station, modifier or research | One row in the table of [Tech_Tree_Data](../Processing/Tech_Tree_Data.md), greybox rebuild | None; one status rule or Action class if a modifier does something new | None |
+| New client archetype | New asset, catalog rebuild | None | None |
+| New mob of the horde | `MobDefinition`, wave entry; a behaviour strategy only if it moves in a new way ([Horde](../Exploration/Horde.md)) | None | None |
 | New mob of an existing archetype | `MobDefinition`, prefab variant, spawn table entry | None | None |
 | New mob archetype | As above | One archetype strategy in Exploration | None |
 | New resource node | `ResourceNodeDefinition`, prefab, spawn table entry | None | None |
 | New realm | `RealmDefinition`, `DoorDefinition`, tables, one scene | None | None |
-| New workstation | `StationDefinition`, step settings assets, `ProcessingRecipe` assets, prefab | None; one `IProcessStep` class if the work is of a new kind | UI only if it has an interface |
+| New kind of work at a station | Step settings asset | One `IProcessStep` class | UI only if it has an interface |
 | New ritual phase | Entry in `RitualDefinition`, ritual step settings | None; one step class if no station has that work | None |
 | New movement state | Settings fields | One state class ([recipe](../Movement/_Movement_Module.md#adding-a-new-move-eg-climbing)) | None |
 | New weapon category | `WeaponTypeDefinition`, component materials, attack profile asset | None if an existing attack fits; otherwise one `AbstractAttackProfile` and `IAttack` pair in Combat | Orders reads it through existing fields |

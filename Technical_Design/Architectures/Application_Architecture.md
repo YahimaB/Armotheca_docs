@@ -176,7 +176,7 @@ Two clocks run in each process: the render frame (variable, target 60 Hz) and th
 | Clock | API | Used for |
 | --- | --- | --- |
 | Network tick, host | PurrNet `TickManager` (`onTick`), which calls `HostTick(tick)` on host components that have work; time is read through `IHostClock` | Authoritative simulation: station progress, door timers, pressure, ritual phases, continuous interaction |
-| AI tick, host | Each realm's `MobDirector`, time-sliced on top of the network tick | Mob decisions ([Mob_AI](../Exploration/Mob_AI.md)) |
+| AI tick, host | Each realm's `HordeSystem` and `MobDirector`, time-sliced on top of the network tick | Mob decisions ([Horde](../Exploration/Horde.md), [Mob_AI](../Exploration/Mob_AI.md)) |
 | Frame | `Update` | Owner movement, input sampling, cosmetic prediction |
 | Late frame | `LateUpdate` | Camera, view follow, interpolation-dependent visuals |
 | Service tick | VContainer `ITickable` | Plain C# services that need a frame callback (no hidden `MonoBehaviour` runner objects) |

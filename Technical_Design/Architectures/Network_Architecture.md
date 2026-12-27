@@ -43,10 +43,12 @@ One owner per piece of state. If two peers can write the same value, they diverg
 | Station contents and quality | Host | [Processing](../Processing/_Processing_Module.md#networking) |
 | Socket contents, assembled weapon | Host | [Crafting](../Crafting/_Crafting_Module.md#networking) |
 | Letters | Host | [Orders](../Orders/_Orders_Module.md#networking) |
-| Tier, currencies, owned doors | Host | [Progression](../Progression/_Progression_Module.md#networking) |
+| Research, currencies, owned doors | Host | [Progression](../Progression/_Progression_Module.md#networking) |
 | Door state, timestamps, members | Host | [Door_Instances](../Exploration/Door_Instances.md#networking) |
 | Nodes, drops | Host | [Resource_Nodes](../Exploration/Resource_Nodes.md#networking) |
-| Mob transform and AI state | Host | [Mob_AI](../Exploration/Mob_AI.md#networking) |
+| Horde: positions, lives, statuses | Host, batched per realm | [Horde](../Exploration/Horde.md#networking) |
+| Beast and guardian transform and AI state | Host | [Mob_AI](../Exploration/Mob_AI.md#networking) |
+| Stations, links, imps | Host | [Processing](../Processing/_Processing_Module.md#networking), [Automation](../Automation/_Automation_Module.md#networking) |
 | Ritual phase and progress | Host | [Endgame](../Endgame/_Endgame_Module.md#networking) |
 | UI, camera, audio, VFX, settings | Each peer | [Presentation_Architecture](Presentation_Architecture.md) |
 
@@ -214,7 +216,7 @@ stateDiagram-v2
 | Budget | Initial target | Status |
 | --- | --- | --- |
 | Tick rate | 30 Hz | Decided ([Overview §2](../Technical_Overview.md#2-target-specifications)) |
-| Host upload, 4 players, worst case (all realms occupied, hard caps reached) | ≤ 256 kbit/s total | Proposed; validate in the Phase 1 spike, step 3 ([Phase 1](../../Development_Phases/Phase_1_Core_Loop.md#spike-checklist)) |
+| Host upload, 4 players, worst case (all realms occupied, hard caps reached) | ≤ 384 kbit/s total | Proposed. Raised from 256 for the horde: up to 80 kbit/s for each client in a realm at the cap ([Horde](../Exploration/Horde.md#networking)); measure in the arena ([Test_Labs](../Automation/Test_Labs.md#the-combat-arena)) |
 | Client upload | ≤ 32 kbit/s | Proposed; same validation |
 | Playable round-trip time | Up to 150 ms without gameplay-affecting artefacts | Proposed; drives the decision on prediction and lag compensation |
 

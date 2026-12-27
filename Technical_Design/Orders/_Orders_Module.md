@@ -12,8 +12,6 @@ status: Draft
 
 **Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Open Technical Questions](#open-technical-questions)
 
-> **Behind the design since 2026-12-27.** A weapon's Element comes from a treatment, not from its payload ([M_Commission_Criteria](../../GDD/02_Systems/Orders/M_Commission_Criteria.md)). This doc still reads the Element from the payload's material.
-
 ## Scope
 
 | GDD doc | Implemented in |
@@ -28,9 +26,11 @@ status: Draft
 
 ## Technical Specifications
 
-- **Evaluation:** A weapon is validated the moment it is submitted to the Outgoing Tube. Criteria are checked in order: weapon type → minimum quality tier → element → specific component material, so the first failure is the most useful reason.
+- **Evaluation:** A weapon is validated the moment it is submitted to the Outgoing Tube. Criteria are checked in order: weapon type → minimum quality tier → element → Shape or Action → specific component stock, so the first failure is the most useful reason.
 - **Stat model:** `BaseDamage` is not used by orders at this stage.
-- **Generation:** An archetype is picked by weight among those the shop tier allows. Criteria use only materials obtainable through owned doors ([M_Door_Purchase](../../GDD/02_Systems/Exploration/M_Door_Purchase.md#rules)).
+- **Element:** `AssembledWeapon.Element`, which is the weapon's treatment while it has life left, never a property of its payload.
+- **Generation:** An archetype is picked by weight among those whose reputation threshold is met. A letter starts from a weapon the team can make: a type with two stocks, and modifiers for the criteria that name one. `CanMake` is one rule for stocks and modifiers alike: every raw of its chain is obtainable through owned doors, and every station of its chain (and the modifier itself) is researched. The generator of the project works both lists out from the recipes ([_Crafting_Module](../Crafting/_Crafting_Module.md#data-and-rules)).
+- **Guarantees:** an active letter names the raws of its stocks and modifiers to the realms, not only those of a named stock.
 - **Penalties:** For a missed letter, and for a rejected weapon if the archetype says so, `OrderManager` takes the reputation with `AddRewards` and a negative amount.
 
 ---
@@ -73,9 +73,9 @@ status: Draft
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `ClientArchetypeDefinition` | tier requirement, weight, lifespan range, batch size, rewards, failure penalty | [Orders › Client Archetypes](../../GDD/06_Balancing/Orders.md#client-archetypes) |
-| `ClientArchetypeDefinition` | minimum quality, element and material demands | [Orders › Client Demands](../../GDD/06_Balancing/Orders.md#client-demands) |
-| `OrderSettings` | `MaxActiveLetters`, Flawless bonus | [Orders › Letter Rules](../../GDD/06_Balancing/Orders.md#letter-rules) |
+| `ClientArchetypeDefinition` | reputation threshold, weight, lifespan range, batch size, rewards, failure penalty | [Orders › Client Archetypes](../../GDD/06_Balancing/Orders.md#client-archetypes) |
+| `ClientArchetypeDefinition` | minimum quality; chances to name an element, a stock, a Shape or an Action | [Orders › Client Demands](../../GDD/06_Balancing/Orders.md#client-demands) |
+| `OrderSettings` | `MaxActiveLetters`, Flawless bonus, multiplier per tier of a named modifier | [Orders › Letter Rules](../../GDD/06_Balancing/Orders.md#letter-rules) |
 
 ---
 
@@ -94,6 +94,7 @@ status: Draft
 
 **Status**
 - The sample only raises a rejected or missed letter as an event. `OrderManager` also takes the reputation (see Technical Specifications).
+- The generator of the build picks a whole weapon first and then asks for its properties (`TryGenerate`, `Blueprint`); the sample now shows that form, shortened. `Letter` is the build's struct for `CommissionOrder`.
 
 ### Data and Rules
 
@@ -116,12 +117,14 @@ namespace Armotheca.Orders
         // Orders › Client Archetypes
         [field: SerializeField] public string ArchetypeId { get; private set; }
         [field: SerializeField] public float Weight { get; private set; }
-        [field: SerializeField] public int RequiredShopTier { get; private set; }
+        [field: SerializeField] public int RequiredReputation { get; private set; }
+        [field: SerializeField] public bool OnlyInPrestige { get; private set; }
         [field: SerializeField] public Vector2 LifespanSecondsRange { get; private set; }
         [field: SerializeField] public QualityTier MinTierFrom { get; private set; }
         [field: SerializeField] public QualityTier MinTierTo { get; private set; }
-        [field: SerializeField] public bool MayRequireElement { get; private set; }
-        [field: SerializeField] public bool MayRequireMaterial { get; private set; }
+        [field: SerializeField, Range(0f, 1f)] public float ElementChance { get; private set; }
+        [field: SerializeField, Range(0f, 1f)] public float StockChance { get; private set; }
+        [field: SerializeField, Range(0f, 1f)] public float ModifierChance { get; private set; }   // a Shape or an Action
         [field: SerializeField] public Vector2Int BatchSizeRange { get; private set; }
         [field: SerializeField] public Vector2Int GoldRange { get; private set; }
         [field: SerializeField] public Vector2Int ReputationRange { get; private set; }
@@ -138,27 +141,29 @@ namespace Armotheca.Orders
         // Orders › Letter Rules
         [field: SerializeField] public int MaxActiveLetters { get; private set; }
         [field: SerializeField] public float FlawlessGoldMultiplier { get; private set; }
+        [field: SerializeField] public float GoldPerModifierTier { get; private set; }   // added to the multiplier for each named modifier
     }
 
-    public enum CriterionKind : byte { WeaponType, MinimumTier, Element, Material }
+    public enum CriterionKind : byte { WeaponType, MinimumTier, Element, Modifier, Stock }
 
     /// <summary>One requirement of a letter. Small and flat, so a letter replicates as a few values.</summary>
     public readonly struct Criterion
     {
         public readonly CriterionKind Kind;
-        public readonly int Value;        // WeaponType, QualityTier or ElementType, by Kind
-        public readonly string Id;        // material ID for Kind == Material
+        public readonly int Value;        // WeaponType, QualityTier, ElementType or ModifierId, by Kind
+        public readonly string Id;        // stock ID for Kind == Stock
 
         private Criterion(CriterionKind kind, int value, string id) { Kind = kind; Value = value; Id = id; }
 
         public static Criterion OfType(WeaponType type) => new(CriterionKind.WeaponType, (int)type, null);
         public static Criterion AtLeast(QualityTier tier) => new(CriterionKind.MinimumTier, (int)tier, null);
         public static Criterion OfElement(ElementType element) => new(CriterionKind.Element, (int)element, null);
-        public static Criterion WithMaterial(string materialId) => new(CriterionKind.Material, 0, materialId);
+        public static Criterion WithModifier(ModifierId modifier) => new(CriterionKind.Modifier, (int)modifier, null);
+        public static Criterion WithStock(string stockId) => new(CriterionKind.Stock, 0, stockId);
     }
 
     /// <summary>Why a delivery was refused. The UI maps codes to the letter's rejection text.</summary>
-    public enum RejectionCode : byte { None, WrongWeaponType, QualityTooLow, WrongElement, MissingMaterial }
+    public enum RejectionCode : byte { None, WrongWeaponType, QualityTooLow, WrongElement, MissingModifier, MissingStock }
 
     /// <summary>Runtime letter. Changed only by OrderManager on the host.</summary>
     public sealed class CommissionOrder
@@ -167,6 +172,7 @@ namespace Armotheca.Orders
         public string ArchetypeId { get; }
         public string ClientNameKey { get; }
         public IReadOnlyList<Criterion> Criteria { get; }   // in evaluation order
+        public IReadOnlyList<string> RequiredRawIds { get; } // host only: for the guarantees of the realms
         public int RequiredQuantity { get; }
         public uint DeadlineTick { get; }                   // absolute host tick
         public int RewardGold { get; }
@@ -177,12 +183,13 @@ namespace Armotheca.Orders
         public bool IsExpired(uint tick) => !IsFulfilled && tick >= DeadlineTick;
 
         public CommissionOrder(int orderId, string archetypeId, string clientNameKey, IReadOnlyList<Criterion> criteria,
-                               int requiredQuantity, uint deadlineTick, int gold, int reputation)
+                               IReadOnlyList<string> requiredRawIds, int requiredQuantity, uint deadlineTick, int gold, int reputation)
         {
             OrderId = orderId;
             ArchetypeId = archetypeId;
             ClientNameKey = clientNameKey;
             Criteria = criteria;
+            RequiredRawIds = requiredRawIds;
             RequiredQuantity = requiredQuantity;
             DeadlineTick = deadlineTick;
             RewardGold = gold;
@@ -202,10 +209,15 @@ namespace Armotheca.Orders
         {
             (in Criterion c, AssembledWeapon w) => (int)w.Type == c.Value ? RejectionCode.None : RejectionCode.WrongWeaponType,
             (in Criterion c, AssembledWeapon w) => (int)w.Tier >= c.Value ? RejectionCode.None : RejectionCode.QualityTooLow,
-            (in Criterion c, AssembledWeapon w) => (int)w.Element == c.Value ? RejectionCode.None : RejectionCode.WrongElement,
+            (in Criterion c, AssembledWeapon w) => w.Element.HasValue && (int)w.Element.Value == c.Value ? RejectionCode.None : RejectionCode.WrongElement,
+            (in Criterion c, AssembledWeapon w) => Carries(w, (ModifierId)c.Value) ? RejectionCode.None : RejectionCode.MissingModifier,
             (in Criterion c, AssembledWeapon w) =>
-                w.Foundation.MaterialId == c.Id || w.Payload.MaterialId == c.Id ? RejectionCode.None : RejectionCode.MissingMaterial,
+                w.Foundation.StockId == c.Id || w.Payload.StockId == c.Id ? RejectionCode.None : RejectionCode.MissingStock,
         };
+
+        private static bool Carries(AssembledWeapon weapon, ModifierId modifier) =>
+            (weapon.Has(ModifierGroup.Shape) && weapon.IdOf(ModifierGroup.Shape) == modifier)
+            || (weapon.Has(ModifierGroup.Action) && weapon.IdOf(ModifierGroup.Action) == modifier);
 
         /// <summary>Returns the first failing criterion's code, so the most useful reason is reported.</summary>
         public static RejectionCode Validate(IReadOnlyList<Criterion> criteria, AssembledWeapon weapon)
@@ -231,57 +243,59 @@ namespace Armotheca.Orders
             archetype.RejectionCostsReputation ? archetype.FailurePenaltyReputation : 0;
     }
 
-    /// <summary>Builds the next letter. Pure: same inputs and seed, same letter.</summary>
+    /// <summary>
+    /// Builds the next letter. Pure: same inputs and seed, same letter. It first picks a weapon the team can make and then
+    /// asks for properties of that weapon, so a letter is never impossible.
+    /// </summary>
     public static class OrderGenerator
     {
-        public static CommissionOrder Generate(int orderId, IReadOnlyList<ClientArchetypeDefinition> archetypes, int shopTier,
-                                               IReadOnlyList<string> obtainableMaterialIds, IHostClock clock, System.Random rng)
+        /// <summary>Whether everything these raws and researches stand for is at hand.</summary>
+        public delegate bool CanMake(IReadOnlyList<string> rawIds, IReadOnlyList<string> researchIds);
+
+        /// <summary>Null if none of the clients wants anything the team can make.</summary>
+        public static CommissionOrder Generate(int orderId, IReadOnlyList<ClientArchetypeDefinition> writers, CraftingCatalog crafting,
+                                               CanMake canMake, OrderSettings settings, IHostClock clock, System.Random rng)
         {
-            ClientArchetypeDefinition archetype = PickArchetype(archetypes, shopTier, rng);
+            List<StockDefinition> stocks = crafting.Stocks.FindAll(stock => canMake(stock.RawIds, stock.ResearchIds));
+            if (!TryPickWeapon(writers, crafting, stocks, rng, out ClientArchetypeDefinition client, out WeaponTypeDefinition type,
+                               out StockDefinition foundation, out StockDefinition payload)) return null;
 
-            // Criteria are added in the evaluation order: type → tier → element → material.
-            var criteria = new List<Criterion>(4)
+            var tier = (QualityTier)rng.Next((int)client.MinTierFrom, (int)client.MinTierTo + 1);
+            var criteria = new List<Criterion>(5) { Criterion.OfType(type.Type), Criterion.AtLeast(tier) };
+            var raws = new HashSet<string>(foundation.RawIds);
+            raws.UnionWith(payload.RawIds);
+            float gold = 1f;
+
+            // In evaluation order: element, modifier, stock.
+            if (rng.NextDouble() < client.ElementChance && TryPick(ModifierGroup.Element, out ModifierDefinition element))
+                Ask(element, Criterion.OfElement(element.Element));
+            ModifierGroup other = rng.Next(2) == 0 ? ModifierGroup.Shape : ModifierGroup.Action;
+            if (rng.NextDouble() < client.ModifierChance && TryPick(other, out ModifierDefinition modifier))
+                Ask(modifier, Criterion.WithModifier(modifier.Id));
+            if (rng.NextDouble() < client.StockChance)
+                criteria.Add(Criterion.WithStock((rng.Next(2) == 0 ? foundation : payload).StockId));
+
+            return Write(orderId, client, criteria, new List<string>(raws), tier, payload, gold, settings, clock, rng);   // lifespan, batch, rewards as before
+
+            bool TryPick(ModifierGroup group, out ModifierDefinition picked)
             {
-                Criterion.OfType(archetype.AllowedWeaponTypes[rng.Next(archetype.AllowedWeaponTypes.Count)]),
-                Criterion.AtLeast((QualityTier)rng.Next((int)archetype.MinTierFrom, (int)archetype.MinTierTo + 1)),
-            };
-            // Material criteria are built only from what owned doors can supply. An element criterion is added
-            // the same way (archetype.MayRequireElement) once obtainable elements are supplied.
-            if (archetype.MayRequireMaterial && obtainableMaterialIds.Count > 0)
-                criteria.Add(Criterion.WithMaterial(obtainableMaterialIds[rng.Next(obtainableMaterialIds.Count)]));
-
-            float lifespan = Mathf.Lerp(archetype.LifespanSecondsRange.x, archetype.LifespanSecondsRange.y, (float)rng.NextDouble());
-
-            return new CommissionOrder(
-                orderId, archetype.ArchetypeId,
-                archetype.ClientNameKeys[rng.Next(archetype.ClientNameKeys.Count)],
-                criteria,
-                rng.Next(archetype.BatchSizeRange.x, archetype.BatchSizeRange.y + 1),
-                clock.Tick + clock.ToTicks(lifespan),
-                rng.Next(archetype.GoldRange.x, archetype.GoldRange.y + 1),
-                rng.Next(archetype.ReputationRange.x, archetype.ReputationRange.y + 1));
-        }
-
-        private static ClientArchetypeDefinition PickArchetype(IReadOnlyList<ClientArchetypeDefinition> archetypes, int shopTier,
-                                                               System.Random rng)
-        {
-            float total = 0f;
-            foreach (var a in archetypes) if (a.RequiredShopTier <= shopTier) total += a.Weight;
-
-            double roll = rng.NextDouble() * total;
-            ClientArchetypeDefinition last = null;
-            foreach (var a in archetypes)
-            {
-                if (a.RequiredShopTier > shopTier) continue;
-                last = a;
-                roll -= a.Weight;
-                if (roll <= 0d) return a;
+                List<ModifierDefinition> known = crafting.Modifiers.FindAll(m => m.Group == group && canMake(m.RawIds, m.ResearchIds));
+                picked = known.Count == 0 ? null : known[rng.Next(known.Count)];
+                return picked != null;
             }
-            return last;
+
+            void Ask(ModifierDefinition asked, in Criterion criterion)
+            {
+                criteria.Add(criterion);
+                raws.UnionWith(asked.RawIds);
+                gold += settings.GoldPerModifierTier * asked.Tier;
+            }
         }
     }
 }
 ```
+
+- `TryPickWeapon` and `Write` are the build's code: a client by weight among those with a possible weapon, a random pair of stocks that fits one of its weapon types, then the numbers of the letter.
 
 ### Order Manager
 
@@ -317,11 +331,13 @@ namespace Armotheca.Orders
         public event Action<CommissionOrder, RejectionCode, int> OnOrderRejected; // order, reason, reputation penalty
 
         /// <summary>Generates and queues the next letter if a slot is free. rng is the session's letter stream.</summary>
-        public bool TryAddOrder(IReadOnlyList<string> obtainableMaterialIds, System.Random rng)
+        public bool TryAddOrder(System.Random rng)
         {
             if (!HasFreeSlot) return false;
 
-            var order = OrderGenerator.Generate(_nextOrderId++, _archetypes, _progression.TierIndex, obtainableMaterialIds, _clock, rng);
+            // FindWriters: archetypes whose reputation is met and that Prestige allows.
+            // CanMake(rawIds, researchIds): all raws are in IObtainableMaterialsSource, all researches done in ResearchManager.
+            var order = OrderGenerator.Generate(_nextOrderId++, FindWriters(), _crafting, CanMake, _settings, _clock, rng);
             _activeOrders.Add(order);
             OnOrderReceived?.Invoke(order);
             return true;
@@ -362,12 +378,10 @@ namespace Armotheca.Orders
             return true;
         }
 
-        /// <summary>Port for Exploration: materials that active letters ask for (population guarantees).</summary>
+        /// <summary>Port for Exploration: the raws that active letters need (population guarantees). Kept per letter since it was generated.</summary>
         public void CollectRequiredMaterialIds(ISet<string> results)
         {
-            foreach (CommissionOrder order in _activeOrders)
-                foreach (Criterion criterion in order.Criteria)
-                    if (criterion.Kind == CriterionKind.Material) results.Add(criterion.Id);
+            foreach (CommissionOrder order in _activeOrders) results.UnionWith(order.RequiredRawIds);
         }
 
         private CommissionOrder Find(int orderId)
@@ -393,10 +407,11 @@ namespace Armotheca.Orders
 
 - Validation order produces the most useful rejection message (type before quality before element).
 - Batch orders complete only on the last unit; expiry mid-batch forfeits the whole order.
-- Generator never produces criteria for materials behind doors the team has not purchased.
+- Generator never asks for a stock or a modifier whose raws lie behind a door the team does not own, or whose chain has a station that is not researched; at the start of a campaign it asks for Iron swords and nothing else.
+- A letter for an Element refuses a weapon whose treatment is spent, and takes one with an expedition left.
 
 ---
 
 ## Open Technical Questions
 
-- How `OrderGenerator` obtains the materials obtainable through owned doors without referencing Exploration: the proposed `IObtainableMaterialsSource` port ([Module_Architecture §5](../Architectures/Module_Architecture.md#5-ports)).
+- None at the moment. The port `IObtainableMaterialsSource` ([Module_Architecture §5](../Architectures/Module_Architecture.md#5-ports)) is built and `OrderManager` uses it.

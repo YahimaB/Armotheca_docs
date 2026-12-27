@@ -12,8 +12,6 @@ status: Draft
 
 **Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Open Technical Questions](#open-technical-questions)
 
-> **Behind the design since 2026-12-27.** The ritual's required shop tier is cut with the workshop tiers; what gates the ritual is not decided ([M_Research](../../GDD/02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated)).
-
 ## Scope
 
 | GDD doc | Implemented in |
@@ -29,7 +27,7 @@ status: Draft
 
 - **Rules:** Phase order, scaling with the number of players and what a failure costs are in [M_Forging_Ritual](../../GDD/02_Systems/Endgame/M_Forging_Ritual.md#rules).
 - **Catalysts:** The acquired catalyst IDs are Endgame's own save section ([Data_Architecture §6](../Architectures/Data_Architecture.md#6-persistence)).
-- **Start:** The Great Crucible starts the ritual; `CheckBegin` returns why it cannot.
+- **Start:** The Great Crucible starts the ritual; `CheckBegin` returns why it cannot. The four catalysts are its only condition. That the Crucible can be reached at all is a gate of the workshop ([_Progression_Module › Gates](../Progression/_Progression_Module.md#gates)), not of the ritual.
 
 ---
 
@@ -42,14 +40,14 @@ status: Draft
 - Each phase names its step settings asset and from how many players it runs in parallel instead of in sequence.
 - Phases run the same `IProcessStep` classes as the stations ([_Processing_Module](../Processing/_Processing_Module.md#architecture--implementation-approaches)), with stricter settings.
 - A phase with no station equivalent (the simultaneous strikes of Final Binding) is its own step class.
-- The required catalysts are the `CatalystId`s of the realm definitions, so a new catalyst realm needs no Endgame code. The required tier is data.
+- The required catalysts are the `CatalystId`s of the realm definitions, so a new catalyst realm needs no Endgame code.
 - The player count is read at the start of each phase.
 - Timeline is used for the victory cinematic only.
 
 **Key decisions**
 - The station mini-games must not be implemented a second time.
 - Failure and retry happen per phase.
-- Catalyst and tier requirements must have one source.
+- Catalyst requirements must have one source.
 - Player-count scaling is specified per phase, so it belongs in phase data.
 
 ### Rejected
@@ -71,7 +69,6 @@ status: Draft
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
 | `RitualDefinition` and the step settings of its phases | phases, goals, windows, players for parallel phases | [Endgame › Forging Ritual](../../GDD/06_Balancing/Endgame.md#forging-ritual) |
-| `RitualDefinition` | required tier | [M_Forging_Ritual](../../GDD/02_Systems/Endgame/M_Forging_Ritual.md#rules) |
 
 ---
 
@@ -95,7 +92,6 @@ using UnityEngine;
 using VContainer;
 using Armotheca.Core;
 using Armotheca.Processing;
-using Armotheca.Progression;
 
 namespace Armotheca.Endgame
 {
@@ -124,8 +120,6 @@ namespace Armotheca.Endgame
     {
         [SerializeField] private List<RitualPhaseEntry> _phases = new();
 
-        [field: SerializeField] public int RequiredShopTier { get; private set; }
-
         public IReadOnlyList<RitualPhaseEntry> Phases => _phases;
     }
 
@@ -153,7 +147,7 @@ namespace Armotheca.Endgame
         }
     }
 
-    public enum RitualRefusal : byte { None, TierTooLow, CatalystsMissing, AlreadyRunning }
+    public enum RitualRefusal : byte { None, CatalystsMissing, AlreadyRunning }
 
     /// <summary>
     /// Host-side sequencer over a RitualDefinition. Keeps the phase state machine: a failed phase restarts,
@@ -162,7 +156,6 @@ namespace Armotheca.Endgame
     public class UberRitualDirector : MonoBehaviour
     {
         [SerializeField] private RitualDefinition _definition;
-        [SerializeField] private ShopProgressionManager _progression;   // same scene, lower layer
 
         [Inject] private IHostClock _clock;
 
@@ -196,7 +189,6 @@ namespace Armotheca.Endgame
 
         public RitualRefusal CheckBegin()
         {
-            if (_progression.TierIndex < _definition.RequiredShopTier) return RitualRefusal.TierTooLow;
             if (!Progress.HasAll(_requiredCatalystIds)) return RitualRefusal.CatalystsMissing;
             return CurrentPhase == RitualPhaseId.Idle ? RitualRefusal.None : RitualRefusal.AlreadyRunning;
         }

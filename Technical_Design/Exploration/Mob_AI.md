@@ -5,11 +5,11 @@ module: Exploration
 status: Draft
 ---
 
-# Mob AI & Spawning
+# Mob AI: Beasts and Guardians
 
-> **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [_Mob_Roster](../../GDD/03_Entities/Mobs/_Mob_Roster.md) · [M_Mob_Spawning](../../GDD/02_Systems/Exploration/M_Mob_Spawning.md) · [M_Realm_Pressure](../../GDD/02_Systems/Exploration/M_Realm_Pressure.md)
+> **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [_Mob_Roster](../../GDD/03_Entities/Mobs/_Mob_Roster.md) · [M_Mob_Spawning](../../GDD/02_Systems/Exploration/M_Mob_Spawning.md) (beast zones)
 
-> **Behind the design since 2026-12-26.** The design now has hordes: waves of Minor Fauna around every player, up to the alive cap of [Realm Pressure](../../GDD/06_Balancing/Exploration.md#realm-pressure), and Minor Fauna that hurt by touch ([M_Mob_Spawning](../../GDD/02_Systems/Exploration/M_Mob_Spawning.md), [_Mob_Roster](../../GDD/03_Entities/Mobs/_Mob_Roster.md)). This doc still describes at most 20 mobs per realm, each a networked object with a `NavMeshAgent` and a telegraphed attack. A horde needs mobs held as data by one system per realm, with batched replication and steering instead of path-finding; that design is not written yet. Elemental Beasts and Apex Guardians can stay as described here.
+This topic covers Elemental Beasts and Apex Guardians, and the director that owns all creatures of a realm. Minor Fauna are the [Horde](Horde.md).
 
 **Contents:** [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Unity C# Reference Code](#unity-c-reference-code)
 
@@ -17,9 +17,11 @@ status: Draft
 
 ## Technical Specifications
 
-- **Health and damage:** Mobs use `Health` and `IDamageable` of [_Combat_Module](../Combat/_Combat_Module.md).
+- **Health and damage:** Beasts and guardians have a `Health`. A `CreatureTarget` beside it makes them an `ITarget` with armour, traits and statuses ([_Combat_Module › Targets](../Combat/_Combat_Module.md#targets)), and replicates the status mask.
+- **Statuses:** `CreatureTarget` turns Chill into the agent's speed, Shock into a halt, and lowers the damage of `MobStrike` and `GuardianStrike` by Quell.
+- **Numbers:** at most eight beasts and one guardian per realm; helpers a guardian calls are horde mobs or beasts, by their definition.
 - **Movement:** `NavMeshAgent` on a NavMesh baked per realm scene.
-- **Performance:** Decisions run at 10 Hz, staggered across mobs; ≤ 0.5 ms AI cost in total at the hard cap of [Realm Pressure](../../GDD/06_Balancing/Exploration.md#realm-pressure).
+- **Performance:** Decisions run at 10 Hz, staggered across mobs; ≤ 0.3 ms AI cost per realm.
 
 ---
 
@@ -34,10 +36,11 @@ status: Draft
 - The director passes each brain a snapshot of the players in the realm, so mobs do not query physics to find targets.
 - A mob's attack is an `AttackPatternDefinition` (range and timings) that several mobs can share; damage stays in the mob definition.
 - An Apex Guardian is a phase controller, `GuardianBrain`, over a `GuardianDefinition`: an ordered list of phases, each starting at a share of health, with its own attacks, speed and summoned mobs. A `GuardianAttackDefinition` marks the ground that will be hit.
-- Realm Pressure is a pure `PressureModel`. Spawning, pressure and scheduling are separate collaborators; the director must not absorb their logic.
+- Realm Pressure is a pure `PressureModel`, used by the `WaveDirector` of the [Horde](Horde.md#waves). Zones, waves, pressure and scheduling are separate collaborators; the director must not absorb their logic.
+- `MobDirector.Spawn(definition, position)` is the one door for all creatures: Minor Fauna go to the realm's `HordeSystem`, the rest becomes a `MobBrain`.
 
 **Key decisions**
-- Regular mobs are simple and numerous, so a data-driven state machine fits.
+- Beasts are few and have one attack each, so a data-driven state machine fits.
 - The host simulates up to four realms, so AI must be schedulable from one place ([Performance_Architecture §2](../Architectures/Performance_Architecture.md#2-the-host-is-the-bottleneck)).
 - With at most four players, a player list is cheaper and more predictable than a physics query per mob.
 - Apex Guardians need phases, which a data-driven phase controller provides without a new dependency.
@@ -60,17 +63,17 @@ status: Draft
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `MobDefinition` | max health, attack damage, speed, aggro radius, drop table | [Combat › Mobs](../../GDD/06_Balancing/Combat.md#mobs) |
+| `MobDefinition` | max health, armour, `IsBig`, attack damage, speed, aggro radius, drop table | [Combat › Mobs](../../GDD/06_Balancing/Combat.md#mobs) |
 | `AttackPatternDefinition` | range, telegraph and recover timings | [Combat › Mob Attacks](../../GDD/06_Balancing/Combat.md#mob-attacks) |
 | `GuardianDefinition`, `GuardianAttackDefinition` | health per player, wake distance, phase thresholds, warning times | [Combat › Apex Guardians](../../GDD/06_Balancing/Combat.md#apex-guardians) |
-| `MobSpawnTable` | active zones per band, group sizes, ambusher chance | [Exploration › Mobs](../../GDD/06_Balancing/Exploration.md#mobs) |
-| `MobSpawnTable` | pressure step, wandering interval, alive cap, deep-in-outer level | [Exploration › Realm Pressure](../../GDD/06_Balancing/Exploration.md#realm-pressure) |
+| `MobSpawnTable` | active beast zones, group sizes, ambusher chance | [Exploration › Mobs](../../GDD/06_Balancing/Exploration.md#mobs) |
 
 ---
 
 ## Unity C# Reference Code
 
 **Status**
+- The sample predates the horde. Superseded in it: the archetypes `Swarm` and `Ambusher` and the wandering spawns with their fields in `MobSpawnTable` (now `WaveDirector`, `PressureSettings` and `IHordeBehaviour` in [Horde](Horde.md)); `MobDefinition` gains `Armour`, `IsBig` and `Behaviour`.
 - The guardian classes (`GuardianBrain`, `GuardianDefinition`, `GuardianAttackDefinition`) are not in the sample yet. Its comment that guardian phases share `AttackPatternDefinition` is superseded.
 
 ### Data

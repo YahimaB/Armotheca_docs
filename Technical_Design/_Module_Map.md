@@ -20,12 +20,13 @@ Each module is one `Armotheca.<Module>` namespace, one assembly (`Scripts/<Modul
 | Interaction | `Armotheca.Interaction` | [Interaction](../GDD/02_Systems/Interaction/_Interaction_System.md) | [_Interaction_Module](Interaction/_Interaction_Module.md) | Core, Movement |
 | Combat | `Armotheca.Combat` | [Combat](../GDD/02_Systems/Combat/_Combat_System.md) | [_Combat_Module](Combat/_Combat_Module.md) | Core, Movement, Interaction, Crafting |
 | Crafting | `Armotheca.Crafting` | [Crafting](../GDD/02_Systems/Crafting/_Crafting_System.md) | [_Crafting_Module](Crafting/_Crafting_Module.md) | Core, Interaction |
-| Processing | `Armotheca.Processing` | [Processing](../GDD/02_Systems/Processing/_Processing_System.md) | [_Processing_Module](Processing/_Processing_Module.md) | Core, Crafting, Interaction |
+| Processing | `Armotheca.Processing` | [Processing](../GDD/02_Systems/Processing/_Processing_System.md) | [_Processing_Module](Processing/_Processing_Module.md) | Core, Crafting, Interaction, Progression |
+| Automation | `Armotheca.Automation` | [Processing](../GDD/02_Systems/Processing/_Processing_System.md) (transport and building) | [_Automation_Module](Automation/_Automation_Module.md) | Core, Movement, Interaction, Crafting, Progression, Processing, Orders |
 | Orders | `Armotheca.Orders` | [Orders](../GDD/02_Systems/Orders/_Orders_System.md) | [_Orders_Module](Orders/_Orders_Module.md) | Core, Interaction, Crafting, Progression |
-| Progression | `Armotheca.Progression` | [Progression](../GDD/02_Systems/Progression/_Progression_System.md) | [_Progression_Module](Progression/_Progression_Module.md) | Core, Networking, Interaction |
-| Market | `Armotheca.Market` | [Progression](../GDD/02_Systems/Progression/_Progression_System.md) (the Void Merchant) | [_Market_Module](Market/_Market_Module.md) | Core, Interaction, Crafting, Progression, Automation ([prototype](../Development_Phases/Prototype_Void_Factory.md#code)) |
+| Progression | `Armotheca.Progression` | [Progression](../GDD/02_Systems/Progression/_Progression_System.md) | [_Progression_Module](Progression/_Progression_Module.md) | Core, Networking, Interaction, Crafting |
+| Market | `Armotheca.Market` | [Progression](../GDD/02_Systems/Progression/_Progression_System.md) (the Void Merchant) | [_Market_Module](Market/_Market_Module.md) | Core, Interaction, Crafting, Progression, Automation |
 | Endgame | `Armotheca.Endgame` | [Endgame](../GDD/02_Systems/Endgame/_Endgame_System.md) | [_Endgame_Module](Endgame/_Endgame_Module.md) | Core, Interaction, Crafting, Processing, Progression |
-| Exploration | `Armotheca.Exploration` | [Exploration](../GDD/02_Systems/Exploration/_Exploration_System.md) | [_Exploration_Module](Exploration/_Exploration_Module.md) | Core, Movement, Interaction, Combat, Progression |
+| Exploration | `Armotheca.Exploration` | [Exploration](../GDD/02_Systems/Exploration/_Exploration_System.md) | [_Exploration_Module](Exploration/_Exploration_Module.md) | Core, Movement, Interaction, Crafting, Combat, Progression |
 | Feedback | `Armotheca.Feedback` | — (sounds, music and particles of every system) | None yet | every module it gives a voice to |
 | UI | `Armotheca.UI` | — (serves [_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | [_UI_Module](UI/_UI_Module.md) | every module it displays |
 
@@ -38,16 +39,20 @@ Where each GDD entity, location and screen is implemented.
 | GDD doc | Module | Section |
 | --- | --- | --- |
 | [E_Player](../GDD/03_Entities/Player/E_Player/E_Player.md) | Movement, Interaction, Combat | [_Movement_Module](Movement/_Movement_Module.md#controller-context) |
-| Mobs ([_Mob_Roster](../GDD/03_Entities/Mobs/_Mob_Roster.md)) | Exploration | [Mob_AI](Exploration/Mob_AI.md) |
+| Minor Fauna ([_Mob_Roster](../GDD/03_Entities/Mobs/_Mob_Roster.md)) | Exploration | [Horde](Exploration/Horde.md) |
+| Elemental Beasts and Apex Guardians ([_Mob_Roster](../GDD/03_Entities/Mobs/_Mob_Roster.md)) | Exploration | [Mob_AI](Exploration/Mob_AI.md) |
 | Clients ([_Client_Roster](../GDD/03_Entities/NPCs/Clients/_Client_Roster.md)) | Orders | [_Orders_Module › Data](Orders/_Orders_Module.md#data) |
 | Weapons and components ([_Item_List](../GDD/03_Entities/Items/_Item_List.md)) | Crafting | [_Crafting_Module](Crafting/_Crafting_Module.md#architecture--implementation-approaches) |
+| Raws, leftovers and materials ([_Item_List](../GDD/03_Entities/Items/_Item_List.md#materials)) | Core (rules), Processing (data) | [_Core_Module](Core/_Core_Module.md#items-and-materials), [Tech_Tree_Data](Processing/Tech_Tree_Data.md) |
 | [E_Primordial_Catalyst](../GDD/03_Entities/Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md) | Endgame | [_Endgame_Module](Endgame/_Endgame_Module.md#technical-specifications) |
-| Workstations ([_Prop_List](../GDD/03_Entities/Props/_Prop_List.md)) | Processing; Crafting (bench); Endgame (crucible) | [_Processing_Module](Processing/_Processing_Module.md#technical-specifications). The stations of the technology tree are a gap there |
+| Workstations ([_Prop_List](../GDD/03_Entities/Props/_Prop_List.md)) | Processing; Crafting (bench); Endgame (crucible) | [_Processing_Module](Processing/_Processing_Module.md#stations), [Tech_Tree_Data](Processing/Tech_Tree_Data.md) |
+| Links, stores, imps ([_Prop_List › Gaps](../GDD/03_Entities/Props/_Prop_List.md#gaps)) | Automation; stores in Interaction | [_Automation_Module](Automation/_Automation_Module.md), [_Interaction_Module](Interaction/_Interaction_Module.md#stores) |
+| The Armoury ([_Prop_List › Gaps](../GDD/03_Entities/Props/_Prop_List.md#gaps)) | Progression | [_Progression_Module](Progression/_Progression_Module.md#the-armoury) |
 | Doors, Exit Portal, Aether Chute | Exploration | [Door_Instances](Exploration/Door_Instances.md) |
-| Resource nodes | Exploration | [Resource_Nodes](Exploration/Resource_Nodes.md) |
+| Resource nodes, harvest rigs | Exploration | [Resource_Nodes](Exploration/Resource_Nodes.md) |
 | [E_Mailbox_Nexus](../GDD/03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) | Orders | [_Orders_Module › Networking](Orders/_Orders_Module.md#networking) |
 | [E_Void_Merchant](../GDD/03_Entities/Props/Interactive/E_Void_Merchant/E_Void_Merchant.md), [UI_Void_Merchant](../GDD/05_UI/Screens/UI_Void_Merchant.md) | Market, UI | [_Market_Module](Market/_Market_Module.md) |
-| [L00_Workshop](../GDD/04_Locations/L00_Workshop/L00_Workshop.md) | Progression | [_Progression_Module](Progression/_Progression_Module.md#technical-specifications) |
+| [L00_Workshop](../GDD/04_Locations/L00_Workshop/L00_Workshop.md) | Progression | [_Progression_Module](Progression/_Progression_Module.md#gates); building floor in [_Automation_Module](Automation/_Automation_Module.md#floors-and-pieces) |
 | Realms ([_World_Map](../GDD/04_Locations/_World_Map.md)) | Exploration | [Realm_Loading](Exploration/Realm_Loading.md) |
 | All `UI_` screens ([_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | UI | [_UI_Module](UI/_UI_Module.md) |
 
@@ -56,9 +61,9 @@ Where each GDD entity, location and screen is implemented.
 | Feature | Modules |
 | --- | --- |
 | [F01_Commissions](../GDD/01_Features/F01_Commissions.md) | Orders, Progression, UI |
-| [F02_Weapon_Crafting](../GDD/01_Features/F02_Weapon_Crafting.md) | Processing, Crafting, Interaction, UI |
-| [F03_Expeditions](../GDD/01_Features/F03_Expeditions.md) | Exploration, Interaction, Movement |
+| [F02_Weapon_Crafting](../GDD/01_Features/F02_Weapon_Crafting.md) | Processing, Automation, Crafting, Interaction, UI |
+| [F03_Expeditions](../GDD/01_Features/F03_Expeditions.md) | Exploration, Combat, Interaction, Movement |
 | [F04_Combat](../GDD/01_Features/F04_Combat.md) | Combat, Movement, Exploration (mobs) |
-| [F05_Shop_Progression](../GDD/01_Features/F05_Shop_Progression.md) | Progression, Market |
+| [F05_Shop_Progression](../GDD/01_Features/F05_Shop_Progression.md) | Progression, Market, Automation (building) |
 | [F06_Uber_Weapon](../GDD/01_Features/F06_Uber_Weapon.md) | Endgame, Processing |
 | [F07_Co_Op](../GDD/01_Features/F07_Co_Op.md) | Networking (every module's Networking section) |

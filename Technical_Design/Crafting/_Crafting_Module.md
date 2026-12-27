@@ -10,9 +10,7 @@ status: Draft
 
 > **Design:** [_Crafting_System](../../GDD/02_Systems/Crafting/_Crafting_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes)
-
-> **Behind the design since 2026-12-27.** A weapon now carries up to four modifiers, two of which fade ([M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md)), and its Element comes from a treatment instead of its payload ([M_Element_Effects](../../GDD/02_Systems/Combat/M_Element_Effects.md)). This doc still gives the payload an Element and the weapon no modifiers.
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Modifiers](#modifiers) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes)
 
 ## Scope
 
@@ -25,7 +23,7 @@ status: Draft
 | Components ([E_Blade](../../GDD/03_Entities/Items/Components/E_Blade/E_Blade.md), [E_Core](../../GDD/03_Entities/Items/Components/E_Core/E_Core.md), [E_Hilt](../../GDD/03_Entities/Items/Components/E_Hilt/E_Hilt.md), [E_Short_Shaft](../../GDD/03_Entities/Items/Components/E_Short_Shaft/E_Short_Shaft.md), [E_Long_Shaft](../../GDD/03_Entities/Items/Components/E_Long_Shaft/E_Long_Shaft.md)) | `WeaponComponentData` |
 | Weapons ([E_Sword](../../GDD/03_Entities/Items/Weapons/E_Sword/E_Sword.md), [E_Wand](../../GDD/03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../../GDD/03_Entities/Items/Weapons/E_Staff/E_Staff.md)) | `AssembledWeapon` |
 | [UI_Assembly_Bench](../../GDD/05_UI/World/UI_Assembly_Bench.md) | Events below; view in [_UI_Module › Assembly Bench](../UI/_UI_Module.md#assembly-bench) |
-| [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md) | Gap: modifiers and treatment life are not designed here |
+| [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md) | [Modifiers](#modifiers): what a component and a weapon carry, fitting, treatment life. Working them in: [_Processing_Module › Stations](../Processing/_Processing_Module.md#stations). What they do in a fight: [_Combat_Module › Modifier Pipeline](../Combat/_Combat_Module.md#modifier-pipeline) |
 
 ---
 
@@ -38,11 +36,28 @@ The two stats and their ranges are locked in [M_Quality](../../GDD/02_Systems/Cr
 | Field | Type | Source |
 |---|---|---|
 | `Quality` | `int` | Average of both parts; a half rounds up |
-| `BaseDamage` | `int` | Base damage of the payload's material |
+| `BaseDamage` | `int` | Base damage of the payload's stock |
+
+What a weapon carries beyond them is not a stat: up to four modifiers, two per component ([Modifiers](#modifiers)), and the treatment life its foundation's stock gives.
 
 ### Category Resolution
 
-The valid pairs are in [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#rules). Each pair is one `WeaponTypeDefinition` asset; a pair without one is incompatible.
+The valid pairs are in [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#rules). Each pair is one `WeaponTypeDefinition` asset; a pair without one is incompatible. So is a pair whose components carry a modifier of the same group.
+
+---
+
+## Modifiers
+
+- **Identity here, effect in Combat.** `ModifierDefinition` (Crafting) says what a modifier is: ID, group, tier, ★, materials, Element. `AttackModifierDefinition` (Combat) says what it does. Both are generated from the same row ([Tech_Tree_Data](../Processing/Tech_Tree_Data.md)).
+- **`ModifierId` is an enum of bytes** in the order of the tree, 1 to 24, 0 for none. On the wire it is one byte inside `ModifierMark`; in save files its name.
+- **Fitting** (`ModifierRules.Fit`): the workpiece is a component, or a weapon whose component of the station's kind is meant. The new mark replaces the one of its group wherever that sits; then it goes into the meant component. If that one holds two others, fitting is refused beforehand (`CanFit`).
+- **At the Carving Spindle** the station's kinds are Hilt, Short Shaft and Long Shaft, at the Rune Anvil Blade, at the Spirit Stand Core, so a weapon always has exactly one component that is meant.
+- **Treatment life.** A mark counts expeditions **used**. Its life is the `TreatmentLife` of the foundation's stock, so it is known only on a weapon; on a loose component a treatment is always new.
+- **Counting** (`TreatmentRules.Enter`, called by Exploration when a weapon comes into a slot in a realm, [Door_Instances › Counting Treatments](../Exploration/Door_Instances.md#counting-treatments)):
+  1. A treatment whose last expedition is over (`Used >= life`, and another expedition number) is removed.
+  2. Every other treatment whose `Expedition` is not the current number gets `Used + 1` and that number.
+- **In a realm every mark on the weapon works.** In the workshop a treatment with `Used >= life` is spent: the UI strikes it through, letters and the Armoury do not count it, a new one replaces it. `AssembledWeapon.Has(id)` and `Element` answer for the workshop.
+- **Expedition numbers** are a counter of the session host, one per opened realm, 1 to 255 and round again. A treatment would have to rest for 255 expeditions to be mistaken.
 
 ---
 
@@ -51,7 +66,8 @@ The valid pairs are in [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#
 ### Selected: Approach C — Weapon types as data and a normalized component value
 
 **Key statements**
-- Definitions hold the static data. A crafted part is a readonly value of material ID, kind and quality; element, base damage and display name are read from the material definition when needed.
+- Definitions hold the static data. A crafted part is a readonly value of stock, kind, quality and two modifier marks; base damage, treatment life and display name are read from the `StockDefinition` when needed.
+- `StockDefinition` is the build's `ComponentMaterialDefinition`, renamed to the design's word and without an Element.
 - `WeaponTypeDefinition` (SO) declares one weapon category, so a new category is data.
 - `WeaponAssembler` is pure: it finds the weapon type for the two kinds and builds an immutable `AssembledWeapon`, or returns a reason code that the UI turns into text.
 - Tier bands and the skipped-mini-game baseline are fields of `CraftingSettings`, filled from the balancing sheets.
@@ -73,7 +89,8 @@ The valid pairs are in [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#
 ## Networking
 
 - Socket contents and assembly are host-authoritative. Clients place, strike and take through the bench's interaction options ([_Interaction_Module › Networking](../Interaction/_Interaction_Module.md#networking)).
-- An `AssembledWeapon` is replicated as `{ type, foundation, payload }`; `Quality` and `BaseDamage` are recomputed deterministically on each client.
+- A weapon is replicated as its two parts with their marks (`ItemValue`); type, quality, base damage, Element and life are recomputed on each client.
+- A treatment that is counted or removed is a new `ItemValue` in the weapon slot, written by the host.
 
 ---
 
@@ -81,7 +98,9 @@ The valid pairs are in [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `ComponentMaterialDefinition` | `BaseDamage`, element | [Crafting › Payload Damage](../../GDD/06_Balancing/Crafting.md#payload-damage) |
+| `StockDefinition` | `BaseDamage` | [Crafting › Payload Damage](../../GDD/06_Balancing/Crafting.md#payload-damage) |
+| `StockDefinition` | `TreatmentLife` | [Crafting › Foundation Timber](../../GDD/06_Balancing/Crafting.md#foundation-timber) |
+| `ModifierDefinition` | group, tier, ★, materials, Element | [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md#rules) |
 | `CraftingSettings` | tier bands | [Crafting › Quality Tiers](../../GDD/06_Balancing/Crafting.md#quality-tiers) |
 | `CraftingSettings` | `Baseline` | [Processing › Accessibility](../../GDD/06_Balancing/Processing.md#accessibility) |
 | `WeaponTypeDefinition` | foundation kind, payload kind → weapon type | [Category Resolution](#category-resolution) |
@@ -95,7 +114,7 @@ The valid pairs are in [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#
 | --- | --- | --- |
 | `OnPreviewChanged` | Both sockets hold compatible parts | Bench preview hologram |
 | `OnWeaponAssembled` | The mallet locks a weapon | Output riser, audio, VFX |
-| `OnIncompatible` | Mismatched parts | Socket error feedback |
+| `OnIncompatible` | Mismatched parts, or two modifiers of one group; the code says which | Socket error feedback |
 
 ---
 
@@ -113,24 +132,69 @@ namespace Armotheca.Crafting
 {
     public enum WeaponType { Sword, Wand, Staff }
 
-    public enum ComponentKind : byte { Hilt, Blade, ShortShaft, LongShaft, Core }
+    /// <summary>Replicated and saved. The unfinished kinds of the cut pipelines (10-13) are gone.</summary>
+    public enum ComponentKind : byte { Hilt = 0, Blade = 1, ShortShaft = 2, LongShaft = 3, Core = 4 }
 
     public enum QualityTier { Crude, Standard, Masterwork, Flawless }
 
-    public enum AssemblyError : byte { None, MissingPart, IncompatibleParts, UnknownMaterial }
+    public enum AssemblyError : byte { None, MissingPart, IncompatibleParts, SameGroup, UnknownStock }
 
-    [CreateAssetMenu(menuName = "Armotheca/Crafting/Component Material")]
-    public class ComponentMaterialDefinition : ScriptableObject
+    public enum ModifierGroup : byte { Basic, Shape, Element, Action }
+
+    /// <summary>In the order of the tree. Replicated: append, never reorder.</summary>
+    public enum ModifierId : byte
     {
-        [SerializeField] private List<ComponentKind> _allowedKinds = new();
+        None,
+        Heavy, Pierce, Long,            // I
+        Swift, Impact, Forked,          // II
+        Keen, Burn, Burst,              // III
+        Ring, Hard, Hex,                // IV
+        Shock, Seeking, Slayer,         // V
+        Chain, Focused, Quell,          // VI
+        Broad, Echo, Chill,             // VII
+        Layered, Hunger, Sunder         // VIII
+    }
 
-        [field: SerializeField] public string MaterialId { get; private set; }
-        [field: SerializeField] public string DisplayNameKey { get; private set; }
-        [field: SerializeField] public ElementType Element { get; private set; } = ElementType.Physical;
-        [field: SerializeField, Min(0), Tooltip("Only used when this material becomes a Blade or Core.")]
-        public int BaseDamage { get; private set; }
+    /// <summary>What a component can be made from, and the one constant that gives.</summary>
+    [CreateAssetMenu(menuName = "Armotheca/Crafting/Stock")]
+    public class StockDefinition : ScriptableObject
+    {
+        [SerializeField] private List<ComponentKind> _kinds = new();
+        [SerializeField] private List<string> _rawIds = new();
+        [SerializeField] private List<string> _researchIds = new();
 
-        public IReadOnlyList<ComponentKind> AllowedKinds => _allowedKinds;
+        [field: SerializeField] public string StockId { get; private set; }             // the item ID: "StarSteel", "Ebony"
+        [field: SerializeField] public int Tier { get; private set; }
+        [field: SerializeField] public Color Color { get; private set; }
+        [field: SerializeField, Min(0)] public int BaseDamage { get; private set; }      // Blade and Core
+        [field: SerializeField, Min(0)] public int TreatmentLife { get; private set; }   // Hilt and shafts
+
+        public IReadOnlyList<ComponentKind> Kinds => _kinds;
+
+        // Worked out by the generator from the recipes: what the whole chain needs. Letters ask only for what the team can make.
+        public IReadOnlyList<string> RawIds => _rawIds;
+        public IReadOnlyList<string> ResearchIds => _researchIds;     // stations
+        public string NameKey => "stock." + StockId;
+    }
+
+    [CreateAssetMenu(menuName = "Armotheca/Crafting/Modifier")]
+    public class ModifierDefinition : ScriptableObject
+    {
+        [SerializeField] private List<ItemDefinition> _materials = new();   // one unit of each
+        [SerializeField] private List<string> _rawIds = new();               // as for a stock
+        [SerializeField] private List<string> _researchIds = new();          // stations of its chain, and the modifier itself
+
+        [field: SerializeField] public ModifierId Id { get; private set; }
+        [field: SerializeField] public ModifierGroup Group { get; private set; }
+        [field: SerializeField] public int Tier { get; private set; }
+        [field: SerializeField] public bool IsStarred { get; private set; }
+        [field: SerializeField] public ElementType Element { get; private set; }   // group Element only
+
+        public IReadOnlyList<ItemDefinition> Materials => _materials;
+        public IReadOnlyList<string> RawIds => _rawIds;
+        public IReadOnlyList<string> ResearchIds => _researchIds;
+        public bool IsTreatment => Group is ModifierGroup.Element or ModifierGroup.Action;
+        public string NameKey => "modifier." + Id;
     }
 
     /// <summary>One weapon category: which foundation and payload make which weapon (the Category Resolution table).</summary>
@@ -142,7 +206,7 @@ namespace Armotheca.Crafting
         [field: SerializeField] public ComponentKind Payload { get; private set; }
     }
 
-    /// <summary>Quality values from the balancing sheets (Crafting › Quality Tiers, Processing › Accessibility).</summary>
+    /// <summary>Quality values from the balancing sheets (Crafting > Quality Tiers, Processing > Accessibility).</summary>
     [CreateAssetMenu(menuName = "Armotheca/Crafting/Crafting Settings")]
     public class CraftingSettings : ScriptableObject
     {
@@ -152,13 +216,7 @@ namespace Armotheca.Crafting
         [field: SerializeField] public int Baseline { get; private set; }   // result when a mini-game is skipped
     }
 
-    /// <summary>The definitions the rules read. Implemented over the definition catalog; faked in tests.</summary>
-    public interface ICraftingData
-    {
-        CraftingSettings Settings { get; }
-        bool TryGetMaterial(string materialId, out ComponentMaterialDefinition material);
-        bool TryGetWeaponType(ComponentKind foundation, ComponentKind payload, out WeaponTypeDefinition weaponType);
-    }
+    // CraftingCatalog (SO, as in the build): Settings, Stocks, Modifiers, WeaponTypes; TryGetStock(id), Modifier(id), TryGetWeaponType(a, b).
 
     public static class QualityRules
     {
@@ -181,57 +239,159 @@ namespace Armotheca.Crafting
             Clamp((foundationQuality + payloadQuality + 1) / 2);
     }
 
-    /// <summary>A crafted part: material, kind and quality. Everything else is read from the material definition.</summary>
-    public readonly struct WeaponComponentData : IEquatable<WeaponComponentData>
+    /// <summary>The typed view of Core's ItemPart.</summary>
+    public readonly struct WeaponComponentData
     {
-        public readonly string MaterialId;
+        public readonly string StockId;
         public readonly ComponentKind Kind;
         public readonly int Quality;
+        public readonly ModifierMark First;
+        public readonly ModifierMark Second;
 
-        private WeaponComponentData(string materialId, ComponentKind kind, int quality)
+        public WeaponComponentData(string stockId, ComponentKind kind, int quality, ModifierMark first = default, ModifierMark second = default)
         {
-            MaterialId = materialId;
+            StockId = stockId;
             Kind = kind;
-            Quality = quality;
+            Quality = QualityRules.Clamp(quality);
+            First = first;
+            Second = second;
         }
 
         public bool IsPayload => Kind is ComponentKind.Blade or ComponentKind.Core;
-        public bool IsFoundation => !IsPayload;
 
-        public static WeaponComponentData Create(ComponentMaterialDefinition material, ComponentKind kind, int quality) =>
-            new(material.MaterialId, kind, QualityRules.Clamp(quality));
-
-        // The typed view of Core's ItemPart.
-        public ItemPart ToPart() => new(MaterialId, (byte)Kind, (byte)Quality);
-        public static WeaponComponentData FromPart(in ItemPart part) => new(part.MaterialId, (ComponentKind)part.Kind, part.Quality);
+        public WeaponComponentData WithMarks(ModifierMark first, ModifierMark second) => new(StockId, Kind, Quality, first, second);
+        public ItemPart ToPart() => new(StockId, (byte)Kind, (byte)Quality, First, Second);
+        public static WeaponComponentData FromPart(in ItemPart part) =>
+            new(part.StockId, (ComponentKind)part.Kind, part.Quality, part.First, part.Second);
         public ItemValue ToItem() => ItemValue.Component(ToPart());
-
-        public bool Equals(WeaponComponentData other) =>
-            MaterialId == other.MaterialId && Kind == other.Kind && Quality == other.Quality;
     }
 
-    /// <summary>Immutable runtime weapon. Two stats only: Quality and BaseDamage.</summary>
+    /// <summary>What sits where, and how a modifier gets in. Pure.</summary>
+    public static class ModifierRules
+    {
+        /// <summary>The item is a component of one of these kinds, or a weapon that has one.</summary>
+        public static bool HasPart(in ItemValue item, IReadOnlyList<ComponentKind> kinds) => TryFindPart(item, kinds, out _, out _);
+
+        public static bool CanFit(in ItemValue item, IReadOnlyList<ComponentKind> kinds, ModifierDefinition modifier, CraftingCatalog data)
+        {
+            if (!TryFindPart(item, kinds, out WeaponComponentData part, out _)) return false;
+            return IsFreeFor(part.First, modifier, data) || IsFreeFor(part.Second, modifier, data);
+        }
+
+        /// <summary>Replaces the mark of the same group anywhere on the item, then marks the meant component. Ask CanFit first.</summary>
+        public static ItemValue Fit(in ItemValue item, IReadOnlyList<ComponentKind> kinds, ModifierDefinition modifier, CraftingCatalog data)
+        {
+            TryFindPart(item, kinds, out _, out bool isSecond);
+            WeaponComponentData first = Without(WeaponComponentData.FromPart(item.First), modifier.Group, data);
+            if (item.Category == ItemCategory.Component) return Marked(first, modifier).ToItem();
+
+            WeaponComponentData second = Without(WeaponComponentData.FromPart(item.Second), modifier.Group, data);
+            if (isSecond) second = Marked(second, modifier);
+            else first = Marked(first, modifier);
+            return ItemValue.Weapon(first.ToPart(), second.ToPart());
+        }
+
+        private static WeaponComponentData Marked(in WeaponComponentData part, ModifierDefinition modifier)
+        {
+            var mark = new ModifierMark((byte)modifier.Id);
+            return part.First.IsNone ? part.WithMarks(mark, part.Second) : part.WithMarks(part.First, mark);
+        }
+
+        private static WeaponComponentData Without(in WeaponComponentData part, ModifierGroup group, CraftingCatalog data) =>
+            part.WithMarks(IsOf(part.First, group, data) ? default : part.First, IsOf(part.Second, group, data) ? default : part.Second);
+
+        private static bool IsFreeFor(in ModifierMark mark, ModifierDefinition modifier, CraftingCatalog data) =>
+            mark.IsNone || IsOf(mark, modifier.Group, data);
+
+        private static bool IsOf(in ModifierMark mark, ModifierGroup group, CraftingCatalog data) =>
+            !mark.IsNone && data.Modifier((ModifierId)mark.Id).Group == group;
+
+        private static bool TryFindPart(in ItemValue item, IReadOnlyList<ComponentKind> kinds, out WeaponComponentData part, out bool isSecond)
+        {
+            part = WeaponComponentData.FromPart(item.First);
+            isSecond = false;
+            if (item.Category is not (ItemCategory.Component or ItemCategory.Weapon)) return false;
+            if (Contains(kinds, part.Kind)) return true;
+            if (item.Category != ItemCategory.Weapon) return false;
+
+            part = WeaponComponentData.FromPart(item.Second);
+            isSecond = true;
+            return Contains(kinds, part.Kind);
+        }
+
+        private static bool Contains(IReadOnlyList<ComponentKind> kinds, ComponentKind kind)
+        {
+            for (int i = 0; i < kinds.Count; i++) if (kinds[i] == kind) return true;
+            return false;
+        }
+    }
+
+    /// <summary>How treatments are used up. Pure.</summary>
+    public static class TreatmentRules
+    {
+        public static int LifeLeft(in ModifierMark mark, int life) => Mathf.Max(0, life - mark.Used);
+
+        /// <summary>The weapon comes into a slot in a realm, or its wielder enters with it. Safe to call more than once per expedition.</summary>
+        public static ItemValue Enter(in ItemValue weapon, byte expedition, CraftingCatalog data)
+        {
+            WeaponComponentData foundation = WeaponComponentData.FromPart(weapon.First);
+            WeaponComponentData payload = WeaponComponentData.FromPart(weapon.Second);
+            if (!data.TryGetStock(foundation.StockId, out StockDefinition timber)) return weapon;
+
+            int life = timber.TreatmentLife;
+            return ItemValue.Weapon(
+                foundation.WithMarks(Count(foundation.First, life, expedition, data), Count(foundation.Second, life, expedition, data)).ToPart(),
+                payload.WithMarks(Count(payload.First, life, expedition, data), Count(payload.Second, life, expedition, data)).ToPart());
+        }
+
+        private static ModifierMark Count(in ModifierMark mark, int life, byte expedition, CraftingCatalog data)
+        {
+            if (mark.IsNone || !data.Modifier((ModifierId)mark.Id).IsTreatment || mark.Expedition == expedition) return mark;
+            return mark.Used >= life ? default : new ModifierMark(mark.Id, (byte)(mark.Used + 1), expedition);
+        }
+    }
+
+    /// <summary>Immutable runtime weapon. Two stats only: Quality and BaseDamage; the rest is what it carries.</summary>
     public sealed class AssembledWeapon
     {
+        private readonly ModifierMark[] _marks = new ModifierMark[4];   // by group
+
         public WeaponType Type { get; }
         public WeaponComponentData Foundation { get; }
         public WeaponComponentData Payload { get; }
-
         public int Quality { get; }
-        public int BaseDamage { get; }        // from the payload material
+        public int BaseDamage { get; }
         public QualityTier Tier { get; }
-        public ElementType Element { get; }   // from the payload material
+        public int TreatmentLife { get; }
 
-        internal AssembledWeapon(WeaponType type, WeaponComponentData foundation, WeaponComponentData payload,
-                                 ComponentMaterialDefinition payloadMaterial, CraftingSettings settings)
+        /// <summary>The Element of its treatment while that has life left; null for a plain weapon.</summary>
+        public ElementType? Element { get; }
+
+        internal AssembledWeapon(WeaponType type, in WeaponComponentData foundation, in WeaponComponentData payload,
+                                 StockDefinition foundationStock, StockDefinition payloadStock, CraftingCatalog data)
         {
             Type = type;
             Foundation = foundation;
             Payload = payload;
             Quality = QualityRules.Combine(foundation.Quality, payload.Quality);
-            BaseDamage = payloadMaterial.BaseDamage;
-            Tier = QualityRules.GetTier(Quality, settings);
-            Element = payloadMaterial.Element;
+            BaseDamage = payloadStock.BaseDamage;
+            Tier = QualityRules.GetTier(Quality, data.Settings);
+            TreatmentLife = foundationStock.TreatmentLife;
+            foreach (ModifierMark mark in new[] { foundation.First, foundation.Second, payload.First, payload.Second })
+                if (!mark.IsNone) _marks[(int)data.Modifier((ModifierId)mark.Id).Group] = mark;
+
+            if (Has(ModifierGroup.Element)) Element = data.Modifier(IdOf(ModifierGroup.Element)).Element;
+        }
+
+        /// <summary>The mark of a group, spent or not. A realm uses all of them.</summary>
+        public ModifierMark MarkOf(ModifierGroup group) => _marks[(int)group];
+        public ModifierId IdOf(ModifierGroup group) => (ModifierId)_marks[(int)group].Id;
+
+        /// <summary>For the workshop: carries one of this group, and a treatment still has life.</summary>
+        public bool Has(ModifierGroup group)
+        {
+            ModifierMark mark = _marks[(int)group];
+            return !mark.IsNone && (group is ModifierGroup.Basic or ModifierGroup.Shape || TreatmentRules.LifeLeft(mark, TreatmentLife) > 0);
         }
 
         /// <summary>What is stored and replicated: the two parts. Everything else is recomputed by TryAssemble.</summary>
@@ -240,26 +400,41 @@ namespace Armotheca.Crafting
 
     public static class WeaponAssembler
     {
-        public static AssemblyError TryAssemble(WeaponComponentData foundation, WeaponComponentData payload,
-                                                ICraftingData data, out AssembledWeapon weapon)
+        public static AssemblyError TryAssemble(in WeaponComponentData foundation, in WeaponComponentData payload,
+                                                CraftingCatalog data, out AssembledWeapon weapon)
         {
             weapon = null;
-            if (!data.TryGetWeaponType(foundation.Kind, payload.Kind, out WeaponTypeDefinition weaponType))
-                return AssemblyError.IncompatibleParts;
-            if (!data.TryGetMaterial(payload.MaterialId, out ComponentMaterialDefinition payloadMaterial))
-                return AssemblyError.UnknownMaterial;
+            if (!data.TryGetWeaponType(foundation.Kind, payload.Kind, out WeaponTypeDefinition weaponType)) return AssemblyError.IncompatibleParts;
+            if (!data.TryGetStock(foundation.StockId, out StockDefinition timber) || !data.TryGetStock(payload.StockId, out StockDefinition substance))
+                return AssemblyError.UnknownStock;
+            if (ShareGroup(foundation, payload, data)) return AssemblyError.SameGroup;
 
-            weapon = new AssembledWeapon(weaponType.Type, foundation, payload, payloadMaterial, data.Settings);
+            weapon = new AssembledWeapon(weaponType.Type, foundation, payload, timber, substance, data);
             return AssemblyError.None;
         }
 
         /// <summary>Rebuilds a weapon from its stored or replicated item value.</summary>
-        public static AssemblyError TryAssemble(in ItemValue weaponItem, ICraftingData data, out AssembledWeapon weapon) =>
-            TryAssemble(WeaponComponentData.FromPart(weaponItem.First), WeaponComponentData.FromPart(weaponItem.Second),
-                        data, out weapon);
+        public static AssemblyError TryAssemble(in ItemValue weaponItem, CraftingCatalog data, out AssembledWeapon weapon)
+        {
+            weapon = null;
+            return weaponItem.Category != ItemCategory.Weapon
+                ? AssemblyError.MissingPart
+                : TryAssemble(WeaponComponentData.FromPart(weaponItem.First), WeaponComponentData.FromPart(weaponItem.Second), data, out weapon);
+        }
+
+        private static bool ShareGroup(in WeaponComponentData a, in WeaponComponentData b, CraftingCatalog data)
+        {
+            foreach (ModifierMark x in new[] { a.First, a.Second })
+                foreach (ModifierMark y in new[] { b.First, b.Second })
+                    if (!x.IsNone && !y.IsNone && data.Modifier((ModifierId)x.Id).Group == data.Modifier((ModifierId)y.Id).Group) return true;
+            return false;
+        }
     }
 }
 ```
+
+- `ItemNaming` builds the name of [M_Weapon_Naming](../../GDD/02_Systems/Crafting/M_Weapon_Naming.md): the word of the Element (`modifier.Burn.word` = "Burning"), payload stock, foundation stock, type, and "of" the Action; both words only while `Has` says so.
+- `Fit` clears the mark of the same group on both components before it sets the new one, so a weapon can never end up with two of a group.
 
 ### Assembly Bench
 
@@ -288,7 +463,7 @@ namespace Armotheca.Crafting
         [SerializeField] private ItemSocket _outputSocket;
         [SerializeField] private string _nameKey = "station.assembly_bench";
 
-        [Inject] private ICraftingData _data;
+        [Inject] private CraftingCatalog _data;
 
         public Transform Transform => transform;
         public string NameKey => _nameKey;
@@ -342,7 +517,7 @@ namespace Armotheca.Crafting
             if (socket == null || !socket.TryPlace(interactor)) return false;
 
             AssemblyError error = Preview(out AssembledWeapon preview);
-            if (error == AssemblyError.IncompatibleParts)
+            if (error is AssemblyError.IncompatibleParts or AssemblyError.SameGroup)
             {
                 // Hand the part that does not fit straight back to the player (see UI doc).
                 OnIncompatible?.Invoke(error);
@@ -399,6 +574,8 @@ namespace Armotheca.Crafting
 
 ## Testing Notes
 
-- Unit-test every `(foundation, payload)` pair for correct resolution / rejection.
+- Unit-test every `(foundation, payload)` pair for correct resolution / rejection, and a pair with two modifiers of one group.
+- Fitting: a third modifier into one component is refused; one of a group that is already there replaces it, also when the old one sits on the other half; permanent modifiers never count expeditions.
+- Treatments: with life 2 a treatment works on the first and the second expedition, is spent in the workshop after the second and gone on entering the third; leaving and coming back within one expedition counts once; swapping in the realm counts once.
 - Quality averaging rounds half up and stays within 1–100 for all input pairs.
 - `BaseDamage` of an assembled weapon always equals its payload's base damage, regardless of quality.

@@ -10,9 +10,7 @@ status: Draft
 
 > **Design:** [_UI_Flow](../../GDD/05_UI/_UI_Flow.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md) · **Composition:** [UI Composition](../../Guidelines/UI_Composition.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Letter Commission Board](#letter-commission-board) · [Assembly Bench](#assembly-bench) · [Interaction Prompt](#interaction-prompt) · [Realm Pressure](#realm-pressure)
-
-> **Behind the design since 2026-12-27.** The weapon slots are two, not four ([UI_Weapon_Slots](../../GDD/05_UI/Hud/UI_Weapon_Slots.md)), and four displays the design needs have no doc yet: the technology tree, a weapon's modifiers, the door forecast and the state of a rig ([_UI_Flow](../../GDD/05_UI/_UI_Flow.md#screens)).
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Letter Commission Board](#letter-commission-board) · [Assembly Bench](#assembly-bench) · [Interaction Prompt](#interaction-prompt) · [Realm Pressure](#realm-pressure) · [Weapon Slots](#weapon-slots) · [Weapon Modifiers](#weapon-modifiers) · [HUD Hints](#hud-hints) · [Backpack](#backpack) · [Building Menu](#building-menu) · [Station Output](#station-output) · [Technology Tree](#technology-tree) · [Door Forecast](#door-forecast) · [Rig State](#rig-state)
 
 ## Scope
 
@@ -27,6 +25,12 @@ status: Draft
 | [UI_Hud_Hints](../../GDD/05_UI/Hud/UI_Hud_Hints.md) | [HUD Hints](#hud-hints) |
 | [UI_Backpack](../../GDD/05_UI/Screens/UI_Backpack.md) | [Backpack](#backpack) |
 | [UI_Building_Menu](../../GDD/05_UI/Screens/UI_Building_Menu.md) | [Building Menu](#building-menu) |
+| [UI_Station_Output](../../GDD/05_UI/Screens/UI_Station_Output.md) | [Station Output](#station-output) |
+| [UI_Technology_Tree](../../GDD/05_UI/Screens/UI_Technology_Tree.md) | [Technology Tree](#technology-tree) |
+| [UI_Weapon_Modifiers](../../GDD/05_UI/Widgets/UI_Weapon_Modifiers.md) | [Weapon Modifiers](#weapon-modifiers) |
+| [UI_Door_Forecast](../../GDD/05_UI/World/UI_Door_Forecast.md) | [Door Forecast](#door-forecast) |
+| [UI_Rig_State](../../GDD/05_UI/World/UI_Rig_State.md) | [Rig State](#rig-state) |
+| [UI_Void_Merchant](../../GDD/05_UI/Screens/UI_Void_Merchant.md) | [_Market_Module › Screen](../Market/_Market_Module.md#screen) |
 
 ---
 
@@ -70,7 +74,7 @@ status: Draft
    | Interface | Container |
    | --- | --- |
    | Menus, lobby, settings, popup, messages | `UiScope` |
-   | HUD, letters, ledger, pause, victory | `GameUiScope` |
+   | HUD, letters, technology tree, building, pause, victory | `GameUiScope` |
    | Markers on 3D objects | The container of their scene (`AbstractInjectedView`, `AbstractInjectedNetworkBehaviour`) |
 
    If a component needs a service its container cannot see, the prefab is in the wrong container.
@@ -79,7 +83,7 @@ status: Draft
 5. **Player actions.** `AddListener` gets a method, never a lambda: `_leaveButton.onClick.AddListener(Leave)`. A click calls one service method. The component does not change its own display to match; it waits for the event, because the host may refuse.
 6. **Size.** One component shows one thing. If it cannot be read in one go, split the prefab. Parts never reference each other sideways, they share a service.
 7. **List rows do not inject.** The list calls `Show(data)` and the row raises `OnClicked`.
-8. **Screens are opened by their class:** `_navigator.Open<LedgerScreen>()`. They read what they show from services; no caller instantiates a UI prefab itself. Only the navigator calls `SetOpen`. What the game opens is listed in one place, `GameScreens`; what the session opens in `SessionScreens`.
+8. **Screens are opened by their class:** `_navigator.Open<TechnologyTreeScreen>()`. They read what they show from services; no caller instantiates a UI prefab itself. Only the navigator calls `SetOpen`. What the game opens is listed in one place, `GameScreens`; what the session opens in `SessionScreens`.
 9. **Messages** go into the `MessageFeed`; a question that needs an answer goes through `NoticeService`. An announcer (`LetterAnnouncer`, `RealmAnnouncer`…) listens to one module and adds them.
 10. **Text.** Simple text is built in the component through `GameTexts`. Formatting used in several places goes into a formatter (`LetterFormatter`).
 
@@ -116,7 +120,8 @@ public class TreasuryPanel : MonoBehaviour
 | `SelectionKeeper` | `UiScope` | The last selected element; gives the gamepad its selection back |
 | `SessionConnector`, `LobbySearch` | `UiScope` | Hosting and joining; the lobbies found |
 | `LetterSelection` | `GameUiScope` | The selected and the pinned letter of this player |
-| `PlayerSurroundings` | `GameUiScope` | The realm around the player and its pressure |
+| `PlayerSurroundings` | `GameUiScope` | The realm around the player and its pressure, the rigs there |
+| `ResearchSelection` | `GameUiScope` | The research selected in the tree |
 
 ---
 
@@ -186,9 +191,16 @@ Views run on every client and only read replicated state; actions go through the
 
 ## Weapon Slots
 
-- `PF_UI_WeaponSlots_Panel` holds four `PF_UI_Weapon_Slot` instances in a rhombus; `WeaponSlotsPanel` fills them from `PlayerCarrier` (`WeaponAt`, `DrawnSlot`, `WeaponSlotSettings`) on `OnCarryChanged`, and their keys from `GameplayInput.WeaponSlots` on `InputBindings.OnChanged`.
+- `PF_UI_WeaponSlots_Panel` holds two `PF_UI_Weapon_Slot` instances side by side; `WeaponSlotsPanel` fills them from `PlayerCarrier` (`WeaponAt`, `DrawnSlot`, `WeaponSlotSettings`) on `OnCarryChanged`, and their keys from `GameplayInput.WeaponSlots` on `InputBindings.OnChanged`.
 - The HUD and the backpack screen use the same panel. Its `_clickable` field is off on the HUD: the slot buttons are disabled, so gamepad navigation never reaches the HUD. In the backpack a click calls `CarrierControls.SwapWithWeaponSlot`.
-- Each slot is a diamond: the frame and fill are turned 45°, the name and key badge are not.
+- Each slot is a diamond: the frame and fill are turned 45°, the name and key badge are not. Under it hangs a small [Weapon Modifiers](#weapon-modifiers) row.
+- **Interval:** in a realm the fill runs from the last attack to `PlayerCombat.NextAttackAt(slot)`; `OnAttackShown` flashes the slot.
+
+## Weapon Modifiers
+
+- `PF_UI_Weapon_Modifiers_Widget` with `ModifierRow`: `Show(ItemValue)` and nothing else. It reads the marks through `AssembledWeapon` or `WeaponComponentData` and the names from `GameTexts`; it subscribes to nothing, its parent calls it again when the item changes.
+- Pips come from `TreatmentRules.LifeLeft` and the timber's life. A loose component shows its treatments without pips.
+- Parents: `ItemDetails` in the backpack, the bench's hologram, `WeaponSlotsPanel` (small variant without effect text), `WorldItem` and rack markers, the tree's preview.
 
 ## HUD Hints
 
@@ -202,6 +214,30 @@ Views run on every client and only read replicated state; actions go through the
 
 ## Building Menu
 
-- `BuildingScreen` opens like the backpack, with the `Build` action. Its Build button is never interactable: building comes later.
-- `StationList` fills a `ScrollRect` with one `PF_UI_Station_Row` per `StationCatalog` entry ([_Processing_Module › Station Catalog](../Processing/_Processing_Module.md#station-catalog)) and keeps the row the gamepad reaches in view. Choosing or selecting a row sets `StationSelection`, a `GameUiScope` service.
-- `StationInfo` shows the selection's name, description and `StationDefinition.AcceptedInputs()`; a part input is named by its kind. `StationCost` shows the gold and materials, red where `ShopProgressionManager.Gold` or the workshop's `WorkshopStorage` falls short.
+- `BuildingScreen` opens like the backpack, with the `Build` action. Its Build button calls `BuildPlan.Choose` ([_Automation_Module › Building](../Automation/_Automation_Module.md#building)) and closes the screen; it is dark with a reason unless the player stands on a building floor, the entry is available and the materials are there.
+- `StationList` fills a `ScrollRect` with one `PF_UI_Station_Row` per `StationCatalog` entry ([_Processing_Module › Station Catalog](../Processing/_Processing_Module.md#station-catalog)), under a heading per tier, with stores and links after the station that brings them, and keeps the row the gamepad reaches in view. Choosing or selecting a row sets `StationSelection`, a `GameUiScope` service.
+- `StationInfo` shows the selection's name, description and `StationDefinition.AcceptedInputs()`; a workpiece is named by its kind. `StationCost` shows the materials, red where the workshop's `WorkshopStorage` falls short.
+
+## Station Output
+
+- `StationOutputScreen` opens through `GameScreens` when `Workstation.OnChoiceAsked` is raised for the acting player. The screen keeps that station and closes if it is taken down or the player walks off.
+- `OutputList` shows one `PF_UI_Output_Row` per recipe that `RecipeBook` lists for the station, in two groups: `Makes` for materials and components, `Works into a component` for modifiers. A row names the product and its units; pressing it calls `Workstation.RequestSetRecipe`.
+- Rows are dark while the tray is not empty.
+
+## Technology Tree
+
+- `TechnologyTreeScreen` opens through `GameScreens` on `ArmouryLectern.OnOpened`.
+- `TierList` fills a `ScrollRect` with eight `PF_UI_Tier_Row`s; each spawns one `PF_UI_Research_Widget` per research of its tier from `ResearchCatalog`. Rows are built once and refreshed on `ResearchManager.OnChanged`.
+- `ResearchInfo`, `ResearchCost` and `ResearchUnlocks` show `ResearchSelection`. What a station makes comes from its recipes; which weapon counts from the tier (a sword, or the three modifiers of the tier before).
+- `ChooseButton` calls `ResearchManager.RequestChoose`.
+- `ResearchAnnouncer` puts "chosen", "delivered" (with points) and "done" (with what it opens) into the `MessageFeed`.
+
+## Door Forecast
+
+- `DoorForecastMarker`, a World Space panel on the frame of each Magic Door, reads the door's `DoorForecast` and the local player's weapon slots, and refreshes on `OnTurned`, `OnCarryChanged` and when the door is bought. It is hidden for a door the team does not own.
+- Colours of Elements come from `UiPalette`, so the colour vision setting applies; the name always stands beside the colour.
+
+## Rig State
+
+- `RigMarker` over a rig reads `HarvestRig` (health, units sent, tick of the next unit). `BasketMarker` at a door's basket shows the raws in it and how many rigs send.
+- `RigArrow` on the HUD points to a rig of `PlayerSurroundings` that was hurt within the last three seconds and is off screen.

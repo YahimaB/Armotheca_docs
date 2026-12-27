@@ -10,65 +10,60 @@ status: Draft
 
 > **Design:** [_Processing_System](../../GDD/02_Systems/Processing/_Processing_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Open Technical Questions](#open-technical-questions)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Material Rules](#material-rules) · [Stations](#stations) · [Work Steps](#work-steps) · [Fires](#fires) · [Station Catalog](#station-catalog) · [Station Visuals](#station-visuals) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes)
 
-> **Behind the design since 2026-12-27.** The three pipelines and their seven stations are cut. The design now has 42 stations of four kinds (Maker, Mixer, Stand, Circle) with recipes of one to three inputs and a leftover ([M_Resource_Processing](../../GDD/02_Systems/Processing/M_Resource_Processing.md)), materials with a state and fading conditions ([M_Material_States](../../GDD/02_Systems/Processing/M_Material_States.md)), and stations worked by a Bound Tool. This doc still describes the cut stations; its workstation shell with composed steps is the part most likely to carry over.
+What one station does with what lies on it. How units get to it and where it stands is [_Automation_Module](../Automation/_Automation_Module.md).
 
 ## Scope
 
 | GDD doc | Implemented in |
 | --- | --- |
-| [M_Resource_Processing](../../GDD/02_Systems/Processing/M_Resource_Processing.md) | [Architecture](#architecture--implementation-approaches) — `Workstation` shell, `StationDefinition`, `ProcessingRecipe` |
-| [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mini_Game.md) | [Architecture](#architecture--implementation-approaches) — `IProcessStep` implementations (timing strike, temperature hold); [Networking](#networking) |
-| [M_Station_Building](../../GDD/02_Systems/Processing/M_Station_Building.md) | [Station Catalog](#station-catalog) |
-| Workstations ([E_Smelting_Forge](../../GDD/03_Entities/Props/Workstations/E_Smelting_Forge/E_Smelting_Forge.md), [E_Anvil](../../GDD/03_Entities/Props/Workstations/E_Anvil/E_Anvil.md), [E_Quenching_Basin](../../GDD/03_Entities/Props/Workstations/E_Quenching_Basin/E_Quenching_Basin.md), [E_Woodworking_Lathe](../../GDD/03_Entities/Props/Workstations/E_Woodworking_Lathe/E_Woodworking_Lathe.md), [E_Carving_Bench](../../GDD/03_Entities/Props/Workstations/E_Carving_Bench/E_Carving_Bench.md), [E_Arcane_Extractor](../../GDD/03_Entities/Props/Workstations/E_Arcane_Extractor/E_Arcane_Extractor.md), [E_Purity_Distiller](../../GDD/03_Entities/Props/Workstations/E_Purity_Distiller/E_Purity_Distiller.md)) | [Technical Specifications](#technical-specifications) |
-| [M_Material_States](../../GDD/02_Systems/Processing/M_Material_States.md) | Gap: states, conditions and their fading are not designed here |
-| [M_Material_Transport](../../GDD/02_Systems/Processing/M_Material_Transport.md) | Gap: vessels, links and stores are not designed here; imps and routes exist in the Automation code of the [prototype](../../Development_Phases/Prototype_Void_Factory.md#code) |
-| [M_Operations](../../GDD/02_Systems/Processing/M_Operations.md) | Gap: a design catalogue; needs code only once alternate recipes exist |
-| Stations of the technology tree ([_Prop_List](../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)) | Gap: no station definitions yet |
+| [M_Resource_Processing](../../GDD/02_Systems/Processing/M_Resource_Processing.md) | [Stations](#stations): `Workstation`, `StationDefinition`, `ProcessingRecipe`, `RecipeRules` |
+| [M_Material_States](../../GDD/02_Systems/Processing/M_Material_States.md) | [Material Rules](#material-rules), over the types of [_Core_Module](../Core/_Core_Module.md#items-and-materials) |
+| [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mini_Game.md) | [Work Steps](#work-steps) |
+| [M_Material_Transport](../../GDD/02_Systems/Processing/M_Material_Transport.md) | [Fires](#fires) here; everything else in [_Automation_Module](../Automation/_Automation_Module.md) |
+| [M_Station_Building](../../GDD/02_Systems/Processing/M_Station_Building.md) | [Station Catalog](#station-catalog) here; placing in [_Automation_Module › Building](../Automation/_Automation_Module.md#building) |
+| [M_Operations](../../GDD/02_Systems/Processing/M_Operations.md) | [Data](#data): names on `StationDefinition`, without behaviour |
+| Stations of the technology tree ([_Prop_List](../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)) | [Tech_Tree_Data](Tech_Tree_Data.md), [Station Visuals](#station-visuals) |
+| The cut stations ([E_Smelting_Forge](../../GDD/03_Entities/Props/Workstations/E_Smelting_Forge/E_Smelting_Forge.md), [E_Anvil](../../GDD/03_Entities/Props/Workstations/E_Anvil/E_Anvil.md), [E_Quenching_Basin](../../GDD/03_Entities/Props/Workstations/E_Quenching_Basin/E_Quenching_Basin.md), [E_Woodworking_Lathe](../../GDD/03_Entities/Props/Workstations/E_Woodworking_Lathe/E_Woodworking_Lathe.md), [E_Carving_Bench](../../GDD/03_Entities/Props/Workstations/E_Carving_Bench/E_Carving_Bench.md), [E_Arcane_Extractor](../../GDD/03_Entities/Props/Workstations/E_Arcane_Extractor/E_Arcane_Extractor.md), [E_Purity_Distiller](../../GDD/03_Entities/Props/Workstations/E_Purity_Distiller/E_Purity_Distiller.md)) | Removed with the data of the technology tree; their models stay in `Art/` until the new ones have replaced them |
+
+- [Tech_Tree_Data](Tech_Tree_Data.md): the one table all stations, materials, recipes, modifiers and researches are generated from.
 
 ---
 
 ## Technical Specifications
 
-- **Stations:** Every station is the one `Workstation` component with its own `StationDefinition` asset.
-- **Outputs:** Base Damage and Element come from the `ComponentMaterialDefinition`, never from the station.
-- **Clocks:** Station logic runs on the host tick; mini-game cursors run on the client, which sends the timing with the strike request.
+- **Stations:** all 42 are the one `Workstation` component with their own `StationDefinition` asset and prefab. No station has a class.
+- **Units:** at most three on a station's input tray, one on its output socket, four on its leftover tray.
+- **Clocks:** station logic runs on the host tick, and only while something works or a hearth is about to go out. Mini-game cursors run on the client, which sends the timing with the strike request.
+- **Performance:** 60 stations working at once in one session cost less than 0.2 ms per tick on the host; an idle station costs nothing.
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Selected: Approach C — Workstation shell with composed process steps
+### Selected: Approach D — One workstation over recipes with up to three units and five kinds of product
 
 **Key statements**
-- One `Workstation` authority component owns what every station shares: input and output sockets, recipe lookup, the `Empty → Loaded → Working → Done` state machine, the player lease and replication. A station that does not fit this flow needs its own component.
-- A `StationDefinition` (SO) lists the station's recipes and its ordered process steps.
-- A step is code: a class implementing `IProcessStep` (timing strike, temperature hold, hold-to-work), configured by its own settings asset from the balancing sheet. A station with a new kind of work adds one step class; the shell does not change.
-- Steps report quality deltas to a pure `QualityAccumulator`.
-- The accessibility skip is handled once, in the shell.
-- The forging ritual runs the same steps with stricter settings assets ([_Endgame_Module](../Endgame/_Endgame_Module.md#architecture--implementation-approaches)).
+- **Kept from the build:** the shell with composed steps. `StationWork` runs the steps of a job, knows who works and what the mini-game shows; `AbstractWorkplace` offers the work; the ritual shares both ([_Endgame_Module](../Endgame/_Endgame_Module.md#architecture--implementation-approaches)).
+- **Replaced:** `ProcessingRecipe` (one input, one output) and the inside of `Workstation`. An `ItemTray` of three units takes the place of the input socket.
+- **New:** `Hearth`, `ToolSlot` and `LeftoverTray` beside the `Workstation`, each only on the prefabs that need it; `RecipeBook`, the service that knows which recipes are researched.
+- A station is **set** to one recipe of its definition, an index that replicates. Everything a peer has to know (what is accepted, which steps run, what the prompt says) follows from the definition, that index and the trays.
+- `RecipeRules` is pure: may this unit join the ones that lie there, are they complete, what comes out.
+- **Behaviour follows the product, not the kind.** A job ends in one of five ways: a material, a component, a condition laid, a taint removed, a modifier worked in. The four kinds of the design (Maker, Mixer, Stand, Circle) decide what a station's recipes may look like, its base shape and its default work. They are a field of the definition, checked by a content test.
+- **Fitting a modifier is a recipe like any other:** its first unit is the workpiece, a component of the station's kinds or a weapon that has one, the others are the modifier's materials. The three component stations list all 24.
 
 **Key decisions**
-- Seven stations share loading, output, locking and replication; that code, including late join and disconnect handling, must exist once.
-- Stations differ in how the work is performed, and that difference is real behaviour.
-- Mini-games must be reusable by the forging ritual and skippable for accessibility.
-- The quality calculation must be a pure rule fed by balancing data.
+- 42 stations differ in data; the few that differ in behaviour do so by an extra component, not by a subclass.
+- The Spirit Stand is a Stand that makes tools and Cores and fits modifiers. A behaviour class per kind would need an exception for the busiest station of the tree.
+- Imps, links, Bound Tools and players all have to agree on what a station takes next. That needs a setting made ahead, not a guess from the first unit that arrives.
+- The quality calculation stays a pure rule fed by balancing data.
 
 ### Rejected
 
-- **Approach A — A state machine class per station:** seven stations repeat loading, recipe lookup, output, locking and replication.
-- **Approach B — One generic station configured by data:** stations differ so much that the configuration becomes a scripting language, hard to debug and review.
-
----
-
-## Networking
-
-- Host owns station state, inserted items and accumulated quality; they replicate on change as `SyncVar` / `SyncList`.
-- Strike requests carry `normalizedTiming` (0–1); the host validates it was sent while a strike was allowed and applies the quality delta.
-- Where a station offers several outputs (the lathe), the choice is a `[ServerRpc]` the host validates.
-- The distiller's temperature is simulated on the host and replicated, so every player sees the gauge and anyone can take over.
-- Accessibility "auto mini-game" is a per-player setting sent with the interaction request. A skipped mini-game gives `CraftingSettings.Baseline` ([_Crafting_Module › Data](../Crafting/_Crafting_Module.md#data)).
+- **Approach A — A state machine class per station:** 42 classes that repeat loading, output, locking and replication.
+- **Approach B — One behaviour class per kind:** see the Spirit Stand above; Maker, Mixer and Circle would be the same class three times.
+- **Approach C — The build's shell with one input socket and `ItemToItem`, `ItemToPart`, `PartToPart` recipes:** cannot hold two units, a choice of stock, a condition or a leftover.
 
 ---
 
@@ -76,20 +71,39 @@ status: Draft
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `ProcessingRecipe` | input item → material + output kind | Content data (no balancing values) |
-| `StationDefinition` (anvil) | starting quality | [Processing › Anvil Strike](../../GDD/06_Balancing/Processing.md#anvil-strike) |
-| `TimingStrikeSettings` (anvil) | required strikes, strike modifiers, sweet-spot window, cursor speed | [Processing › Anvil Strike](../../GDD/06_Balancing/Processing.md#anvil-strike) |
-| Carving bench: `StationDefinition` and its steps | starting quality, polishing, cuts, cut modifiers | [Processing › Carving](../../GDD/06_Balancing/Processing.md#carving) |
-| Temperature-hold step settings | hold duration, zone, heating and cooling | [Processing › Heat Regulation](../../GDD/06_Balancing/Processing.md#heat-regulation) |
-| `HoldToWorkSettings` (bellows, lathe, extractor) | duration, helpers | [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations) |
-| `StationCatalog` | per station: description key, gold, materials | [Processing › Station Building](../../GDD/06_Balancing/Processing.md#station-building) |
+| `StationDefinition` | kind, tier, operations | [_Prop_List › Stations of the Technology Tree](../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree), [M_Operations](../../GDD/02_Systems/Processing/M_Operations.md) |
+| `StationDefinition` | fire, default work step | [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations) |
+| `StationDefinition` | cells | [Tech_Tree_Data › The Table](Tech_Tree_Data.md#the-table) |
+| `ProcessingRecipe` | units, conditions, product, leftover | [_Item_List › Made Materials](../../GDD/03_Entities/Items/_Item_List.md#made-materials), [Components](../../GDD/03_Entities/Items/_Item_List.md#components) |
+| `ProcessingRecipe` (fitting) | modifier; its materials come from `ModifierDefinition` | [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md) |
+| `UnattendedStepSettings`, `HoldToWorkSettings` | duration, helpers | [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations) |
+| `TimingStrikeSettings` (Blade) | strikes, zones, cursor, quality steps, starting quality | [Processing › Anvil Strike](../../GDD/06_Balancing/Processing.md#anvil-strike) |
+| `HoldToWorkSettings` + `TimingStrikeSettings` (Hilt, shafts) | polishing, cuts, starting quality | [Processing › Carving](../../GDD/06_Balancing/Processing.md#carving) |
+| `TemperatureHoldSettings` (Core) | hold, zone, tightening, loosening, quality | [Processing › Holding the Spirit](../../GDD/06_Balancing/Processing.md#holding-the-spirit) |
+| `ProcessingSettings` | seconds to fit a modifier, share for softening a lump, pace of a Bound Tool and what it needs for timed work, size of the leftover tray, jobs per Charcoal, pieces a hearth holds, seconds a hearth glows on | [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations), [Transport](../../GDD/06_Balancing/Processing.md#transport) |
+| `StationCatalog` | materials to build a station, by tier | [Processing › Station Building](../../GDD/06_Balancing/Processing.md#station-building) |
 
-## Station Catalog
+`StartingQuality` moves from the station to the step settings that judge it, because a Rune Anvil makes Blades with a quality and Forged Heads without.
 
-- `StationCatalog` (`Data/Processing/StationCatalog.asset`) lists a `StationCatalogEntry` per station: the `StationDefinition`, a description text key, gold and `MaterialAmount`s. Generated by the greybox data, like the stations.
-- `ProcessingSessionInstaller` registers it in `SessionScope`; the building menu reads it ([_UI_Module › Building Menu](../UI/_UI_Module.md#building-menu)).
-- What a station accepts is not stored: `StationDefinition.AcceptedInputs()` derives it from the recipes, one sample input each.
-- Nothing builds yet; the catalog only describes.
+---
+
+## Networking
+
+- **Host decides everything.** Clients press or hold options ([_Interaction_Module › Networking](../Interaction/_Interaction_Module.md#networking)); choosing a recipe is `RequestSetRecipe(byte)`, refused unless the input tray is empty and the recipe is researched.
+- **Replicated per station**, on change only:
+
+  | Component | State |
+  | --- | --- |
+  | `Workstation` | `SyncVar<byte>` recipe, `SyncVar<StationState>`, `SyncVar<StationStall>` |
+  | `ItemTray` (input), `ItemSocket` (output), `LeftoverTray` | the units |
+  | `StationWork` | step index, helper count, worker, progress (at most 10 Hz), gauge |
+  | `Hearth` | jobs left, tick at which the glow ends |
+  | `ToolSlot` | whether a tool sits there |
+
+- **Late joiners** get all of it with the object's spawn; nothing is announced by RPC except the strike feedback.
+- **Two players place the last unit at once:** the first request fills the tray, the second is refused with `Occupied` and keeps its unit.
+- **A player leaves in the middle of the work:** `StationWork` releases the lease through `PlayerBindings`; the units stay.
+- Accessibility "skip mini-games" is a per-player setting sent with the interaction request; it gives `CraftingSettings.Baseline`.
 
 ---
 
@@ -97,15 +111,126 @@ status: Draft
 
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
-| `OnStateChanged` | A station moves between `Empty`, `Loaded`, `Working`, `Done` | Station VFX, prompt |
-| `OnStrikeFeedback` | A timed press is judged | Mini-game feedback, audio |
-| `OnOutputReady` | The last step completes (a component, or an intermediate item such as a hot ingot) | Output tray, audio |
+| `Workstation.OnStateChanged` | State or stall changes | Station effects, prompt, `ToolSlot` |
+| `Workstation.OnRecipeChanged` | It is set to something else | Marker, output screen, imps and links that wait |
+| `Workstation.OnFinished` (host) | A job is done: product and leftover | `SmokeDrift` ([_Automation_Module › Neighbours](../Automation/_Automation_Module.md#neighbours)), feedback |
+| `StationWork.OnStrikeFeedback` | A timed press is judged | Mini-game feedback, audio |
+| `Hearth.OnChanged` | Fed, lit, glowing, dark | Fire view, neighbour rules |
+| `RecipeBook.OnChanged` | A research has added recipes | Output screen, building menu |
+
+---
+
+## Material Rules
+
+The types and the pure rules are in [_Core_Module › Items and Materials](../Core/_Core_Module.md#items-and-materials). What Processing adds:
+
+- **A product lies on its station without a clock.** `Workstation` starts the clock in the moment a player, an imp or a link takes it (`MaterialRules.Start`).
+- **An input that fades on the tray** stays there as what it has become. If the recipe does not take it any more, the station is `Filling` with a wrong unit; the prompt offers to take it back, and an imp's next unit waits. `MaterialClock` watches the tray like any other holder.
+- **Exact conditions:** a recipe takes a unit only with the conditions it names, ignoring Sealed (`MaterialRules.Matches`). Blessed Steel is therefore never mistaken for Cast Steel.
+- **A lump** is taken by the station that has a recipe with that substance as its product, whatever it is set to, while its tray is empty. The job is that recipe's step at half its duration, and gives the unit back soft.
+
+---
+
+## Stations
+
+### State
+
+| State | Means | A player with free hands | A player with a unit |
+| --- | --- | --- | --- |
+| `Empty` | Nothing on the tray | Press: choose the product, if there is more than one. Hold: take the Bound Tool off, or an ember from a burning fire | Press: place |
+| `Filling` | Units are missing, or one has faded | Press: take the last unit back | Press: place, if it is missing |
+| `Loaded` | Complete, waits for hands | The work option, press or hold as its step says; the other trigger takes the last unit back | — |
+| `Working` | Somebody, a tool or the station itself works | The work option | — |
+
+- **A finished product** is not a state. It lies on the output socket, and *Take* comes before every other press option while it is there. The tray can be filled for the next job meanwhile; that job starts when the socket is free.
+- **`StationStall`** says why a complete station does not start: `None`, `OutputFull`, `TrayFull` (leftovers), `NoFire`. The prompt and the marker show it.
+- **Alone:** if the first step runs unattended and nothing stalls, the station goes from `Filling` to `Working` by itself.
+
+### What a station accepts
+
+`Workstation` implements `IItemStop`. `Accepts(item)` answers for the set recipe, whatever lies there now; `TryReceive(item)` also needs a free place for that unit. In this order:
+
+1. A unit the set recipe takes.
+2. Charcoal, or an ember, if it has a hearth that can use it.
+3. **Hands only:** a unit that a researched recipe of this station takes, while the tray is empty. The station is set to the first such recipe, then takes the unit.
+4. **Hands only:** a Bound Tool, if the station has a `ToolSlot` that is empty.
+5. **Hands only:** a lump of one of its products, while the tray is empty.
+
+### Which recipes are offered
+
+`RecipeBook` (plain service in `SessionScope`) answers `IsAvailable(recipe)`: the station is researched, the recipe's `NeededResearch` is done, and for a fitting recipe its modifier is. It listens to `ResearchManager.OnResearched` ([_Progression_Module](../Progression/_Progression_Module.md#research)). An unavailable recipe is not listed and never matched.
+
+### Finishing a job
+
+1. `RecipeRules.Make` builds the product from the units, the recipe and the collected quality.
+2. The tray is cleared, the product goes onto the output socket, the leftover onto its tray.
+3. A leftover in the state Vapour is not put anywhere: `OnFinished` reports it, and a Wisp Snare beside the station may take it.
+4. The hearth, if any, burns one job.
+
+---
+
+## Work Steps
+
+A recipe names its steps; without any it uses the station's default step. `StationWork.Configure` is called whenever the recipe changes, on every peer.
+
+| Step settings | Trigger | Used for |
+| --- | --- | --- |
+| `UnattendedStepSettings` (new) | None: runs alone for its duration | The stations marked "Alone" in the balancing sheet |
+| `HoldToWorkSettings` | Hold | Every other plain job; fitting a modifier |
+| `TimingStrikeSettings` | Press | A Blade; the cuts of a Hilt or a shaft, after a `HoldToWorkSettings` for polishing |
+| `TemperatureHoldSettings` | Hold, with a gauge | A Core |
+
+- **A Bound Tool** is `ToolSlot`: one replicated flag, the host-side worker of the build's `RuneEngine`, and the rule that it only works while nobody attends (`StationWork.IsAttended`). It advances a hold step by its pace; timed steps and gauges take it the seconds of `ProcessingSettings`, count as skipped and give the baseline. `RuneEngine`, `AutomationSettings.EngineSeconds` and `Workstation.HasEngine` go.
+- A station that runs alone has no `ToolSlot`.
+- **Quality** is collected only by recipes whose product is a component. Fitting keeps the workpiece's quality.
+
+---
+
+## Fires
+
+- `Hearth` sits on the prefab of every station whose definition says `Charcoal`. It holds jobs, not pieces: a piece of Charcoal adds the jobs of `ProcessingSettings`, up to two pieces.
+- **Three conditions**, from two replicated values: *Lit* (jobs > 0), *Glowing* (no jobs, tick < glow end), *Dark*. Charcoal lights a glowing hearth; a dark one takes Charcoal but stays dark until an `Ember` is brought. An ember is taken only by a hearth that is dark or glowing.
+- The last job of a hearth starts the glow. A deadline tick is compared by the hearth itself, which ticks only while it glows.
+- A new station is spawned with one piece in a lit hearth.
+- Stations whose fire is their `Own` count as lit fires for embers and for the neighbour rules while they work; the Emberheart Forge always does (`StationDefinition.NeverGoesOut`).
+
+---
+
+## Station Catalog
+
+- `StationCatalog` (`Data/Processing/StationCatalog.asset`) lists a `StationCatalogEntry` per station: definition, prefab, description key and `MaterialAmount`s. Gold leaves the entry.
+- A second list holds stores and links: `StoreCatalogEntry` with a `StoreDefinition` ([_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores)) or a `LinkDefinition` ([_Automation_Module › Links](../Automation/_Automation_Module.md#links)), its prefab, and the ID of the first station that makes its state, which is what makes it available.
+- `ProcessingSessionInstaller` registers catalog and `RecipeBook` in `SessionScope`; the building menu reads both.
+- What a station accepts is not stored: `StationDefinition.AcceptedInputs()` derives it from its recipes, one sample unit each.
+
+---
+
+## Station Visuals
+
+Another session makes the models while the code is written, so a prefab must work without its model and pick it up later by a rebuild alone. `GreyboxStations` builds `Prefabs/Stations/PF_Station_<Id>`:
+
+1. **With a model:** if `Assets/_Project/Art/Shop/Workstations/<Id>/SM_Shop_<Id>.fbx` exists, it is placed under a child `Body`. The empties `Socket_Input`, `Socket_Output` and `Interact_Point` are found by name anywhere below it. Solid collision comes from its `COL_` meshes, or one box around its bounds.
+2. **Without:** a white block in the base shape of its kind, tinted by tier:
+
+   | Kind | Shape |
+   | --- | --- |
+   | Maker | A block over its whole footprint, 0.9 m high, with a smaller block at the back |
+   | Mixer | A round-bellied vessel: a squashed sphere on a low cylinder |
+   | Stand | A square plinth of 0.8 m with the first letter of its condition floating above it, in the condition's colour |
+   | Circle | A flat ring on the floor, without a solid collider: players walk over it |
+
+3. **Always, by the builder:** trigger volume over the footprint, `Workstation`, `StationWork`, `ItemTray` at `Socket_Input` (its units lie side by side), `ItemSocket` at `Socket_Output`, `GridPiece` with the footprint, `RouteStop` on the standing cell, marker, effects, feedback. `ToolSlot`, `Hearth` and `LeftoverTray` where the definition asks for them; their anchors are `Socket_Tool`, `Socket_Hearth` and `Socket_Leftover` if the model has them, else fixed points at the back, the front and the right side.
+4. **Missing sockets** fall back to those of the white block, with a warning that names the model. A model that is larger than its footprint by more than 0.3 m is reported the same way. Neither stops the build.
+5. The front of model and prefab is +Z, the pivot the middle of the footprint on the floor.
 
 ---
 
 ## Unity C# Reference Code
 
-### Data and Steps
+**Status**
+- `StationWork`, `AbstractWorkplace`, `HoldToWorkStep`, `TimingStrikeStep` and `TemperatureHoldStep` are not repeated here: the build's versions stay, apart from what [Work Steps](#work-steps) says.
+
+### Definitions
 
 ```csharp
 using System;
@@ -113,394 +238,249 @@ using System.Collections.Generic;
 using UnityEngine;
 using Armotheca.Core;
 using Armotheca.Crafting;
-using Armotheca.Interaction;
 
 namespace Armotheca.Processing
 {
-    [CreateAssetMenu(menuName = "Armotheca/Processing/Recipe")]
-    public class ProcessingRecipe : ScriptableObject
+    public enum StationKind : byte { Maker, Mixer, Stand, Circle }
+    public enum StationFire : byte { None, Own, Charcoal }
+    public enum StationState : byte { Empty, Filling, Loaded, Working }
+    public enum StationStall : byte { None, OutputFull, TrayFull, NoFire }
+
+    /// <summary>Which units an ingredient takes. All but Listed are whole classes.</summary>
+    public enum IngredientClass : byte { Listed, AnyLiquid, AnyFading, AnyTainted, AnyWeapon, Workpiece }
+
+    /// <summary>The five ways a job ends.</summary>
+    public enum ProductKind : byte { Material, Component, Condition, Cleansing, Modifier }
+
+    [Serializable]
+    public struct ListedUnit
     {
-        [field: SerializeField] public string InputItemId { get; private set; }            // e.g. "Ingot_Iron"
-
-        [field: Header("Output: a weapon component...")]
-        [field: SerializeField] public ComponentMaterialDefinition OutputMaterial { get; private set; }
-        [field: SerializeField] public ComponentKind OutputKind { get; private set; }
-
-        [field: Header("...or an intermediate item (ore → hot ingot)")]
-        [field: SerializeField] public string OutputItemId { get; private set; }
-
-        public bool ProducesComponent => string.IsNullOrEmpty(OutputItemId);
+        public string SubstanceId;
+        public MaterialConditions Conditions;   // exactly these, apart from Sealed
     }
 
-    public enum StationState : byte { Empty, Loaded, Working, Done }
-
-    /// <summary>What a station is: its recipes and the ordered steps that turn an input into an output.</summary>
-    [CreateAssetMenu(menuName = "Armotheca/Processing/Station")]
-    public class StationDefinition : ScriptableObject
+    /// <summary>One unit of a recipe. Several listed units are a choice of stock.</summary>
+    [Serializable]
+    public class Ingredient
     {
-        [SerializeField] private List<ProcessingRecipe> _recipes = new();
-        [SerializeField] private List<AbstractProcessStepSettings> _steps = new();
+        [field: SerializeField] public IngredientClass Class { get; private set; }
+        [SerializeField] private List<ListedUnit> _choices = new();
 
-        [field: SerializeField] public string NameKey { get; private set; }
-        [field: SerializeField] public int StartingQuality { get; private set; }   // Processing balancing sheet
+        public IReadOnlyList<ListedUnit> Choices => _choices;
 
-        public IReadOnlyList<ProcessingRecipe> Recipes => _recipes;
-        public IReadOnlyList<AbstractProcessStepSettings> Steps => _steps;
-
-        public bool TryFindRecipe(string inputItemId, out ProcessingRecipe recipe)
+        public bool Takes(in ItemValue item, StationDefinition station, ItemCatalog items)
         {
-            for (int i = 0; i < _recipes.Count; i++)
-                if (_recipes[i].InputItemId == inputItemId) { recipe = _recipes[i]; return true; }
-            recipe = null;
-            return false;
-        }
-    }
-
-    /// <summary>Quality collected over the steps of one job. Plain C#.</summary>
-    public sealed class QualityAccumulator
-    {
-        private int _value;
-        private bool _skipped;
-
-        public void Reset(int startingQuality) { _value = startingQuality; _skipped = false; }
-        public void Add(int delta) => _value += delta;
-        public void MarkSkipped() => _skipped = true;   // accessibility: the player skipped a mini-game
-
-        public int Final(CraftingSettings settings) => _skipped ? settings.Baseline : QualityRules.Clamp(_value);
-    }
-
-    public readonly struct StepResult
-    {
-        public readonly bool Completed;
-        public readonly bool Failed;      // ritual settings only; normal processing never fails
-        public readonly float Feedback;   // 1 perfect, 0.5 good, -1 off-beat; 0 when the step gives none
-
-        public StepResult(bool completed, bool failed = false, float feedback = 0f)
-        {
-            Completed = completed;
-            Failed = failed;
-            Feedback = feedback;
-        }
-    }
-
-    /// <summary>One way of performing work at a station. Plain C#; created from its settings asset.</summary>
-    public interface IProcessStep
-    {
-        string VerbKey { get; }
-        float Progress01 { get; }
-        void Begin(uint tick);
-    }
-
-    /// <summary>A step driven by presses (anvil strikes, chisel cuts).</summary>
-    public interface IPressStep : IProcessStep
-    {
-        StepResult Press(float normalizedTiming, QualityAccumulator quality);
-    }
-
-    /// <summary>A step driven by holding (bellows, lathe, extractor). The station advances Hold on the host tick.</summary>
-    public interface IHoldStep : IProcessStep
-    {
-        HoldProgress Hold { get; }
-    }
-
-    /// <summary>Settings asset of one step. Each concrete settings type creates its step (Factory Method).</summary>
-    public abstract class AbstractProcessStepSettings : ScriptableObject
-    {
-        public abstract IProcessStep CreateStep(IHostClock clock);
-    }
-
-    [CreateAssetMenu(menuName = "Armotheca/Processing/Steps/Timing Strike")]
-    public class TimingStrikeSettings : AbstractProcessStepSettings
-    {
-        // Processing › Anvil Strike
-        [field: SerializeField] public int RequiredStrikes { get; private set; }
-        [field: SerializeField, Range(0f, 1f)] public float SweetSpotWindow { get; private set; }
-        [field: SerializeField] public int PerfectBonus { get; private set; }
-        [field: SerializeField] public int GoodBonus { get; private set; }
-        [field: SerializeField] public int OffBeatPenalty { get; private set; }
-        [field: SerializeField] public bool FailsOnOffBeat { get; private set; }   // ritual mode
-
-        public override IProcessStep CreateStep(IHostClock clock) => new TimingStrikeStep(this);
-    }
-
-    public sealed class TimingStrikeStep : IPressStep
-    {
-        private readonly TimingStrikeSettings _settings;
-        private int _strikes;
-
-        public TimingStrikeStep(TimingStrikeSettings settings) => _settings = settings;
-
-        public string VerbKey => "verb.strike";
-        public float Progress01 => (float)_strikes / _settings.RequiredStrikes;
-        public void Begin(uint tick) => _strikes = 0;
-
-        public StepResult Press(float normalizedTiming, QualityAccumulator quality)
-        {
-            float deviation = Mathf.Abs(normalizedTiming - 0.5f);
-            float feedback;
-            if (deviation <= _settings.SweetSpotWindow * 0.5f) { quality.Add(_settings.PerfectBonus); feedback = 1f; }
-            else if (deviation <= _settings.SweetSpotWindow) { quality.Add(_settings.GoodBonus); feedback = 0.5f; }
-            else
+            switch (Class)
             {
-                if (_settings.FailsOnOffBeat) return new StepResult(completed: false, failed: true, feedback: -1f);
-                quality.Add(-_settings.OffBeatPenalty);
-                feedback = -1f;
-            }
-
-            _strikes++;
-            return new StepResult(_strikes >= _settings.RequiredStrikes, feedback: feedback);
-        }
-    }
-
-    [CreateAssetMenu(menuName = "Armotheca/Processing/Steps/Hold To Work")]
-    public class HoldToWorkSettings : AbstractProcessStepSettings
-    {
-        // Processing › Stations, Interaction › Continuous Interaction
-        [field: SerializeField] public string VerbKey { get; private set; }             // "verb.pump", "verb.turn"
-        [field: SerializeField] public float DurationSeconds { get; private set; }
-        [field: SerializeField] public int MaxHelpers { get; private set; }
-        [field: SerializeField] public float ExtraHelperSpeedBonus { get; private set; }
-        [field: SerializeField] public float ProgressRetentionSeconds { get; private set; }
-
-        public override IProcessStep CreateStep(IHostClock clock) => new HoldToWorkStep(this, clock);
-    }
-
-    public sealed class HoldToWorkStep : IHoldStep
-    {
-        private readonly HoldToWorkSettings _settings;
-
-        public HoldToWorkStep(HoldToWorkSettings settings, IHostClock clock)
-        {
-            _settings = settings;
-            Hold = new HoldProgress(_settings.DurationSeconds, _settings.MaxHelpers, _settings.ExtraHelperSpeedBonus,
-                                    clock.ToTicks(_settings.ProgressRetentionSeconds));
-        }
-
-        public HoldProgress Hold { get; }
-        public string VerbKey => _settings.VerbKey;
-        public float Progress01 => Hold.Progress01;
-        public void Begin(uint tick) { }
-    }
-}
-```
-
-### Workstation Shell
-
-```csharp
-using System;
-using System.Collections.Generic;
-using UnityEngine;
-using VContainer;
-using Armotheca.Core;
-using Armotheca.Crafting;
-using Armotheca.Interaction;
-
-namespace Armotheca.Processing
-{
-    /// <summary>
-    /// The one station component. Owns what every station shares (sockets, recipe lookup, state machine, worker lock,
-    /// replication of State) and runs the steps listed by its StationDefinition. Host-authoritative.
-    /// </summary>
-    public class Workstation : MonoBehaviour, IInstantInteractable, IContinuousInteractable, IPlayerBound
-    {
-        private const byte OptionPlace = 0;
-        private const byte OptionWork = 1;
-        private const byte OptionTake = 2;
-        private const ulong NoWorker = ulong.MaxValue;
-
-        [SerializeField] private StationDefinition _definition;
-        [SerializeField] private ItemSocket _inputSocket;
-        [SerializeField] private ItemSocket _outputSocket;
-
-        [Inject] private IHostClock _clock;
-        [Inject] private ICraftingData _craftingData;
-        [Inject] private PlayerBindings _playerBindings;
-
-        private readonly List<IProcessStep> _steps = new();
-        private readonly QualityAccumulator _quality = new();
-        private ProcessingRecipe _recipe;
-        private int _stepIndex;
-        private ulong _worker = NoWorker;   // exclusive lock for press steps; a lease (IPlayerBound)
-
-        public StationState State { get; private set; } = StationState.Empty;
-        public Transform Transform => transform;
-        public string NameKey => _definition.NameKey;
-        public float Progress01 => State == StationState.Working ? CurrentStep.Progress01 : 0f;
-
-        public event Action<StationState> OnStateChanged;
-        public event Action<float> OnStrikeFeedback;   // 1 perfect, 0.5 good, -1 off-beat
-        public event Action<ItemValue> OnOutputReady;
-
-        private IProcessStep CurrentStep => _steps[_stepIndex];
-
-        private void Start()   // injected fields are not ready in Awake
-        {
-            foreach (AbstractProcessStepSettings settings in _definition.Steps) _steps.Add(settings.CreateStep(_clock));
-            _inputSocket.SetFilter(item => item.Category == ItemCategory.Material && _definition.TryFindRecipe(item.ItemId, out _));
-            _playerBindings.Register(this);
-        }
-
-        private void OnDestroy() => _playerBindings.Unregister(this);
-
-        // ---------- Options ----------
-
-        public int GetOptions(IInteractor interactor, InteractionOption[] buffer)
-        {
-            int count = 0;
-            switch (State)
-            {
-                case StationState.Empty:
-                    buffer[count++] = new InteractionOption(OptionPlace, InteractionTrigger.Press, "verb.place",
-                                                            _inputSocket.CanPlace(interactor));
-                    break;
-
-                case StationState.Loaded:
-                case StationState.Working:
-                    var trigger = CurrentStep is IHoldStep ? InteractionTrigger.Hold : InteractionTrigger.Press;
-                    buffer[count++] = new InteractionOption(OptionWork, trigger, CurrentStep.VerbKey, CanWork(interactor));
-                    break;
-
-                case StationState.Done:
-                    buffer[count++] = new InteractionOption(OptionTake, InteractionTrigger.Press, "verb.take",
-                                                            _outputSocket.CanTake(interactor));
-                    break;
-            }
-            return count;
-        }
-
-        private BlockedReason CanWork(IInteractor interactor)
-        {
-            if (!interactor.HandsFree) return BlockedReason.HandsFull;
-            if (CurrentStep is IHoldStep hold) return hold.Hold.CanJoin(interactor.PlayerId) ? BlockedReason.None : BlockedReason.Busy;
-            return _worker == NoWorker || _worker == interactor.PlayerId ? BlockedReason.None : BlockedReason.Busy;
-        }
-
-        // ---------- Press options ----------
-
-        public bool Interact(byte optionId, IInteractor interactor)
-        {
-            switch (optionId)
-            {
-                case OptionPlace: return Load(interactor);
-                case OptionTake: return Take(interactor);
-                case OptionWork: return Press(interactor, null); // pressed without the mini-game: counts as skipped
+                case IngredientClass.Listed:
+                    foreach (ListedUnit choice in _choices)
+                        if (MaterialRules.Matches(item, choice.SubstanceId, choice.Conditions)) return true;
+                    return false;
+                case IngredientClass.AnyLiquid: return MaterialRules.StateOf(item, items) == MatterState.Liquid;
+                case IngredientClass.AnyFading: return MaterialRules.CanFade(item, items) && MaterialRules.StateOf(item, items) == MatterState.Solid;
+                case IngredientClass.AnyTainted: return item.Has(MaterialConditions.Tainted) && !item.Has(MaterialConditions.Cursed) && item.ItemId != "Taint";
+                case IngredientClass.AnyWeapon: return item.Category == ItemCategory.Weapon;
+                case IngredientClass.Workpiece: return ModifierRules.HasPart(item, station.ComponentKinds);
                 default: return false;
             }
         }
+    }
 
-        /// <summary>A press with the mini-game result. normalizedTiming is null when the player skips the mini-game.</summary>
-        public bool Press(IInteractor interactor, float? normalizedTiming)
+    [CreateAssetMenu(menuName = "Armotheca/Processing/Recipe")]
+    public class ProcessingRecipe : ScriptableObject
+    {
+        [SerializeField] private List<Ingredient> _ingredients = new();                 // 1-3, one per unit
+        [SerializeField] private List<AbstractProcessStepSettings> _steps = new();      // empty: the station's default step
+        [SerializeField] private List<string> _neededResearch = new();                  // beyond the station itself
+
+        [field: SerializeField] public ProductKind Product { get; private set; }
+        [field: SerializeField] public ItemDefinition Output { get; private set; }       // Material: a substance or a form
+        [field: SerializeField] public ComponentKind Component { get; private set; }     // Component
+        [field: SerializeField] public MaterialConditions Conditions { get; private set; } // Condition: laid. Cleansing: removed
+        [field: SerializeField] public ModifierDefinition Modifier { get; private set; } // Modifier
+        [field: SerializeField] public int StockFrom { get; private set; } = -1;         // index of the ingredient that decides the stock
+        [field: SerializeField] public ItemDefinition Leftover { get; private set; }
+
+        public IReadOnlyList<Ingredient> Ingredients => _ingredients;
+        public IReadOnlyList<AbstractProcessStepSettings> Steps => _steps;
+        public IReadOnlyList<string> NeededResearch => _neededResearch;
+    }
+
+    [CreateAssetMenu(menuName = "Armotheca/Processing/Station")]
+    public class StationDefinition : ScriptableObject
+    {
+        [SerializeField] private List<ProcessingRecipe> _recipes = new();         // the order in which they are offered
+        [SerializeField] private List<string> _operations = new();
+        [SerializeField] private List<ComponentKind> _componentKinds = new();     // what it makes and fits modifiers into; empty for most
+
+        [field: SerializeField] public string StationId { get; private set; }
+        [field: SerializeField] public StationKind Kind { get; private set; }
+        [field: SerializeField] public int Tier { get; private set; }
+        [field: SerializeField] public Vector2Int Cells { get; private set; }
+        [field: SerializeField] public StationFire Fire { get; private set; }
+        [field: SerializeField] public bool NeverGoesOut { get; private set; }
+        [field: SerializeField] public AbstractProcessStepSettings DefaultStep { get; private set; }
+
+        public IReadOnlyList<ProcessingRecipe> Recipes => _recipes;
+        public IReadOnlyList<string> Operations => _operations;
+        public IReadOnlyList<ComponentKind> ComponentKinds => _componentKinds;
+        public string NameKey => "station." + StationId;
+    }
+}
+```
+
+### Recipe Rules
+
+```csharp
+using System.Collections.Generic;
+using Armotheca.Core;
+using Armotheca.Crafting;
+
+namespace Armotheca.Processing
+{
+    /// <summary>Which units belong to a recipe and what they become. Pure. Units may lie on the tray in any order.</summary>
+    public static class RecipeRules
+    {
+        /// <summary>True if the units on the tray and this one can all find an ingredient of their own.</summary>
+        public static bool CanJoin(ProcessingRecipe recipe, IReadOnlyList<ItemValue> placed, in ItemValue item,
+                                   StationDefinition station, ItemCatalog items)
         {
-            if (State is not (StationState.Loaded or StationState.Working)) return false;
-            if (CurrentStep is not IPressStep step || CanWork(interactor) != BlockedReason.None) return false;
-
-            _worker = interactor.PlayerId;
-            SetState(StationState.Working);
-            if (normalizedTiming == null) _quality.MarkSkipped();
-
-            StepResult result = step.Press(normalizedTiming ?? 0.5f, _quality);
-            if (result.Feedback != 0f) OnStrikeFeedback?.Invoke(result.Feedback);
-            if (result.Completed) CompleteStep();
-            return true;
+            if (placed.Count >= recipe.Ingredients.Count) return false;
+            var units = new List<ItemValue>(placed) { item };
+            return Assign(recipe, units, station, items) != null;
         }
 
-        private bool Load(IInteractor interactor)
+        public static bool IsComplete(ProcessingRecipe recipe, IReadOnlyList<ItemValue> placed, StationDefinition station, ItemCatalog items) =>
+            placed.Count == recipe.Ingredients.Count && Assign(recipe, placed, station, items) != null;
+
+        public static ItemValue Make(ProcessingRecipe recipe, IReadOnlyList<ItemValue> placed, int quality,
+                                     StationDefinition station, ItemCatalog items, CraftingCatalog crafting)
         {
-            if (State != StationState.Empty || !_inputSocket.TryPlace(interactor)) return false;
-
-            _definition.TryFindRecipe(_inputSocket.Content.ItemId, out _recipe);
-            _quality.Reset(_definition.StartingQuality);
-            _stepIndex = 0;
-            CurrentStep.Begin(_clock.Tick);
-            SetState(StationState.Loaded);
-            return true;
-        }
-
-        private bool Take(IInteractor interactor)
-        {
-            if (State != StationState.Done || !_outputSocket.TryTake(interactor)) return false;
-            SetState(StationState.Empty);
-            return true;
-        }
-
-        // ---------- Hold options ----------
-
-        public bool Begin(byte optionId, IInteractor interactor)
-        {
-            if (optionId != OptionWork || State is not (StationState.Loaded or StationState.Working)) return false;
-            if (CurrentStep is not IHoldStep step || CanWork(interactor) != BlockedReason.None) return false;
-
-            step.Hold.Join(interactor.PlayerId, _clock.Tick);
-            SetState(StationState.Working);
-            return true;
-        }
-
-        public void End(IInteractor interactor) => ReleasePlayer(interactor.PlayerId);
-
-        public bool IsHeldBy(ulong playerId) =>
-            State == StationState.Working && CurrentStep is IHoldStep step && step.Hold.Has(playerId);
-
-        /// <summary>Host tick while Working: advances the hold step once, whatever the number of helpers.</summary>
-        public void HostTick(uint tick)
-        {
-            if (State != StationState.Working || CurrentStep is not IHoldStep step) return;
-            if (!step.Hold.Advance(_clock.TickSeconds, tick)) return;
-
-            step.Hold.ClearHelpers();   // ends the hold for every helper
-            CompleteStep();
-        }
-
-        /// <summary>Called by End, and through PlayerBindings when the player leaves the session, so a disconnect never leaves the station locked.</summary>
-        public void ReleasePlayer(ulong playerId)
-        {
-            if (_worker == playerId) _worker = NoWorker;
-            if (State == StationState.Working && CurrentStep is IHoldStep step) step.Hold.Leave(playerId);
-        }
-
-        // ---------- Flow ----------
-
-        private void CompleteStep()
-        {
-            _worker = NoWorker;
-            if (++_stepIndex < _steps.Count)
+            int[] unitOf = Assign(recipe, placed, station, items);
+            ItemValue main = placed[unitOf[0]];
+            string stock = recipe.StockFrom < 0 ? null : StockOf(placed[unitOf[recipe.StockFrom]]);
+            switch (recipe.Product)
             {
-                CurrentStep.Begin(_clock.Tick);
-                SetState(StationState.Loaded);
-                return;
+                case ProductKind.Component: return new WeaponComponentData(stock, recipe.Component, quality).ToItem();
+                case ProductKind.Condition: return MaterialRules.Lay(main, recipe.Conditions);
+                case ProductKind.Cleansing: return main.With(main.Conditions & ~recipe.Conditions).WithClock(0);
+                case ProductKind.Modifier: return ModifierRules.Fit(main, station.ComponentKinds, recipe.Modifier, crafting);
+                default: return MaterialRules.Create(recipe.Output, stock);
             }
-
-            _inputSocket.Remove();
-            ItemValue output = _recipe.ProducesComponent
-                ? WeaponComponentData.Create(_recipe.OutputMaterial, _recipe.OutputKind, _quality.Final(_craftingData.Settings)).ToItem()
-                : ItemValue.Material(_recipe.OutputItemId);
-            _outputSocket.TryInsert(output);
-
-            SetState(StationState.Done);
-            OnOutputReady?.Invoke(output);
         }
 
-        private void SetState(StationState next)
+        /// <summary>A Turned Shaft remembers its timber; a metal, an essence and a timber are their own stock.</summary>
+        private static string StockOf(in ItemValue unit) => unit.StockId ?? unit.ItemId;
+
+        /// <summary>For each ingredient the index of its unit, or null. With three units at most, trying all orders is enough.</summary>
+        private static int[] Assign(ProcessingRecipe recipe, IReadOnlyList<ItemValue> units, StationDefinition station, ItemCatalog items)
         {
-            if (State == next) return;
-            State = next;
-            OnStateChanged?.Invoke(next);
+            var unitOf = new int[recipe.Ingredients.Count];
+            for (int i = 0; i < unitOf.Length; i++) unitOf[i] = -1;
+            return Place(0) ? unitOf : null;
+
+            bool Place(int unit)
+            {
+                if (unit == units.Count) return true;
+                for (int i = 0; i < unitOf.Length; i++)
+                {
+                    if (unitOf[i] >= 0 || !recipe.Ingredients[i].Takes(units[unit], station, items)) continue;
+                    unitOf[i] = unit;
+                    if (Place(unit + 1)) return true;
+                    unitOf[i] = -1;
+                }
+                return false;
+            }
         }
     }
 }
 ```
 
-- The anvil is a `Workstation` whose definition lists one `TimingStrikeSettings` step; the smelting forge lists one `HoldToWorkSettings` step (the bellows) and its recipes produce an intermediate item, the hot ingot.
+- `CanJoin` runs when a unit arrives and when a prompt is built (10 Hz, one target), so its small allocations are accepted.
+- A fitting recipe also needs `ModifierRules.CanFit` for its workpiece ([_Crafting_Module › Modifiers](../Crafting/_Crafting_Module.md#modifiers)): `Workstation` asks it when the workpiece is placed and refuses with `NoRoom` when the component already carries two other modifiers.
+
+### Workstation (host side, shortened)
+
+```csharp
+namespace Armotheca.Processing
+{
+    /// <summary>
+    /// The one station component: what it is set to, what lies on it, and when a job starts and ends. The steps run in the
+    /// StationWork beside it. Host-authoritative.
+    /// </summary>
+    public class Workstation : AbstractWorkplace, IItemStop
+    {
+        // [SerializeField] _definition, _inputs (ItemTray), _output (ItemSocket); optional: _leftovers, _hearth, _tool
+        // [Inject] _items, _crafting, _recipes (RecipeBook), _clock
+        // SyncVar<byte> _recipe; SyncVar<StationState> _state; SyncVar<StationStall> _stall
+
+        public bool TryReceive(in ItemValue item)   // imps and links
+        {
+            if (_hearth && _hearth.TryFeed(item)) return true;
+            if (!RecipeRules.CanJoin(Recipe, _inputs.Items, item, _definition, _items)) return false;
+            _inputs.Add(item);
+            Refresh();
+            return true;
+        }
+
+        public bool TryGive(out ItemValue item)
+        {
+            item = _output.Content;
+            if (item.IsNone) return false;
+            _output.Remove();
+            item = MaterialRules.Start(item, _items, _clock);   // the clock starts when it leaves
+            Refresh();
+            return true;
+        }
+
+        /// <summary>After every change of a tray, the socket, the hearth or the recipe.</summary>
+        private void Refresh()
+        {
+            if (State == StationState.Working && Work.HasBegun) return;          // a job that runs is not disturbed
+            if (!RecipeRules.IsComplete(Recipe, _inputs.Items, _definition, _items))
+            {
+                SetState(_inputs.IsEmpty ? StationState.Empty : StationState.Filling, StationStall.None);
+                return;
+            }
+
+            StationStall stall = FindStall();
+            if (stall != StationStall.None || !Work.StepSettings.RunsAlone)
+            {
+                SetState(StationState.Loaded, stall);
+                return;
+            }
+
+            SetState(StationState.Working, StationStall.None);
+            Work.RunAlone();
+        }
+
+        private StationStall FindStall()
+        {
+            if (!_output.IsEmpty) return StationStall.OutputFull;
+            if (Recipe.Leftover && Recipe.Leftover.State != MatterState.Vapour && _leftovers.IsFull) return StationStall.TrayFull;
+            return _hearth && !_hearth.IsLit ? StationStall.NoFire : StationStall.None;
+        }
+
+        private void Finish()   // StationWork.OnStepCompleted, last step
+        {
+            ItemValue product = RecipeRules.Make(Recipe, _inputs.Items, Work.Quality.Final(_crafting.Settings), _definition, _items, _crafting);
+            _inputs.Clear();
+            _output.TryInsert(product);
+            if (Recipe.Leftover && Recipe.Leftover.State != MatterState.Vapour) _leftovers.Add(MaterialRules.Create(Recipe.Leftover));
+            if (_hearth) _hearth.BurnOneJob();
+            OnFinished?.Invoke(product, Recipe.Leftover);
+            Refresh();
+        }
+    }
+}
+```
 
 ---
 
 ## Testing Notes
 
-- Anvil: all strikes perfect → Flawless; all off-beat → Crude; mini-game skipped → the baseline.
-- Output Base Damage always equals the recipe material's `BaseDamage`; foundations output 0.
-- Bellows with 2 helpers complete in `duration / (1 + helper bonus)`.
-
----
-
-## Open Technical Questions
-
-- The temperature-hold step (Heat Regulation) is listed in Data but not in the reference code yet; it is a third step class beside `TimingStrikeStep` and `HoldToWorkStep`.
+- EditMode, `RecipeRules`: units join in any order; a third Iron Ingot is refused by the Mingling Crucible; Blessed Steel is refused where Cast Steel is asked for, sealed hot steel is taken where hot steel is; the stock of a Hilt is the timber of its shaft, that of a Core its essence.
+- EditMode, whole stations without a network, as `ProcessingTests` does today: a job alone, by hold, by strikes and by a tool; a full tray, a full socket and a dark hearth stall and start again by themselves; a lump comes back soft.
+- EditMode, content: [Tech_Tree_Data › Testing Notes](Tech_Tree_Data.md#testing-notes).
+- Quality: all strikes perfect gives Flawless, all off-beat Crude, skipped or done by a tool the baseline. Fitting a modifier changes no quality.
+- Host and client: both see the same setting, units and stall after a late join in the middle of a job.

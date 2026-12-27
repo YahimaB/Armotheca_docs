@@ -10,9 +10,7 @@ status: Draft
 
 > **Design:** [M_Void_Merchant](../../GDD/02_Systems/Progression/M_Void_Merchant.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-Built on the branch `prototype/void-factory`, because it also sells helpers for the void room.
-
-> **Behind the design since 2026-12-27.** Goods are filtered by workshop tier, which is cut; how goods map to the technology tree is not decided ([M_Research](../../GDD/02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated)).
+It also sells helpers for the void rooms.
 
 ## Scope
 
@@ -26,7 +24,7 @@ Built on the branch `prototype/void-factory`, because it also sells helpers for 
 
 | Class | Job |
 | --- | --- |
-| `MarketRules` | Pure: rolls a delivery from the settings, the tier and a random source; works out the price |
+| `MarketRules` | Pure: rolls a delivery from the settings, the tiers the team has reached and a random source; works out the price |
 | `MarketManager` | Host authority: offers, time, sale. Every peer reads |
 | `MarketCounter` | Takes sold goods where they belong and remembers the parts nobody has taken yet; implements `IGoodsReceiver` |
 | `MarketSave` | The section `market` of the save file: offers, remaining time, goods IDs of the parts on the counter |
@@ -35,6 +33,10 @@ Built on the branch `prototype/void-factory`, because it also sells helpers for 
 - **Order of a sale:** check, take one from the stock, hand it over, pay. Paying comes last because it saves, so the file never holds only half of a sale.
 - **Parts on the counter** appear on the host's next tick, whether bought or restored: the save is read while the workshop still spawns, too early for new networked objects.
 - **First delivery:** once the workshop's progress has been loaded, unless the save already holds a stall.
+
+- **What can come:** `AbstractGoodsDefinition.Requirement` is a `Requirement` ([_Progression_Module › Gates](../Progression/_Progression_Module.md#gates)): `ReachedTier` of the raw's tier for ingredients, of the first tier that makes the part for parts; an imp additionally asks `IGoodsReceiver` whether a room has a place.
+- **Goods are generated** from [Tech_Tree_Data](../Processing/Tech_Tree_Data.md): one `Goods_<Raw>` per raw with a price in the balancing sheet, the five plain parts of the first stocks, the imp.
+- **Where they go:** ingredients onto the workshop's shelves; a part onto the counter, as a component of Standard quality without modifiers; an imp to the first open void room that has room for one (`ImpCrewDirectory`).
 
 ## Architecture & Implementation Approaches
 
@@ -59,7 +61,7 @@ Built on the branch `prototype/void-factory`, because it also sells helpers for 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
 | `MarketSettings` | shelves, delivery time, discount chance and steps | [Progression › Void Merchant](../../GDD/06_Balancing/Progression.md#void-merchant) |
-| `MaterialGoodsDefinition`, `PartGoodsDefinition`, `ImpGoodsDefinition` | price, tier, stock range, amount, quality | [Progression › Goods](../../GDD/06_Balancing/Progression.md#goods) |
+| `MaterialGoodsDefinition`, `PartGoodsDefinition`, `ImpGoodsDefinition` | price, requirement, stock range, amount, quality | [Progression › Goods](../../GDD/06_Balancing/Progression.md#goods) |
 
 Runtime state: `MarketOffer` holds the goods ID, the stock and the discount. The price is never stored; every peer works it out.
 
@@ -85,9 +87,5 @@ Runtime state: `MarketOffer` holds the goods ID, the stock and the discount. The
 
 ## Testing Notes
 
-- EditMode (`MarketTests`): mix, tier filter, discounts, prices, buying, refusals, a bought imp in the real void room, saving.
+- EditMode (`MarketTests`): mix, filter by reached tiers, discounts, prices, buying, refusals, a bought imp in the real void room, saving.
 - Not tested yet: the stall in play, two players buying at once, the gamepad.
-
-## Open Technical Questions
-
-- The catalogue of goods grows with every material. Should it be built from the material definitions?

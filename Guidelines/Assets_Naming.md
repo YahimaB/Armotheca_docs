@@ -73,26 +73,28 @@ Assets/
 │   │   └── SFX/<Zone>/
 │   ├── Data/                                   # ScriptableObject instances (design data)
 │   │   ├── Items/                              # Item_
-│   │   ├── Crafting/                           # CraftMaterial_, WeaponType_
+│   │   ├── Crafting/                           # Stock_, Modifier_, WeaponType_
 │   │   ├── Processing/                         # Station_, Recipe_, Step_
+│   │   ├── Automation/                         # Link_, Store_
 │   │   ├── Orders/                             # Archetype_
-│   │   ├── Progression/                        # ShopTier_
-│   │   ├── Realms/                             # Realm_, Door_, NodeTable_, MobTable_
+│   │   ├── Progression/                        # Research_
+│   │   ├── Realms/                             # Realm_, Door_, NodeTable_, MobTable_, Grid_
 │   │   ├── Nodes/                              # Node_
 │   │   ├── Mobs/                               # Mob_, AttackPattern_
 │   │   ├── Guardians/                          # Guardian_, GuardianAttack_
 │   │   ├── Endgame/                            # Ritual_, Step_Ritual_
 │   │   ├── Market/                             # Goods_
-│   │   ├── Combat/                             # AttackProfile_
+│   │   ├── Combat/                             # AttackProfile_, AttackModifier_
 │   │   └── Settings/                           # Settings_
 │   ├── Prefabs/
-│   │   ├── Common/  Shop/  Characters/  Weapons/
+│   │   ├── Common/  Shop/  Stations/  Characters/  Weapons/
 │   │   ├── Realms/Shared/  Realms/<Realm>/
 │   │   ├── UI/                                 # one folder per UI feature (UI Composition §2)
 │   │   └── Network/                            # NetworkManager, bootstrap
 │   ├── Scenes/
 │   │   ├── Boot.unity  MainMenu.unity  Workshop.unity
 │   │   ├── Realms/                             # Realm_VerdantCorruption.unity, ...
+│   │   ├── Labs/                               # Lab_Tier_1.unity to Lab_Tier_8.unity, Lab_Arena.unity (generated)
 │   │   └── Sandbox/<PersonName>/               # personal test scenes, never referenced by the game
 │   ├── Scripts/                                # one folder + .asmdef per module of _Module_Map
 │   │   ├── <Module>/
@@ -160,6 +162,7 @@ Each last-level folder in `Art/` may hold a `prompts.json` that logs its generat
 | Material | `M_` | `M_<AssetName>` | `M_Shop_AssemblyBench` |
 | Shader Graph / Sub Graph | `SG_` / `SSG_` | `SG_<Name>` | `SG_PortalSurface`, `SSG_RuneGlow` |
 | Prefab | `PF_` | `PF_<Zone>_<Name>` | `PF_Shop_AssemblyBench` |
+| Station of the technology tree | `PF_` | `PF_Station_<StationId>` | `PF_Station_CinderKiln` |
 | Prefab variant | `PF_` | `PF_<Zone>_<Base>_<Variant>` | `PF_Mob_BrambleStalker_Elite` |
 | Animation clip | `A_` | `A_<Rig>_<Action>` | `A_Player_Roll`, `A_BrambleStalker_Lunge` |
 | Animator Controller | `AC_` | `AC_<Rig>` | `AC_Player` |
@@ -210,17 +213,19 @@ Data asset names start with the short type name, followed by the identity. The i
 
 | ScriptableObject type | Prefix | Example |
 |---|---|---|
-| `ComponentMaterialDefinition` | `CraftMaterial_` | `CraftMaterial_StarMetal` |
+| `StockDefinition` | `Stock_` | `Stock_StarSteel` |
+| `ModifierDefinition` / `AttackModifierDefinition` | `Modifier_` / `AttackModifier_` | `Modifier_Forked` |
 | `WeaponTypeDefinition` | `WeaponType_` | `WeaponType_Sword` |
 | `ItemDefinition` | `Item_` | `Item_IronOre` |
-| `StationDefinition` | `Station_` | `Station_Anvil` |
-| `ProcessingRecipe` | `Recipe_<Station>_` | `Recipe_Anvil_IronBlade` |
-| Settings of one process step | `Step_<Station>_` | `Step_Anvil_Strike` |
+| `StationDefinition` | `Station_` | `Station_RuneAnvil` |
+| `ProcessingRecipe` | `Recipe_<Station>_`, `Recipe_Fit_` | `Recipe_RuneAnvil_Blade`, `Recipe_Fit_Forked` |
+| Settings of one process step | `Step_<Station>_` | `Step_RuneAnvil_Strike` |
+| `StoreDefinition` / `LinkDefinition` | `Store_` / `Link_` | `Store_Rack`, `Link_Pipe` |
+| `ResearchDefinition` | `Research_` | `Research_SpiritStand` |
 | `ClientArchetypeDefinition` | `Archetype_` | `Archetype_ArcaneAcademy` |
-| `ShopTierDefinition` | `ShopTier_` | `ShopTier_RusticForge` |
 | `DoorDefinition` | `Door_` | `Door_PyroclasticTrench` |
 | `RealmDefinition` | `Realm_` | `Realm_PyroclasticTrench` |
-| `NodeSpawnTable` / `MobSpawnTable` | `NodeTable_` / `MobTable_` | `NodeTable_PyroclasticTrench` |
+| `NodeSpawnTable` / `MobSpawnTable` / `RealmGrid` | `NodeTable_` / `MobTable_` / `Grid_` | `NodeTable_PyroclasticTrench` |
 | `ResourceNodeDefinition` | `Node_` | `Node_IronVein` |
 | `MobDefinition` | `Mob_` | `Mob_BrambleStalker` |
 | `AttackPatternDefinition` | `AttackPattern_` | `AttackPattern_Lunge` |
@@ -230,7 +235,7 @@ Data asset names start with the short type name, followed by the identity. The i
 | `MovementSettings`, `OrderSettings` and other settings | `Settings_` | `Settings_Movement` |
 | Catalogs: the list of all assets of one kind | `Catalog_` | `Catalog_Items` |
 
-`CraftMaterial_` is used instead of `Material_` so crafting materials are never confused with Unity rendering materials (`M_`).
+What a component is made from is a `Stock_`, never a `Material_`, so crafting materials are not confused with Unity rendering materials (`M_`).
 
 ---
 

@@ -49,11 +49,11 @@ flowchart LR
 
 | Category | Mutable | Owner | Lifetime | Example |
 | --- | --- | --- | --- | --- |
-| **Definitions** | Never at runtime | Designers, through assets | Build | `MobDefinition`, `ProcessingRecipe`, `ShopTierDefinition` |
+| **Definitions** | Never at runtime | Designers, through assets | Build | `MobDefinition`, `ProcessingRecipe`, `ResearchDefinition` |
 | **Runtime models** | By host rules only | The module's authority component | Session, realm or interaction | Order book, `QualityAccumulator`, `ExpeditionModel`, the progression `Wallet` |
 | **Replicated state** | Written by host (owner for movement) | Same component | Same as its model | `SyncVar<DoorState>`, health, letters list |
 | **Derived view state** | Recomputed locally | Presentation | Until the source changes | Countdown text, weapon preview stats, progress bar |
-| **Persistent state** | On save | Save service (Progression) | Across sessions | Tier, currencies, owned doors, catalysts |
+| **Persistent state** | On save | Save service (Progression) | Across sessions | Research, currencies, owned doors, factories, catalysts |
 | **Local settings** | By the local player | Settings service (Core), in `PlayerPrefs` | Across sessions, per machine | Key bindings, volume, accessibility options |
 
 ---
@@ -118,20 +118,17 @@ classDiagram
     direction LR
     class ShopProgressionManager {
         <<Runtime model and authority>>
-        TierIndex
         Wallet
         ownedDoorIds
     }
     class ProgressionNetState {
         <<Wire shape>>
-        byte tier
         int gold
         int reputation
         ushort[] ownedDoorWireIds
     }
     class ProgressionSaveData {
         <<Save shape>>
-        int TierIndex
         int Gold
         int Reputation
         string[] OwnedDoorIds
@@ -168,7 +165,7 @@ Only the host saves ([_Progression_Module](../Progression/_Progression_Module.md
 ```mermaid
 sequenceDiagram
     autonumber
-    participant TR as Trigger (tier upgrade, commission)
+    participant TR as Trigger (research, commission)
     participant SS as Save service (host)
     participant MO as Module save sections
     participant TP as Thread pool

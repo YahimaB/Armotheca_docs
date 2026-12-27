@@ -69,7 +69,7 @@ The architecture documents stay within the decisions of the Technical Overview. 
 | # | Proposal | Document | Affects |
 | --- | --- | --- | --- |
 | 1 | Five module layers and downward-only dependencies. Already in [_Module_Map](../_Module_Map.md) and the reference code, including `Orders → Progression` | [Module §2–3](Module_Architecture.md#2-module-layers) | Orders, Progression |
-| 2 | Ports in Core for the listed module crossings. Already in the reference code, except `IObtainableMaterialsSource` | [Module §5](Module_Architecture.md#5-ports) | Core, Exploration, Orders, Progression |
+| 2 | Ports in Core for the listed module crossings. Already in the reference code | [Module §5](Module_Architecture.md#5-ports) | Core, Exploration, Orders, Progression |
 | 5 | Folder layout inside a module (`Data`, `Domain`, `Runtime`, `View`) with one namespace | [Module §4](Module_Architecture.md#4-inside-a-module) | [Assets Naming §3](../../Guidelines/Assets_Naming.md#3-assets-folder-structure) |
 | 6 | Rule-free local services (input, audio, settings, definition catalog, logging) live in Core | [Module §2](Module_Architecture.md#2-module-layers), [Presentation §2](Presentation_Architecture.md#2-where-presentation-code-lives) | [_Core_Module](../Core/_Core_Module.md) scope |
 | 7 | `AppFlow` application state machine. The `ISessionBound` reset contract is replaced by `SessionScope` ([Dependency_Injection](../Core/Dependency_Injection.md#scopes)) | [Application §3–4](Application_Architecture.md#3-scopes-and-lifetimes) | Networking, Core |

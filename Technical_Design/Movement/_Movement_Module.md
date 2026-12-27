@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Movement_System](../../GDD/02_Systems/Movement/_Movement_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Input Mapping (Input System)](#input-mapping-input-system) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Input Mapping (Input System)](#input-mapping-input-system) · [Cameras](#cameras) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes)
 
 ## Scope
 
@@ -22,6 +22,7 @@ status: Draft
 | [M_Jump](../../GDD/02_Systems/Movement/M_Jump.md) | [States](#states) — `AirborneState`, coyote / buffer timers |
 | [M_Roll](../../GDD/02_Systems/Movement/M_Roll.md) | [States](#states) — `RollingState`; [Networking](#networking) for host-side i-frames |
 | [E_Player](../../GDD/03_Entities/Player/E_Player/E_Player.md) | [Controller (Context)](#controller-context) |
+| [M_Realm_Camera](../../GDD/02_Systems/Exploration/M_Realm_Camera.md) | [Cameras](#cameras) |
 
 ---
 
@@ -87,6 +88,25 @@ status: Draft
 | Sprint (hold) | Left Shift | Left stick press / LB |
 | Jump | Space | A / Cross |
 | Roll | Left Ctrl / Right Mouse | B / Circle |
+
+---
+
+## Cameras
+
+One camera object in `RootScope`, as in the build, with a rig that is either of two:
+
+| Rig | Where | Does |
+| --- | --- | --- |
+| `ThirdPersonCamera` | Workshop, void rooms | As built |
+| `RealmCamera` | Realms | Stands at a fixed angle and distance ([Exploration › Realm Camera](../../GDD/06_Balancing/Exploration.md#realm-camera)) from the player, with the compass direction of the realm's `RealmLayout.CameraYaw`; follows in `LateUpdate`; ignores look input |
+
+- **`IViewRig`** `{ float Yaw; void Follow(Transform); void Snap(); }` is what `NetworkPlayer` talks to, so "up" on the stick is away from the camera in both. `ViewSwitch`, a plain service in `LocalPlayerScope` that lives in Exploration because it needs the `LocationDirectory`, enables one rig and disables the other when `NetworkPlayer.OnTeleported` brings the local player to another location, while the screen is faded. It is always a cut.
+- **What hides the player:** `RealmCamera` casts a sphere from itself to the player against `Environment` ten times a second. Every renderer hit gets its `FadeByCamera` component told to fade; one that was not hit for 0.3 s comes back. The generator puts `FadeByCamera` on trees, rocks and walls of the realms; it swaps to a dithered material, so nothing becomes transparent in the depth buffer.
+- The interactor's facing weight stays; under this camera the player turns by moving.
+
+## Pushes
+
+`PlayerMovementController.Push(Vector3 velocity)` adds a velocity that decays over 0.4 s to whatever state is active. Only the owner calls it, on an event from the host (the burst of a powder, [_Interaction_Module › Vessels](../Interaction/_Interaction_Module.md#vessels)). It neither interrupts a hold nor blocks input.
 
 ---
 

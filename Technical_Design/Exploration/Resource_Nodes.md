@@ -7,9 +7,9 @@ status: Draft
 
 # Resource Nodes
 
-> **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [M_Harvesting](../../GDD/02_Systems/Exploration/M_Harvesting.md) · [M_Node_Spawning](../../GDD/02_Systems/Exploration/M_Node_Spawning.md)
+> **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [M_Harvesting](../../GDD/02_Systems/Exploration/M_Harvesting.md) · [M_Node_Spawning](../../GDD/02_Systems/Exploration/M_Node_Spawning.md) · [M_Harvest_Rigs](../../GDD/02_Systems/Exploration/M_Harvest_Rigs.md)
 
-**Contents:** [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Unity C# Reference Code](#unity-c-reference-code)
+**Contents:** [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Harvest Rigs](#harvest-rigs) · [Unity C# Reference Code](#unity-c-reference-code)
 
 ---
 
@@ -56,8 +56,21 @@ status: Draft
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
 | `ResourceNodeDefinition` | hits required, strike interval, `MaxHelpers` | [Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes) |
-| `ResourceNodeDefinition` | drop tables | [Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes); chance-based extras are not yet defined |
+| `ResourceNodeDefinition` | drop tables: the main material first, then chance extras (Bark and Sap at the two trees of L01) | [Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes) |
+| `RigSettings` | set-up time, seconds per unit, health, most per realm | [Exploration › Harvest Rigs](../../GDD/06_Balancing/Exploration.md#harvest-rigs) |
 | `NodeSpawnTable` | active fraction per band, rare chance | [Exploration › Nodes](../../GDD/06_Balancing/Exploration.md#nodes) |
+
+---
+
+## Harvest Rigs
+
+- **Planting** is a second hold option of `ResourceNode`, offered to a player with a `HarvestRig` item in the hands, with a `HoldProgress` of its own. Blocked with `Occupied` while a rig stands there, with `Busy` while somebody harvests, with `NoRoom` when the realm has its most. On completion the host takes the item, spawns `PF_Realm_HarvestRig` at the node and marks the node as taken; a taken node offers nothing.
+- **`HarvestRig`** (networked, spawned into the realm scene) has a `Health` on the players' team, so mob orbs and friendly fire need no special case, and is an `IHordePrey` ([Horde](Horde.md)): the flow field leads to it and touches hurt it.
+- **Work:** a deadline tick; when it comes, one unit of the node's main material goes to the basket of the realm's door through `Expedition` ([Door_Instances › Baskets and Hatches](Door_Instances.md#baskets-and-hatches)) after the chute's delay, and a counter goes up. The unit is a number in the basket's storage, never an object, so a rig costs no traffic but its counter.
+- **Overrun:** at zero health the host despawns rig and node and announces it to the players in the realm.
+- **`RigRegister`**, plain, in `RealmScope`: the rigs that stand, for the limit, for the flow field and for the HUD arrow.
+- **Replicated:** health, units sent, tick of the next unit; `UI_Rig_State` reads them.
+- **Making one** is an ordinary recipe of the Rivet Stamp ([Tech_Tree_Data](../Processing/Tech_Tree_Data.md#the-table)); on the item side it is a solid without conditions.
 
 ---
 
@@ -338,3 +351,8 @@ namespace Armotheca.Exploration
 ```
 
 - Progress on a node is its hit count, which is kept for the lifetime of the realm, so the hold itself needs no retention.
+
+## Testing Notes
+
+- EditMode: every raw of [_Item_List](../../GDD/03_Entities/Items/_Item_List.md#raw-materials) that names a node is in the drops of one; each realm has its timber.
+- PlayMode, two peers: a rig sends the same number both see; the node cannot be harvested beside it; it breaks under a horde, and what it sent is still in the basket after the realm has closed.

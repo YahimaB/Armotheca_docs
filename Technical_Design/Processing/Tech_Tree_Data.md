@@ -1,0 +1,182 @@
+---
+id: Tech_Tree_Data
+type: topic
+module: Processing
+status: Draft
+---
+
+# Tech Tree Data
+
+> **Module:** [_Processing_Module](_Processing_Module.md) · **Design:** [M_Research](../../GDD/02_Systems/Progression/M_Research.md) · [_Item_List › Materials](../../GDD/03_Entities/Items/_Item_List.md#materials) · [_Prop_List › Stations](../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree) · [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md)
+
+**Contents:** [Problem](#problem) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [IDs](#ids) · [Forms](#forms) · [The Table](#the-table) · [What Is Generated](#what-is-generated) · [Testing Notes](#testing-notes)
+
+## Problem
+
+The technology tree is 42 stations, about 70 materials, 24 modifiers, 66 researches and more than 60 recipes that all refer to each other. They have to become definition assets of five modules, prefabs, texts and test scenes, and stay in step with the GDD and with the picture of the tree.
+
+## Technical Specifications
+
+- **One source in the project:** `Scripts/Editor/Greybox/TechTree.cs`, a static class with nothing but tables. It mirrors `Armoury_Tech_Tree_src/tech_tree.py` and the GDD tables, row by row and in the same order.
+- **Nothing is typed twice.** Assets, prefabs, English names, the hall's first layout and the test labs ([Test_Labs](../Automation/Test_Labs.md)) are derived from the table by the greybox generator.
+- **Runtime code never sees the table.** It reads the generated definitions through `ItemCatalog`, `CraftingCatalog`, `StationCatalog` and `ResearchCatalog`.
+
+## Architecture & Implementation Approaches
+
+### Selected: Approach B — One table in C#, expanded by the greybox generator
+
+**Key statements**
+- `TechTree` holds the rows as arrays of small records. `GreyboxTree` turns them into assets with the `Asset` / `Set` helpers of `GreyboxTools`, as `GreyboxData` does today.
+- `GreyboxTree` runs inside **Armotheca › Generate › Rebuild Greybox**, before prefabs and scenes.
+- Values (durations, prices, damage) stand in the rows too, copied from the balancing sheets, with the sheet named in a comment above each table.
+- An asset whose row is gone is deleted by the generator, so a renamed station leaves nothing behind.
+
+**Key decisions**
+- The recipes are a graph; a compiler and a content test catch a wrong ID, a hand-made asset does not.
+- The generator already owns every data asset of the build.
+- The two later sources of truth, the GDD tables and the Python file for the picture, can be compared with one file line by line.
+
+### Rejected
+
+- **Approach A — Assets made by hand in the Editor:** about 250 assets with cross-references, and no way to review a change to a recipe.
+- **Approach C — Import `tech_tree.py` or a JSON export at build time:** a second toolchain in the Unity project, and that file has no durations, prices or prefab data.
+
+## IDs
+
+An ID is the English name in PascalCase without spaces, hyphens and apostrophes. It is the identity part of the asset name, the key in saves and the key of the text.
+
+| Kind | Examples | Note |
+| --- | --- | --- |
+| Station | `CinderKiln`, `EmberheartForge`, `OuroborosCircle` | Also the folder and model name ([Station Visuals](_Processing_Module.md#station-visuals)) |
+| Raw, leftover, material | `IronOre`, `GlacialIceOre`, `StarMetal`, `Slag`, `CastSteel`, `StarSteel` | The build's `GlacialOre` becomes `GlacialIceOre` |
+| Stock | The item ID of what the component is made from: `IronIngot`, `CastSteel`, `StarSteel`, `LayeredBillet`, `VerdantEssence`, `SalamanderIchor`, `WraithEssence`, `VoidSlimeCore`, `Ironwood`, `AshWood`, `Ebony`, `Willow` | One ID space with items. Replaces the build's `Iron`, `Verdant`, `Ember`, `Void`, `Wraith` and the metals that are cut. What a weapon calls it is a text of its own, `stock.IronIngot` = "Iron", `stock.LayeredBillet` = "Layered" |
+| Modifier | `Heavy`, `Pierce`, `Layered` | The enum `ModifierId`, saved by name |
+| Research | The ID of what it unlocks: `SpiritStand`, `Forked` | Stations and modifiers share no name |
+| Store, link | `RawShelf`, `Rack`, `LiddedPot`, `Bin`, `Tank`; `Channel`, `Hopper`, `Pipe` |  |
+
+Two more items exist only in code: `Ember` (state Flame, taken from a fire) and `HarvestRig`.
+
+**Saves of the old IDs are not migrated.** `SaveFile.CurrentSchema` becomes 2; a file with an older schema is renamed to `<name>.v1.json` and a new campaign starts. No build with the old IDs was ever released.
+
+## Forms
+
+Named materials that are a substance with conditions ([_Core_Module › Items and Materials](../Core/_Core_Module.md#items-and-materials)). All others in [_Item_List](../../GDD/03_Entities/Items/_Item_List.md#made-materials) are substances.
+
+| Form | Substance | Conditions | State |
+| --- | --- | --- | --- |
+| `GlowingIngot` | `IronIngot` | Hot | Solid |
+| `BoundTool` | `ForgedHead` | Bound | Solid |
+| `Moonwater` | `Essence` | Pure | Liquid |
+| `BlightedSteel` | `CastSteel` | Tainted | Solid |
+| `HexedSteel` | `CastSteel` | Tainted, Cursed | Solid |
+| `BlessedSteel` | `CastSteel` | Blessed | Solid |
+| `RimedSteel` | `CastSteel` | Cold | Solid |
+| `ChargedShard` | `Shard` | Charged | Solid, a holder |
+| `AttunedShard` | `Shard` | Attuned | Solid |
+| `FrozenShard` | `Shard` | Cold | Solid |
+| `WardedShard` | `Shard` | Cold, Sealed | Solid |
+| `SpentShard` | `Shard` | Spent | Solid |
+| `LivingGraft` | `Leather` | Living | Solid |
+| `AgedVitriol` | `Sap` | Aged | Liquid |
+
+- **Substances with a condition from birth:** `BlastingPowder` (Volatile), `Taint` (Tainted).
+- **Holders:** `VerdantEssence`, `SalamanderIchor`, `WraithEssence`, `VoidSlimeCore`, `ChargedShard`.
+- `QuenchedSteel` is a substance: what the bath does to it never fades and is no condition.
+- `HexedSteel` keeps the taint it was cursed with, so it spoils a Pure neighbour, like `BlightedSteel`.
+
+## The Table
+
+Records and one row of every special case. The remaining rows follow from the GDD tables without a decision: units and conditions from [_Item_List › Made Materials](../../GDD/03_Entities/Items/_Item_List.md#made-materials), work, duration, helpers and fire from [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations), kind, tier and description from [_Prop_List](../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree), operations from [M_Operations](../../GDD/02_Systems/Processing/M_Operations.md), researches and modifiers from [M_Research](../../GDD/02_Systems/Progression/M_Research.md) and [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md).
+
+```csharp
+namespace Armotheca.Editor
+{
+    /// <summary>The technology tree of the GDD in one place. Rows only; GreyboxTree expands them.</summary>
+    internal static class TechTree
+    {
+        public record ItemRow(string Id, string Name, int Tier, MatterState State, string Color, ItemShape Shape,
+                              bool Raw = false, string FormOf = null, MaterialConditions Conditions = default, bool Holder = false);
+
+        /// <summary>Work: null runs alone. A station's own work is overridden by a recipe that names one.</summary>
+        public record StationRow(string Id, string Name, StationKind Kind, int Tier, string Info, string[] Operations, Vector2Int Cells,
+                                 float Seconds, string WorkVerb = null, int Helpers = 1, StationFire Fire = StationFire.None);
+
+        /// <summary>
+        /// In: one entry per unit; "A|B" is a choice of stock, "+Hot" a condition on top, "*Liquid", "*Fading", "*Tainted" and "*Weapon"
+        /// take a whole class. Out: an item ID, "Part:Blade", or "+Hot" for a stand that lays a condition on the first unit.
+        /// </summary>
+        public record RecipeRow(string Station, string Out, string[] In, string Leaves = null, int StockFrom = -1,
+                                Work Work = Work.OfStation, float Seconds = 0f, string Needs = null);
+
+        public record ModifierRow(ModifierId Id, ModifierGroup Group, int Tier, bool Star, string[] Materials, ElementType? Element = null);
+
+        private static readonly Vector2Int Usual = new(2, 1), Large = new(3, 2), Round = new(2, 2);
+
+        public static readonly StationRow[] Stations =
+        {
+            new("CinderKiln", "Cinder Kiln", StationKind.Maker, 1, "Burns Bog Oak down to charcoal", new[] { "Char" }, Usual, 10f, Fire: StationFire.Own),
+            new("EmberheartForge", "Emberheart Forge", StationKind.Maker, 1, "A living coal smelts ore", new[] { "Smelt" }, Large, 4f, "verb.pump", 2, StationFire.Own),
+            new("EmberStand", "Ember Stand", StationKind.Stand, 1, "Makes what lies on it Hot", Array.Empty<string>(), Usual, 4f, Fire: StationFire.Charcoal),
+            // ... 39 more, in the order of _Prop_List
+        };
+
+        public static readonly RecipeRow[] Recipes =
+        {
+            new("CinderKiln", "Charcoal", new[] { "BogOak" }, Leaves: "Smoke"),
+            new("EmberheartForge", "IronIngot", new[] { "IronOre", "Charcoal" }, Leaves: "Smoke"),
+            new("EmberStand", "+Hot", new[] { "IronIngot|CastSteel|StarSteel|LayeredBillet" }),
+            new("RuneAnvil", "Part:Blade", new[] { "IronIngot+Hot|CastSteel+Hot|StarSteel+Hot|LayeredBillet+Hot" }, StockFrom: 0, Work: Work.Strikes),
+            new("RuneAnvil", "ForgedHead", new[] { "GlowingIngot" }),
+            new("CarvingSpindle", "TurnedShaft", new[] { "Ironwood|AshWood|Ebony|Willow" }, StockFrom: 0),
+            new("CarvingSpindle", "Part:Hilt", new[] { "TurnedShaft" }, StockFrom: 0, Work: Work.Cuts),
+            new("RivetStamp", "HarvestRig", new[] { "BoundTool", "TurnedShaft", "Rivets" }, Needs: "SpiritStand"),
+            new("SpiritStand", "Part:Core", new[] { "Wire", "VerdantEssence|SalamanderIchor|WraithEssence|VoidSlimeCore" }, StockFrom: 1, Work: Work.Gauge),
+            new("SpiritStand", "BoundTool", new[] { "ForgedHead" }, Work: Work.Alone),
+            new("MinglingCrucible", "MoltenSteel", new[] { "IronIngot", "IronIngot", "Charcoal" }, Leaves: "Slag"),
+            new("MoonStand", "Moonwater", new[] { "Essence" }, Leaves: "Taint"),
+            new("MoonStand", "-Tainted", new[] { "*Tainted" }, Leaves: "Taint"),        // cleans whatever else is tainted
+            new("BlightStand", "BlightedSteel", new[] { "CastSteel", "Taint" }),
+            new("QuenchingFont", "QuenchedSteel", new[] { "CastSteel+Hot", "Moonwater" }),
+            new("HexStand", "HexedSteel", new[] { "BlightedSteel" }),
+            new("WispSnare", "SmokeWisp", new[] { "Smoke" }),                           // smoke comes from a neighbour, never from hands
+            new("FrostStand", "+Cold", new[] { "CastSteel|Shard" }),
+            new("FrostStand", "+Cold", new[] { "*Liquid" }),
+            new("WardStand", "+Sealed", new[] { "*Fading" }),
+            new("MirrorCircle", "TwinShards", new[] { "WardedShard", "WardedShard" }),
+            new("SlimeVat", "Scrap", new[] { "*Weapon", "VoidSlimeCore" }),
+            new("BloomStand", "LivingGraft", new[] { "Leather", "Sap" }),
+            // ... the others, one per row of _Item_List > Made Materials
+        };
+    }
+}
+```
+
+- **Footprints:** two cells wide and one deep. `EmberheartForge`, `MinglingCrucible` and `StarCrucible` take three by two, the three Circles two by two, the Assembly Bench three by two, stores two by one.
+- **Order matters:** a station's recipes are offered in the order of the rows, the modifiers after them in the order of `ModifierId`. The first recipe is what a new station is set to.
+
+## What Is Generated
+
+| From | Asset or object | Folder |
+| --- | --- | --- |
+| Items | `Item_<Id>`, `Catalog_Items`, `Settings_Materials` | `Data/Items`, `Data/Settings` |
+| Items used as stock | `Stock_<Id>`, in `Catalog_Crafting` | `Data/Crafting` |
+| Modifiers | `Modifier_<Id>` (Crafting) and `AttackModifier_<Id>` (Combat) | `Data/Crafting`, `Data/Combat` |
+| Recipes | `Recipe_<Station>_<Out>` | `Data/Processing` |
+| Modifiers × nothing | `Recipe_Fit_<Modifier>`: one each, listed by all three component stations | `Data/Processing` |
+| Stations | `Station_<Id>`, `StationCatalog`; prefab `PF_Station_<Id>` ([Station Visuals](_Processing_Module.md#station-visuals)) | `Data/Processing`, `Prefabs/Stations` |
+| Stations and modifiers | `Research_<Id>`, `Catalog_Research` | `Data/Progression` |
+| Names and infos | The entries of `GameTexts` for items, stocks, stations, modifiers, researches | `Data/Settings/Texts_TechTree` (a text asset that `GameTexts` reads beside its own dictionary) |
+| All of it | The lab scenes ([Test_Labs](../Automation/Test_Labs.md)) | `Scenes/Labs` |
+
+The cut stations, their recipes, `Data/Processing/Step_*` of those stations, `CraftMaterial_*` and the `HotIngot_*` and `Fluid_*` items are deleted in the change that brings the table.
+
+## Testing Notes
+
+EditMode, over the shipped assets. These are the assertions of `tech_tree.py` and a few more:
+
+- 42 stations, 24 modifiers, 66 researches, of which the five of Tier I's stations are known at the start; three modifiers per tier from three groups, one of them starred; six per group.
+- Every recipe has one to three units and at most one leftover; a Mixer takes at least two units, a Circle at least two for its one, a Stand lays at least one condition or is one of the listed exceptions (Spirit Stand, Bloom Stand).
+- Nothing comes from a later tier; every modifier takes a material of its own tier; every material goes into something, except the Bound Tool's and the rig's own use.
+- Every raw can be found: a node or a mob drop provides it, or it is the Rejected Weapon.
+- Every ID in a recipe resolves to a definition, and every form's substance exists.
+- Every component station lists the same 24 fitting recipes.

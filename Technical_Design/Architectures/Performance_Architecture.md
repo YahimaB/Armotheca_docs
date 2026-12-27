@@ -36,7 +36,7 @@ A remote client spends less on gameplay scripts and networking and nothing on ot
 
 ### Per-system budgets
 
-Each is in the Technical Specifications of its owner: [Movement](../Movement/_Movement_Module.md#technical-specifications), [Interaction](../Interaction/_Interaction_Module.md#technical-specifications), [Combat](../Combat/_Combat_Module.md#technical-specifications), [Mob_AI](../Exploration/Mob_AI.md#technical-specifications), [Resource_Nodes](../Exploration/Resource_Nodes.md#technical-specifications), [Realm_Loading](../Exploration/Realm_Loading.md#technical-specifications) (realm memory) and [Processing](../Processing/_Processing_Module.md#technical-specifications) (station logic). Network budgets: [Network_Architecture §8](Network_Architecture.md#8-wire-format-and-budgets).
+Each is in the Technical Specifications of its owner: [Movement](../Movement/_Movement_Module.md#technical-specifications), [Interaction](../Interaction/_Interaction_Module.md#technical-specifications), [Combat](../Combat/_Combat_Module.md#technical-specifications), [Horde](../Exploration/Horde.md#technical-specifications), [Mob_AI](../Exploration/Mob_AI.md#technical-specifications), [Automation](../Automation/_Automation_Module.md#technical-specifications), [Resource_Nodes](../Exploration/Resource_Nodes.md#technical-specifications), [Realm_Loading](../Exploration/Realm_Loading.md#technical-specifications) (realm memory) and [Processing](../Processing/_Processing_Module.md#technical-specifications) (station logic). Network budgets: [Network_Architecture §8](Network_Architecture.md#8-wire-format-and-budgets).
 
 **Every cap is a hard cap enforced in code** by the system that owns it (the director refuses to spawn past the cap). A budget that is only a guideline for content is not a budget.
 
@@ -69,7 +69,7 @@ flowchart LR
 
 1. **Caps are per realm and absolute** (§1).
 2. **A realm exists only while it has a purpose**: it unloads when the expedition ends, and Realm Pressure advances only while occupied ([Realm_Loading](../Exploration/Realm_Loading.md)), so an empty realm inside its entry window does no spawning work.
-3. **AI is time-sliced inside each realm** by its `MobDirector` (§3). Per-tick AI cost is therefore bounded by the mob cap times the number of active realms, and each realm's share is measured against its own budget.
+3. **AI is time-sliced inside each realm** by its `HordeSystem` and its `MobDirector` (§3), and the way to the players is computed once for the whole horde ([Horde](../Exploration/Horde.md#the-grid-and-the-flow-field)). Per-tick AI cost is therefore bounded by the mob cap times the number of active realms, and each realm's share is measured against its own budget.
 
 **Presentation gating.** On the host, a realm the host player is not in must cost nothing to present:
 
@@ -153,7 +153,7 @@ GameObjects and `MonoBehaviour`s are the default (Overview §1). Jobs + Burst ar
 3. The work is data-parallel over plain structs with no managed references.
 4. The jobified code sits behind the same interface as the code it replaces, with the same EditMode tests.
 
-No system is planned for jobs at the current entity counts. Likely first candidates if caps rise: orb flight and collision batches (`SpherecastCommand`), mob steering and separation.
+No system starts out with jobs. The first candidate is the horde's steering and separation if 150 mobs exceed the budget of [Horde](../Exploration/Horde.md#technical-specifications); its data is laid out for that. The second is orb flight.
 
 ---
 
@@ -183,9 +183,12 @@ What happens when each dimension grows, and where the limit is.
 | --- | --- | --- | --- | --- |
 | Players | 4 | Host upload and replication grow per client; characters are cheap | Host upload | Scene-based interest, change-only replication |
 | Concurrent realms | 4 | Host simulation and memory grow linearly | Host memory, then host CPU | Unload on empty, per-realm memory budget, presentation gating, AI slicing per realm |
-| Mobs per realm | 20 | AI, NavMesh agents, animation, transform replication | Host CPU | Hard cap in `MobDirector`, staggered AI |
+| Horde mobs per realm | 150 | One flow field, steering and touch per mob, one snapshot packet per client | Host CPU, then host upload with four players in realms at the cap | Mobs as data, no agents, no networked objects, no colliders |
+| Beasts and guardians per realm | 8 + 1 | AI, NavMesh agents, animation, transform replication | Host CPU | Hard cap in `MobDirector`, staggered AI |
+| Pieces per building floor | 80, and 60 links, on up to five floors | Host tick only while a station works; one link and one neighbour loop per floor | Draw calls | Cap per floor, idle-costs-nothing rule |
+| Pattern weapons on the wall | 300 | Drawn, never updated | Draw calls | One baked mesh per weapon, distance cut |
 | Nodes per realm | 40 | Static colliders; cost only while harvested | Draw calls | Cap, idle-costs-nothing rule |
-| Orbs | 40 per realm | Local kinematic flight on every peer, host hit tests | Physics queries | Pooled, event-replicated, no networked object |
+| Orbs | 160 per session | Local kinematic flight on every peer, host hit tests against the realm's target field | Wall casts | Pooled, event-replicated, no networked object |
 | Active letters, stations | Small, fixed by design | Event-driven; no per-frame cost when idle | — | — |
 | Content (realms, mobs, materials, recipes) | Grows through production | Build size and resident set; no runtime cost for content that is not loaded | Resident memory | Asset reference rules ([Data_Architecture §8](Data_Architecture.md#8-asset-references-and-memory)) |
 | Code size | Grows through production | Compile and iteration time | Editor iteration | One assembly per module, so a change recompiles only its dependents ([Module_Architecture §1](Module_Architecture.md#1-assemblies)) |
@@ -197,7 +200,7 @@ Raising any planned limit is a design change that starts here: recompute the hos
 ## Open Technical Questions
 
 - Confirm the frame budget split of §1 after the first measurements on a Steam Deck (end of Phase 1).
-- If four realms at the mob cap exceed the gameplay budget, one host-wide AI scheduler shared by all `MobDirector`s (flat cost, slower decisions) is the next step; it is not built before that measurement.
+- If four realms at the mob cap exceed the gameplay budget, one host-wide scheduler for all hordes and directors (flat cost, slower decisions) is the next step; it is not built before that measurement.
 - Realm loading strategy (fixed authored offsets, selected in [Realm_Loading](../Exploration/Realm_Loading.md#architecture--implementation-approaches), or separate physics scenes) changes the physics and culling cost model: [Overview §5](../Technical_Overview.md#5-open-technical-decisions).
 - Occlusion culling for additively loaded realm scenes at remote offsets needs a test before level art relies on it.
 - Evaluate URP's GPU Resident Drawer for static realm environments once a realm reaches its triangle budget.

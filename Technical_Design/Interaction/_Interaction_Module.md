@@ -10,15 +10,14 @@ status: Draft
 
 > **Design:** [_Interaction_System](../../GDD/02_Systems/Interaction/_Interaction_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Open Technical Questions](#open-technical-questions)
-
-> **Behind the design since 2026-12-27.** A player has two weapon slots, one sword and one wand or staff ([M_Carry_Model](../../GDD/02_Systems/Interaction/M_Carry_Model.md)). This doc and the build have four.
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Vessels](#vessels) · [The Material Clock](#the-material-clock) · [Stores](#stores) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Open Technical Questions](#open-technical-questions)
 
 ## Scope
 
 | GDD doc | Implemented in |
 | --- | --- |
-| [M_Carry_Model](../../GDD/02_Systems/Interaction/M_Carry_Model.md) | [Player Components](#player-components) — `PlayerCarrier` |
+| [M_Carry_Model](../../GDD/02_Systems/Interaction/M_Carry_Model.md) | [Player Components](#player-components) — `PlayerCarrier`; [Vessels](#vessels) |
+| [M_Material_Transport](../../GDD/02_Systems/Processing/M_Material_Transport.md) (by hand and in stores) | [Vessels](#vessels), [The Material Clock](#the-material-clock), [Stores](#stores) |
 | [M_Instant_Interaction](../../GDD/02_Systems/Interaction/M_Instant_Interaction.md) | [Architecture](#architecture--implementation-approaches) — `IInstantInteractable` |
 | [M_Continuous_Interaction](../../GDD/02_Systems/Interaction/M_Continuous_Interaction.md) | [Architecture](#architecture--implementation-approaches) — `IContinuousInteractable`; [Networking](#networking) |
 | [M_Targeting](../../GDD/02_Systems/Interaction/M_Targeting.md) | [Technical Specifications](#technical-specifications) — `PlayerInteractor` targeting |
@@ -43,7 +42,7 @@ status: Draft
 - `IInteractable.GetOptions` fills a caller-provided buffer with what the object offers this player now, so prompt and host validation read the same list and cannot disagree.
 - `IInstantInteractable` executes a press option; `IContinuousInteractable` begins, ticks and ends a hold option.
 - Contracts receive an `IInteractor` context instead of `PlayerCarrier`, so they can be tested with a fake.
-- `ItemSocket` implements place and take once; stations, the assembly bench, the chute and the mailbox compose it.
+- `ItemSocket` implements place and take once for a place with one item; the output of a station, the assembly bench, the chute and the mailbox compose it. `ItemTray` does the same for a row of items: the inputs and leftovers of a station, stores and racks.
 - Helper counting, progress and retention are a plain `HoldProgress`, used by composition.
 - Option IDs travel in RPCs and must stay stable per object type.
 - The option list is rebuilt at the targeting rate and must stay allocation-free.
@@ -69,10 +68,11 @@ status: Draft
 - The **host** checks the option again (distance, line of sight, busy state) and executes it; item ownership changes are host-authoritative.
 - When two players grab the same item, the first request the host processes wins; the other player gets a reason.
 - The hands and the drawn slot replicate as `SyncVar`s, the weapon slots and the backpack as `SyncList`s that hold every slot, an empty one as `ItemValue.None`, so a slot keeps its place. The host fills them to their size on spawn.
-- `CarrierControls` sends the owner's wishes by RPC: drop the hands, draw the next weapon, swap the hands with a weapon or backpack slot. Keys 1–4 and the backpack screen use the same RPCs.
+- `CarrierControls` sends the owner's wishes by RPC: drop the hands, draw the next weapon, swap the hands with a weapon or backpack slot. Keys 1–2 and the backpack screen use the same RPCs.
 - A weapon drawn from a slot does not fill the hands for interactables: `IInteractor.HandsFree` is true, and `TryTakeIntoHands` puts the weapon back into its slot first. `PlayerCarrier.HandsEmpty` means nothing at all in the hands (drop, combat).
 - Continuous progress is **ticked on the host** and replicated as a normalized value (≤ 10 Hz) for progress bars, which read `Progress01` of the current target. Clients predict the bar locally and correct on update.
 - Busy/exclusive locks (one player per anvil) live on the host to prevent double use.
+- **Clocks cost nothing on the wire:** an item carries the tick at which its clock ends, and every peer counts down from it. Only the change at the end is sent.
 
 ---
 
@@ -80,8 +80,10 @@ status: Draft
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `InteractionSettings` | backpack slots; weapon slots, each with the foundation part kinds it takes | [Interaction › Carry Model](../../GDD/06_Balancing/Interaction.md#carry-model) |
+| `InteractionSettings` | backpack slots; two weapon slots, each with the foundation part kinds it takes (Hilt; Short Shaft and Long Shaft) | [Interaction › Carry Model](../../GDD/06_Balancing/Interaction.md#carry-model) |
 | Owners of a `HoldProgress` | `ProgressRetentionSeconds`, helper bonus; duration and max helpers come from the sheet of the owner's system | [Interaction › Continuous Interaction](../../GDD/06_Balancing/Interaction.md#continuous-interaction) |
+| `StoreDefinition` (five assets) | state, raws only, capacity, whether it stops the clock | [Processing › Transport](../../GDD/06_Balancing/Processing.md#transport) |
+| `InteractionSettings` | seconds to sweep a pile, radius and push of a burst | [Processing › Transport](../../GDD/06_Balancing/Processing.md#transport) |
 | `PlayerInteractor` | reach | [Interaction › Targeting](../../GDD/06_Balancing/Interaction.md#targeting) |
 
 ---
@@ -93,6 +95,57 @@ status: Draft
 | `OnCarryChanged` | Hands, drawn slot, weapon slots or backpack change | Movement (`IsCarrying`, false for a weapon in the hands), Combat (the weapon to attack with), HUD |
 | `OnContinuousStateChanged` | A hold interaction starts / stops | Movement (`SetLock`), animation |
 | `OnPromptChanged` | The target or its options change | Interaction prompt |
+| `MaterialClock.OnEnded` (host) | A clock ran out: what the item was and what is left | Feedback, messages |
+| `BurstService.OnBurst` (every peer) | A Volatile powder burst | VFX, audio, camera |
+
+---
+
+## Vessels
+
+- **No vessel is an item.** Which one is drawn follows from `MaterialRules.StateOf`: Pot for Paste, Ladle for Molten, Sack for Powder, Phial for Liquid, Jar for Vapour, Ember Pot for Flame. `IItemPresenter.CreateVisual` puts the content's colour into the vessel's body; hands, imps, trays and world items all use it.
+- **Hands only:** `PlayerCarrier.TryAddToBackpack`, `SwapWithBackpackSlot` and the loot collector refuse a material for which `MaterialRules.FitsBackpack` is false, with the reason `WrongPlace`.
+- **Spilling:** `PowderCarrier`, a small owner-side component beside `PlayerCarrier`, asks every frame whether the hands hold Powder while the player sprints, is airborne or rolls, and then sends `RequestSpill` once. The host drops the unit. Sprinting is owner knowledge (`PlayerMovementController`), so the host does not guess it from the speed.
+- **A pile** is a `WorldItem` whose content is Powder. Instead of the press option "pick up" it offers a hold, "sweep up", with a `HoldProgress`, and needs free hands. All other vessels are picked up with a press.
+- **Dropped Volatile powder** never becomes a `WorldItem`: `WorldItemSpawner.Spawn` hands it to `BurstService` instead. That covers dropping, spilling, a disconnect and an imp in one place.
+- **`BurstService`** (session, networked object in the scene): the host moves every `WorldItem` within the radius outwards and tells all peers; each peer pushes its own player with `PlayerMovementController.Push(velocity)`, a new method that adds a decaying velocity, because movement is owner-authoritative.
+
+---
+
+## The Material Clock
+
+`MaterialClock`, a plain host-side service in `SessionScope`, ends the clocks of all items in the session.
+
+- Whatever can hold an item with a clock is an `IMaterialHolder` and calls `Watch(this)` when its content changes: `PlayerCarrier`, `ItemSocket`, `ItemTray`, `WorldItem`, and `Imp` in Automation. The service keeps the holders that have at least one running clock, and drops the others at the next check.
+- Ten times a second it goes through them. For each item whose tick has come it calls `MaterialRules.Settle` and acts:
+
+  | Outcome | In a tray, socket, hand or imp | On the floor |
+  | --- | --- | --- |
+  | `Changed` | The holder's item is replaced | The same; a block that thawed is despawned |
+  | `Gone` | The place is empty | Despawned |
+  | `Burst` | The place is empty, `BurstService.Burst` at the holder's position | — |
+
+- A holder is asked for its position only for a burst. It is removed on despawn.
+- Typical load: under 40 holders. The check is a comparison of ticks and allocates nothing.
+- **Why a service:** an item that settles only when somebody looks at it would look different on a client that shows it than on the host that owns it, and a burst would wait for a witness.
+
+---
+
+## Stores
+
+- `MaterialStore` is an `ItemTray` with a `StoreDefinition` that players use like a shelf (press: put in, or take the unit whose clock ends first) and that imps and links use as an `IItemStop` ([_Automation_Module › Stops](../Automation/_Automation_Module.md#stops)).
+- **What it holds** is decided by its first unit: the same substance and stock in the same form. A unit that fades inside stays and is handed out like the others; whoever wants only hot ingots finds them with `TryFindFor`. An empty store takes anything of its state again.
+- **`StopsClock`** (Lidded Pot): a unit goes in with its clock cleared and gets a full one when it is taken.
+- **View:** at most twelve units are drawn; the label names the kind and the number.
+- `StorageShelf` and `WorkshopStorage` stay as they are for the raws of the hall: counted, unlimited, saved as numbers.
+- **`StoreRegister`**, one component in the scene of the hall and of every void room, lists the stores that have spawned there. The supply hatch ([Door_Instances › Baskets and Hatches](../Exploration/Door_Instances.md#baskets-and-hatches)) reaches the stores of a room through it, so Exploration does not need to know Automation.
+
+| Asset | State | Note |
+| --- | --- | --- |
+| `Store_RawShelf` | Solid | Raws only |
+| `Store_Rack` | Solid | Lumps and frozen blocks too |
+| `Store_LiddedPot` | Paste | Stops the clock |
+| `Store_Bin` | Powder |  |
+| `Store_Tank` | Liquid |  |
 
 ---
 
@@ -327,10 +380,142 @@ namespace Armotheca.Interaction
 }
 ```
 
+### Trays, Holders and the Clock
+
+```csharp
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using VContainer;
+using Armotheca.Core;
+
+namespace Armotheca.Interaction
+{
+    /// <summary>Anything that can hold items whose clocks run.</summary>
+    public interface IMaterialHolder
+    {
+        int Count { get; }
+        ItemValue ItemAt(int index);
+        void Replace(int index, in ItemValue item);   // None empties the place
+        Vector3 Position { get; }
+        bool IsFloor { get; }
+    }
+
+    /// <summary>A row of items at one place. Host-authoritative; the items replicate.</summary>
+    public class ItemTray : MonoBehaviour, IMaterialHolder
+    {
+        [SerializeField] private int _capacity;
+
+        [Inject] private MaterialClock _clock;
+
+        private readonly List<ItemValue> _items = new();   // SyncList
+
+        public IReadOnlyList<ItemValue> Items => _items;
+        public bool IsEmpty => _items.Count == 0;
+        public bool IsFull => _items.Count >= _capacity;
+        public int Count => _items.Count;
+        public Vector3 Position => transform.position;
+        public bool IsFloor => false;
+        public event Action OnChanged;
+
+        public ItemValue ItemAt(int index) => _items[index];
+
+        public bool Add(in ItemValue item)
+        {
+            if (IsFull || item.IsNone) return false;
+            _items.Add(item);
+            Report();
+            return true;
+        }
+
+        public ItemValue TakeAt(int index)
+        {
+            ItemValue item = _items[index];
+            _items.RemoveAt(index);
+            Report();
+            return item;
+        }
+
+        public void Replace(int index, in ItemValue item)
+        {
+            if (item.IsNone) _items.RemoveAt(index);
+            else _items[index] = item;
+            Report();
+        }
+
+        public void Clear()
+        {
+            _items.Clear();
+            Report();
+        }
+
+        private void Report()
+        {
+            _clock.Watch(this);
+            OnChanged?.Invoke();
+        }
+    }
+
+    /// <summary>Host: ends the clocks of everything that is carried, stored or lying around. See The Material Clock.</summary>
+    public sealed class MaterialClock
+    {
+        private const float ChecksPerSecond = 10f;
+
+        [Inject] private IHostClock _hostClock;
+        [Inject] private ItemCatalog _items;
+        [Inject] private BurstService _bursts;
+
+        private readonly List<IMaterialHolder> _holders = new();
+        private uint _nextCheck;
+
+        public event Action<ItemValue, ItemValue> OnEnded;   // before, after
+
+        public void Watch(IMaterialHolder holder)
+        {
+            if (!_holders.Contains(holder)) _holders.Add(holder);
+        }
+
+        public void Forget(IMaterialHolder holder) => _holders.Remove(holder);
+
+        /// <summary>Called on the host tick by the session.</summary>
+        public void Tick()
+        {
+            if (_hostClock.Tick < _nextCheck) return;
+            _nextCheck = _hostClock.Tick + _hostClock.ToTicks(1f / ChecksPerSecond);
+            for (int i = _holders.Count - 1; i >= 0; i--)
+                if (!Check(_holders[i])) _holders.RemoveAt(i);
+        }
+
+        /// <summary>False if no clock runs there any more.</summary>
+        private bool Check(IMaterialHolder holder)
+        {
+            bool isRunning = false;
+            for (int i = holder.Count - 1; i >= 0; i--)
+            {
+                ItemValue item = holder.ItemAt(i);
+                if (item.ClockEndsAt == 0) continue;
+                if (_hostClock.Tick < item.ClockEndsAt) { isRunning = true; continue; }
+
+                Vector3 place = holder.Position;
+                ClockOutcome outcome = MaterialRules.Settle(item, _items, out ItemValue rest);
+                bool hasThawedOnFloor = holder.IsFloor && item.Has(MaterialConditions.Cold)
+                                        && MaterialRules.StateOf(rest, _items) == MatterState.Liquid;
+                holder.Replace(i, hasThawedOnFloor ? ItemValue.None : rest);
+                OnEnded?.Invoke(item, rest);
+                if (outcome == ClockOutcome.Burst) _bursts.Burst(place);
+            }
+            return isRunning;
+        }
+    }
+}
+```
+
+- `Replace` calls `Watch` again while the list is walked; `Contains` keeps that harmless. A `WorldItem` despawns itself when its item is replaced by none.
+
 ### Player Components
 
 **Status**
-- The code below shows one weapon slot and a backpack list without gaps. The build has four weapon slots and fixed backpack slots, and attacks use the weapon in the hands ([M_Carry_Model](../../GDD/02_Systems/Interaction/M_Carry_Model.md)); see Networking above.
+- `PlayerCarrier` is shortened to what other modules use; the build has the whole class. It changes in three places: two weapon slots from settings instead of four, the backpack rule of [Vessels](#vessels), and `IMaterialHolder`. `DrawForAttack` goes with the attack button.
 
 ```csharp
 using System;
@@ -340,61 +525,98 @@ using Armotheca.Core;
 
 namespace Armotheca.Interaction
 {
-    /// <summary>What a player is holding: hands, equipped weapon, expedition backpack. Host-authoritative.</summary>
-    public class PlayerCarrier : MonoBehaviour, IInteractor
+    /// <summary>
+    /// What a player is holding: hands, two weapon slots and a backpack, each slot at a fixed place. A weapon drawn from a
+    /// slot leaves the hands free for interactables: taking something puts it back first. Host-authoritative.
+    /// </summary>
+    public class PlayerCarrier : MonoBehaviour, IInteractor, IMaterialHolder
     {
-        [SerializeField] private int _backpackCapacity;   // Interaction › Carry Model
+        // SyncVar<ItemValue> _hands; SyncVar<sbyte> _drawnSlot; SyncList<ItemValue> _weapons (2), _backpack (every slot, empty ones None)
 
-        private readonly List<ItemValue> _backpack = new();
+        [Inject] private InteractionSettings _settings;
+        [Inject] private ItemCatalog _items;
+        [Inject] private MaterialClock _clock;
+        [Inject] private WorldItemSpawner _worldItems;
 
-        public ulong PlayerId { get; private set; }      // set from the owning player when the character spawns
+        public ulong PlayerId { get; private set; }
         public ItemValue Hands { get; private set; }
-        public ItemValue EquippedWeapon { get; private set; }
+        public int DrawnSlot { get; private set; } = -1;              // the slot the weapon in the hands came from
+        public bool HandsFree => Hands.IsNone || DrawnSlot >= 0;
         public IReadOnlyList<ItemValue> Backpack => _backpack;
-        public bool HandsEmpty => Hands.IsNone;
+        public ItemValue WeaponAt(int slot) => _weapons[slot];        // Combat attacks with these, never with the hands
+
+        private readonly List<ItemValue> _weapons = new();
+        private readonly List<ItemValue> _backpack = new();
 
         public event Action OnCarryChanged;
 
-        public void Bind(ulong playerId) => PlayerId = playerId;
-
         public bool TryTakeIntoHands(in ItemValue item)
         {
-            if (!HandsEmpty || item.IsNone) return false;
-            Hands = item;
-            OnCarryChanged?.Invoke();
+            if (item.IsNone) return false;
+            PutAwayDrawn();
+            if (!Hands.IsNone) return false;
+            SetHands(item);
             return true;
         }
 
         public ItemValue ReleaseHands()
         {
             ItemValue item = Hands;
-            Hands = ItemValue.None;
-            OnCarryChanged?.Invoke();
+            SetHands(ItemValue.None);
             return item;
-        }
-
-        /// <summary>Moves the weapon in hands to the weapon slot, swapping any equipped weapon into hands.</summary>
-        public bool TryEquipFromHands()
-        {
-            if (Hands.Category != ItemCategory.Weapon) return false;
-            (EquippedWeapon, Hands) = (Hands, EquippedWeapon);
-            OnCarryChanged?.Invoke();
-            return true;
         }
 
         public bool TryAddToBackpack(in ItemValue item)
         {
-            if (_backpack.Count >= _backpackCapacity) return false;
-            _backpack.Add(item);
-            OnCarryChanged?.Invoke();
+            int free = _backpack.FindIndex(slot => slot.IsNone);
+            if (free < 0 || item.IsNone || !MaterialRules.FitsBackpack(item, _items)) return false;
+            _backpack[free] = item;
+            NotifyChanged();
             return true;
         }
 
-        /// <summary>Moves the backpack contents into the given list (drop-chute, ejection).</summary>
-        public void EmptyBackpack(List<ItemValue> into)
+        /// <summary>Host: what an expedition does to the treatments of the weapons in the slots (Exploration).</summary>
+        public void ReplaceWeapon(int slot, in ItemValue weapon)
         {
-            into.AddRange(_backpack);
-            _backpack.Clear();
+            _weapons[slot] = weapon;
+            NotifyChanged();
+        }
+
+        // ---------- IMaterialHolder: 0 is the hands, then the backpack ----------
+
+        public int Count => 1 + _backpack.Count;
+        public ItemValue ItemAt(int index) => index == 0 ? Hands : _backpack[index - 1];
+        public Vector3 Position => transform.position;
+        public bool IsFloor => false;
+
+        public void Replace(int index, in ItemValue item)
+        {
+            if (index == 0) { SetHands(item); return; }
+
+            // A block that has thawed is a liquid and does not stay in a backpack.
+            bool stays = item.IsNone || MaterialRules.FitsBackpack(item, _items);
+            _backpack[index - 1] = stays ? item : ItemValue.None;
+            if (!stays) _worldItems.SpawnScattered(item, transform.position, 0.6f, gameObject.scene, false);
+            NotifyChanged();
+        }
+
+        private void PutAwayDrawn()
+        {
+            if (DrawnSlot < 0 || !_weapons[DrawnSlot].IsNone) return;
+            _weapons[DrawnSlot] = Hands;
+            SetHands(ItemValue.None);
+        }
+
+        private void SetHands(in ItemValue item, int drawnSlot = -1)
+        {
+            Hands = item;
+            DrawnSlot = drawnSlot;
+            NotifyChanged();
+        }
+
+        private void NotifyChanged()
+        {
+            _clock.Watch(this);
             OnCarryChanged?.Invoke();
         }
     }
@@ -500,7 +722,15 @@ namespace Armotheca.Interaction
 
 ---
 
+## Testing Notes
+
+- EditMode: a paste taken from its station sets in the hands, in a tray and on the floor after the same time; not in a Lidded Pot. A frozen block that thaws in the backpack leaves its slot and lies in a Phial at the player's feet.
+- EditMode: a wisp vanishes from any holder; a Volatile unit beside a fire bursts and leaves its place empty.
+- PlayMode, two peers: spilling by sprint, jump and roll; two players sweep the same pile and one gets it; the burst pushes both.
+
+---
+
 ## Open Technical Questions
 
-- `WorldItem`, the networked object that carries an `ItemValue` while the item lies in the world, is referenced by Exploration and Processing but not specified yet ([Gameplay_Architecture §4](../Architectures/Gameplay_Architecture.md#4-items-are-data)); it belongs in this module.
+- `WorldItem` is built but has no reference code here: a networked object with a `SyncVar<ItemValue>`, `AutoCollect` for raw drops, and the pile rule of [Vessels](#vessels).
 - Text keys (`verb.place`, `station.assembly_bench`) need a naming rule once localisation is decided ([Presentation_Architecture](../Architectures/Presentation_Architecture.md#open-technical-questions)).
