@@ -201,7 +201,7 @@ A recipe names its steps; without any it uses the station's default step. `Stati
 
 ## Station Catalog
 
-- `StationCatalog` (`Data/Processing/StationCatalog.asset`) lists a `StationCatalogEntry` per station: definition, prefab, description key and `MaterialAmount`s. Gold leaves the entry.
+- `StationCatalog` (`Data/Processing/StationCatalog.asset`) lists a `CatalogEntry` per station and store: definition, prefab (a `GridPiece`), the station whose research brings it and `MaterialAmount`s. Both types belong to [_Automation_Module](../Automation/_Automation_Module.md#building), because a prefab on a floor is a piece.
 - A second list holds stores and links: `StoreCatalogEntry` with a `StoreDefinition` or a `LinkDefinition`, both declared in [_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores), its prefab, and the ID of the first station that makes its state, which is what makes it available.
 - `ProcessingSessionInstaller` registers catalog and `RecipeBook` in `SessionScope`; the building menu reads both.
 - What a station accepts is not stored: `StationDefinition.AcceptedInputs()` derives it from its recipes, one sample unit each.

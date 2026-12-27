@@ -101,12 +101,13 @@ Where things stand on a floor and how a unit gets from one to the next without a
 
 ## Floors and Pieces
 
-- **`BuildFloor`** loses its serialized list of pieces. Pieces register on spawn (`Add`) and leave on despawn (`Remove`); `Find(number)` replaces the index. Its grid, its solid and kept-free areas and its entrance stay serialized. It has a `FloorId` (`Hall`, `VoidRoom_01`) and is found through `FloorDirectory`, a session service, by ID or by the position of a player.
-- **`GridPiece`** gets `SyncVar<ushort> Number`, `SyncVar<string> FloorId` and `DefinitionId` (station or store ID). Everything else stays: footprint, place, carrier, lifting, preview.
-- **Fixed pieces** (the hall's Assembly Bench, a room's contract crate) are placed in the scene, have reserved numbers below 100 and refuse to be taken down; the bench also refuses to be lifted.
-- **The hall's floor:** 24 × 20 cells around the middle of the hall. Kept free: the ring of the bench (8 × 8), the lane from the tower to the horn (6 rows) and the lane from the doors to the mailbox (6 columns), so four fields of 9 × 7 cells remain. Shelves, the merchant, the pedestal and the racks stand outside the fields; the generator moves what is in the way. The horn's lane is needed only late, but a team that had built on it would have to clear it.
+- **`BuildFloor`** has no serialized list of pieces. Pieces register on spawn (`Add`) and leave on despawn (`Remove`); `Find(number)` finds one, `StopAt(StopId)` one of its places. Its grid, its solid and kept-free areas and its entrance are serialized. It has a `FloorId` (`Hall`, `VoidRoom_01`) and is found through `FloorDirectory`, a session service, by ID or by the position of a player.
+- **`GridPiece`** has `SyncVar`s for number, floor and place, and the ID of its station or store. `PieceCarry` beside it knows who carries it: lifting, setting down, preview. Its `Stops` are listed by port: 0 the piece itself, 1 the leftover tray, each with a `RouteStop` of its own.
+- **Pieces of the scene** (a void room's contract crate and Assembly Bench) have numbers below 1000 and cannot be taken down, only moved.
+- **The hall's Assembly Bench is not a piece.** It stands in the very middle, which with its three cells is no place on the grid; its cells are solid.
+- **The hall's floor:** 24 × 20 cells around the middle of the hall. Kept free: the ring of the bench (8 × 8), the lane from the tower to the horn (6 rows) and the lane from the doors to the mailbox (6 columns), so four fields of 9 × 7 cells remain. The generator marks every cell as solid in which something stands: shelves, the merchant, the training dummy. The horn's lane is needed only late, but a team that had built on it would have to clear it.
 - **A void room's floor** is the prototype's 20 × 16 cells, with the exit at the south side.
-- The first layout of the hall (five stations of Tier I, a Rack) is data of the generator, spawned by the host when the save holds no hall.
+- The first layout of the hall (five stations of Tier I, a Rack) is data of the generator, spawned by the host when the save holds no hall. The generator checks it against the grid.
 
 ---
 
@@ -114,11 +115,11 @@ Where things stand on a floor and how a unit gets from one to the next without a
 
 `StationBuilder`, one per floor, host authority.
 
-1. The menu's Build button calls `BuildPlan.Choose(entryId)`, a local service in `LocalPlayerScope`. It creates a local ghost of the prefab's visual.
-2. `PiecePlacer` treats the plan like a carried piece: aim, turn, preview, problem. Set down sends `RequestBuild(entryId, place)`; drop ends the plan.
-3. The host checks: the entry is available (`RecipeBook`, or the state's first station for stores), the floor has room (`BuildFloor.Check`), the limits hold, the workshop's `WorkshopStorage` has the materials. Then it takes them, spawns the prefab with a new number at the place and calls `ReportRearranged`.
-4. **Taking down:** while a player carries a lifted piece, the building key sends `RequestTakeDown`. The host returns the materials to the storage, drops the tool and the leftovers beside the player, and despawns the piece.
-5. **Refusals** are codes (`BuildProblem`: `NotResearched`, `NoMaterials`, `FloorFull`, or the `PlaceProblem` of the grid) shown as a message to the asking player only.
+1. The menu's Build button calls `BuildPlan.Choose(entry)`, a service of the session that holds only what this machine's player wants. `PlanGhost` shows the `Body` of the prefab.
+2. `PiecePlacer` treats the plan like a carried piece: aim, turn, preview, problem. Set down sends `RequestBuild(entryId, place)` and ends the plan; it needs free hands. Drop ends it too.
+3. The host checks: the entry is available (`RecipeBook`, or the state's first station for stores), the floor has room (`BuildFloor.Check`), the limits hold, the workshop's `WorkshopStorage` has the materials. Then it takes them (`TryTake`, all or nothing), spawns the prefab with a new number at the place and calls `ReportRearranged`.
+4. **Taking down:** while a player carries a lifted piece, the building key sends `RequestTakeDown`. The host returns the materials to the storage. Everything the piece still holds (leftovers, a store's units, the tool) falls down there, raws go to the shelves; then it despawns the piece. The key does not open the menu meanwhile.
+5. **Refusals** are codes (`BuildProblem`: `NotOnAFloor`, `NotResearched`, `NoMaterials`, `FloorFull`, `BadPlace`) shown as a message to the asking player only.
 
 ---
 
@@ -216,10 +217,10 @@ namespace Armotheca.Interaction
 
 ## Saving
 
-- `FactorySave` stays the section `factory.<FloorId>`, five seconds after a change and at the end of a session; there is one for the hall too.
-- **`FactorySaveData`** per piece: number, definition ID, place, recipe by its asset ID, whether a tool sits on it, jobs in the hearth, and the units of a **store**. Per link: kind, from, to, film. Per imp: route and vessel. The number of hired imps.
+- `FactorySave` stays the section `factory.<FloorId>`, five seconds after a change of the layout and at the end of a session; there is one for the hall too. What a station is set to and what a store holds change too often for a save of their own and go along with the next one.
+- **`FactorySaveData`** per piece: number, definition ID, place, recipe by its asset ID, whether a tool sits on it, jobs in the hearth, and the units of a **store** as stacks. Per link: kind, from, to, film. Per imp: route and vessel. The number of hired imps.
 - **Units are saved without clocks.** One whose clock was running is saved as what it becomes, so nobody can stop time by leaving. What lies on stations, on imps and in pipes is not saved, as before.
-- On load the host spawns the pieces with their old numbers first, then restores links and imps, and leaves out what has lost an end. If the layout breaks a rule of the grid, the pieces that fit are placed in their order and the cost of the others goes back to the storage.
+- On load the host spawns the pieces with their old numbers, and once all have spawned fills them and restores links and imps; what has lost an end is left out. If the layout breaks a rule of the grid, the pieces that fit are placed in their order, a piece of the scene goes to the first place that is free, and the cost of the others goes back to the storage. Until a floor is set up, a save keeps the old section.
 
 ---
 

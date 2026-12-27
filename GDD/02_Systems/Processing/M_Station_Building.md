@@ -33,8 +33,9 @@ The team builds the stations it has researched, as many as it wants, and arrange
 | Interact | — | Set the station down |
 | `R` | Right shoulder | Turn it by a quarter |
 | Drop | — | Put it back: nothing is built, nothing is paid |
+| `B`, while carrying something that stood already | D-pad up | Take it down for its full cost |
 
-An object that already stands is lifted by a hold at the grip on its front corner, with empty hands.
+An object that already stands is lifted by a hold at the grip on its front corner, with empty hands. Building needs empty hands too.
 
 ## Tunable Parameters
 
