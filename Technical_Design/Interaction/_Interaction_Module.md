@@ -115,7 +115,7 @@ status: Draft
 
 `MaterialClock`, a plain host-side service in `SessionScope`, ends the clocks of all items in the session.
 
-- Whatever can hold an item with a clock is an `IMaterialHolder` and calls `Watch(this)` when its content changes: `PlayerCarrier`, `ItemSocket`, `ItemTray`, `WorldItem`, and `Imp` in Automation. The service keeps the holders that have at least one running clock, and drops the others at the next check.
+- Whatever can hold an item with a clock is an `IMaterialHolder`: the hands (`PlayerCarrier`), the backpack (`PlayerBackpack`), `ItemSocket`, `ItemTray`, `WorldItem`, and `Imp` in Automation. It calls `Watch(this)` when it spawns on the host and `Forget(this)` when it despawns.
 - Ten times a second it goes through them. For each item whose tick has come it calls `MaterialRules.Settle` and acts:
 
   | Outcome | In a tray, socket, hand or imp | On the floor |
@@ -124,8 +124,8 @@ status: Draft
   | `Gone` | The place is empty | Despawned |
   | `Burst` | The place is empty, `BurstService.Burst` at the holder's position | — |
 
-- A holder is asked for its position only for a burst. It is removed on despawn.
-- Typical load: under 40 holders. The check is a comparison of ticks and allocates nothing.
+- What a holder does with the rest of an item is its own business: `Replace` of a `WorldItem` despawns it when nothing is left or a block has thawed, `Replace` of a backpack throws out what does not belong there any more. The service knows no kinds of holders.
+- Typical load: under 200 holders. The check is a comparison of ticks and allocates nothing.
 - **Why a service:** an item that settles only when somebody looks at it would look different on a client that shows it than on the host that owns it, and a burst would wait for a witness.
 
 ---
@@ -415,9 +415,8 @@ namespace Armotheca.Interaction
     {
         int Count { get; }
         ItemValue ItemAt(int index);
-        void Replace(int index, in ItemValue item);   // None empties the place
+        void Replace(int index, in ItemValue item);   // None empties the place; a holder may refuse to keep the rest
         Vector3 Position { get; }
-        bool IsFloor { get; }
     }
 
     /// <summary>A row of items at one place. Host-authoritative; the items replicate.</summary>
@@ -434,7 +433,6 @@ namespace Armotheca.Interaction
         public bool IsFull => _items.Count >= _capacity;
         public int Count => _items.Count;
         public Vector3 Position => transform.position;
-        public bool IsFloor => false;
         public event Action OnChanged;
 
         public ItemValue ItemAt(int index) => _items[index];
@@ -475,11 +473,8 @@ namespace Armotheca.Interaction
             Report();
         }
 
-        private void Report()
-        {
-            _clock.Watch(this);
-            OnChanged?.Invoke();
-        }
+        // On the host: _clock.Watch(this) when it spawns, _clock.Forget(this) when it despawns.
+        private void Report() => OnChanged?.Invoke();
     }
 
     /// <summary>Host: ends the clocks of everything that is carried, stored or lying around. See The Material Clock.</summary>
@@ -496,10 +491,7 @@ namespace Armotheca.Interaction
 
         public event Action<ItemValue, ItemValue> OnEnded;   // before, after
 
-        public void Watch(IMaterialHolder holder)
-        {
-            if (!_holders.Contains(holder)) _holders.Add(holder);
-        }
+        public void Watch(IMaterialHolder holder) => _holders.Add(holder);
 
         public void Forget(IMaterialHolder holder) => _holders.Remove(holder);
 
@@ -508,40 +500,34 @@ namespace Armotheca.Interaction
         {
             if (_hostClock.Tick < _nextCheck) return;
             _nextCheck = _hostClock.Tick + _hostClock.ToTicks(1f / ChecksPerSecond);
-            for (int i = _holders.Count - 1; i >= 0; i--)
-                if (!Check(_holders[i])) _holders.RemoveAt(i);
+            for (int i = _holders.Count - 1; i >= 0; i = Math.Min(i, _holders.Count) - 1)   // an end can take holders away
+                Check(_holders[i]);
         }
 
-        /// <summary>False if no clock runs there any more.</summary>
-        private bool Check(IMaterialHolder holder)
+        private void Check(IMaterialHolder holder)
         {
-            bool isRunning = false;
             for (int i = holder.Count - 1; i >= 0; i--)
             {
                 ItemValue item = holder.ItemAt(i);
-                if (item.ClockEndsAt == 0) continue;
-                if (_hostClock.Tick < item.ClockEndsAt) { isRunning = true; continue; }
+                if (item.ClockEndsAt == 0 || _hostClock.Tick < item.ClockEndsAt) continue;
 
                 Vector3 place = holder.Position;
                 ClockOutcome outcome = MaterialRules.Settle(item, _items, out ItemValue rest);
-                bool hasThawedOnFloor = holder.IsFloor && item.Has(MaterialConditions.Cold)
-                                        && MaterialRules.StateOf(rest, _items) == MatterState.Liquid;
-                holder.Replace(i, hasThawedOnFloor ? ItemValue.None : rest);
+                holder.Replace(i, rest);
                 OnEnded?.Invoke(item, rest);
                 if (outcome == ClockOutcome.Burst) _bursts.Burst(place);
             }
-            return isRunning;
         }
     }
 }
 ```
 
-- `Replace` calls `Watch` again while the list is walked; `Contains` keeps that harmless. A `WorldItem` despawns itself when its item is replaced by none.
+- A `WorldItem` despawns itself when its item is replaced by none, or when a Cold block on the floor has become a liquid.
 
 ### Player Components
 
 **Status**
-- `PlayerCarrier` is shortened to what other modules use; the build has the whole class. It changes in three places: two weapon slots from settings instead of four, the backpack rule of [Vessels](#vessels), and `IMaterialHolder`. `DrawForAttack` goes with the attack button.
+- `PlayerCarrier` is shortened to what other modules use; the build has the whole class, with the backpack as a component of its own, `PlayerBackpack`. It changes in three places: two weapon slots from settings instead of four, the backpack rule of [Vessels](#vessels), and `IMaterialHolder`. `DrawForAttack` goes with the attack button.
 
 ```csharp
 using System;
@@ -615,7 +601,6 @@ namespace Armotheca.Interaction
         public int Count => 1 + _backpack.Count;
         public ItemValue ItemAt(int index) => index == 0 ? Hands : _backpack[index - 1];
         public Vector3 Position => transform.position;
-        public bool IsFloor => false;
 
         public void Replace(int index, in ItemValue item)
         {

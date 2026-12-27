@@ -235,7 +235,7 @@ Views run on every client and only read replicated state; actions go through the
 ## Door Forecast
 
 - `DoorForecastMarker`, a World Space panel on the frame of each Magic Door, reads the door's `DoorForecast` and the local player's weapon slots, and refreshes on `OnTurned`, `OnCarryChanged` and when the door is bought. It is hidden for a door the team does not own.
-- Colours of Elements come from `UiPalette`, so the colour vision setting applies; the name always stands beside the colour.
+- Colours of Elements come from `ElementPalette` in Core, the same colours the materials have; they do not follow the colour vision setting. The name always stands beside the colour.
 
 ## Rig State
 

@@ -114,7 +114,6 @@ The valid pairs are in [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#
 | --- | --- | --- |
 | `OnPreviewChanged` | Both sockets hold compatible parts | Bench preview hologram |
 | `OnWeaponAssembled` | The mallet locks a weapon | Output riser, audio, VFX |
-| `OnIncompatible` | Mismatched parts, or two modifiers of one group; the code says which | Socket error feedback |
 
 ---
 
@@ -469,7 +468,6 @@ namespace Armotheca.Crafting
         public string NameKey => _nameKey;
 
         public event Action<AssembledWeapon> OnPreviewChanged;   // null when not assemblable
-        public event Action<AssemblyError> OnIncompatible;
         public event Action<AssembledWeapon> OnWeaponAssembled;
 
         private void Awake()
@@ -490,7 +488,7 @@ namespace Armotheca.Crafting
 
             if (!interactor.HandsFree)
                 buffer[count++] = new InteractionOption(OptionPlace, InteractionTrigger.Press, "verb.place",
-                                                        SocketFor(interactor.Hands)?.CanPlace(interactor) ?? BlockedReason.WrongItem);
+                                                        CheckPlace(interactor.Hands));
             else if (Preview(out _) == AssemblyError.None)
                 buffer[count++] = new InteractionOption(OptionStrike, InteractionTrigger.Press, "verb.strike");
             else if (!_foundationSocket.IsEmpty || !_payloadSocket.IsEmpty)
@@ -513,20 +511,31 @@ namespace Armotheca.Crafting
 
         private bool Place(IInteractor interactor)
         {
-            ItemSocket socket = SocketFor(interactor.Hands);
-            if (socket == null || !socket.TryPlace(interactor)) return false;
+            if (CheckPlace(interactor.Hands) != BlockedReason.None || !SocketFor(interactor.Hands).TryPlace(interactor)) return false;
 
-            AssemblyError error = Preview(out AssembledWeapon preview);
-            if (error is AssemblyError.IncompatibleParts or AssemblyError.SameGroup)
-            {
-                // Hand the part that does not fit straight back to the player (see UI doc).
-                OnIncompatible?.Invoke(error);
-                socket.TryTake(interactor);
-                return false;
-            }
-
+            Preview(out AssembledWeapon preview);
             OnPreviewChanged?.Invoke(preview);
             return true;
+        }
+
+        /// <summary>Whether the part makes a weapon with what lies in the other socket: players read the reason in the prompt, imps and links ask the same.</summary>
+        private BlockedReason CheckPlace(in ItemValue item)
+        {
+            ItemSocket socket = SocketFor(item);
+            if (socket == null) return BlockedReason.WrongItem;
+            if (!socket.IsEmpty || !_outputSocket.IsEmpty) return BlockedReason.Occupied;
+
+            ItemSocket other = socket == _payloadSocket ? _foundationSocket : _payloadSocket;
+            if (other.IsEmpty) return BlockedReason.None;
+
+            ItemValue weapon = socket == _payloadSocket ? ItemValue.Weapon(other.Content.First, item.First)
+                                                        : ItemValue.Weapon(item.First, other.Content.First);
+            return WeaponAssembler.TryAssemble(weapon, _data, out _) switch
+            {
+                AssemblyError.None => BlockedReason.None,
+                AssemblyError.SameGroup => BlockedReason.SameGroup,
+                _ => BlockedReason.DoesNotFit
+            };
         }
 
         private bool TakeBack(IInteractor interactor)
