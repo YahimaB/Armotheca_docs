@@ -65,8 +65,8 @@ Where things stand on a floor and how a unit gets from one to the next without a
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `AutomationSettings` | imps at the start of a room, imp speed, patience | [Progression › Void Rooms](../../GDD/06_Balancing/Progression.md#void-rooms), [Prototype › Values](../../Development_Phases/Prototype_Void_Factory.md#values) |
-| `LinkDefinition` (three assets) | state, whether both ends must touch, seconds per unit, speed | [Processing › Transport](../../GDD/06_Balancing/Processing.md#transport) |
+| `AutomationSettings` | imp speed, patience; how many imps come with a room is a field of its `ImpCrew` | [Progression › Void Rooms](../../GDD/06_Balancing/Progression.md#void-rooms), [Prototype › Values](../../Development_Phases/Prototype_Void_Factory.md#values) |
+| `LinkDefinition` (three assets) | state, seconds per unit, speed (none: both ends must touch) | [Processing › Transport](../../GDD/06_Balancing/Processing.md#transport) |
 | `StoreDefinition` ([_Interaction_Module](../Interaction/_Interaction_Module.md#stores)) | state, capacity | [Processing › Transport](../../GDD/06_Balancing/Processing.md#transport) |
 | `StationCatalog` ([_Processing_Module](../Processing/_Processing_Module.md#station-catalog)) | building cost | [Processing › Station Building](../../GDD/06_Balancing/Processing.md#station-building) |
 
@@ -81,7 +81,7 @@ Where things stand on a floor and how a unit gets from one to the next without a
 | Imps: job, route, load | Host | `SyncVar<ImpState>` per imp, on change |
 | Hired imps | Host | `SyncVar<byte>` on `ImpCrew` |
 
-- **Intents:** `RequestBuild(id, place)`, `RequestTakeDown(piece)`, `RequestLay(kind, from, to)`, `RequestCut(stop)`, and the existing `RequestPlace` and route options. The host checks each again with the same pure rules the client used for its preview.
+- **Intents:** `RequestBuild(id, place)`, `RequestTakeDown(piece)`, `RequestLay(kind, from, to)`, `RequestCut(from, to)`, and the existing `RequestPlace` and route options. The host checks each again with the same pure rules the client used for its preview.
 - **Order of building:** check, take the materials, spawn. Taking last would allow two players to build with the same ore.
 - **Late join:** pieces, links and imps arrive as state. A peer that has a link whose piece has not spawned yet draws it when both are there.
 - **Scenes:** a floor's pieces are spawned into the scene of the floor. The hall and the void rooms are public scenes, so everybody sees them.
@@ -125,7 +125,7 @@ Where things stand on a floor and how a unit gets from one to the next without a
 
 ## Stops
 
-The interface of the build gets two changes, because a store can hold units in different conditions and a taker wants one of them:
+A store can hold units in different conditions and a taker wants one of them, so the taker names the unit. `ItemStopRules` beside it holds the one rule both imps and links follow: `TryTakeFor` (a unit that fades stays where no clock runs until the target has room) and `Deliver` (taken, no room yet, or refused).
 
 ```csharp
 namespace Armotheca.Interaction
@@ -134,10 +134,9 @@ namespace Armotheca.Interaction
     public interface IItemStop
     {
         string DisplayName { get; }
-        bool CanGive { get; }        // ever
         bool CanBeMoved { get; }     // nothing on it that would fall off
 
-        /// <summary>The state of what it gives when it is set up as it is now; none while that is open (an empty store).</summary>
+        /// <summary>The state of what it gives when it is set up as it is now; none for a crate, which never gives anything back.</summary>
         MatterState? GivesState { get; }
 
         /// <summary>The first unit there that the target would accept, or any unit if target is null.</summary>
@@ -169,8 +168,8 @@ namespace Armotheca.Interaction
 
 ## Imps
 
-- **`ImpState`** names source and target by `StopId` and carries `Vessel`, the state the route was given for: the source's `GivesState` at the moment the first place is shown. An empty store cannot be shown as the first place ("Put something in first").
-- **`ImpRoutine.Fetch`** asks `source.TryFindFor(target)`, takes the unit only if its state is `Vessel`, and walks. For a unit that will fade it also asks `target.CanReceive` first and waits at the source, where no clock runs. Everything else about jobs, ways, calling and boredom stays as in the build.
+- **`ImpState`** names source and target by `StopId` and carries `Vessel`, the state the route was given for: the source's `GivesState` at the moment the first place is shown. A store has one state by its kind, so an empty one can be shown too; only a crate cannot be the first place.
+- **`ImpRoutine.Fetch`** takes a unit with `TryTakeFor(target, Vessel)` and walks. Everything else about jobs, ways, calling and boredom stays as in the build.
 - **What fades on the way:** the imp is an `IMaterialHolder` ([_Interaction_Module › The Material Clock](../Interaction/_Interaction_Module.md#the-material-clock)); the clock service replaces its load, and `ImpRoutine` publishes the new state. If the target does not accept the load any more, the imp drops it beside the target when it arrives and goes back to fetching. A load that is gone (a wisp) ends the trip.
 - **An imp never spills**: spilling is a rule of the player's movement.
 - **Numbers:** a crew has as many `Imp` objects in its scene as its room can hold; `Hired` says how many are awake. The first room starts with two, others with one; a finished contract and the merchant call `Hire`.
@@ -189,13 +188,14 @@ namespace Armotheca.Interaction
 | Hopper | The two pieces touch; the source gives Powder and the target takes it | One unit per interval, at once |
 | Pipe | Both are on the same floor; the source gives Liquid and the target takes it | One unit per interval; it arrives after length ÷ speed |
 
-- **Laying:** choosing a link in the building menu starts a local plan as for a station. The `RouteStop` of every piece then offers "from here" and, after the first, "to here"; the second press sends `RequestLay`. "Cut" is an entry of the same list: the next stop that is pressed loses its links.
+- **Laying:** choosing a link in the building menu starts a local plan as for a station. The `RouteStop` of every piece then offers "from here" and, after the first, "to here"; the second press sends `RequestLay`. **Showing the same two places again takes the link away** (`RequestCut`), whatever kind was chosen, so there is no entry for cutting. The plan stays until it is dropped or something else is chosen.
 - **Moving a unit:** every interval the host asks `from.TryFindFor(to)`, then whether `to` would receive it now, and only then takes it, so a melt stays without a clock in its crucible until the Casting Bed is free. `IItemStop.CanReceive(item)` answers that without changing anything; `TryReceive` uses it too. For a pipe the target is asked when the unit arrives; until then the pipe holds at most as many units as it has intervals of length, and if the target has no room, the last one waits at the end and the pipe backs up.
 - **The film:** `LinkState.FilmId` is the substance of the last unit that went in. A unit of another substance is laid `Tainted` as it enters, and the film becomes the new substance.
 - **What the target refuses for good** (a tainted unit) leaves the pipe as a `WorldItem` beside the target.
-- **Several links from one stop** take turns. Two links with the same ends are refused.
+- **Several links from one stop** take turns: the search for the next unit starts behind the link that moved the last one, one unit per tick and floor. A link that could not move asks again after 0.2 s.
 - **When a piece is moved or taken down:** channels and hoppers whose ends no longer touch are removed, pipes stay with the moved piece and go with one that is taken down. `GridPiece.CanBeLifted` is false while a pipe at that piece holds a unit.
-- **The view** draws a pipe along the edges of the cells with `WayFinder`, ignoring what stands there except for the two ends, as a flat tube without a collider; a pulse runs along it when a unit goes in.
+- **What replicates** is `LinkState`: kind, ends, film, how many units are inside, and a counter of moved units from which every peer sees each one go. The list is sent at most four times a second.
+- **The view** draws a pipe along the way an imp would walk between the two standing cells, so round everything, and a channel or a hopper across the middle of the shared edge, from the models `Pipe`, `Channel` and `Hopper`. What is inside has the colour of the film, and a drop runs along with every unit. Only links with a new route are drawn anew.
 
 ---
 
@@ -209,9 +209,9 @@ namespace Armotheca.Interaction
 | A lit fire, and a piece holding something `Volatile` | The same | `Settle` later answers `Burst` |
 | The danger has gone | A clock that a neighbour started is cleared | `WithClock(0)` |
 
-- Which clocks a neighbour started follows from the unit: a Pure or Volatile unit has no other clock, except a frozen one, which is left alone.
+- Which clocks a neighbour started follows from the unit: `MaterialRules.CanFade` tells whether it has one of its own, and then it is left alone.
 - What a piece holds is asked through `IMaterialHolder`: input tray (not while the station works), output, leftover tray, store. A Bound Tool in its slot and what imps and players carry do not count.
-- **`SmokeDrift`**, in the same component, listens to `Workstation.OnFinished`. For a leftover in the state Vapour it offers one unit to each neighbouring station in turn (`TryReceive`); if none takes it, a wisp of smoke rises and nothing else happens.
+- **`SmokeDrift`** sits on every station that leaves smoke and listens to its `OnFinished`. It offers the unit to each neighbouring station in turn (`TryReceive`); if none takes it, it is gone.
 
 ---
 
@@ -220,6 +220,7 @@ namespace Armotheca.Interaction
 - `FactorySave` stays the section `factory.<FloorId>`, five seconds after a change of the layout and at the end of a session; there is one for the hall too. What a station is set to and what a store holds change too often for a save of their own and go along with the next one.
 - **`FactorySaveData`** per piece: number, definition ID, place, recipe by its asset ID, whether a tool sits on it, jobs in the hearth, and the units of a **store** as stacks. Per link: kind, from, to, film. Per imp: route and vessel. The number of hired imps.
 - **Units are saved without clocks.** One whose clock was running is saved as what it becomes, so nobody can stop time by leaving. What lies on stations, on imps and in pipes is not saved, as before.
+- **`FloorSetup`** applies a layout, whether it comes from the save or is the first one of the scene, which has the same form: a hall or a lab can start with tools, links, routes and stock.
 - On load the host spawns the pieces with their old numbers, and once all have spawned fills them and restores links and imps; what has lost an end is left out. If the layout breaks a rule of the grid, the pieces that fit are placed in their order, a piece of the scene goes to the first place that is free, and the cost of the others goes back to the storage. Until a floor is set up, a save keeps the old section.
 
 ---
@@ -271,10 +272,12 @@ namespace Armotheca.Automation
         public LinkKind Kind;
         public StopId From;
         public StopId To;
-        public string FilmId;    // Pipe: the substance that went through it last
+        public string FilmId;    // the substance that went through it last
+        public byte Load;        // units inside a pipe
+        public byte Moved;       // counts what went in
     }
 
-    public enum LinkProblem : byte { None, SamePlace, AlreadyLaid, NotTouching, WrongState, NotTaken }
+    public enum LinkProblem : byte { None, SamePlace, AlreadyLaid, NotTouching, WrongPlace }
 
     /// <summary>Whether a link may lie between two stops. Pure; used for the preview and by the host.</summary>
     public static class LinkRules
@@ -285,11 +288,11 @@ namespace Armotheca.Automation
             if (from.Piece == to.Piece) return LinkProblem.SamePlace;
             foreach (LinkState other in laid)
                 if (other.From.Equals(from) && other.To.Equals(to)) return LinkProblem.AlreadyLaid;
-            if (link.MustTouch && !areTouching) return LinkProblem.NotTouching;
-            if (source.GivesState != link.State) return LinkProblem.WrongState;
+            if (!link.IsPipe && !areTouching) return LinkProblem.NotTouching;
+            if (source.GivesState != link.State) return LinkProblem.WrongPlace;
 
             // A target that is set to something else now may be set right later; only a unit that is there can prove it wrong.
-            return source.TryFindFor(null, out ItemValue sample) && !target.Accepts(sample) ? LinkProblem.NotTaken : LinkProblem.None;
+            return source.TryFindFor(null, out ItemValue sample) && !target.Accepts(sample) ? LinkProblem.WrongPlace : LinkProblem.None;
         }
 
         /// <summary>A unit enters a pipe. The film of another liquid taints it.</summary>
@@ -315,10 +318,9 @@ namespace Armotheca.Automation
             unit.Category == ItemCategory.Material && (unit.Has(MaterialConditions.Tainted) || items.FormOf(unit).IsHolder);
 
         /// <summary>The unit with its clock started, cleared or untouched.</summary>
-        public static ItemValue Judge(in ItemValue unit, NeighbourTraits beside, uint endsAt)
+        public static ItemValue Judge(in ItemValue unit, NeighbourTraits beside, uint endsAt, ItemCatalog items)
         {
-            const MaterialConditions delicate = MaterialConditions.Pure | MaterialConditions.Volatile;
-            if ((unit.Conditions & delicate) == 0 || unit.Has(MaterialConditions.Cold)) return unit;
+            if (unit.Category != ItemCategory.Material || MaterialRules.CanFade(unit, items)) return unit;
             if (!Endangers(beside, unit)) return unit.WithClock(0);
             return unit.ClockEndsAt == 0 ? unit.WithClock(endsAt) : unit;
         }

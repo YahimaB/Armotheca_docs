@@ -89,7 +89,7 @@ How a material gets from one station to the next. Each of the eight states moves
 24. **An imp has one route:** take from one place, bring to another. It carries one state, the one its first place gives when the route is shown, in that state's vessel. It stays in its void room and never gathers or fights. A Bound Tool works a station; an imp carries between stations.
 25. **Where imps come from.** Two come with the first void room, one more with every room bought after it, one with every finished batch contract, in the room whose crate took the last weapon, and the [Void Merchant](../Progression/M_Void_Merchant.md) sometimes sells one. They are spirits looking for work, not something the team makes, so no research is needed.
 26. **The Workshop Hall is for hands.** Links, stores and Bound Tools work there too, imps do not. What nobody carries in the hall has to stand next to what it feeds.
-27. **A link moves one state one way between two places** and is laid by showing it the first place and then the second, like the route of an imp:
+27. **A link moves one state one way between two places** and is laid by showing it the first place and then the second, like the route of an imp. Showing the same two places again takes it away:
 
     | Link | State | Reach | Rule |
     | --- | --- | --- | --- |

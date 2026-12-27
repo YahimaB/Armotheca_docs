@@ -98,7 +98,7 @@ What one station does with what lies on it. How units get to it and where it sta
   | `ItemTray` (input), `ItemSocket` (output), `LeftoverTray` | the units |
   | `StationWork` | step index, helper count, worker, progress of work by hand (at most 10 Hz), gauge; for a step that runs alone its first and last tick, from which every peer counts |
   | `Hearth` | jobs left, whether it is alight |
-  | `ToolSlot` | whether a tool sits there |
+  | `ToolSlot` | its socket: whether a tool sits there |
 
 - **Late joiners** get all of it with the object's spawn; nothing is announced by RPC except the strike feedback.
 - **Two players place the last unit at once:** the first request fills the tray, the second is refused with `Occupied` and keeps its unit.
@@ -182,7 +182,7 @@ A recipe names its steps; without any it uses the station's default step. `Stati
 | `TimingStrikeSettings` | Press | A Blade; the cuts of a Hilt or a shaft, after a `HoldToWorkSettings` for polishing |
 | `TemperatureHoldSettings` | Hold, with a gauge | A Core |
 
-- **A Bound Tool** is `ToolSlot`: one replicated flag, the host-side worker of the build's `RuneEngine`, and the rule that it only works while nobody attends (`StationWork.IsAttended`). It advances a hold step by its pace; timed steps and gauges take it the seconds of `ProcessingSettings`, count as skipped and give the baseline. `RuneEngine`, `AutomationSettings.EngineSeconds` and `Workstation.HasEngine` go.
+- **A Bound Tool** is `ToolSlot`: a socket for the tool, a host-side worker, and the rule that it only works while nobody attends (`StationWork.IsAttended`). It advances a hold step by its pace; timed steps and gauges take it the seconds of `ProcessingSettings`, count as skipped and give the baseline. It is put on like any unit and taken off with a short hold while the station is empty.
 - A station that runs alone has no `ToolSlot`.
 - **`StartingQuality`** is a field of the timed step settings; the highest of a job's steps counts, and work without a quality has none.
 - **Quality** is collected only by recipes whose product is a component. Fitting keeps the workpiece's quality.
