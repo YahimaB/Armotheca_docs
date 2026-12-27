@@ -7,7 +7,7 @@ status: Draft
 
 # Weapon Modifiers
 
-> **System:** [_Crafting_System](_Crafting_System.md) · **Technical:** [_Crafting_Module](../../../Technical_Design/Crafting/_Crafting_Module.md)
+> **System:** [_Crafting_System](_Crafting_System.md) · **Technical:** [_Crafting_Module › Modifiers](../../../Technical_Design/Crafting/_Crafting_Module.md#modifiers)
 
 ## Summary
 
@@ -58,28 +58,30 @@ What makes one weapon fight differently from another is the modifiers it carries
 
 4. **The material explains the effect.** A modifier does what its material would do: an ingot's weight makes a weapon Heavy, a wire spring gives Impact, a wisp bound into a rune leaps on as Chain. What each modifier does in a fight: [M_Attack_Modifiers](../Combat/M_Attack_Modifiers.md) for Basic, Shape and On-hit Action, [M_Element_Effects](../Combat/M_Element_Effects.md) for On-hit Element.
 5. **Each modifier is its own research** ([M_Research](../Progression/M_Research.md)). The team can make a modifier once it is researched and its materials are at hand.
-6. **A modifier is worked into a component.** The component goes back onto the station that makes it, together with the modifier's materials: a Blade onto the Rune Anvil, a Hilt or a shaft onto the Carving Spindle, a Core onto the Spirit Stand ([M_Resource_Processing › Components](../Processing/M_Resource_Processing.md#components)). Either component of a weapon can take any modifier.
-7. **The weapon carries what its two components carry.** Two components that both carry a modifier of the same group cannot be joined ([M_Assembly](M_Assembly.md)).
-8. **A finished weapon goes to the same stations.** It is put onto the station of either of its components with a modifier's materials. This is how a faded treatment is put on again.
-9. **A helper can do it.** Working a modifier in is station work, so a Bound Tool does it as well as a player.
-10. **Basic and Shape are part of the weapon.** They are put on once and stay.
-11. **On-hit Element and On-hit Action are treatments, and treatments fade.** A treatment lasts a few expeditions, and how many depends on the timber of the weapon's foundation: a later timber holds a treatment longer ([M_Resource_Processing › Components](../Processing/M_Resource_Processing.md#components)); then the weapon carries nothing in that group until it is treated again, with the same modifier or another.
-12. **A new modifier replaces the old one of its group.** The old one is lost.
-13. **A modifier's strength is a constant of the modifier**, not a stat of the weapon. Quality and Base Damage are still the only two stats ([M_Quality](M_Quality.md)).
-14. **The realms answer back.** A door forecasts which treatments the horde is hardened against and which it is weak to ([M_Horde_Forecast](../Exploration/M_Horde_Forecast.md)), so no treatment is the best one for long.
+6. **A modifier is worked into a component.** The component goes back onto the station that makes it, together with one unit of each of the modifier's materials: a Blade onto the Rune Anvil, a Hilt or a shaft onto the Carving Spindle, a Core onto the Spirit Stand ([M_Resource_Processing › Components](../Processing/M_Resource_Processing.md#components)). Either component of a weapon can take any modifier.
+7. **A component carries at most two modifiers.** A full weapon therefore needs both of its components worked on, and both of their lines matter.
+8. **The weapon carries what its two components carry.** Two components that both carry a modifier of the same group cannot be joined ([M_Assembly](M_Assembly.md)).
+9. **A finished weapon goes to the same stations.** It is put onto the station of either of its components with a modifier's materials, and the modifier goes into that component. This is how a faded treatment is put on again, and why it matters which half carries it: a component that already holds two others takes no third.
+10. **A helper can do it.** Working a modifier in is station work, so a Bound Tool does it as well as a player. It has no timing and leaves the component's Quality as it is.
+11. **Basic and Shape are part of the weapon.** They are put on once and stay.
+12. **On-hit Element and On-hit Action are treatments, and treatments fade.** A treatment lasts a few expeditions, the same number for an Element and an Action, and how many depends on the timber of the weapon's foundation: a later timber holds a treatment longer ([M_Resource_Processing › Components](../Processing/M_Resource_Processing.md#components)). After the last one the weapon carries nothing in that group until it is treated again, with the same modifier or another.
+13. **An expedition counts for a weapon when its wielder enters a realm with it in a weapon slot,** or puts it into a slot inside the realm. It counts once per expedition, whoever carries the weapon and however often they go in and out, and a treatment works to the end of its last expedition.
+14. **A new modifier replaces the old one of its group,** in whichever of the two components the old one sits. The old one is lost.
+15. **A modifier's strength is a constant of the modifier**, not a stat of the weapon. Quality and Base Damage are still the only two stats ([M_Quality](M_Quality.md)).
+16. **The realms answer back.** A door forecasts which treatments the horde is hardened against and which it is weak to ([M_Horde_Forecast](../Exploration/M_Horde_Forecast.md)), so no treatment is the best one for long.
 
 ## Tunable Parameters
 
-Values are not set yet.
+Values: [Crafting › Foundation Timber](../../06_Balancing/Crafting.md#foundation-timber), [Combat › Weapon Modifiers](../../06_Balancing/Combat.md#weapon-modifiers)
 
 | Parameter | Meaning |
 | --- | --- |
-| Treatment life | How many expeditions an On-hit Element or an On-hit Action lasts, per timber of the foundation ([Crafting › Foundation Timber](../../06_Balancing/Crafting.md#foundation-timber)) |
-| Materials per modifier | How much of each material one modifier takes |
+| Treatment life | How many expeditions an On-hit Element or an On-hit Action lasts, per timber of the foundation |
 
 ## Edge Cases
 
-- A weapon delivered to a client leaves with the modifiers it carries at that moment.
+- A weapon delivered to a client leaves with the modifiers it carries at that moment. A treatment whose last expedition is over does not count any more; on a client's weapon nothing fades.
+- A treatment put onto a component starts to count only when the component is part of a weapon: a stock of treated Blades keeps for ever.
 - A weapon that stays in the workshop does not lose treatment life: only expeditions it is carried on count.
 
 ## Feedback
@@ -88,7 +90,7 @@ A weapon shows what it carries: its shape for Basic and Shape, a glow in the col
 
 ## UI
 
-- The modifiers of a weapon and the life of its treatments have no display yet: [_UI_Flow › Screens](../../05_UI/_UI_Flow.md#screens).
+- [UI_Weapon_Modifiers](../../05_UI/Widgets/UI_Weapon_Modifiers.md): what a weapon carries and how much life its treatments have left.
 
 ## Dependencies
 
@@ -102,11 +104,5 @@ A weapon shows what it carries: its shape for Basic and Shape, a glow in the col
 
 ## Open Questions
 
-- May one component carry all four modifiers, or at most two, so that both components and both of their lines matter?
-- Does working a modifier in touch the component's Quality, or need a timing of its own ([M_Processing_Mini_Game](../Processing/M_Processing_Mini_Game.md))?
-- Rule 2 is a working assumption: is one modifier per group right, or may a late weapon carry two of one group?
-- Rule 12 and both edge cases are working assumptions too.
-- How many expeditions a treatment lasts on each timber, and whether the count is the same for an Element and an Action.
-- Does a letter ask for modifiers ([M_Commission_Criteria](../Orders/M_Commission_Criteria.md)), and does a treatment fade on a client's weapon?
+- Rule 2 is right for now: is one modifier per group enough to the end, or may a late weapon carry two of one group?
 - Is a modifier of every group on one weapon too much to read on screen with four players?
-- Does a modifier show in the weapon's name ([M_Weapon_Naming](M_Weapon_Naming.md))?

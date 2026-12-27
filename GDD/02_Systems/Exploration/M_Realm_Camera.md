@@ -7,7 +7,7 @@ status: Draft
 
 # Realm Camera
 
-> **System:** [_Exploration_System](_Exploration_System.md) · **Technical:** [Presentation_Architecture §4](../../../Technical_Design/Architectures/Presentation_Architecture.md#4-animation-vfx-and-audio)
+> **System:** [_Exploration_System](_Exploration_System.md) · **Technical:** [_Movement_Module › Cameras](../../../Technical_Design/Movement/_Movement_Module.md#cameras)
 
 ## Summary
 

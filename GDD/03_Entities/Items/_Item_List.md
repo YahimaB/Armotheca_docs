@@ -28,47 +28,47 @@ Everything a player can hold: weapons, weapon components, raw materials, the mat
 
 ## Materials
 
-Everything the workshop's chains run on. A recipe is one row: what goes in, at which station, and what is left over ([M_Resource_Processing](../../02_Systems/Processing/M_Resource_Processing.md)). Tiers are those of the technology tree ([M_Research](../../02_Systems/Progression/M_Research.md)); states are those of [M_Material_States](../../02_Systems/Processing/M_Material_States.md). A name in bold is a weapon modifier ([M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md)).
+Everything the workshop's chains run on. A recipe is one row: what goes in, at which station, and what is left over. One unit of each input goes in unless a number stands before it, and one unit comes out ([M_Resource_Processing](../../02_Systems/Processing/M_Resource_Processing.md)). Tiers are those of the technology tree ([M_Research](../../02_Systems/Progression/M_Research.md)); states are those of [M_Material_States](../../02_Systems/Processing/M_Material_States.md). A name in bold is a weapon modifier ([M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md)).
 
 A material has an identity that letters, names and looks use. It has no Element: a weapon gets its Element from a treatment ([M_Element_Effects](../../02_Systems/Combat/M_Element_Effects.md)). Base Damage of a payload: [Crafting › Payload Damage](../../06_Balancing/Crafting.md#payload-damage).
 
 ### Raw Materials
 
-They come only from the realms. The tier is the first one that uses the raw. Where each one comes from is open: [Gaps](#gaps).
+They come only from the realms, except for the Rejected Weapon. The tier is the first one that uses the raw. Every raw is a solid. Where each one comes from holds for now and is still open as a design: [Gaps](#gaps). Weights and chances: [Exploration › Nodes](../../06_Balancing/Exploration.md#nodes), [Combat › Mob Drops](../../06_Balancing/Combat.md#mob-drops).
 
 Four of them are timbers for Hilts and shafts, one for each realm: Ironwood, Ash Wood, Ebony and Willow. Bog Oak is burned to Charcoal only.
 
-| Raw | Tier | Goes into |
-| --- | --- | --- |
-| Iron Ore | I | Iron Ingot |
-| Bog Oak | I | Charcoal |
-| Ironwood | I | Turned Shaft |
-| Thorned Pelt | II | Leather, Hide Glue |
-| Bark | II | Leather, Hide Glue |
-| Brimstone | III | Brimstone Powder |
-| Obsidian | III | Flux |
-| Verdant Essence | II | Core, Essence |
-| Salamander Ichor | IV | Maelstrom Draught, Core |
-| Quartz | V | Shard, Filament, Lens |
-| Star Metal | V | Star-steel |
-| Glacial Ice-Ore | VII | Meltwater |
-| Wraith Essence | VII | Frost Draught, Core |
-| Void Slime Core | VIII | Scrap, Core |
-| Sap | VIII | Living Graft, Aged Vitriol |
-| Rejected Weapon | VIII | Scrap |
-| Ash Wood | III | Turned Shaft |
-| Ebony | V | Turned Shaft |
-| Willow | VII | Turned Shaft |
+| Raw | Tier | Goes into | Comes from |
+| --- | --- | --- | --- |
+| Iron Ore | I | Iron Ingot | Iron Veins in L01, L02 and L04 |
+| Bog Oak | I | Charcoal | Trees in L01 |
+| Ironwood | I | Turned Shaft | Trees in L01 |
+| Thorned Pelt | II | Leather, Hide Glue | Bramble Stalkers and Barkbacks in L01 |
+| Bark | II | Leather, Hide Glue | A chance extra of every tree in L01 |
+| Brimstone | III | Brimstone Powder | Veins in L02 |
+| Obsidian | III | Flux | Veins in L02 |
+| Verdant Essence | II | Core, Essence | The horde of L01 |
+| Salamander Ichor | IV | Maelstrom Draught, Core | Fire Salamanders and the horde of L02 |
+| Quartz | V | Shard, Filament, Lens | Clusters in L03 |
+| Star Metal | V | Star-steel | Veins in L03 |
+| Glacial Ice-Ore | VII | Meltwater | Veins in L04 |
+| Wraith Essence | VII | Frost Draught, Core | Frost Wraiths and the horde of L04 |
+| Void Slime Core | VIII | Scrap, Core | The horde of L03 |
+| Sap | VIII | Living Graft, Aged Vitriol | A rarer chance extra of every tree in L01 |
+| Rejected Weapon | VIII | Scrap | The workshop: any finished weapon the team puts into the Slime Vat |
+| Ash Wood | III | Turned Shaft | Trees in L02 |
+| Ebony | V | Turned Shaft | Trees in L03 |
+| Willow | VII | Turned Shaft | Trees in L04 |
 
 ### Leftovers
 
 What a station leaves over besides its product. Another station takes it.
 
-| Leftover | Left by | Goes into |
-| --- | --- | --- |
-| Smoke | Cinder Kiln (I), Emberheart Forge (I) | Smoke Wisp |
-| Slag | Mingling Crucible (III) | Flux |
-| Taint | Moon Stand (IV) | Blighted Steel |
+| Leftover | State | Left by | Goes into |
+| --- | --- | --- | --- |
+| Smoke | Vapour | Cinder Kiln (I), Emberheart Forge (I) | Smoke Wisp |
+| Slag | Solid | Mingling Crucible (III) | Flux |
+| Taint | Solid, and Tainted: it spoils what is Pure beside it | Moon Stand (IV) | Blighted Steel |
 
 ### Made Materials
 
@@ -82,9 +82,10 @@ What a station leaves over besides its product. Another station takes it.
 | Leather | II | Solid | Bramble Vat | Thorned Pelt + Bark |  | Living Graft, **Swift** |
 | Hide Glue | II | Paste | Binding Cauldron | Thorned Pelt + Bark |  | **Swift** |
 | Wire | II | Solid | Drawing Eye | Glowing Ingot |  | Rivets, Core, Filament, **Impact** |
-| Rivets | II | Solid | Rivet Stamp | Wire |  | **Forked** |
-| Bound Tool | II | Solid | Spirit Stand | Forged Head |  | Nothing: a helper that works a station |
-| Molten Steel | III | Molten | Mingling Crucible | Iron Ingot + Charcoal | Slag | Cast Steel |
+| Rivets | II | Solid | Rivet Stamp | Wire |  | Harvest Rig, **Forked** |
+| Bound Tool | II | Solid | Spirit Stand | Forged Head |  | Harvest Rig, or nothing: a helper that works a station |
+| Harvest Rig | II | Solid | Rivet Stamp | Bound Tool + Turned Shaft + Rivets |  | Nothing: it is planted in a realm ([M_Harvest_Rigs](../../02_Systems/Exploration/M_Harvest_Rigs.md)) |
+| Molten Steel | III | Molten | Mingling Crucible | 2 Iron Ingot + Charcoal | Slag | Cast Steel |
 | Cast Steel | III | Solid | Casting Bed | Molten Steel |  | Quenched Steel, Blighted Steel, Star-steel, Blessed Steel, Rimed Steel, Layered Billet, Blade, **Keen** |
 | Flux | III | Powder | Grinding Maw | Slag + Obsidian |  | Star-steel, Lens |
 | Brimstone Powder | III | Powder | Grinding Maw | Brimstone |  | Blasting Powder, **Burn** |
@@ -92,14 +93,14 @@ What a station leaves over besides its product. Another station takes it.
 | Essence | IV | Liquid | Essence Alembic | Verdant Essence |  | Maelstrom Draught, Moonwater, Shard, Wisp Ink |
 | Maelstrom Draught | IV | Liquid | Whirling Cauldron | Essence + Salamander Ichor |  | **Ring** |
 | Moonwater | IV | Liquid | Moon Stand | Essence | Taint | Quenched Steel |
-| Quenched Steel | IV | Solid | Quenching Font | Cast Steel + Moonwater |  | **Hard** |
+| Quenched Steel | IV | Solid | Quenching Font | Cast Steel made Hot + Moonwater |  | **Hard** |
 | Blighted Steel | IV | Solid | Blight Stand | Cast Steel + Taint |  | Hexed Steel |
 | Hexed Steel | IV | Solid | Hex Stand | Blighted Steel |  | **Hex** |
 | Shard | V | Solid | Crystal Garden | Quartz + Essence |  | Charged Shard, Attuned Shard, Frozen Shard |
 | Charged Shard | V | Solid | Storm Stand | Shard |  | Quicksilver, Spent Shard, **Shock** |
 | Filament | V | Solid | Filament Loom | Wire + Quartz |  | **Shock** |
 | Attuned Shard | V | Solid | Prism Stand | Shard |  | **Seeking** |
-| Quicksilver | V | Liquid | Transmutation Circle | Iron Ingot + Charged Shard |  | **Seeking** |
+| Quicksilver | V | Liquid | Transmutation Circle | 2 Iron Ingot + Charged Shard |  | **Seeking** |
 | Star-steel | V | Solid | Star Crucible | Cast Steel + Star Metal + Flux |  | Blade, **Slayer** |
 | Smoke Wisp | VI | Vapour | Wisp Snare | Smoke |  | Wisp Ink |
 | Wisp Ink | VI | Liquid | Ink Cauldron | Smoke Wisp + Essence |  | Wisp Rune |
@@ -109,12 +110,12 @@ What a station leaves over besides its product. Another station takes it.
 | Rimed Steel | VII | Solid | Frost Stand | Cast Steel |  | **Broad** |
 | Frozen Shard | VII | Solid | Frost Stand | Shard |  | Warded Shard |
 | Warded Shard | VII | Solid | Ward Stand | Frozen Shard |  | Twin Shards |
-| Twin Shards | VII | Solid | Mirror Circle | Warded Shard |  | **Echo** |
+| Twin Shards | VII | Solid | Mirror Circle | 2 Warded Shard |  | **Echo** |
 | Meltwater | VII | Liquid | Thaw Font | Glacial Ice-Ore |  | Frost Draught |
 | Frost Draught | VII | Liquid | Winter Cauldron | Meltwater + Wraith Essence |  | **Chill** |
 | Scrap | VIII | Solid | Slime Vat | Rejected Weapon + Void Slime Core |  | Reborn Ingot |
-| Reborn Ingot | VIII | Solid | Ouroboros Circle | Scrap |  | Layered Billet |
-| Layered Billet | VIII | Solid | Twining Forge | Reborn Ingot + Cast Steel |  | Blade, **Layered** |
+| Reborn Ingot | VIII | Solid | Ouroboros Circle | 2 Scrap |  | Layered Billet |
+| Layered Billet | VIII | Solid | Twining Forge | Reborn Ingot + Cast Steel made Hot |  | Blade, **Layered** |
 | Living Graft | VIII | Solid | Bloom Stand | Leather + Sap |  | **Hunger** |
 | Spent Shard | VIII | Solid | Hollow Stand | Charged Shard |  | **Hunger** |
 | Aged Vitriol | VIII | Liquid | Hourglass Stand | Sap |  | **Sunder** |
@@ -133,7 +134,6 @@ The two parts of a weapon are made at stations like any material, and a modifier
 
 ## Gaps
 
-- **Where every raw comes from is open.** Which realm, which node or which mob gives each of the nineteen raws has to be set for the technology tree. What the realms hold today ([_World_Map](../../04_Locations/_World_Map.md), [Combat › Mob Drops](../../06_Balancing/Combat.md#mob-drops)) was made for the cut pipelines and is a starting point only; Bark and Sap have never had a source.
+- **Where every raw comes from is open as a design.** The sources in the table are the ones the realms had before the technology tree, with the smallest additions that make every recipe possible: Bark and Sap as extras of the trees of L01, and one timber for each of the other realms. They hold until the realms are designed for the tree.
 - The tier beside an essence is its first use in the tree, not the first moment it can become a Core: Salamander Ichor and Void Slime Core may be at hand earlier, depending on where the raws come from.
-- A Rejected Weapon is not defined beyond "a weapon the team gives up": does a weapon a client sent back count, and a faded one of the team's own?
 - Materials named in examples that the tree does not have: Ancient Bog-Wood, Sun-Forged metal, Phoenix Feather.

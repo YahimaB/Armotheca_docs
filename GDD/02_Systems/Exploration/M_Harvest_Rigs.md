@@ -7,49 +7,52 @@ status: Draft
 
 # Harvest Rigs
 
-> **System:** [_Exploration_System](_Exploration_System.md) · **Technical:** [_Exploration_Module](../../../Technical_Design/Exploration/_Exploration_Module.md)
+> **System:** [_Exploration_System](_Exploration_System.md) · **Technical:** [Resource_Nodes › Harvest Rigs](../../../Technical_Design/Exploration/Resource_Nodes.md#harvest-rigs)
 
 ## Summary
 
-Players plant a rig in a realm. It sends raw materials home by itself until the horde overruns it.
+Players plant a rig on a resource node. It sends raw materials home by itself until the horde overruns it.
 
 ## Rules
 
-1. **A rig is planted by a player, in a realm.** It is carried in and set up by hand.
-2. **A planted rig gathers and sends home** the raws of the place where it stands, without a player beside it.
-3. **The horde ends it.** Mobs attack a rig, and a rig that is overrun stops and is lost.
-4. **Rigs are how the workshop gets quantity.** The chains of the technology tree need more raws than hands can carry ([M_Resource_Processing](../Processing/M_Resource_Processing.md)); a rig gives that, and defending it gives the expedition a place to hold.
-5. **Raws still come only from the realms.** The workshop and its void rooms never gather ([Vision › Locked Constraints](../../00_Overview/Vision.md#locked-constraints)).
+1. **A rig is made in the workshop:** a Bound Tool that walks. The Rivet Stamp rivets a Bound Tool onto legs of a Turned Shaft ([_Item_List › Made Materials](../../03_Entities/Items/_Item_List.md#made-materials)). It belongs to Tier II, needs no research of its own, and can be made as soon as the Spirit Stand and the Rivet Stamp are researched.
+2. **It is carried like any solid**, in the hands or in a backpack slot, and planted by hand on a resource node, with a short hold.
+3. **A planted rig gathers what its node gives**, without a player beside it, and sends each unit to the receiving basket of the realm's door. It gives only the main material of the node, no extras.
+4. **It does not use the node up**, and nobody can harvest the node by hand while the rig stands there. A rig is worth more than the node, but only for a team that stays.
+5. **The horde goes for it.** A mob walks at whatever is nearest, a player or a rig, and hurts it like a player. A rig without health left is overrun: it breaks, and both the rig and its node are gone. It cannot be repaired or picked up again.
+6. **It lasts as long as the expedition.** A rig that still stands at the end is lost with the realm ([M_Realm_Instancing](M_Realm_Instancing.md)); what it sent home stays. While all members are outside for a moment, during the entry window, it goes on working, and what is left of the horde goes on attacking it.
+7. **Only a few stand at once** in one realm.
+8. **Rigs are how the workshop gets quantity.** The chains of the technology tree need more raws than hands can carry ([M_Resource_Processing](../Processing/M_Resource_Processing.md)); a rig gives that, and defending it gives the expedition a place to hold.
+9. **Raws still come only from the realms.** The workshop and its void rooms never gather ([Vision › Locked Constraints](../../00_Overview/Vision.md#locked-constraints)), and mob drops still have to be fetched in person: no rig gathers them.
+
+## Player Input
+
+Hold interact at a node with the rig in the hands ([M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)).
 
 ## Tunable Parameters
 
-Values are not set yet.
+Values: [Exploration › Harvest Rigs](../../06_Balancing/Exploration.md#harvest-rigs)
 
 | Parameter | Meaning |
 | --- | --- |
-| Yield | How much a rig sends home, and how often |
+| Yield | How often a rig sends a unit home |
 | Health | How much the horde has to deal to overrun it |
 | Rigs per realm | How many can stand at once |
 
+## Feedback
+
+The rig works audibly, and a unit leaves it as a small light that flies towards the Entry. It cries out when it is hurt, so a team hears it across the realm.
+
 ## UI
 
-- The state of a planted rig has no display yet: [_UI_Flow › Screens](../../05_UI/_UI_Flow.md#screens).
+- [UI_Rig_State](../../05_UI/World/UI_Rig_State.md)
 
 ## Dependencies
 
 - [M_Harvesting](M_Harvesting.md), [M_Node_Spawning](M_Node_Spawning.md): the nodes a rig stands at.
 - [M_Mob_Spawning](M_Mob_Spawning.md), [M_Realm_Pressure](M_Realm_Pressure.md): the horde that overruns it.
-- [E_Aether_Chute](../../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md): the other way cargo goes home mid-run.
+- [E_Aether_Chute](../../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md): the other way cargo goes home mid-run, into the same basket.
 
 ## Used By
 
 - [F03_Expeditions](../../01_Features/F03_Expeditions.md)
-
-## Open Questions
-
-- What a rig is made from and at which tier it is researched ([M_Research](../Progression/M_Research.md)); the technology tree does not hold it yet.
-- Does a rig stand on a node and deplete it, or gather from the ground of its band?
-- A realm ends with its expedition ([M_Realm_Instancing](M_Realm_Instancing.md)). Does a rig work only while players are inside, or does it keep the realm open?
-- Can a rig gather mob drops, or only what nodes give?
-- Where the raws arrive: the door's receiving basket, like the Aether Chute's cargo?
-- Can an overrun rig be repaired or picked up again?

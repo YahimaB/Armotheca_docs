@@ -7,7 +7,7 @@ status: Draft
 
 # Mob Spawning
 
-> **System:** [_Exploration_System](_Exploration_System.md) · **Technical:** [Mob_AI](../../../Technical_Design/Exploration/Mob_AI.md)
+> **System:** [_Exploration_System](_Exploration_System.md) · **Technical:** [Horde](../../../Technical_Design/Exploration/Horde.md) (waves), [Mob_AI](../../../Technical_Design/Exploration/Mob_AI.md) (beasts)
 
 ## Summary
 
@@ -15,9 +15,9 @@ Hordes of Minor Fauna arrive in waves around the players for as long as a realm 
 
 ## Rules
 
-1. **Waves:** at an interval a wave of Minor Fauna spawns for each player in the realm, on walkable ground in a ring around that player and outside what their camera shows ([M_Realm_Camera](M_Realm_Camera.md)). Every mob of the wave walks at the nearest player.
+1. **Waves:** at an interval a wave of Minor Fauna spawns for each player in the realm, on walkable ground in a ring around that player and outside what their camera shows ([M_Realm_Camera](M_Realm_Camera.md)). Every mob of the wave goes for the nearest player or rig ([M_Harvest_Rigs](M_Harvest_Rigs.md)); spitters stop at shooting distance.
 2. **More players, more mobs:** every player gets a wave of their own, so the horde grows with the team. Mob health does not change with the number of players.
-3. **What a wave holds** comes from the weighted table of the band the player stands in (Outer / Deep).
+3. **What a wave holds** comes from the weighted table of the realm. It grows with the pressure level: first only mobs that hurt by touch, then a few spitters, then a shellback ([_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md)). Only the number of spitters and shellbacks in one wave is limited.
 4. **No wave spawns for a player in the Entry area or in the Apex Arena**, and no mob spawns inside the Entry. Mobs can chase players into both.
 5. **The horde keeps up:** a horde mob left far behind every player is moved into the ring around the nearest one.
 6. **Elemental Beasts** have hand-placed spawn zones in the Deep Grounds of each realm layout. On door open each zone rolls whether it is active and which group it spawns. From a set pressure level, beasts also arrive with the waves in every band ([M_Realm_Pressure](M_Realm_Pressure.md)).
@@ -28,7 +28,7 @@ Hordes of Minor Fauna arrive in waves around the players for as long as a realm 
 
 ## Tunable Parameters
 
-Values: [Exploration › Mobs](../../06_Balancing/Exploration.md#mobs)
+Values: [Exploration › Mobs](../../06_Balancing/Exploration.md#mobs), [Exploration › Waves](../../06_Balancing/Exploration.md#waves)
 
 ## Dependencies
 

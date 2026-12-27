@@ -7,7 +7,7 @@ status: Draft
 
 # Element Effects
 
-> **System:** [_Combat_System](_Combat_System.md) · **Technical:** [_Combat_Module › Attacks](../../../Technical_Design/Combat/_Combat_Module.md#attacks)
+> **System:** [_Combat_System](_Combat_System.md) · **Technical:** [_Combat_Module › Statuses](../../../Technical_Design/Combat/_Combat_Module.md#statuses)
 
 ## Summary
 
@@ -22,23 +22,23 @@ A weapon's On-hit Element modifier gives it an Element, and every hit of that we
    | --- | --- | --- | --- |
    | Fire | Burn | The target takes damage over time | III |
    | Arcane | Hex | The target takes more damage from every hit | IV |
-   | Lightning | Shock | Stops the target for a moment | V |
+   | Lightning | Shock | Stops the target for a moment. It cannot be shocked again until a short time has passed | V |
    | Holy | Quell | The target hits softer | VI |
    | Frost | Chill | The target moves slower | VII |
-   | Physical | Sunder | Strips the target's armour | VIII |
+   | Physical | Sunder | Strips the target's armour, even below zero ([M_Hit_Rules](M_Hit_Rules.md)) | VIII |
 
 3. **A status is a constant of its modifier, not a weapon stat.** Its strength is the same for every weapon that carries it; Quality and the weapon's materials do not change it. Where a status deals damage, that damage is a share of the hit's Base Damage ([M_Quality](../Crafting/M_Quality.md)).
 4. **One status of a kind per target.** A new hit with the same Element renews the status instead of adding a second one.
 5. **Different statuses work together** on the same target.
-6. **Chill does not affect Apex Guardians.**
-7. **The horde can be hardened against an Element or weak to it** ([M_Horde_Forecast](../Exploration/M_Horde_Forecast.md)). Apart from the forecast, mobs have no resistances or weaknesses.
+6. **On Apex Guardians** Chill and Shock have no effect, Quell works at half strength, and Burn, Hex and Sunder work in full. A Guardian can be weakened, but never held in place.
+7. **The horde can be hardened against an Element or weak to it** ([M_Horde_Forecast](../Exploration/M_Horde_Forecast.md)). Apart from the forecast, mobs have no resistances or weaknesses, and a beast does not resist its own Element: the forecast is the one place to look.
 8. **The Element fades with its treatment** ([M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md)).
 
 Impact, Chain and Burst were Element effects until 2026-12-27; they are On-hit Actions now ([M_Attack_Modifiers](M_Attack_Modifiers.md)).
 
 ## Tunable Parameters
 
-Values: [Combat › Element Effects](../../06_Balancing/Combat.md#element-effects)
+Values: [Combat › Weapon Modifiers](../../06_Balancing/Combat.md#weapon-modifiers)
 
 ## Feedback
 
@@ -57,6 +57,3 @@ Each status shows on the target in the colour of its Element ([Colour and Light 
 ## Open Questions
 
 - Should a Quality tier strengthen the status? It would give Quality a meaning in combat.
-- Sunder needs armour, which mobs do not have yet ([M_Attack_Modifiers › Open Questions](M_Attack_Modifiers.md#open-questions)).
-- Do Shock, Quell and Sunder affect Apex Guardians?
-- Should elemental beasts resist their own Element, on top of the forecast?

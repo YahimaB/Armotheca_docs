@@ -7,7 +7,7 @@ status: Draft
 
 # Resource Processing (Stations and Chains)
 
-> **System:** [_Processing_System](_Processing_System.md) · **Technical:** [_Processing_Module › Architecture](../../../Technical_Design/Processing/_Processing_Module.md#architecture--implementation-approaches)
+> **System:** [_Processing_System](_Processing_System.md) · **Technical:** [_Processing_Module › Stations](../../../Technical_Design/Processing/_Processing_Module.md#stations)
 
 ## Summary
 
@@ -22,18 +22,19 @@ Raw materials from the realms pass through chains of stations and become the mat
    | Kind | What it does | Rule |
    | --- | --- | --- |
    | Maker | Works one material into another form: burns, forges, grinds, grows | One job |
-   | Mixer | Joins two or more materials into one | The recipe and the ratio decide the result |
+   | Mixer | Joins two or more materials into one | The recipe and the ratio decide the result; units go in one by one, in any order |
    | Stand | Lays a condition on whatever is put on it | Changes the condition, never the material; the condition fades again ([M_Material_States](M_Material_States.md)) |
-   | Circle | Turns one material into another | Always at a loss |
+   | Circle | Turns one material into another | Always at a loss: at least two units go in for one that comes out |
 
 2. The stations, their kind, their tier and what each one makes: [_Prop_List › Stations of the Technology Tree](../../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree). A station is unlocked by its own research ([M_Research](../Progression/M_Research.md)).
 
 ### Chains
 
-3. **A recipe names what goes in, what comes out and what is left over.** A material takes one to three inputs and leaves at most one leftover. Every recipe: [_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials).
-4. **Raws come only from the realms** ([_Item_List › Raw Materials](../../03_Entities/Items/_Item_List.md#raw-materials); where in the realms is open): carried home by players, sent through the Aether Chute, or sent by a rig ([M_Harvest_Rigs](../Exploration/M_Harvest_Rigs.md)).
-5. **Old materials stay in use.** Every material goes into a later material or into a weapon modifier. Charcoal of Tier I feeds the melt of Tier III and the Blasting Powder; Cast Steel of Tier III goes into six later materials.
-6. **Leftovers are not waste.** Three stations leave something over, and another station takes it:
+3. **A recipe names what goes in, what comes out and what is left over.** A job takes one to three units, gives one unit and leaves at most one leftover. Every recipe: [_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials).
+4. **A station is set to one product.** Where a station can make several things, a player chooses which, and the station keeps the choice. It takes only what that product needs, from hands, imps and links alike. If a player puts something on an empty station that only another of its products needs, the station switches to that product by itself; an imp or a link never switches it.
+5. **Raws come only from the realms** ([_Item_List › Raw Materials](../../03_Entities/Items/_Item_List.md#raw-materials)): carried home by players, sent through the Aether Chute, or sent by a rig ([M_Harvest_Rigs](../Exploration/M_Harvest_Rigs.md)).
+6. **Old materials stay in use.** Every material goes into a later material or into a weapon modifier. Charcoal of Tier I feeds the melt of Tier III and the Blasting Powder; Cast Steel of Tier III goes into six later materials.
+7. **Leftovers are not waste.** Four stations leave something over, and another station takes it:
 
    | Leftover | Left by | Taken by |
    | --- | --- | --- |
@@ -41,9 +42,11 @@ Raw materials from the realms pass through chains of stations and become the mat
    | Slag | Mingling Crucible (III) | Grinding Maw (III) → Flux, ground with Obsidian |
    | Taint | Moon Stand (IV) | Blight Stand (IV) → Blighted Steel |
 
+   Slag and Taint pile up on a small tray beside the station. A full tray stops the station until somebody takes something off it, so a leftover is a line of its own to build, or a walk to the Void Bin. Smoke never stops anything: what no Wisp Snare catches is gone.
+
 ### Components
 
-7. **The five components are made at three stations**, like any material:
+8. **The five components are made at three stations**, like any material:
 
    | Component | Station | From | Tier |
    | --- | --- | --- | --- |
@@ -51,8 +54,8 @@ Raw materials from the realms pass through chains of stations and become the mat
    | Hilt, Short Shaft, Long Shaft | Carving Spindle | A Turned Shaft of any timber, sawn to length; the output is chosen | I |
    | Core | Spirit Stand | Wire, with a mob's essence bound into the cage | II |
 
-8. **Swords first.** Tier I makes Blades and Hilts; the Core of Tier II adds wands and staves.
-9. **A component comes in several stocks**, and its station takes any of them:
+9. **Swords first.** Tier I makes Blades and Hilts; the Core of Tier II adds wands and staves.
+10. **A component comes in several stocks**, and its station takes any of them:
 
    | Component | Stock | What the stock sets |
    | --- | --- | --- |
@@ -60,16 +63,17 @@ Raw materials from the realms pass through chains of stations and become the mat
    | Core | An essence: Verdant Essence (II), Salamander Ichor (IV), Wraith Essence (VII), Void Slime Core (VIII) | Base Damage |
    | Hilt, Short Shaft, Long Shaft | A timber, one for each realm: Ironwood (I), Ash Wood (III), Ebony (V), Willow (VII) | How long the weapon's treatments last ([M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md)) |
 
-   A stock sets one constant and nothing else. A different substance makes a different component; a condition laid on a substance (Quenched, Rimed, Blessed, Hexed) makes a modifier, never a component.
-10. **Every chain ends at one of the three.** A modifier's materials are worked into a component, or into a finished weapon, at the station that makes the component ([M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md)). So the stations of Tiers I and II stay the busiest in the workshop however far the tree has grown.
-11. **Components are factory goods.** A Bound Tool makes them and works modifiers into them, at Standard. Hands are needed for more than Standard, and for joining the two components into a weapon ([M_Assembly](../Crafting/M_Assembly.md)).
+   The stock is a property of the one material or component, not a material of its own: a Turned Shaft of Ebony is a Turned Shaft, works for the modifier Long like any other, and makes an Ebony Hilt. A stock sets one constant and nothing else. A different substance makes a different component; a condition laid on a substance (Quenched, Rimed, Blessed, Hexed) makes a modifier, never a component.
+11. **Every chain ends at one of the three.** A modifier's materials are worked into a component, or into a finished weapon, at the station that makes the component ([M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md)). So the stations of Tiers I and II stay the busiest in the workshop however far the tree has grown.
+12. **Components are factory goods.** One Turned Shaft makes one Hilt, one Short Shaft or one Long Shaft. A Bound Tool makes them and works modifiers into them, at Standard. Hands are needed for more than Standard, and for joining the two components into a weapon ([M_Assembly](../Crafting/M_Assembly.md)).
 
 ### Hands and Helpers
 
-12. **Loading and unloading a station are instant interactions; working it is a continuous one.** A second player at a station speeds it up where the station allows it.
-13. **Only hands make a part better than Standard.** A player at a station can play its timing and reach Masterwork or Flawless ([M_Processing_Mini_Game](M_Processing_Mini_Game.md)).
-14. **A Bound Tool works a station alone.** It is a Forged Head with a spirit bound into it at the Spirit Stand. What it makes is always Standard.
-15. **An imp carries between stations.** A Bound Tool does no carrying, and an imp works no station ([M_Material_Transport](M_Material_Transport.md)).
+13. **Loading and unloading a station are instant interactions; working it is a continuous one.** A second player at a station speeds it up where the station allows it.
+14. **Half of the stations work alone.** All Stands, all Circles and the slow Makers (kiln, vat, casting bed, alembic, garden, snare, font) start by themselves once everything lies on them and need nobody. The others are pumped, struck, stirred, wound or blown, and stand still without hands. Which is which: [Processing › Stations](../../06_Balancing/Processing.md#stations). The one exception among the Stands is the Spirit Stand, which wants hands for a Core and for a modifier.
+15. **Only hands make a part better than Standard.** A player at a station can play its timing and reach Masterwork or Flawless ([M_Processing_Mini_Game](M_Processing_Mini_Game.md)).
+16. **A Bound Tool works a station that wants hands.** It is a Forged Head with a spirit bound into it at the Spirit Stand. A player puts it onto a station, where it stays until somebody takes it off. It works at half the pace of a player, and what it makes is always Standard. A player can take the work over at any time. It is what the rune engines of the [Void Factory prototype](../../../Development_Phases/Prototype_Void_Factory.md) become.
+17. **An imp carries between stations.** A Bound Tool does no carrying, and an imp works no station ([M_Material_Transport](M_Material_Transport.md)).
 
 ## Player Input
 
@@ -83,12 +87,13 @@ Values: [Processing › Stations](../../06_Balancing/Processing.md#stations)
 | --- | --- |
 | Duration | How long one job of a station takes |
 | Max helpers | How many players can work a station together |
-| Ratio | How much of each input a Mixer takes |
-| Loss | How much a Circle gives back for what goes in |
+| Ratio and loss | How many units of each input a recipe takes ([_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials)) |
+| Leftover tray | How many leftovers fit beside a station |
+| Pace of a Bound Tool | Compared with a player |
 
 ## UI
 
-- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md)
+- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Station_Output](../../05_UI/Screens/UI_Station_Output.md): choosing what a station makes.
 
 ## Dependencies
 
@@ -103,11 +108,5 @@ Values: [Processing › Stations](../../06_Balancing/Processing.md#stations)
 
 ## Open Questions
 
-- Where every raw comes from ([_Item_List › Gaps](../../03_Entities/Items/_Item_List.md#gaps)).
+- Where every raw comes from in the end ([_Item_List › Gaps](../../03_Entities/Items/_Item_List.md#gaps)).
 - Keen, Slayer and Layered are made from metals that also make Blades. Cast Steel worked into a Cast Steel Blade is allowed for now; if it confuses, those three modifiers need other materials.
-- Does a Turned Shaft, a Glowing Ingot and a Core keep the name of its stock as a material of its own (an Ebony Turned Shaft), or is the stock a property of the one material?
-- A Stand otherwise lays a condition and never changes a material. Is the Spirit Stand the right place to make a Core and to work modifiers into it, or does the Core need a station of its own?
-- How much of a Turned Shaft a Hilt, a Short Shaft and a Long Shaft each take.
-- How a Bound Tool relates to the rune engines of the [Void Factory prototype](../../../Development_Phases/Prototype_Void_Factory.md): the same thing under a new name, or a first step towards them?
-- Which stations take a helper, and which can run without anyone once loaded.
-- Ratios of the Mixers and the loss of each Circle.

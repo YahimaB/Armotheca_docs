@@ -37,7 +37,7 @@ Progression bridges everyday shop management and the campaign's climactic object
 - [M_Research](../02_Systems/Progression/M_Research.md): the technology tree.
 - [M_Door_Purchase](../02_Systems/Exploration/M_Door_Purchase.md)
 - [M_Void_Merchant](../02_Systems/Progression/M_Void_Merchant.md): small purchases between the big ones.
-- [M_Station_Building](../02_Systems/Processing/M_Station_Building.md): the stations the team could build; building itself comes later.
+- [M_Station_Building](../02_Systems/Processing/M_Station_Building.md): building researched stations from raw materials.
 
 ## Entities
 
@@ -53,7 +53,7 @@ Progression bridges everyday shop management and the campaign's climactic object
 
 - [UI_Void_Merchant](../05_UI/Screens/UI_Void_Merchant.md): the goods on the stall.
 - [UI_Building_Menu](../05_UI/Screens/UI_Building_Menu.md): the stations and their costs.
-- The technology tree and the Armoury's racks have no doc yet: [_UI_Flow › Screens](../05_UI/_UI_Flow.md#screens).
+- [UI_Technology_Tree](../05_UI/Screens/UI_Technology_Tree.md): what to research next and what it costs.
 
 ## Scope
 
@@ -61,6 +61,6 @@ Progression bridges everyday shop management and the campaign's climactic object
 | --- | --- | --- |
 | The technology tree of eight tiers and door purchases | Yes | |
 | Economy and reputation balancing | Yes | |
-| Player-arranged workshop layout | | Open question in [M_Station_Building](../02_Systems/Processing/M_Station_Building.md) |
+| Player-arranged workshop layout ([M_Station_Building](../02_Systems/Processing/M_Station_Building.md)) | Yes | |
 
 Which phase delivers what: [Development Roadmap](../../Development_Phases/Development_Roadmap.md).

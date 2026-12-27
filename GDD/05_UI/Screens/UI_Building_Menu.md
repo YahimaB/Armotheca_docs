@@ -11,18 +11,18 @@ status: Draft
 
 ## Purpose
 
-Shows the stations the team could build and what each one is for. Opens with its key; the game goes on behind it.
+Shows the stations the team can build, what each one is for and what it costs. Opens with its key; the game goes on behind it.
 
 ## Elements
 
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
-| Stations | Scrollable list on the left, one Row per station | Name | [M_Station_Building](../../02_Systems/Processing/M_Station_Building.md) |
+| Stations | Scrollable list on the left, one Row per station, under a heading per tier. Links and stores follow the station that brings their state | Name, and how many stand already | [M_Station_Building](../../02_Systems/Processing/M_Station_Building.md) |
 | Name | Title on the right | The selected station | [M_Station_Building](../../02_Systems/Processing/M_Station_Building.md) |
 | Description | Label | What the station is for | [M_Station_Building](../../02_Systems/Processing/M_Station_Building.md) |
 | Accepts | List of Labels | The materials and parts it takes | [M_Resource_Processing](../../02_Systems/Processing/M_Resource_Processing.md) |
-| Cost | Label | Gold and raw resources; what the team lacks is in red | [Processing › Station Building](../../06_Balancing/Processing.md#station-building) |
-| Build | Button | Dark, with "Coming later" | [M_Station_Building](../../02_Systems/Processing/M_Station_Building.md) |
+| Cost | Label | Raw resources; what the team lacks is in red | [Processing › Station Building](../../06_Balancing/Processing.md#station-building) |
+| Build | Button | Closes the menu and puts the station into the player's hands as a preview on the grid | [M_Station_Building](../../02_Systems/Processing/M_Station_Building.md) |
 | Close | Button | Back to the game | — |
 
 ## States
@@ -31,7 +31,9 @@ Shows the stations the team could build and what each one is for. Opens with its
 | --- | --- |
 | Opened | The first station is selected |
 | Enough gold and materials | The cost in the normal colour |
-| Not enough | The missing part of the cost in red |
+| Not enough | The missing part of the cost in red, the Build button dark |
+| Not researched | The row is dark and names its tier; the Build button is dark |
+| Not on a building floor | The Build button is dark: "Stand in the hall or in a void room" |
 
 ## Input & Navigation
 

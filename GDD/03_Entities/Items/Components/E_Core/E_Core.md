@@ -15,7 +15,7 @@ Payload for wands and staves ([M_Assembly](../../../../02_Systems/Crafting/M_Ass
 
 ## Mechanics
 
-- Production: at the Spirit Stand, from Wire and a mob's essence. The essence sets Base Damage ([M_Resource_Processing › Components](../../../../02_Systems/Processing/M_Resource_Processing.md#components)).
+- Production: at the Spirit Stand, from Wire and a mob's essence. Its timing, holding the spirit, sets its Quality ([M_Processing_Mini_Game](../../../../02_Systems/Processing/M_Processing_Mini_Game.md)); the essence sets Base Damage ([M_Resource_Processing › Components](../../../../02_Systems/Processing/M_Resource_Processing.md#components)).
 - Modifiers are worked into it at the same station ([M_Weapon_Modifiers](../../../../02_Systems/Crafting/M_Weapon_Modifiers.md)).
 - Materials: [_Item_List › Materials](../../_Item_List.md#materials).
 - Snapped into the [E_Assembly_Bench](../../../Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md).

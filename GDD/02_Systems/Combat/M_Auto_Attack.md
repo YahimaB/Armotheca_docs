@@ -7,7 +7,7 @@ status: Draft
 
 # Automatic Attacks
 
-> **System:** [_Combat_System](_Combat_System.md) · **Technical:** [_Combat_Module › Attacks](../../../Technical_Design/Combat/_Combat_Module.md#attacks)
+> **System:** [_Combat_System](_Combat_System.md) · **Technical:** [_Combat_Module › Automatic Attacks](../../../Technical_Design/Combat/_Combat_Module.md#automatic-attacks)
 
 ## Summary
 
@@ -22,7 +22,7 @@ In a realm every weapon in a player's weapon slots attacks by itself. The player
 5. **Only the slots attack.** A weapon in the hands or the backpack is cargo and does nothing.
 6. **Attacks go on in every player state except Downed:** walking, sprinting, jumping, rolling, carrying an item, and during a continuous interaction such as harvesting or reviving ([M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)).
 7. **Attacks never slow the player.**
-8. **Damage** per hit is the weapon's Base Damage ([M_Quality](../Crafting/M_Quality.md)), changed by the modifiers the weapon carries ([M_Attack_Modifiers](M_Attack_Modifiers.md), [M_Element_Effects](M_Element_Effects.md)). Quality has no effect.
+8. **Damage** per hit is the weapon's Base Damage ([M_Quality](../Crafting/M_Quality.md)), changed by the modifiers the weapon carries ([M_Attack_Modifiers](M_Attack_Modifiers.md), [M_Element_Effects](M_Element_Effects.md)) and by what it meets ([M_Hit_Rules](M_Hit_Rules.md)). Quality has no effect.
 
 ## Player Input
 

@@ -21,7 +21,8 @@ flowchart LR
     Prompt -->|use assembly bench| Bench[UI_Assembly_Bench]
     Bench --> Play
     Play -->|inside a realm| Pressure[UI_Realm_Pressure]
-    Prompt -->|use the ledger| Ledger[Upgrade Ledger] --> Play
+    Prompt -->|use the Armoury's lectern| Tree[UI_Technology_Tree] --> Play
+    Prompt -->|choose at a station| Output[UI_Station_Output] --> Play
     Prompt -->|use the stall| Market[UI_Void_Merchant] --> Play
     Play -->|I| Backpack[UI_Backpack] --> Play
     Play -->|B| Building[UI_Building_Menu] --> Play
@@ -46,10 +47,11 @@ flowchart LR
 | [UI_Hud_Hints](Hud/UI_Hud_Hints.md) | Keys of the backpack and the building menu | Draft |
 | [UI_Backpack](Screens/UI_Backpack.md) | Weapon slots, hands and the backpack grid | Draft |
 | [UI_Building_Menu](Screens/UI_Building_Menu.md) | Stations, what they take and what they cost | Draft |
-| Technology tree (no doc yet) | The eight tiers, what is researched, and what a research costs in pattern weapons at the Armoury's racks ([M_Research](../02_Systems/Progression/M_Research.md)) | Draft |
-| Weapon modifiers (no doc yet) | What a weapon carries in each of the four groups and how much life its treatments have left ([M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md)) | Draft |
-| Door forecast (no doc yet) | What the horde behind a door is hardened against and weak to ([M_Horde_Forecast](../02_Systems/Exploration/M_Horde_Forecast.md)) | Draft |
-| Rig state (no doc yet) | Whether a planted rig still stands and what it has sent home ([M_Harvest_Rigs](../02_Systems/Exploration/M_Harvest_Rigs.md)) | Draft |
+| [UI_Technology_Tree](Screens/UI_Technology_Tree.md) | The eight tiers, what is researched, and what a research costs | Draft |
+| [UI_Station_Output](Screens/UI_Station_Output.md) | What a station can make, and what it is set to | Draft |
+| [UI_Weapon_Modifiers](Widgets/UI_Weapon_Modifiers.md) | What a weapon carries in each of the four groups and how much life its treatments have left | Draft |
+| [UI_Door_Forecast](World/UI_Door_Forecast.md) | What the horde behind a door is hardened against and weak to | Draft |
+| [UI_Rig_State](World/UI_Rig_State.md) | How a planted rig fares and what it has sent home | Draft |
 
 ## Built Without a Doc
 
@@ -62,7 +64,7 @@ These exist in the white-block build and still need their own UI docs. The categ
 | Vitals, treasury, hands | Hud | Health, the weapon in the hands, gold and reputation, the carried item, downed countdown |
 | Timing bar and gauge | Hud | Cursor with its good and perfect zones; heat with its target zone |
 | Objective bar | Hud | Guardian name and health, or the running ritual phases |
-| Upgrade Ledger | Screens | Current tier, next tier, price and what is missing. It belongs to the cut workshop tiers ([M_Research](../02_Systems/Progression/M_Research.md)) |
+| Upgrade Ledger | Screens | Current tier, next tier, price and what is missing. It belongs to the cut workshop tiers; [UI_Technology_Tree](Screens/UI_Technology_Tree.md) takes its place |
 | Victory | Screens | Recap of the campaign and the new Prestige rank |
 | Object markers | World | Station progress, door state and price, mob health, player names, stock on shelves, number of letters at the mailbox, the tier a closed room needs |
 | Messages | Undecided | Short notices: letters, deliveries, rejections, rising pressure, chaos modifiers |

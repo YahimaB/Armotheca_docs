@@ -20,11 +20,14 @@ Every letter specifies a combination of criteria the delivered weapon must meet.
 | Weapon type | Sword / Wand / Staff | Always |
 | Minimum quality tier | Masterwork | Always |
 | Element | Frost: the weapon carries Chill ([M_Element_Effects](../Combat/M_Element_Effects.md)) | Optional |
+| Shape or Action | Long, or Chain: the weapon carries that modifier ([M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md)) | Optional |
 | Quantity | 3 identical units | Optional (default 1) |
-| Specific component material | Ancient Bog-Wood Long Shaft | Optional |
+| Specific component material | Ebony, or Star-steel: the stock of either component | Optional |
 
 1. Weapon stats are limited to Quality and Base Damage ([M_Quality](../Crafting/M_Quality.md)); letters do not request any other stat.
-2. Which criteria a letter uses depends on its client archetype ([_Client_Roster](../../03_Entities/NPCs/Clients/_Client_Roster.md)).
+2. **A letter asks only for what the team can make:** stocks whose raws come through doors the team owns and whose stations are researched, and modifiers that are researched. Until the team knows its first Element, even the Academy asks for none.
+3. A treatment counts if it still has life left on the day of delivery. On a client's weapon it does not fade.
+4. Which criteria a letter uses depends on its client archetype ([_Client_Roster](../../03_Entities/NPCs/Clients/_Client_Roster.md)).
 
 ## UI
 
@@ -37,5 +40,4 @@ Every letter specifies a combination of criteria the delivered weapon must meet.
 
 ## Open Questions
 
-- An Element is a treatment now and fades ([M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md)). Should letters also ask for modifiers of the other three groups, e.g. a Long staff or a Piercing sword?
 - Should orders ever request a minimum Base Damage, or keep criteria purely material/quality based?

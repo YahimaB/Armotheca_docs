@@ -7,7 +7,7 @@ status: Draft
 
 # Sword Swing
 
-> **System:** [_Combat_System](_Combat_System.md) · **Technical:** [_Combat_Module › Attacks](../../../Technical_Design/Combat/_Combat_Module.md#attacks)
+> **System:** [_Combat_System](_Combat_System.md) · **Technical:** [_Combat_Module › Automatic Attacks](../../../Technical_Design/Combat/_Combat_Module.md#automatic-attacks)
 
 ## Summary
 
@@ -18,7 +18,7 @@ A sword in a weapon slot swings by itself in an arc at the nearest enemy within 
 1. **Trigger:** at its interval the sword swings, if an enemy is within reach ([M_Auto_Attack](M_Auto_Attack.md)). The arc is centred on the nearest enemy, wherever the player faces.
 2. **Hit area:** an arc. One swing can hit **several enemies**, but each enemy at most once per swing.
 3. **Damage:** Base Damage of the sword per hit, changed by the weapon's modifiers ([M_Attack_Modifiers](M_Attack_Modifiers.md), [M_Element_Effects](M_Element_Effects.md)).
-4. **Knockback:** light; pushes and staggers Minor Fauna only ([_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md)).
+4. **Knockback:** light; pushes and staggers only what is not big ([M_Hit_Rules](M_Hit_Rules.md)). It does not interrupt the step of a horde mob for long enough to hold a crowd.
 
 ## Tunable Parameters
 

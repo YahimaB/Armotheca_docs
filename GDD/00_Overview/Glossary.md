@@ -37,7 +37,7 @@ status: Draft
 | Tier | A level of the technology tree, I to VIII. Not a Quality Tier. | [M_Research](../02_Systems/Progression/M_Research.md) |
 | Research | Unlocking one station or one modifier, paid with pattern weapons. | [M_Research](../02_Systems/Progression/M_Research.md) |
 | Pattern Weapon | A weapon of a set kind made to pay for research. | [M_Research](../02_Systems/Progression/M_Research.md) |
-| Armoury | Where pattern weapons are delivered, on racks. | [M_Research](../02_Systems/Progression/M_Research.md) |
+| Armoury | The north-east wall of the hall: eight racks where pattern weapons hang for good, and the lectern with the technology tree. | [M_Research](../02_Systems/Progression/M_Research.md) |
 | Station | A prop that works materials. One of four kinds: Maker, Mixer, Stand or Circle. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#station-kinds) |
 | Raw | A material that comes from a realm. | [_Item_List](../03_Entities/Items/_Item_List.md#raw-materials) |
 | Stock | What a component is made from, where there is a choice: a blade metal, an essence or a timber. It sets one constant of the weapon. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#components) |
@@ -46,8 +46,8 @@ status: Draft
 | Condition | Something a material has for a while and loses again, e.g. Hot or Charged. | [M_Material_States](../02_Systems/Processing/M_Material_States.md) |
 | Operation | One thing a station can do to a material, e.g. Smelt or Distil. | [M_Operations](../02_Systems/Processing/M_Operations.md) |
 | Unit | The amount of a material a recipe counts in, whatever its state. One unit fills one vessel. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
-| Vessel | What a material that is not a solid is carried in: Ember Pot, Pot, Ladle, Sack, Phial or Jar. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
-| Link | A built connection that moves one state between two neighbours without anyone: Channel, Hopper or Pipe. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
+| Vessel | What a material that is not a solid is carried in: Ember Pot, Pot, Ladle, Sack, Phial or Jar. Always at hand, never an item of its own. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
+| Link | A connection laid between two places that moves one state without anyone: Channel, Hopper or Pipe. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
 | Store | Where units of one material wait: Rack, Lidded Pot, Bin or Tank. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
 | Imp | A helper that carries along one route between two places in a void room. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
 | Bound Tool | A Forged Head with a spirit in it. It works a station alone, at Standard. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#hands-and-helpers) |
@@ -76,6 +76,13 @@ status: Draft
 | Horde | The Minor Fauna that close in on the players of a realm from every side. | [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md) |
 | Wave | One arrival of horde mobs in a ring around a player, off screen. | [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md) |
 | Realm Camera | The high, fixed camera used inside realms; the workshop keeps third person. | [M_Realm_Camera](../02_Systems/Exploration/M_Realm_Camera.md) |
+| Armour | A flat amount taken off every hit on an armoured mob. | [M_Hit_Rules](../02_Systems/Combat/M_Hit_Rules.md) |
+| Big enemy | An Elemental Beast, an Apex Guardian or a shellback: never pushed, and what Slayer is for. | [M_Hit_Rules](../02_Systems/Combat/M_Hit_Rules.md) |
+| Strength (of a modifier) | The one value of a treatment that a forecast halves or raises. | [Combat › Weapon Modifiers](../06_Balancing/Combat.md#weapon-modifiers) |
+| Open, reached, complete tier | The team can pay for the tier's research; has done one of them; has done all of them. | [M_Research](../02_Systems/Progression/M_Research.md) |
+| Leftover tray | The small tray beside a station where Slag or Taint piles up. Full, it stops the station. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#chains) |
+| Hearth | The fire of a station that burns Charcoal on the side. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#fires) |
+| Lump | A paste or a molten metal that has set. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
 | Downed | Player state at 0 health; can be revived until bleed-out. | [M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md) |
 | Apex Guardian | The boss of a realm, one per realm. | [_Mob_Roster](../03_Entities/Mobs/_Mob_Roster.md#apex-guardians) |
 | Primordial Catalyst | Unique Uber-Weapon ingredient dropped by an Apex Guardian. | [E_Primordial_Catalyst](../03_Entities/Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md) |

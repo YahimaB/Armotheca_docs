@@ -18,9 +18,11 @@ Triggered by holding the button. A progress indicator fills over time; releasing
 | Interaction | Target | Notes |
 |---|---|---|
 | Harvest | Resource node | Each strike is one hit on the node ([M_Harvesting](../Exploration/M_Harvesting.md)). |
-| Work station | Bellows, lathe, extractor | May include an optional timing mini-game ([M_Processing_Mini_Game](../Processing/M_Processing_Mini_Game.md)). |
+| Work station | Every station that wants hands | May include an optional timing mini-game ([M_Processing_Mini_Game](../Processing/M_Processing_Mini_Game.md)). |
 | Revive | Downed teammate | [M_Health_And_Downed](../Combat/M_Health_And_Downed.md) |
 | Empty backpack | Chute or crate | An instant per-item alternative exists. |
+| Plant a rig | Resource node, with the rig in the hands | [M_Harvest_Rigs](../Exploration/M_Harvest_Rigs.md) |
+| Sweep up a pile | Spilled powder | [M_Material_Transport](../Processing/M_Material_Transport.md) |
 
 1. **Interruptible:** moving away, rolling, taking a hit or releasing the button stops the interaction. Progress is **kept** on the object for a short time before decaying, so an interrupted player can resume.
 2. **Cooperative stations:** objects can declare a maximum number of simultaneous helpers; each extra helper adds progress speed.

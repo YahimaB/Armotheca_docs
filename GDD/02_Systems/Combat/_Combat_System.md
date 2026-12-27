@@ -18,7 +18,8 @@ In a realm the weapons in a player's two weapon slots attack by themselves: the 
 | --- | --- | --- |
 | [M_Auto_Attack](M_Auto_Attack.md) | Every weapon in a weapon slot attacks by itself in a realm | Draft |
 | [M_Sword_Swing](M_Sword_Swing.md) | Melee arc at the nearest enemy in reach | Draft |
-| [M_Magic_Orb](M_Magic_Orb.md) | Single-target projectile for wands and staves | Draft |
+| [M_Magic_Orb](M_Magic_Orb.md) | The wand's fast orb and the staff's slow, piercing one | Draft |
+| [M_Hit_Rules](M_Hit_Rules.md) | What a hit does: damage, size, critical hits, armour | Draft |
 | [M_Attack_Modifiers](M_Attack_Modifiers.md) | Basic, Shape and On-hit Action modifiers change the attack | Draft |
 | [M_Element_Effects](M_Element_Effects.md) | The weapon's Element leaves a status on every target it hits | Draft |
 | [M_Health_And_Downed](M_Health_And_Downed.md) | Player health, invulnerability, downed, revive, bleed-out | Draft |
@@ -30,8 +31,8 @@ In a realm the weapons in a player's two weapon slots attack by themselves: the 
 - **Roll is the defence.** The invulnerability window of [M_Roll](../Movement/M_Roll.md) carries a player through the horde and answers telegraphed attacks.
 - **Quality has no effect in combat.** Modifiers do: [M_Attack_Modifiers](M_Attack_Modifiers.md), [M_Element_Effects](M_Element_Effects.md).
 - **The horde answers the build.** Each door forecasts which treatments its horde is hardened against and weak to ([M_Horde_Forecast](../Exploration/M_Horde_Forecast.md)).
-- **Wand and staff share the orb attack**; their difference is handedness and visuals ([E_Wand](../../03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../../03_Entities/Items/Weapons/E_Staff/E_Staff.md)).
-- **Starter weapon:** every player starts with a Crude Iron Bog Oak Sword in a slot, so nobody enters a realm unarmed.
+- **Wand and staff both fire orbs** and share one slot, but a wand answers the one dangerous enemy and a staff the crowd ([M_Magic_Orb](M_Magic_Orb.md)).
+- **Starter weapon:** every player starts with a Crude Iron Ironwood Sword in a slot, so nobody enters a realm unarmed. The Armoury does not take it as a pattern weapon, since Crude is worth nothing there ([M_Research](../Progression/M_Research.md)).
 - **Friendly fire:** off.
 - **Workshop safety:** no combat happens inside the workshop, and no weapon attacks there.
 - Mob health, damage, drops and stagger rules: [_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md). How the horde arrives: [M_Mob_Spawning](../Exploration/M_Mob_Spawning.md).
@@ -46,6 +47,5 @@ In a realm the weapons in a player's two weapon slots attack by themselves: the 
 
 ## Open Questions
 
-- Should wands and staves diverge (e.g. staff orb pierces or is larger) once the weapon stat lock is lifted?
 - Should Quality ever influence combat, or remain purely commercial?
 - Should the starter sword be impossible to sell?

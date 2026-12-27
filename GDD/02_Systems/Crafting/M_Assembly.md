@@ -31,7 +31,8 @@ A weapon is assembled on the bench from exactly one foundation and one payload, 
    4. The finished weapon (*Sun-Forged Ebony Sword*) appears on the output riser showing Quality and Base Damage. It is ready for dispatch or to be equipped.
 
 5. **Joined by hand.** A weapon is always assembled by a player: no helper and no station does it.
-6. **The weapon carries the modifiers of both components** ([M_Weapon_Modifiers](M_Weapon_Modifiers.md)). Two components that both carry a modifier of the same group are rejected like an incompatible pairing.
+6. **The weapon carries the modifiers of both components** ([M_Weapon_Modifiers](M_Weapon_Modifiers.md)), at most two from each. Two components that both carry a modifier of the same group are rejected like an incompatible pairing.
+7. **The bench stands from the start** and needs no research.
 
 ## Player Input
 

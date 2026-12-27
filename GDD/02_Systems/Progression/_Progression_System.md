@@ -23,7 +23,7 @@ Gold earned from commissions buys Magic Doors and goods from the Void Merchant. 
 
 ## Interactions
 
-A tier of the technology tree puts doors **on sale**; each door is then bought separately with gold ([M_Door_Purchase](../Exploration/M_Door_Purchase.md)). A research unlocks a station for building ([M_Station_Building](../Processing/M_Station_Building.md)) or a modifier for making ([M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md)). What gates the Uber-Weapon, the Apex Arenas, the clients and the rooms, now that the workshop tiers are cut: [M_Research › What the Workshop Tiers Gated](M_Research.md#what-the-workshop-tiers-gated).
+An open tier of the technology tree puts doors **on sale**; each door is then bought separately with gold ([M_Door_Purchase](../Exploration/M_Door_Purchase.md)). A research unlocks a station for building ([M_Station_Building](../Processing/M_Station_Building.md)) or a modifier for making ([M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md)). What opens the rooms, the Apex Arenas and the ritual: [M_Research › What the Workshop Tiers Gated](M_Research.md#what-the-workshop-tiers-gated).
 
 ## Shared State
 
@@ -33,4 +33,4 @@ A tier of the technology tree puts doors **on sale**; each door is then bought s
 ## UI
 
 - [UI_Void_Merchant](../../05_UI/Screens/UI_Void_Merchant.md)
-- The technology tree and the Armoury's racks have no doc yet: [_UI_Flow › Screens](../../05_UI/_UI_Flow.md#screens).
+- [UI_Technology_Tree](../../05_UI/Screens/UI_Technology_Tree.md)

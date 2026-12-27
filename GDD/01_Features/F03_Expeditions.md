@@ -68,6 +68,7 @@ Magic Doors are the resource lifeline of *Armotheca*. Each door opens onto a com
 
 - [UI_Realm_Pressure](../05_UI/Hud/UI_Realm_Pressure.md): rising danger without a countdown.
 - [UI_Interaction_Prompt](../05_UI/Hud/UI_Interaction_Prompt.md): harvest prompts and door plaques.
+- [UI_Door_Forecast](../05_UI/World/UI_Door_Forecast.md): what the horde is hardened against and weak to. [UI_Rig_State](../05_UI/World/UI_Rig_State.md): how a planted rig fares.
 
 ## Scope
 

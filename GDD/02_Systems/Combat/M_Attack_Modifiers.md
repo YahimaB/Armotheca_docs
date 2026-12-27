@@ -7,7 +7,7 @@ status: Draft
 
 # Attack Modifiers
 
-> **System:** [_Combat_System](_Combat_System.md) · **Technical:** [_Combat_Module › Attacks](../../../Technical_Design/Combat/_Combat_Module.md#attacks)
+> **System:** [_Combat_System](_Combat_System.md) · **Technical:** [_Combat_Module › Modifier Pipeline](../../../Technical_Design/Combat/_Combat_Module.md#modifier-pipeline)
 
 ## Summary
 
@@ -22,8 +22,8 @@ A weapon's Basic, Shape and On-hit Action modifiers change its automatic attack:
    | --- | --- | --- |
    | Heavy | I | More damage, slower attacks |
    | Swift | II | Faster attacks, less damage |
-   | Keen | III | Passes armour; less damage |
-   | Hard | IV | Critical hits; slower attacks |
+   | Keen | III | Ignores armour; less damage |
+   | Hard | IV | A chance of a double hit; slower attacks |
    | Slayer | V | More damage to big enemies, less to small ones |
    | Layered | VIII | More damage and faster attacks |
 
@@ -33,8 +33,8 @@ A weapon's Basic, Shape and On-hit Action modifiers change its automatic attack:
    | --- | --- | --- | --- |
    | Long | I | Longer reach | Longer range |
    | ★ Forked | II | Two weaker swings side by side | Two weaker orbs side by side |
-   | ★ Ring | IV | Swings full circle | The orb circles the player |
-   | ★ Seeking | V | The swing turns to the next enemy | The orb homes in |
+   | ★ Ring | IV | Swings full circle, whoever stands where | The orb circles the player for a while instead of flying off. A wand's orb still bursts on the first enemy it meets, so several circle like a shield; a staff's orb grinds through all of them |
+   | ★ Seeking | V | When the arc is done, the swing turns to the nearest enemy it has not hit and strikes once more, weaker | The orb homes in on the nearest enemy ahead of it |
    | Focused | VI | Much longer reach, narrower | Much longer range, narrower |
    | Broad | VII | Wider swing | Bigger orb |
 
@@ -42,22 +42,24 @@ A weapon's Basic, Shape and On-hit Action modifiers change its automatic attack:
 
    | Modifier | Tier | What it does |
    | --- | --- | --- |
-   | ★ Pierce | I | The hit goes on through the enemies behind the target |
-   | Impact | II | Pushes the target back |
+   | ★ Pierce | I | The hit goes on. A sword strikes a line of enemies behind its target, a wand's orb flies on through the next few, and a staff's orb, which passes through everything anyway, turns round at the end of its range and passes through again |
+   | Impact | II | Pushes the target far back and staggers it |
    | ★ Burst | III | A small blast around the target damages the enemies beside it |
    | ★ Chain | VI | The hit jumps to enemies near the target |
    | ★ Echo | VII | Every hit lands a second, weaker time |
    | ★ Hunger | VIII | A kill heals the wielder a little |
 
-5. **A modifier's strength is a constant of the modifier.** It is the same on every weapon that carries it; Quality and the weapon's materials do not change it. Where a modifier deals damage, that damage is a share of the hit's Base Damage ([M_Quality](../Crafting/M_Quality.md)).
+5. **A modifier's strength is a constant of the modifier.** It is the same on every weapon that carries it; Quality and the weapon's materials do not change it. Where a modifier deals damage, that damage is a share of the hit that caused it ([M_Hit_Rules](M_Hit_Rules.md)).
 6. **Modifiers of different groups work together.** A Forked, Burning, Piercing sword swings twice, and both swings burn and pierce.
-7. **An Action acts once per hit.** A hit made by an Action (a Chain jump, a Burst, an Echo) does not start that Action again.
-8. **Impact pushes Minor Fauna only**, like the push of a sword ([_Mob_Roster › Shared Rules](../../03_Entities/Mobs/_Mob_Roster.md#shared-rules)).
-9. **The horde can be hardened against an Action or weak to it** ([M_Horde_Forecast](../Exploration/M_Horde_Forecast.md)).
+7. **An Action acts once per hit.** A hit made by an Action (a Chain jump, a Burst, an Echo) starts no Action again, but it leaves the Element's status. So Burst and Chain spread a Burn through the crowd, and Echo renews it.
+8. **Impact pushes only what is not big** ([M_Hit_Rules](M_Hit_Rules.md)), like the push of a sword.
+9. **Everything else works on Apex Guardians too:** a Seeking orb homes in on one, and Hunger heals on every kill, its helpers' and its own.
+10. **Hunger has a limit per second,** so a wielder in the thick of a horde heals steadily and not all at once.
+11. **The horde can be hardened against an Action or weak to it** ([M_Horde_Forecast](../Exploration/M_Horde_Forecast.md)).
 
 ## Tunable Parameters
 
-Values are not set yet. Values of the cut Impact, Chain and Burst effects, as a starting point: [Combat › Element Effects](../../06_Balancing/Combat.md#element-effects).
+Values: [Combat › Weapon Modifiers](../../06_Balancing/Combat.md#weapon-modifiers)
 
 | Parameter | Meaning |
 | --- | --- |
@@ -75,16 +77,8 @@ Each Action has its own mark at the hit: a streak through the line for Pierce, a
 
 - [M_Auto_Attack](M_Auto_Attack.md): the attacks a modifier changes.
 - [M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md): what a weapon carries.
-- [M_Quality](../Crafting/M_Quality.md): Base Damage.
+- [M_Hit_Rules](M_Hit_Rules.md): armour, critical hits and size, which Keen, Hard and Slayer change.
 
 ## Used By
 
 - [F04_Combat](../../01_Features/F04_Combat.md)
-
-## Open Questions
-
-- **Four modifiers need things combat does not have:** armour (Keen, and Sunder of [M_Element_Effects](M_Element_Effects.md)), critical hits (Hard) and a class of big enemies (Slayer). Each has to be designed before its modifier works ([_Mob_Roster › Gaps](../../03_Entities/Mobs/_Mob_Roster.md#gaps)).
-- Which Actions and Shapes work on Apex Guardians: does a Seeking orb home in on one, does Hunger heal on a kill of its adds only?
-- How Ring and Seeking read for a sword, whose swing already picks the nearest enemy.
-- Does Echo repeat the Element's status and the other modifiers of the hit?
-- Rule 7 is a working assumption, made so that Chain, Burst and Echo cannot feed each other without end.

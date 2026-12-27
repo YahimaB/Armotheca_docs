@@ -11,7 +11,7 @@ status: Draft
 
 ## Purpose in Progression
 
-The first realm: the source of foundations and basic ore.
+The first realm: the source of iron, the first timber and everything organic of the early tiers.
 
 ## Layout
 
@@ -22,6 +22,8 @@ The shared bands: [_World_Map › Realm Bands](../_World_Map.md#realm-bands). No
 | Mob | Where |
 | --- | --- |
 | [E_Bramble_Stalker](../../03_Entities/Mobs/Minor_Fauna/E_Bramble_Stalker/E_Bramble_Stalker.md) | Outer and Deep Grounds; also hidden next to nodes as an ambusher |
+| [E_Mite](../../03_Entities/Mobs/Minor_Fauna/E_Mite/E_Mite.md) (Thorn Mite) | With the waves |
+| [E_Spitter](../../03_Entities/Mobs/Minor_Fauna/E_Spitter/E_Spitter.md) (Thornspitter), [E_Shellback](../../03_Entities/Mobs/Minor_Fauna/E_Shellback/E_Shellback.md) (Barkback) | With the waves, as Realm Pressure rises |
 | [E_Verdant_Elder](../../03_Entities/Mobs/Apex_Guardians/E_Verdant_Elder/E_Verdant_Elder.md) | Apex Arena |
 
 Group sizes: [Exploration › Mobs](../../06_Balancing/Exploration.md#mobs).

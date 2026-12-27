@@ -6,7 +6,7 @@ status: Draft
 
 # Mob Roster
 
-> **Overview:** [Glossary](../../00_Overview/Glossary.md) · **Balancing:** [Combat › Mobs](../../06_Balancing/Combat.md#mobs) · **Technical:** [Mob_AI](../../../Technical_Design/Exploration/Mob_AI.md)
+> **Overview:** [Glossary](../../00_Overview/Glossary.md) · **Balancing:** [Combat › Mobs](../../06_Balancing/Combat.md#mobs) · **Technical:** [Horde](../../../Technical_Design/Exploration/Horde.md) (Minor Fauna), [Mob_AI](../../../Technical_Design/Exploration/Mob_AI.md) (beasts and guardians)
 
 ## Overview
 
@@ -25,18 +25,22 @@ Mobs are the danger and the second resource source of every realm. They come as 
 | Archetype | Behaviour | Counter |
 |---|---|---|
 | **Chaser** | Walks straight at the nearest player. Minor Fauna hurt by touch; a beast ends its run with a telegraphed lunge or dash | Keep moving and let the weapons work; roll through a beast's lunge |
-| **Ranged** | Keeps distance, fires slow projectiles | Step or roll out of the line, close in until the swords reach |
-| **Swarm** | Very weak, in large numbers, surrounds players | Sword arcs and effects that hit several at once |
+| **Swarm** | Very weak, in large numbers, surrounds players and hurts by touch | Sword arcs and effects that hit several at once |
+| **Brute** | Big, slow, heavily armoured; pushes through the crowd and hurts hard by touch | Outrun it; heavy hits, Keen, Slayer, Sunder |
+| **Spitter** | Keeps its distance, stops, swells and fires one slow projectile | Step out of the line; range, or a push that breaks the shot |
+| **Ranged** | A beast that keeps distance and fires slow projectiles | Step or roll out of the line, close in until the swords reach |
 | **Ambusher** | Hides near nodes, wakes when a node is harvested | Guard harvesters |
 
 ### Shared Rules
 
-1. Each mob type has fixed **health** and fixed **damage** defined in data. Player weapons deal their Base Damage per hit, changed by their modifiers ([_Combat_System](../../02_Systems/Combat/_Combat_System.md)).
-2. **Minor Fauna hurt by touch.** A player touched by one takes its damage; the same mob hurts again only after an interval, and the player's invulnerability after a hit limits what a whole crowd can do ([M_Health_And_Downed](../../02_Systems/Combat/M_Health_And_Downed.md)).
-3. **Elemental Beasts and Apex Guardians attack**, and every attack is telegraphed long enough to roll away.
-4. On death an Elemental Beast drops a guaranteed main drop; Minor Fauna drop theirs only by chance, because so many of them die. Both can drop chance-based extras ([Combat › Mob Drops](../../06_Balancing/Combat.md#mob-drops)). Drops are collected like node yields ([M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md)).
-5. Minor Fauna are pushed and staggered by sword hits; Elemental Beasts and Apex Guardians are not.
-6. How the horde arrives and grows: [M_Mob_Spawning](../../02_Systems/Exploration/M_Mob_Spawning.md), [M_Realm_Pressure](../../02_Systems/Exploration/M_Realm_Pressure.md).
+1. Each mob type has fixed **health**, **armour** and **damage** defined in data, and is either big or not. What a player's hit does with them: [M_Hit_Rules](../../02_Systems/Combat/M_Hit_Rules.md).
+2. **Minor Fauna hurt by touch**, all but the spitters. A player touched by one takes its damage; the same mob hurts again only after an interval, and the player's invulnerability after a hit limits what a whole crowd can do ([M_Health_And_Downed](../../02_Systems/Combat/M_Health_And_Downed.md)).
+3. **Elemental Beasts, Apex Guardians and spitters attack**, and every attack is telegraphed long enough to step or roll away.
+4. On death an Elemental Beast and a brute drop a guaranteed main drop; the rest of the Minor Fauna drop theirs only by chance, because so many of them die. Both can drop chance-based extras ([Combat › Mob Drops](../../06_Balancing/Combat.md#mob-drops)). Drops are collected like node yields ([M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md)).
+5. Big enemies are never pushed or staggered; all others are, by every sword hit.
+6. **The horde goes for whatever is nearest:** a player, or a planted rig ([M_Harvest_Rigs](../../02_Systems/Exploration/M_Harvest_Rigs.md)). Mobs ignore dropped cargo.
+7. **A realm's skins behave alike.** Mites, shellbacks and spitters are one mob each with a skin per realm, so a player who has learned one knows all four.
+8. How the horde arrives and grows: [M_Mob_Spawning](../../02_Systems/Exploration/M_Mob_Spawning.md), [M_Realm_Pressure](../../02_Systems/Exploration/M_Realm_Pressure.md).
 
 ### Apex Guardians
 
@@ -56,6 +60,9 @@ Mobs are the danger and the second resource source of every realm. They come as 
 | --- | --- | --- | --- | --- | --- |
 | [E_Bramble_Stalker](Minor_Fauna/E_Bramble_Stalker/E_Bramble_Stalker.md) | Bramble Stalker | Minor Fauna | Chaser / Ambusher | [L01](../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) | Draft |
 | [E_Void_Slime](Minor_Fauna/E_Void_Slime/E_Void_Slime.md) | Void Slime | Minor Fauna | Swarm | [L03](../../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md) | Draft |
+| [E_Mite](Minor_Fauna/E_Mite/E_Mite.md) | Mite: Thorn Mite, Cinder Mite, Rime Mite | Minor Fauna | Swarm | [L01](../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md), [L02](../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md), [L04](../../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) | Draft |
+| [E_Shellback](Minor_Fauna/E_Shellback/E_Shellback.md) | Shellback: Barkback, Slagback, Geodeback, Rimeback | Minor Fauna | Brute | Every realm | Draft |
+| [E_Spitter](Minor_Fauna/E_Spitter/E_Spitter.md) | Spitter: Thornspitter, Ashspitter, Shardspitter, Hailspitter | Minor Fauna | Spitter | Every realm | Draft |
 | [E_Fire_Salamander](Elemental_Beasts/E_Fire_Salamander/E_Fire_Salamander.md) | Fire Salamander | Elemental Beast | Ranged | [L02](../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) | Draft |
 | [E_Frost_Wraith](Elemental_Beasts/E_Frost_Wraith/E_Frost_Wraith.md) | Frost Wraith | Elemental Beast | Chaser | [L04](../../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) | Draft |
 | [E_Verdant_Elder](Apex_Guardians/E_Verdant_Elder/E_Verdant_Elder.md) | Verdant Elder | Apex Guardian | — | [L01](../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) | Draft |
@@ -65,12 +72,5 @@ Mobs are the danger and the second resource source of every realm. They come as 
 
 ## Gaps
 
-- This roster is the minimum per realm; additional mobs per realm are expected.
-- [L02](../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) and [L04](../../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) have no Minor Fauna, so no horde forms there: each needs a horde mob before its waves can work.
-- No mob has armour, no hit can be critical and no class of big enemies exists. The modifiers Keen, Sunder, Hard and Slayer need them ([M_Attack_Modifiers › Open Questions](../../02_Systems/Combat/M_Attack_Modifiers.md#open-questions)).
-- Which mob drops which raw of the technology tree is open, with the sources of all raws ([_Item_List › Gaps](../Items/_Item_List.md#gaps)).
-
-## Open Questions
-
-- Do mobs attack workshop-bound items (e.g. destroy dropped cargo), or only players?
-- Should elemental beasts resist or be weak to elements once element effects exist?
+- The three new mobs have no look yet: neither an art section nor prompt pieces for any of their eleven skins.
+- Which mob drops which raw in the end is open, with the sources of all raws ([_Item_List › Gaps](../Items/_Item_List.md#gaps)).

@@ -7,7 +7,7 @@ status: Draft
 
 # Material States and Conditions
 
-> **System:** [_Processing_System](_Processing_System.md) · **Technical:** [_Processing_Module](../../../Technical_Design/Processing/_Processing_Module.md)
+> **System:** [_Processing_System](_Processing_System.md) · **Technical:** [_Processing_Module › Material Rules](../../../Technical_Design/Processing/_Processing_Module.md#material-rules)
 
 ## Summary
 
@@ -66,17 +66,20 @@ Every material is in one of eight states, which decides how it is moved and kept
    | Hollow Stand | Spent | VIII | Charged Shard → Spent Shard, empty and thirsty; the charge is kept |
 
 4. **Volatile has no stand:** Blasting Powder has it by itself, from the moment it is mixed.
-5. **A stand works on any material that can hold its condition.** The technology tree names the pairs the modifiers need; every other pair is room for alternate recipes.
+5. **A stand takes the pairs the technology tree names, and three stands take more:** the Ember Stand heats every blade metal, the Frost Stand freezes every liquid into a block, and the Ward Stand seals everything that would fade. The Moon Stand also takes the taint out of anything Tainted. Every other pair is refused; it is room for alternate recipes.
 6. **Conditions fade.** A condition is lost as its row says, so the station that needs it has to stand close to the station that gives it, or the material has to be Sealed first ([M_Material_Transport](M_Material_Transport.md)).
-7. **The rooms have no ceiling.** Nothing can be caught under a roof: Smoke drifts off into the void unless a Wisp Snare binds it at once, and the Moon Stand and the Dawn Stand work by the light of the open sky.
+7. **A material has one clock.** Three conditions fade with time: Hot, Cold and Charged. A paste and a molten metal set, and a wisp thins out, on the same clock. No material of the tree has two of these at once, so a player watches one thing per item. The clock does not run while the material still lies on the station that gave it the condition; it starts when the material is taken away.
+8. **A faded condition only costs the step again.** The material is the plain one again and goes back to its stand. Nothing is spoiled by waiting.
+9. **Conditions that exclude each other:** Hot and Cold, Pure and Tainted, Blessed and Cursed, Charged and Spent. The new one takes the place of the old one. All others can lie on one material together, but a recipe takes exactly the conditions it names, apart from Sealed, which never gets in the way.
+10. **The rooms have no ceiling.** Nothing can be caught under a roof: Smoke drifts off into the void unless a Wisp Snare binds it at once, and the Moon Stand and the Dawn Stand work by the light of the open sky. The dome of the Workshop Hall is open enough for both, so they stand in the hall as well as in a void room.
 
 ## Tunable Parameters
 
-Values are not set yet.
+Values: [Processing › Clocks](../../06_Balancing/Processing.md#clocks)
 
 | Parameter | Meaning |
 | --- | --- |
-| Fade time | How long a condition lasts once the material leaves its source, per condition |
+| Fade time | How long Hot, Cold and Charged last once the material leaves its source |
 
 ## Feedback
 
@@ -91,9 +94,3 @@ A condition shows on the material itself: a glow for Hot, frost for Cold, sparks
 ## Used By
 
 - [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md)
-
-## Open Questions
-
-- Does a faded condition spoil the material, or only cost the step again?
-- Do Tainted and Essence materials really spoil what stands near them, and how far?
-- Which conditions can a material carry together, and which cancel each other besides Pure and Tainted?

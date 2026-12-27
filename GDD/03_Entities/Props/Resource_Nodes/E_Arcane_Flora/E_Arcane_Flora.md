@@ -23,7 +23,7 @@ Hits and yield: [Exploration › Nodes](../../../../06_Balancing/Exploration.md#
 
 ## Outputs
 
-Yields Bog Oak or Ironwood ([_Item_List › Materials](../../../Items/_Item_List.md#materials)). Used for: Hilts, wand and staff shafts.
+Yields one timber: Bog Oak, Ironwood, Ash Wood, Ebony or Willow. The trees of L01 also give Bark and Sap by chance ([_Item_List › Raw Materials](../../../Items/_Item_List.md#raw-materials)). Bog Oak is burned to Charcoal; the others become Hilts and shafts.
 
 ## UI
 
@@ -35,5 +35,5 @@ Yields Bog Oak or Ironwood ([_Item_List › Materials](../../../Items/_Item_List
 
 ## Appears In
 
-- Node types: Bog Oak and Ironwood ([L01](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md))
+- Node types: Bog Oak and Ironwood ([L01](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md)), Ash Wood ([L02](../../../../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md)), Ebony ([L03](../../../../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md)), Willow ([L04](../../../../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md))
 - [F03_Expeditions](../../../../01_Features/F03_Expeditions.md)

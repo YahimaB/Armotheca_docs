@@ -68,11 +68,13 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 
 ## Locations
 
-- [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md): the Workshop Hall and the void rooms of its tower. Which station stands where is not decided ([M_Station_Building](../02_Systems/Processing/M_Station_Building.md)).
+- [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md): the Workshop Hall and the void rooms of its tower. The team builds and arranges its stations itself ([M_Station_Building](../02_Systems/Processing/M_Station_Building.md)).
 
 ## UI
 
 - [UI_Assembly_Bench](../05_UI/World/UI_Assembly_Bench.md): sockets, preview and incompatibility feedback.
+- [UI_Station_Output](../05_UI/Screens/UI_Station_Output.md): choosing what a station makes.
+- [UI_Weapon_Modifiers](../05_UI/Widgets/UI_Weapon_Modifiers.md): what a weapon carries.
 - [UI_Interaction_Prompt](../05_UI/Hud/UI_Interaction_Prompt.md): station prompts and progress.
 
 ## Scope

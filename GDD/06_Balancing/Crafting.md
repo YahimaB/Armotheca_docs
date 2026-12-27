@@ -41,7 +41,7 @@ How each payload is made: [M_Resource_Processing › Components](../02_Systems/P
 | Blade | Iron Ingot | I | 20* |  |
 | Blade | Cast Steel | III | 30* | Between the two cut blades of its tier, Obsidian and Brimstone |
 | Blade | Star-steel | V | 42* | The value of the cut Star Metal blade |
-| Blade | Layered Billet | VIII | Not set |  |
+| Blade | Layered Billet | VIII | 56* |  |
 | Core | Verdant Essence | II | 18* |  |
 | Core | Salamander Ichor | IV | 28* |  |
 | Core | Void Slime Core | VIII | 34* |  |
@@ -53,11 +53,11 @@ Cut with the pipelines on 2026-12-27: blades of Obsidian 28*, Brimstone 32*, Qua
 
 Owner: [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md)
 
-The timber of a Hilt or a shaft sets how many expeditions a treatment lasts. A later timber holds it longer.
+The timber of a Hilt or a shaft sets how many expeditions a treatment lasts, the same for an Element and an Action. A later timber holds it longer.
 
 | Timber | Tier | Treatment life | Notes |
 | --- | --- | --- | --- |
-| Ironwood | I | Not set | The shortest |
-| Ash Wood | III | Not set |  |
-| Ebony | V | Not set |  |
-| Willow | VII | Not set | The longest |
+| Ironwood | I | 2 expeditions* |  |
+| Ash Wood | III | 3 expeditions* | As long as a [forecast](Exploration.md#horde-forecast) holds |
+| Ebony | V | 4 expeditions* |  |
+| Willow | VII | 5 expeditions* |  |

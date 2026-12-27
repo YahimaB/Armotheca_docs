@@ -16,7 +16,7 @@ Starts and hosts the Uber-Weapon ritual.
 ## Behaviour & States
 
 - **Input → output:** Catalysts → the Primordial Armament
-- Unlock: not decided since the workshop tiers were cut ([M_Research](../../../../02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated)).
+- Unlock: with the Crucible Hall, which rejoins the island when the first station of Tier VIII is researched ([M_Research](../../../../02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated)).
 
 ## Mechanics
 

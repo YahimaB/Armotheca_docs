@@ -7,7 +7,7 @@ status: Draft
 
 # Operations
 
-> **System:** [_Processing_System](_Processing_System.md) · **Technical:** [_Processing_Module](../../../Technical_Design/Processing/_Processing_Module.md)
+> **System:** [_Processing_System](_Processing_System.md) · **Technical:** [_Processing_Module › Data](../../../Technical_Design/Processing/_Processing_Module.md#data)
 
 ## Summary
 
@@ -207,4 +207,4 @@ Shred, card; Press; Leach; Dissolve; Rot; Roast; Calcine; Boil, reduce; Burn; Pa
 
 ## Open Questions
 
-- How does the team get an alternate recipe: from a blueprint ([M_Currencies](../Progression/M_Currencies.md)), from a realm, or by research ([M_Research](../Progression/M_Research.md))?
+- Alternate recipes come later, from the blueprints that Academy and Collectors already pay with ([M_Currencies](../Progression/M_Currencies.md)). Which operation makes the first ones worth having?

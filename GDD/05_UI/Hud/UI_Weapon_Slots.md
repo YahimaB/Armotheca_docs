@@ -20,6 +20,7 @@ Shows the two weapon slots and their keys in the lower left corner, so a player 
 | Slots | Two Slots side by side: 1 the sword, 2 the wand or staff | The weapon in each slot in the colour of its material, or the empty slot | [M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md) |
 | Kind | Label in each empty slot | "Sword" for 1, "Wand" for 2 | [M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md) |
 | Key | Badge on each slot | Its key, 1 or 2 | — |
+| Modifiers | Small [UI_Weapon_Modifiers](../Widgets/UI_Weapon_Modifiers.md) under each filled slot | Names of the two treatments and their pips | [M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md) |
 | Interval | Fill on each filled slot, in a realm only | The time to the weapon's next attack | [M_Auto_Attack](../../02_Systems/Combat/M_Auto_Attack.md) |
 
 ## States
@@ -42,4 +43,3 @@ Display only. Keys 1 and 2 swap the hands with a slot ([M_Carry_Model](../../02_
 ## Open Questions
 
 - Weapon icons: wait for the UI style.
-- Should a slot show the weapon's modifiers, and how much life its treatments have left ([M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md))?

@@ -11,11 +11,35 @@ status: Draft
 
 Values marked `*` are initial values not yet validated by playtest.
 
+## Research
+
+Owner: [M_Research](../02_Systems/Progression/M_Research.md)
+
+| Quality tier of a pattern weapon | Points |
+| --- | --- |
+| Crude | 0: refused |
+| Standard | 1* |
+| Masterwork | 2* |
+| Flawless | 4* |
+
+| Tier | Plain modifier | ★ modifier | Station | The whole tier, and places on its rack |
+| --- | --- | --- | --- | --- |
+| I | 1* | 2* | Researched at the start | 4 |
+| II | 1* | 2* | 3* | 19 |
+| III | 2* | 3* | 4* | 23 |
+| IV | 2* | 3* | 5* | 37 |
+| V | 3* | 4* | 6* | 46 |
+| VI | 3* | 5* | 7* | 46 |
+| VII | 4* | 6* | 8* | 54 |
+| VIII | 5* | 7* | 9* | 71 |
+
+The whole tree costs 300 points: 75 Flawless weapons, 150 Masterwork ones or 300 from the factory.
+
 ## Workshop Tiers
 
 Owner: [M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md)
 
-Cut on 2026-12-27, kept for the white-block build. Research costs of the technology tree ([M_Research](../02_Systems/Progression/M_Research.md)) are not set yet.
+Cut on 2026-12-27, kept for the white-block build. The two reputation thresholds live on as those of the clients ([Orders](Orders.md#client-archetypes)).
 
 | Tier | Upgrade gold | Reputation threshold |
 | --- | --- | --- |
@@ -27,7 +51,7 @@ Cut on 2026-12-27, kept for the white-block build. Research costs of the technol
 
 Owner: [M_Door_Purchase](../02_Systems/Exploration/M_Door_Purchase.md)
 
-A door's tier is the first one that needs its realm's raws, as the realms stand today. Where the raws come from is open ([_Item_List › Gaps](../03_Entities/Items/_Item_List.md#gaps)), so these tiers can move.
+A door's tier is the first one that needs its realm's raws ([_Item_List › Raw Materials](../03_Entities/Items/_Item_List.md#raw-materials)); if a raw moves to another realm, the tier moves with it. The door is for sale once the tier is open.
 
 | Location | Required tier | Gold price |
 | --- | --- | --- |
@@ -35,6 +59,19 @@ A door's tier is the first one that needs its realm's raws, as the realms stand 
 | [L02_Pyroclastic_Trench](../04_Locations/L02_Pyroclastic_Trench/L02_Pyroclastic_Trench.md) | III · Crucible and Powder | 1,000 |
 | [L03_Astral_Quarry](../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md) | V · Charge and Crystal | 2,000 |
 | [L04_Frostbite_Cavern](../04_Locations/L04_Frostbite_Cavern/L04_Frostbite_Cavern.md) | VII · Ice | 2,000 |
+
+## Void Rooms
+
+Owner: [M_Research](../02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated)
+
+| Room | Opens | Gold price | Imps it brings |
+| --- | --- | --- | --- |
+| First | With the Spirit Stand | Free | 2* |
+| Second | With the first room | 1,000* | 1* |
+| Third | With the second room | 2,000* | 1* |
+| Fourth | With the third room | 3,000* | 1* |
+
+A room holds at most 8 imps*. The tower has places for more rooms than these four.
 
 ## Void Merchant
 
@@ -53,13 +90,18 @@ Owner: [M_Void_Merchant](../02_Systems/Progression/M_Void_Merchant.md)
 
 ### Goods
 
-Prices in gold, for one bundle or one piece. The tiers are the cut workshop tiers, and the parts are those of the cut pipelines; how the goods map to the eight tiers of the technology tree is not decided ([M_Research](../02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated)).
+Prices in gold, for one bundle or one piece.
 
-| From tier | Ingredients | Parts | Helpers |
+| From tier reached | Ingredients | Parts | Helpers |
 | --- | --- | --- | --- |
-| Tier 1 | Bog Oak 30*, Iron Ore 36*, Ironwood 54*, Thorned Pelt 60*, Verdant Essence 75* | Bog Oak Hilt, Short Shaft or Long Shaft 55*, Iron Blade 70*, Verdant Core 80* | — |
-| Tier 2 | Obsidian 75*, Brimstone 90*, Salamander Ichor 120* | Ironwood Hilt 70*, Obsidian Blade 90*, Ember Core 105* | Imp 600* |
-| Tier 3 | Quartz 120*, Void Slime Core 135*, Glacial Ice-Ore 150*, Wraith Essence 150*, Star Metal Ore 165* | Void Core 120*, Glacial Blade 135*, Star Metal Blade 140* | — |
+| I | Bog Oak 30*, Iron Ore 36*, Ironwood 54* | Iron Blade 70*, Ironwood Hilt 55* | — |
+| II | Bark 45*, Thorned Pelt 60*, Verdant Essence 75* | Ironwood Short Shaft 55*, Ironwood Long Shaft 55*, Verdant Core 80* | Imp 600*, once a void room is open |
+| III | Ash Wood 66*, Obsidian 75*, Brimstone 90* | — | — |
+| IV | Salamander Ichor 120* | — | — |
+| V | Ebony 96*, Quartz 120*, Star Metal 165* | — | — |
+| VII | Willow 120*, Glacial Ice-Ore 150*, Wraith Essence 150* | — | — |
+| VIII | Sap 120*, Void Slime Core 135* | — | — |
 
 - **Parts:** the cheapest hilt and blade together cost as much as a letter of the [Adventurers Guild](Orders.md#client-archetypes) pays before multipliers.
+- **Pattern weapons from the stall:** a bought Blade and Hilt make a sword worth one point of research for 125 gold. A team that hates smithing can buy its way through Tier II, and no further.
 - **Imp:** eight contract swords or more, so a finished contract stays the normal way to get one.

@@ -17,14 +17,14 @@ What the team earns and spends.
 
 | Currency | Earned From | Spent On |
 |---|---|---|
-| **Gold** | Completed commissions | Magic Door purchases, goods of the [Void Merchant](M_Void_Merchant.md) |
-| **Reputation** | Completed commissions (lost on failures) | Not spent. It gated the cut workshop tiers; what it gates now is open ([M_Research](M_Research.md#open-questions)) |
+| **Gold** | Completed commissions | Magic Doors, void rooms after the first, goods of the [Void Merchant](M_Void_Merchant.md) |
+| **Reputation** | Completed commissions (lost on failures) | Not spent. It decides which clients write ([Orders › Client Archetypes](../../06_Balancing/Orders.md#client-archetypes)) |
 | **Pattern weapons** | Made by the team | Research ([M_Research](M_Research.md)) |
 | **Emergency Tokens** | SOS commissions | Instant workshop buffs |
 | **Blueprints / Catalysts** | Academy and Collector commissions, Apex Guardians | New recipes, the Uber-Weapon |
 
 1. Gold is held in a shared team treasury.
-2. Reputation is a threshold and is never consumed.
+2. Reputation is a threshold and is never consumed. A client whose threshold is passed starts to write, and goes quiet again if failures push the reputation below it.
 
 ## UI
 

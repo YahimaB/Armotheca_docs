@@ -40,7 +40,7 @@ Combat is a means to an end: it keeps the team alive while they harvest and it p
 
 ## Mechanics
 
-- [M_Auto_Attack](../02_Systems/Combat/M_Auto_Attack.md), [M_Sword_Swing](../02_Systems/Combat/M_Sword_Swing.md), [M_Magic_Orb](../02_Systems/Combat/M_Magic_Orb.md), [M_Attack_Modifiers](../02_Systems/Combat/M_Attack_Modifiers.md), [M_Element_Effects](../02_Systems/Combat/M_Element_Effects.md), [M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md)
+- [M_Auto_Attack](../02_Systems/Combat/M_Auto_Attack.md), [M_Sword_Swing](../02_Systems/Combat/M_Sword_Swing.md), [M_Magic_Orb](../02_Systems/Combat/M_Magic_Orb.md), [M_Attack_Modifiers](../02_Systems/Combat/M_Attack_Modifiers.md), [M_Element_Effects](../02_Systems/Combat/M_Element_Effects.md), [M_Hit_Rules](../02_Systems/Combat/M_Hit_Rules.md), [M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md)
 - [M_Roll](../02_Systems/Movement/M_Roll.md): the main defensive tool.
 - [M_Quality](../02_Systems/Crafting/M_Quality.md): Base Damage. [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md): what a weapon carries and how long.
 - [M_Horde_Forecast](../02_Systems/Exploration/M_Horde_Forecast.md): what the horde is hardened against and weak to.
@@ -59,7 +59,7 @@ Combat is a means to an end: it keeps the team alive while they harvest and it p
 
 ## UI
 
-- [UI_Weapon_Slots](../05_UI/Hud/UI_Weapon_Slots.md): which weapons attack and when.
+- [UI_Weapon_Slots](../05_UI/Hud/UI_Weapon_Slots.md): which weapons attack and when. [UI_Weapon_Modifiers](../05_UI/Widgets/UI_Weapon_Modifiers.md): what they carry.
 - Player health and the downed / bleed-out display: [_UI_Flow › Built Without a Doc](../05_UI/_UI_Flow.md#built-without-a-doc).
 
 ## Scope

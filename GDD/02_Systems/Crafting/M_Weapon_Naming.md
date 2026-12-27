@@ -15,7 +15,14 @@ Weapons are named automatically from their materials.
 
 ## Rules
 
-1. Pattern: `[Payload material] [Foundation material] [Category]` — e.g. *Frost Willow Wand*, *Star-Metal Oak Sword*.
+1. Pattern: `[Payload stock] [Foundation timber] [Category]`, e.g. *Star-steel Ebony Sword*, *Wraith Willow Wand*.
+2. **Treatments join the name while they last:** the Element before it, the Action after it. A Star-steel Ebony Sword with Burn and Chain is a *Burning Star-steel Ebony Sword of Chain*. When a treatment is gone, so is its word.
+
+   | Element modifier | Word |
+   | --- | --- |
+   | Burn, Hex, Shock, Quell, Chill, Sunder | Burning, Hexing, Shocking, Quelling, Chilling, Sundering |
+
+3. Basic and Shape modifiers are not in the name; the weapon shows them by its form and its details.
 
 ## UI
 

@@ -32,7 +32,7 @@ The Uber-Weapon — **The Primordial Armament** — is the legendary magnum opus
 
 - [M_Forging_Ritual](../02_Systems/Endgame/M_Forging_Ritual.md)
 - [M_Prestige](../02_Systems/Endgame/M_Prestige.md): playing on after the campaign.
-- [M_Research](../02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated): what gates the ritual, now that the workshop tiers are cut, is not decided.
+- [M_Research](../02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated): complete tiers open the Apex Arenas; the first station of Tier VIII brings the Crucible Hall back.
 
 ## Entities
 

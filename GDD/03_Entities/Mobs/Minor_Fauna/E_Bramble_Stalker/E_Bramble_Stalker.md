@@ -7,7 +7,7 @@ status: Draft
 
 # Bramble Stalker
 
-> **Roster:** [_Mob_Roster](../../_Mob_Roster.md) · **Technical:** [Mob_AI](../../../../../Technical_Design/Exploration/Mob_AI.md)
+> **Roster:** [_Mob_Roster](../../_Mob_Roster.md) · **Technical:** [Horde](../../../../../Technical_Design/Exploration/Horde.md)
 
 ## Description & Role
 
@@ -24,7 +24,7 @@ Health, damage and speed: [Combat › Mobs](../../../../06_Balancing/Combat.md#m
 
 ## Outputs
 
-Drops: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops). Its essence becomes a core, its pelt a hilt ([M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md)).
+Drops: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops). Its essence becomes a core, its pelt leather and glue ([M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md)).
 
 ## UI
 

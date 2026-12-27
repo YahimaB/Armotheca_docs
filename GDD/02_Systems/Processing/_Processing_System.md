@@ -23,7 +23,7 @@ References for the chains: *Factorio* and *Satisfactory* (old products feed new 
 | [M_Material_Transport](M_Material_Transport.md) | How each state gets from one station to the next: hands, imps, vessels, links and stores | Draft |
 | [M_Operations](M_Operations.md) | Every operation a station can do, used or not yet | Draft |
 | [M_Processing_Mini_Game](M_Processing_Mini_Game.md) | Optional timing that sets Quality | Draft |
-| [M_Station_Building](M_Station_Building.md) | What each station is for and would cost to build | Draft |
+| [M_Station_Building](M_Station_Building.md) | Building researched stations and arranging them on a grid | Draft |
 
 ## Interactions
 
@@ -38,4 +38,4 @@ References for the chains: *Factorio* and *Satisfactory* (old products feed new 
 
 ## UI
 
-- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Building_Menu](../../05_UI/Screens/UI_Building_Menu.md). Mini-game displays: [_UI_Flow › Built Without a Doc](../../05_UI/_UI_Flow.md#built-without-a-doc).
+- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Building_Menu](../../05_UI/Screens/UI_Building_Menu.md), [UI_Station_Output](../../05_UI/Screens/UI_Station_Output.md). Mini-game displays: [_UI_Flow › Built Without a Doc](../../05_UI/_UI_Flow.md#built-without-a-doc).
