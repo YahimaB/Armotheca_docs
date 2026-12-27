@@ -386,8 +386,8 @@ namespace Armotheca.Core
         /// <summary>Taken away from where it was made: its clock starts, if it has one and is not sealed.</summary>
         public static ItemValue Start(in ItemValue item, ItemCatalog catalog, IHostClock clock)
         {
-            if (item.ClockEndsAt != 0) return item;
             float seconds = SecondsToLive(item, catalog);
+            if (item.ClockEndsAt != 0) return seconds > 0f ? item : item.WithClock(0);   // a clock it does not have by itself came from a neighbour
             return seconds > 0f ? item.WithClock(clock.Tick + clock.ToTicks(seconds)) : item;
         }
 
@@ -431,10 +431,10 @@ namespace Armotheca.Core
 }
 ```
 
-- `ItemCatalog` gains `Settings`, a dictionary built on first use instead of the linear search of the build, and `FormOf(item)`: the form whose substance and conditions match (without Sealed first, then with it), else the substance's own definition. It never returns null for an item the game made.
+- `ItemCatalog` gains `Settings`, a dictionary built on first use instead of the linear search of the build, and `FormOf(item)`: of the forms of its substance whose conditions the item all has, the one with the most, else the substance's own definition. So Cold + Sealed is a Warded Shard and not a Frozen one, and a tainted or frozen Aged Vitriol is still Aged Vitriol. It never returns null for an item the game made.
 - In the build all value types implement PurrNet's `IPackedAuto`. `ItemPart.StockId` is the field `MaterialId` of the build, renamed; both hold strings, but the values change (`Iron` becomes `IronIngot`), see [Tech_Tree_Data › IDs](../Processing/Tech_Tree_Data.md#ids).
 - `ItemRecord` is the serializable mirror of `ItemValue` for save files, because `JsonUtility` skips readonly fields: `ItemRecord.From(item)` and `ToItem()`. It writes no clock, and modifiers by name.
-- A neighbour rule ([_Automation_Module](../Automation/_Automation_Module.md#neighbours)) sets and clears the clock of a Pure or Volatile unit with `WithClock`; `Settle` then does the right thing without knowing why.
+- A neighbour rule ([_Automation_Module](../Automation/_Automation_Module.md#neighbours)) sets and clears the clock of a Pure or Volatile unit with `WithClock`; `Settle` then does the right thing without knowing why. `Start`, called whenever a unit is taken off a piece, clears such a clock.
 
 ### Testing Notes
 

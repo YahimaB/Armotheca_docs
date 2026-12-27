@@ -97,18 +97,29 @@ namespace Armotheca.Editor
         public record ItemRow(string Id, string Name, int Tier, MatterState State, string Color, ItemShape Shape,
                               bool Raw = false, string FormOf = null, MaterialConditions Conditions = default, bool Holder = false);
 
-        /// <summary>Work: null runs alone. A station's own work is overridden by a recipe that names one.</summary>
+        /// <summary>How a recipe is worked, where it differs from its station.</summary>
+        public enum Work { OfStation, Alone, Hold, Strikes, Cuts, Gauge }
+
+        /// <summary>WorkVerb: null runs alone. A station's own work is overridden by a recipe that names one.</summary>
         public record StationRow(string Id, string Name, StationKind Kind, int Tier, string Info, string[] Operations, Vector2Int Cells,
                                  float Seconds, string WorkVerb = null, int Helpers = 1, StationFire Fire = StationFire.None);
 
         /// <summary>
         /// In: one entry per unit; "A|B" is a choice of stock, "+Hot" a condition on top, "*Liquid", "*Fading", "*Tainted" and "*Weapon"
-        /// take a whole class. Out: an item ID, "Part:Blade", or "+Hot" for a stand that lays a condition on the first unit.
+        /// take a whole class, "*Frozen" a frozen liquid. Out: an item ID, "Part:Blade", "+Hot" for a stand that lays a condition on the first unit, or "-Tainted" for a station that takes one away.
+        /// Id: the asset is Recipe_<Id> and saves name it, so it is given by hand and never derived.
         /// </summary>
-        public record RecipeRow(string Station, string Out, string[] In, string Leaves = null, int StockFrom = -1,
+        public record RecipeRow(string Id, string Station, string Out, string[] In, string Leaves = null, int StockFrom = -1,
                                 Work Work = Work.OfStation, float Seconds = 0f, string Needs = null);
 
         public record ModifierRow(ModifierId Id, ModifierGroup Group, int Tier, bool Star, string[] Materials, ElementType? Element = null);
+
+        /// <summary>
+        /// What a modifier does in a fight, one row per modifier in the order of ModifierId. Mirrors Combat > Weapon Modifiers.
+        /// Sword and Orb: "Damage*1.6", "Interval*1.25", "CritChance+0.4". Orb null: the same as Sword.
+        /// </summary>
+        public record AttackRow(ModifierId Id, string[] Sword, string[] Orb = null, AttackForm Form = AttackForm.None,
+                                FormValues SwordForm = default, FormValues OrbForm = default, StatusValues Status = default, ActionValues Action = default);
 
         private static readonly Vector2Int Usual = new(2, 1), Large = new(3, 2), Round = new(2, 2);
 
@@ -122,35 +133,51 @@ namespace Armotheca.Editor
 
         public static readonly RecipeRow[] Recipes =
         {
-            new("CinderKiln", "Charcoal", new[] { "BogOak" }, Leaves: "Smoke"),
-            new("EmberheartForge", "IronIngot", new[] { "IronOre", "Charcoal" }, Leaves: "Smoke"),
-            new("EmberStand", "+Hot", new[] { "IronIngot|CastSteel|StarSteel|LayeredBillet" }),
-            new("RuneAnvil", "Part:Blade", new[] { "IronIngot+Hot|CastSteel+Hot|StarSteel+Hot|LayeredBillet+Hot" }, StockFrom: 0, Work: Work.Strikes),
-            new("RuneAnvil", "ForgedHead", new[] { "GlowingIngot" }),
-            new("CarvingSpindle", "TurnedShaft", new[] { "Ironwood|AshWood|Ebony|Willow" }, StockFrom: 0),
-            new("CarvingSpindle", "Part:Hilt", new[] { "TurnedShaft" }, StockFrom: 0, Work: Work.Cuts),
-            new("RivetStamp", "HarvestRig", new[] { "BoundTool", "TurnedShaft", "Rivets" }, Needs: "SpiritStand"),
-            new("SpiritStand", "Part:Core", new[] { "Wire", "VerdantEssence|SalamanderIchor|WraithEssence|VoidSlimeCore" }, StockFrom: 1, Work: Work.Gauge),
-            new("SpiritStand", "BoundTool", new[] { "ForgedHead" }, Work: Work.Alone),
-            new("MinglingCrucible", "MoltenSteel", new[] { "IronIngot", "IronIngot", "Charcoal" }, Leaves: "Slag"),
-            new("MoonStand", "Moonwater", new[] { "Essence" }, Leaves: "Taint"),
-            new("MoonStand", "-Tainted", new[] { "*Tainted" }, Leaves: "Taint"),        // cleans whatever else is tainted
-            new("BlightStand", "BlightedSteel", new[] { "CastSteel", "Taint" }),
-            new("QuenchingFont", "QuenchedSteel", new[] { "CastSteel+Hot", "Moonwater" }),
-            new("HexStand", "HexedSteel", new[] { "BlightedSteel" }),
-            new("WispSnare", "SmokeWisp", new[] { "Smoke" }),                           // smoke comes from a neighbour, never from hands
-            new("FrostStand", "+Cold", new[] { "CastSteel|Shard" }),
-            new("FrostStand", "+Cold", new[] { "*Liquid" }),
-            new("WardStand", "+Sealed", new[] { "*Fading" }),
-            new("MirrorCircle", "TwinShards", new[] { "WardedShard", "WardedShard" }),
-            new("SlimeVat", "Scrap", new[] { "*Weapon", "VoidSlimeCore" }),
-            new("BloomStand", "LivingGraft", new[] { "Leather", "Sap" }),
+            new("CinderKiln_Charcoal", "CinderKiln", "Charcoal", new[] { "BogOak" }, Leaves: "Smoke"),
+            new("EmberheartForge_IronIngot", "EmberheartForge", "IronIngot", new[] { "IronOre", "Charcoal" }, Leaves: "Smoke"),
+            new("EmberStand_Heat", "EmberStand", "+Hot", new[] { "IronIngot|CastSteel|StarSteel|LayeredBillet" }),
+            new("RuneAnvil_Blade", "RuneAnvil", "Part:Blade", new[] { "IronIngot+Hot|CastSteel+Hot|StarSteel+Hot|LayeredBillet+Hot" }, StockFrom: 0, Work: Work.Strikes),
+            new("RuneAnvil_ForgedHead", "RuneAnvil", "ForgedHead", new[] { "GlowingIngot" }),
+            new("CarvingSpindle_TurnedShaft", "CarvingSpindle", "TurnedShaft", new[] { "Ironwood|AshWood|Ebony|Willow" }, StockFrom: 0),
+            new("CarvingSpindle_Hilt", "CarvingSpindle", "Part:Hilt", new[] { "TurnedShaft" }, StockFrom: 0, Work: Work.Cuts),
+            new("RivetStamp_Rivets", "RivetStamp", "Rivets", new[] { "Wire" }),             // first, so a new stamp is set to it
+            new("RivetStamp_HarvestRig", "RivetStamp", "HarvestRig", new[] { "BoundTool", "TurnedShaft", "Rivets" }, Needs: "SpiritStand"),
+            new("SpiritStand_Core", "SpiritStand", "Part:Core", new[] { "Wire", "VerdantEssence|SalamanderIchor|WraithEssence|VoidSlimeCore" }, StockFrom: 1, Work: Work.Gauge),
+            new("SpiritStand_BoundTool", "SpiritStand", "BoundTool", new[] { "ForgedHead" }, Work: Work.Alone),
+            new("MinglingCrucible_MoltenSteel", "MinglingCrucible", "MoltenSteel", new[] { "IronIngot", "IronIngot", "Charcoal" }, Leaves: "Slag"),
+            new("MoonStand_Moonwater", "MoonStand", "Moonwater", new[] { "Essence" }, Leaves: "Taint"),
+            new("MoonStand_Clean", "MoonStand", "-Tainted", new[] { "*Tainted" }, Leaves: "Taint"),        // cleans whatever else is tainted
+            new("BlightStand_BlightedSteel", "BlightStand", "BlightedSteel", new[] { "CastSteel", "Taint" }),
+            new("QuenchingFont_QuenchedSteel", "QuenchingFont", "QuenchedSteel", new[] { "CastSteel+Hot", "Moonwater" }),
+            new("HexStand_HexedSteel", "HexStand", "HexedSteel", new[] { "BlightedSteel" }),
+            new("WispSnare_SmokeWisp", "WispSnare", "SmokeWisp", new[] { "Smoke" }),                           // smoke comes from a neighbour, never from hands
+            new("FrostStand_FreezeSolid", "FrostStand", "+Cold", new[] { "CastSteel|Shard" }),
+            new("FrostStand_FreezeLiquid", "FrostStand", "+Cold", new[] { "*Liquid" }),
+            new("ThawFont_Meltwater", "ThawFont", "Meltwater", new[] { "GlacialIceOre" }),
+            new("ThawFont_Thaw", "ThawFont", "-Cold-Sealed", new[] { "*Frozen" }),
+            new("WardStand_Seal", "WardStand", "+Sealed", new[] { "*Fading" }),
+            new("MirrorCircle_TwinShards", "MirrorCircle", "TwinShards", new[] { "WardedShard", "WardedShard" }),
+            new("SlimeVat_Scrap", "SlimeVat", "Scrap", new[] { "*Weapon", "VoidSlimeCore" }),
+            new("BloomStand_LivingGraft", "BloomStand", "LivingGraft", new[] { "Leather", "Sap" }),
             // ... the others, one per row of _Item_List > Made Materials
+        };
+
+        private static readonly string[] Same = Array.Empty<string>();
+
+        public static readonly AttackRow[] Attacks =
+        {
+            new(ModifierId.Heavy, new[] { "Damage*1.6", "Interval*1.25" }),
+            new(ModifierId.Pierce, Same, Action: new ActionValues { Kind = ActionKind.Pierce, Strength = 0.7f, Reach = 3f, Width = 1.2f, Count = 3 }),
+            new(ModifierId.Forked, Same, Form: AttackForm.Forked, SwordForm: new FormValues { ShareEach = 0.65f, SpreadDegrees = 80f },
+                OrbForm: new FormValues { ShareEach = 0.65f, SpreadDegrees = 24f }),
+            new(ModifierId.Burn, Same, Status: new StatusValues { Kind = StatusKind.Burn, Strength = 0.2f, Seconds = 3f }),
+            // ... twenty more
         };
     }
 }
 ```
 
+- **Compiler:** Unity's C# 9 knows records but not the type they need. Add `namespace System.Runtime.CompilerServices { internal static class IsExternalInit { } }` as `IsExternalInit.cs` in the Editor assembly.
 - **Footprints:** two cells wide and one deep. `EmberheartForge`, `MinglingCrucible` and `StarCrucible` take three by two, the three Circles two by two, the Assembly Bench three by two, stores two by one.
 - **Order matters:** a station's recipes are offered in the order of the rows, the modifiers after them in the order of `ModifierId`. The first recipe is what a new station is set to.
 
@@ -160,8 +187,8 @@ namespace Armotheca.Editor
 | --- | --- | --- |
 | Items | `Item_<Id>`, `Catalog_Items`, `Settings_Materials` | `Data/Items`, `Data/Settings` |
 | Items used as stock | `Stock_<Id>`, in `Catalog_Crafting` | `Data/Crafting` |
-| Modifiers | `Modifier_<Id>` (Crafting) and `AttackModifier_<Id>` (Combat) | `Data/Crafting`, `Data/Combat` |
-| Recipes | `Recipe_<Station>_<Out>` | `Data/Processing` |
+| Modifiers, and what they do in a fight | `Modifier_<Id>` (Crafting) from `ModifierRow`, `AttackModifier_<Id>` (Combat) from `AttackRow` | `Data/Crafting`, `Data/Combat` |
+| Recipes | `Recipe_<Id>` | `Data/Processing` |
 | Modifiers × nothing | `Recipe_Fit_<Modifier>`: one each, listed by all three component stations | `Data/Processing` |
 | Stations | `Station_<Id>`, `StationCatalog`; prefab `PF_Station_<Id>` ([Station Visuals](_Processing_Module.md#station-visuals)) | `Data/Processing`, `Prefabs/Stations` |
 | Stations and modifiers | `Research_<Id>`, `Catalog_Research` | `Data/Progression` |

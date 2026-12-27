@@ -63,7 +63,7 @@ Up to the hard cap of [Realm Pressure](../../GDD/06_Balancing/Exploration.md#rea
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `MobDefinition` (one per skin) | health, armour, damage, speed, `IsBig`, behaviour, drops, colour and body | [Combat › Mobs](../../GDD/06_Balancing/Combat.md#mobs), [Mob Drops](../../GDD/06_Balancing/Combat.md#mob-drops) |
+| `MobDefinition` (one per skin) | health, armour, damage, speed, body radius, `IsBig`, behaviour, drops, colour | [Combat › Mobs](../../GDD/06_Balancing/Combat.md#mobs), [Mob Drops](../../GDD/06_Balancing/Combat.md#mob-drops) |
 | `AttackPattern_Spit`, `AttackProfile_<Skin>Shot` | distance, warning, recovery; speed of the shot | [Combat › Mob Attacks](../../GDD/06_Balancing/Combat.md#mob-attacks) |
 | `MobSpawnTable` (one per realm) | wave entries: mob, weight, from which level, most per wave | [Exploration › Waves](../../GDD/06_Balancing/Exploration.md#waves) |
 | `MobSpawnTable` | ring, distance left behind, beast zones, ambusher chance | [Exploration › Mobs](../../GDD/06_Balancing/Exploration.md#mobs) |
@@ -77,7 +77,7 @@ IDs of the skins: `BrambleStalker`, `VoidSlime`, `ThornMite`, `CinderMite`, `Rim
 
 - **`RealmGrid`:** cells of 1 m over the realm, each blocked or walkable, with its band. The generator samples the baked NavMesh with a radius of 0.5 m. A realm of 70 × 116 m has 8,120 cells.
 - **`FlowField`** is a breadth-first spread from the cells of all sources over eight neighbours, with corners cut only where both sides are free. It keeps a distance and a direction per cell. It is rebuilt four times a second, or at once when a source appears or goes, into the second of two buffers. Cost: about 0.15 ms per rebuild.
-- **Sources** are `IHordePrey`: players who can fight, and planted rigs. A downed player is no source, so the horde turns to whoever still stands; with no source left it stands around.
+- **Sources** are `IPrey`: players who can fight, and planted rigs. A downed player is no source, so the horde turns to whoever still stands; with no source left it stands around.
 - **The last three metres** a mob walks straight at its prey, if no blocked cell lies between.
 - **Brutes** use the same field; their radius is under a cell.
 
@@ -109,7 +109,7 @@ Each tick every mob moves; its wish (direction and state) is renewed ten times a
 
 ## What a Mob Does to Others
 
-- **Touch:** each tick every mob is tested against the up to four players and three rigs by circles. A touch hurts through `IHordePrey.TakeTouch` if this mob's last touch of this prey is old enough. For a player that is `Health.ApplyDamage` with its gates, so the post-hit window protects from the rest of the crowd. Quell lowers the damage.
+- **Touch:** each tick every mob is tested against the up to four players and three rigs by circles. A touch hurts through `IPrey.TakeHit` ([_Combat_Module › Targets](../Combat/_Combat_Module.md#targets)) if this mob's last touch of this prey is old enough. For a player that is `Health.ApplyDamage` with its gates, so the post-hit window protects from the rest of the crowd. Quell lowers the damage.
 - **A touch does not interrupt** a hold: `PlayerVitals` cancels it only for damage flagged as an attack. `DamageInfo` gets that flag.
 - **Death:** the resolver reports the kill; `HordeSystem` frees the mob, reports it, and rolls the drops as today (`DropRoller`, `WorldItemSpawner`).
 
@@ -133,15 +133,6 @@ using Armotheca.Crafting;
 namespace Armotheca.Exploration
 {
     public enum HordeState : byte { Free, Dormant, Walking, Staggered, Swelling, Recovering }
-
-    /// <summary>Whatever the horde goes for: a player or a planted rig.</summary>
-    public interface IHordePrey
-    {
-        Vector3 Position { get; }
-        float Radius { get; }
-        bool IsStanding { get; }
-        void TakeTouch(int damage, Vector3 direction, uint tick);
-    }
 
     /// <summary>One mob of the horde on the host. Made once per index and used again. Not a component.</summary>
     public sealed class HordeMob : ITarget
@@ -179,10 +170,11 @@ namespace Armotheca.Exploration
             return Health <= 0;
         }
 
-        public void Push(Vector3 offset, float staggerSeconds)
+        public void Push(Vector3 offset, uint staggerEndsAt)
         {
-            Drift = offset;                                 // the system turns seconds into StateEndsAt
+            Drift = offset;
             State = HordeState.Staggered;
+            StateEndsAt = staggerEndsAt;
         }
 
         public void Reset(MobDefinition definition, Vector3 place, int health)
@@ -219,7 +211,7 @@ namespace Armotheca.Exploration
             _queue = new int[cells];
         }
 
-        public void Build(IReadOnlyList<IHordePrey> sources)
+        public void Build(IReadOnlyList<IPrey> sources)
         {
             Array.Fill(_distance, ushort.MaxValue);
             Array.Fill(_step, byte.MaxValue);
@@ -259,7 +251,7 @@ namespace Armotheca.Exploration
     public interface IHordeBehaviour
     {
         /// <summary>Renews Wish and State. prey is the nearest one, or null.</summary>
-        void Think(HordeMob mob, IHordePrey prey, FlowField field, RealmGrid grid, uint tick, IHostClock clock);
+        void Think(HordeMob mob, IPrey prey, FlowField field, RealmGrid grid, uint tick, IHostClock clock);
     }
 
     /// <summary>What a door says about its horde. Replicated and saved.</summary>

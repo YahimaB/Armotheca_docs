@@ -97,7 +97,7 @@ Nobody can judge 42 stations and 24 modifiers by playing a campaign up to them. 
 
 | Console | Press | Hold |
 | --- | --- | --- |
-| One per mob: 11 skins of the horde and the ambusher, 2 beasts | Spawns one | Spawns ten (a shellback or a beast: three) |
+| One per mob: 13 skins of the horde and the ambusher, 2 beasts | Spawns one | Spawns ten (a shellback or a beast: three) |
 | One per Apex Guardian | Wakes it in the middle | — |
 | Waves | Starts and stops real waves | Next pressure level, 0 to 8 |
 | Realm | Next realm whose wave table is used | — |

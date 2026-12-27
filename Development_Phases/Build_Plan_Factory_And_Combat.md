@@ -71,7 +71,7 @@ Start with [Tech_Tree_Data](../Technical_Design/Processing/Tech_Tree_Data.md), t
 **Work:** `MaterialClock` with its holders, vessels in `IItemPresenter`, the backpack rule, spilling, piles, `BurstService`, `Push`, the five stores as prefabs, clocks on labels and slots.
 
 **Done when**
-- Every row of [Processing › Clocks](../GDD/06_Balancing/Processing.md#clocks) can be seen running out in the hands, in a store and on the floor.
+- Every row of [Processing › Clocks](../GDD/06_Balancing/Processing.md#clocks) but the two about neighbours (F6) can be seen running out in the hands, in a store and on the floor.
 - A sprint with a Sack leaves a pile that another player sweeps up; dropped Blasting Powder throws both back.
 
 ### F4: Components and Modifiers
@@ -162,7 +162,7 @@ Start with [_Combat_Module](../Technical_Design/Combat/_Combat_Module.md), then 
 
 **Sources:** [Horde](../Technical_Design/Exploration/Horde.md) · [Mob_AI](../Technical_Design/Exploration/Mob_AI.md)
 
-**Work:** `RealmGrid` from the generator, `FlowField`, `HordeSystem`, behaviours, snapshots, lives, hits, `HordeView`; `WaveDirector` and `PressureSettings`; mites, shellbacks and spitters in their skins; touch damage; Bramble Stalker and Void Slime move over.
+**Work:** `RealmGrid` from the generator, `FlowField`, `HordeSystem`, behaviours, snapshots, lives, hits, `HordeView`; `WaveDirector` and `PressureSettings`; mites, shellbacks and spitters in their skins; touch damage; Bramble Stalker and Void Slime move over. `ForecastState`, `ForecastRules` and `DoorForecast`, still without its panel.
 
 **Done when**
 - 150 mobs close in on two players in two processes; both see the same number, and frame time and traffic are written into [Horde](../Technical_Design/Exploration/Horde.md#testing-notes).
@@ -180,7 +180,7 @@ Start with [_Combat_Module](../Technical_Design/Combat/_Combat_Module.md), then 
 
 **Sources:** [_Movement_Module › Cameras](../Technical_Design/Movement/_Movement_Module.md#cameras) · [Horde › Forecast](../Technical_Design/Exploration/Horde.md#forecast) · [Door_Instances › Counting Treatments](../Technical_Design/Exploration/Door_Instances.md#counting-treatments) · [Resource_Nodes › Harvest Rigs](../Technical_Design/Exploration/Resource_Nodes.md#harvest-rigs)
 
-**Work:** the realm camera with fading; the forecast with its panel; treatment life; rigs, baskets, HUD arrow; guardians with armour and statuses; the performance probe at the new caps.
+**Work:** the realm camera with fading; the forecast's panel on the doors, its turning and its save; treatment life; rigs, baskets, HUD arrow; guardians with armour and statuses; the performance probe at the new caps.
 
 **Done when**
 - A treatment on Ironwood is gone on the third expedition; a hardened one is seen to do less.

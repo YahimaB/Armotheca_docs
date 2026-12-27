@@ -222,7 +222,7 @@ Views run on every client and only read replicated state; actions go through the
 
 - `StationOutputScreen` opens through `GameScreens` when `Workstation.OnChoiceAsked` is raised for the acting player. The screen keeps that station and closes if it is taken down or the player walks off.
 - `OutputList` shows one `PF_UI_Output_Row` per recipe that `RecipeBook` lists for the station, in two groups: `Makes` for materials and components, `Works into a component` for modifiers. A row names the product and its units; pressing it calls `Workstation.RequestSetRecipe`.
-- Rows are dark while the tray is not empty.
+- A row is dark when its recipe does not take what lies on the tray, and all are while the station is loaded or works.
 
 ## Technology Tree
 

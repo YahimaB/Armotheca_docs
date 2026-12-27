@@ -135,6 +135,25 @@ status: Draft
 - `MaterialStore` is an `ItemTray` with a `StoreDefinition` that players use like a shelf (press: put in, or take the unit whose clock ends first) and that imps and links use as an `IItemStop` ([_Automation_Module › Stops](../Automation/_Automation_Module.md#stops)).
 - **What it holds** is decided by its first unit: the same substance and stock in the same form. A unit that fades inside stays and is handed out like the others; whoever wants only hot ingots finds them with `TryFindFor`. An empty store takes anything of its state again.
 - **`StopsClock`** (Lidded Pot): a unit goes in with its clock cleared and gets a full one when it is taken.
+- **Every unit that is taken** from a store or a station goes through `MaterialRules.Start`, which also clears a clock that only a dangerous neighbour had started.
+- **`LinkDefinition`** is declared beside `StoreDefinition`, because the station catalog lists both and lies below Automation:
+
+  ```csharp
+  namespace Armotheca.Interaction
+  {
+      public enum LinkKind : byte { Channel, Hopper, Pipe }
+
+      [CreateAssetMenu(menuName = "Armotheca/Interaction/Link")]
+      public class LinkDefinition : ScriptableObject
+      {
+          [field: SerializeField] public LinkKind Kind { get; private set; }
+          [field: SerializeField] public MatterState State { get; private set; }
+          [field: SerializeField] public bool MustTouch { get; private set; }
+          [field: SerializeField] public float SecondsPerUnit { get; private set; }
+          [field: SerializeField] public float MetresPerSecond { get; private set; }   // 0: arrives at once
+      }
+  }
+  ```
 - **View:** at most twelve units are drawn; the label names the kind and the number.
 - `StorageShelf` and `WorkshopStorage` stay as they are for the raws of the hall: counted, unlimited, saved as numbers.
 - **`StoreRegister`**, one component in the scene of the hall and of every void room, lists the stores that have spawned there. The supply hatch ([Door_Instances › Baskets and Hatches](../Exploration/Door_Instances.md#baskets-and-hatches)) reaches the stores of a room through it, so Exploration does not need to know Automation.
@@ -449,6 +468,13 @@ namespace Armotheca.Interaction
             Report();
         }
 
+        /// <summary>A job begins: from now on nothing here changes by itself.</summary>
+        public void StopClocks()
+        {
+            for (int i = 0; i < _items.Count; i++) _items[i] = _items[i].WithClock(0);
+            Report();
+        }
+
         private void Report()
         {
             _clock.Watch(this);
@@ -521,6 +547,7 @@ namespace Armotheca.Interaction
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using VContainer;
 using Armotheca.Core;
 
 namespace Armotheca.Interaction
@@ -578,6 +605,7 @@ namespace Armotheca.Interaction
         /// <summary>Host: what an expedition does to the treatments of the weapons in the slots (Exploration).</summary>
         public void ReplaceWeapon(int slot, in ItemValue weapon)
         {
+            if (_weapons[slot].Equals(weapon)) return;      // the caller listens to OnCarryChanged
             _weapons[slot] = weapon;
             NotifyChanged();
         }

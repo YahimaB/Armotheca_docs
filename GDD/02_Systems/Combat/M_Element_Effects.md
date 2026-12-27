@@ -27,7 +27,7 @@ A weapon's On-hit Element modifier gives it an Element, and every hit of that we
    | Frost | Chill | The target moves slower | VII |
    | Physical | Sunder | Strips the target's armour, even below zero ([M_Hit_Rules](M_Hit_Rules.md)) | VIII |
 
-3. **A status is a constant of its modifier, not a weapon stat.** Its strength is the same for every weapon that carries it; Quality and the weapon's materials do not change it. Where a status deals damage, that damage is a share of the hit's Base Damage ([M_Quality](../Crafting/M_Quality.md)).
+3. **A status is a constant of its modifier, not a weapon stat.** Its strength is the same for every weapon that carries it; Quality and the weapon's materials do not change it. Where a status deals damage, that damage is a share of the weapon's own damage: its Base Damage with its Basic and Shape modifiers, before the size, the armour and the luck of the single hit ([M_Hit_Rules](M_Hit_Rules.md)). A second hit leaves the same status as the first.
 4. **One status of a kind per target.** A new hit with the same Element renews the status instead of adding a second one.
 5. **Different statuses work together** on the same target.
 6. **On Apex Guardians** Chill and Shock have no effect, Quell works at half strength, and Burn, Hex and Sunder work in full. A Guardian can be weakened, but never held in place.

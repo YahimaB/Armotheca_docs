@@ -98,7 +98,7 @@ One camera object in `RootScope`, as in the build, with a rig that is either of 
 | Rig | Where | Does |
 | --- | --- | --- |
 | `ThirdPersonCamera` | Workshop, void rooms | As built |
-| `RealmCamera` | Realms | Stands at a fixed angle and distance ([Exploration › Realm Camera](../../GDD/06_Balancing/Exploration.md#realm-camera)) from the player, with the compass direction of the realm's `RealmLayout.CameraYaw`; follows in `LateUpdate`; ignores look input |
+| `RealmCamera` | Realms | Stands at a fixed angle and distance with its own field of view ([Exploration › Realm Camera](../../GDD/06_Balancing/Exploration.md#realm-camera)) from the player, with the compass direction of the realm's `RealmLayout.CameraYaw`; follows in `LateUpdate`; ignores look input |
 
 - **`IViewRig`** `{ float Yaw; void Follow(Transform); void Snap(); }` is what `NetworkPlayer` talks to, so "up" on the stick is away from the camera in both. `ViewSwitch`, a plain service in `LocalPlayerScope` that lives in Exploration because it needs the `LocationDirectory`, enables one rig and disables the other when `NetworkPlayer.OnTeleported` brings the local player to another location, while the screen is faded. It is always a cut.
 - **What hides the player:** `RealmCamera` casts a sphere from itself to the player against `Environment` ten times a second. Every renderer hit gets its `FadeByCamera` component told to fade; one that was not hit for 0.3 s comes back. The generator puts `FadeByCamera` on trees, rocks and walls of the realms; it swaps to a dithered material, so nothing becomes transparent in the depth buffer.

@@ -75,7 +75,7 @@ What a modifier gives, set so that each one is seen or felt in the first fight. 
 
 | On-hit Element | Strength | Lasts | Notes |
 | --- | --- | --- | --- |
-| Burn | 20% of the hit's damage per second* | 3 s* |  |
+| Burn | 20% of the weapon's damage per second* | 3 s* |  |
 | Hex | The target takes 30% more* | 4 s* |  |
 | Shock | Stops the target for 0.6 s* | — | Then immune for 2.5 s* |
 | Quell | The target deals 40% less* | 4 s* | Half on Apex Guardians |
@@ -110,28 +110,28 @@ Owner: [M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md)
 
 Owner: [_Mob_Roster](../03_Entities/Mobs/_Mob_Roster.md)
 
-| ID | Health | Armour | Damage | Speed |
-| --- | --- | --- | --- | --- |
-| [E_Bramble_Stalker](../03_Entities/Mobs/Minor_Fauna/E_Bramble_Stalker/E_Bramble_Stalker.md) | 40* | — | 6* by touch | 3.4 m/s* |
-| [E_Bramble_Stalker](../03_Entities/Mobs/Minor_Fauna/E_Bramble_Stalker/E_Bramble_Stalker.md), ambusher | 45* | — | 8* by touch | 5 m/s* |
-| [E_Void_Slime](../03_Entities/Mobs/Minor_Fauna/E_Void_Slime/E_Void_Slime.md) | 60* | — | 6* by touch | 2.8 m/s* |
-| [E_Mite](../03_Entities/Mobs/Minor_Fauna/E_Mite/E_Mite.md), Thorn Mite | 18* | — | 4* by touch | 3.5 m/s* |
-| [E_Mite](../03_Entities/Mobs/Minor_Fauna/E_Mite/E_Mite.md), Cinder Mite | 40* | — | 6* by touch | 3.5 m/s* |
-| [E_Mite](../03_Entities/Mobs/Minor_Fauna/E_Mite/E_Mite.md), Rime Mite | 80* | — | 8* by touch | 3.5 m/s* |
-| [E_Shellback](../03_Entities/Mobs/Minor_Fauna/E_Shellback/E_Shellback.md), Barkback | 180* | 8* | 14* by touch | 2.2 m/s* |
-| [E_Shellback](../03_Entities/Mobs/Minor_Fauna/E_Shellback/E_Shellback.md), Slagback | 320* | 12* | 18* by touch | 2.2 m/s* |
-| [E_Shellback](../03_Entities/Mobs/Minor_Fauna/E_Shellback/E_Shellback.md), Geodeback | 460* | 16* | 22* by touch | 2.2 m/s* |
-| [E_Shellback](../03_Entities/Mobs/Minor_Fauna/E_Shellback/E_Shellback.md), Rimeback | 620* | 20* | 26* by touch | 2.2 m/s* |
-| [E_Spitter](../03_Entities/Mobs/Minor_Fauna/E_Spitter/E_Spitter.md), Thornspitter | 30* | — | 8*, shot | 3 m/s* |
-| [E_Spitter](../03_Entities/Mobs/Minor_Fauna/E_Spitter/E_Spitter.md), Ashspitter | 50* | — | 10*, shot | 3 m/s* |
-| [E_Spitter](../03_Entities/Mobs/Minor_Fauna/E_Spitter/E_Spitter.md), Shardspitter | 70* | — | 12*, shot | 3 m/s* |
-| [E_Spitter](../03_Entities/Mobs/Minor_Fauna/E_Spitter/E_Spitter.md), Hailspitter | 90* | — | 14*, shot | 3 m/s* |
-| [E_Fire_Salamander](../03_Entities/Mobs/Elemental_Beasts/E_Fire_Salamander/E_Fire_Salamander.md) | 180* | 4* | 14* | 3.2 m/s* |
-| [E_Frost_Wraith](../03_Entities/Mobs/Elemental_Beasts/E_Frost_Wraith/E_Frost_Wraith.md) | 320* | 6* | 20* | 5 m/s* |
-| [E_Verdant_Elder](../03_Entities/Mobs/Apex_Guardians/E_Verdant_Elder/E_Verdant_Elder.md) | 1,200* | 4* | [Guardian Attacks](#guardian-attacks) | 2.8 m/s* |
-| [E_Pyroclastic_Apex](../03_Entities/Mobs/Apex_Guardians/E_Pyroclastic_Apex/E_Pyroclastic_Apex.md) | 2,400* | 6* | [Guardian Attacks](#guardian-attacks) | 3 m/s* |
-| [E_Astral_Sovereign](../03_Entities/Mobs/Apex_Guardians/E_Astral_Sovereign/E_Astral_Sovereign.md) | 3,600* | 8* | [Guardian Attacks](#guardian-attacks) | 3.4 m/s* |
-| [E_Frost_Wyrm](../03_Entities/Mobs/Apex_Guardians/E_Frost_Wyrm/E_Frost_Wyrm.md) | 5,000* | 10* | [Guardian Attacks](#guardian-attacks) | 3.8 m/s* |
+| ID | Health | Armour | Damage | Speed | Radius |
+| --- | --- | --- | --- | --- | --- |
+| [E_Bramble_Stalker](../03_Entities/Mobs/Minor_Fauna/E_Bramble_Stalker/E_Bramble_Stalker.md) | 40* | — | 6* by touch | 3.4 m/s* | 0.5 m* |
+| [E_Bramble_Stalker](../03_Entities/Mobs/Minor_Fauna/E_Bramble_Stalker/E_Bramble_Stalker.md), ambusher | 45* | — | 8* by touch | 5 m/s* | 0.5 m* |
+| [E_Void_Slime](../03_Entities/Mobs/Minor_Fauna/E_Void_Slime/E_Void_Slime.md) | 60* | — | 6* by touch | 2.8 m/s* | 0.45 m* |
+| [E_Mite](../03_Entities/Mobs/Minor_Fauna/E_Mite/E_Mite.md), Thorn Mite | 18* | — | 4* by touch | 3.5 m/s* | 0.35 m* |
+| [E_Mite](../03_Entities/Mobs/Minor_Fauna/E_Mite/E_Mite.md), Cinder Mite | 40* | — | 6* by touch | 3.5 m/s* | 0.35 m* |
+| [E_Mite](../03_Entities/Mobs/Minor_Fauna/E_Mite/E_Mite.md), Rime Mite | 80* | — | 8* by touch | 3.5 m/s* | 0.35 m* |
+| [E_Shellback](../03_Entities/Mobs/Minor_Fauna/E_Shellback/E_Shellback.md), Barkback | 180* | 8* | 14* by touch | 2.2 m/s* | 0.9 m* |
+| [E_Shellback](../03_Entities/Mobs/Minor_Fauna/E_Shellback/E_Shellback.md), Slagback | 320* | 12* | 18* by touch | 2.2 m/s* | 0.9 m* |
+| [E_Shellback](../03_Entities/Mobs/Minor_Fauna/E_Shellback/E_Shellback.md), Geodeback | 460* | 16* | 22* by touch | 2.2 m/s* | 0.9 m* |
+| [E_Shellback](../03_Entities/Mobs/Minor_Fauna/E_Shellback/E_Shellback.md), Rimeback | 620* | 20* | 26* by touch | 2.2 m/s* | 0.9 m* |
+| [E_Spitter](../03_Entities/Mobs/Minor_Fauna/E_Spitter/E_Spitter.md), Thornspitter | 30* | — | 8*, shot | 3 m/s* | 0.45 m* |
+| [E_Spitter](../03_Entities/Mobs/Minor_Fauna/E_Spitter/E_Spitter.md), Ashspitter | 50* | — | 10*, shot | 3 m/s* | 0.45 m* |
+| [E_Spitter](../03_Entities/Mobs/Minor_Fauna/E_Spitter/E_Spitter.md), Shardspitter | 70* | — | 12*, shot | 3 m/s* | 0.45 m* |
+| [E_Spitter](../03_Entities/Mobs/Minor_Fauna/E_Spitter/E_Spitter.md), Hailspitter | 90* | — | 14*, shot | 3 m/s* | 0.45 m* |
+| [E_Fire_Salamander](../03_Entities/Mobs/Elemental_Beasts/E_Fire_Salamander/E_Fire_Salamander.md) | 180* | 4* | 14* | 3.2 m/s* | 0.6 m* |
+| [E_Frost_Wraith](../03_Entities/Mobs/Elemental_Beasts/E_Frost_Wraith/E_Frost_Wraith.md) | 320* | 6* | 20* | 5 m/s* | 0.5 m* |
+| [E_Verdant_Elder](../03_Entities/Mobs/Apex_Guardians/E_Verdant_Elder/E_Verdant_Elder.md) | 1,200* | 4* | [Guardian Attacks](#guardian-attacks) | 2.8 m/s* | By its model |
+| [E_Pyroclastic_Apex](../03_Entities/Mobs/Apex_Guardians/E_Pyroclastic_Apex/E_Pyroclastic_Apex.md) | 2,400* | 6* | [Guardian Attacks](#guardian-attacks) | 3 m/s* | By its model |
+| [E_Astral_Sovereign](../03_Entities/Mobs/Apex_Guardians/E_Astral_Sovereign/E_Astral_Sovereign.md) | 3,600* | 8* | [Guardian Attacks](#guardian-attacks) | 3.4 m/s* | By its model |
+| [E_Frost_Wyrm](../03_Entities/Mobs/Apex_Guardians/E_Frost_Wyrm/E_Frost_Wyrm.md) | 5,000* | 10* | [Guardian Attacks](#guardian-attacks) | 3.8 m/s* | By its model |
 
 Shellbacks, Elemental Beasts and Apex Guardians are big ([M_Hit_Rules](../02_Systems/Combat/M_Hit_Rules.md)). The horde always walks at the nearest player or rig; an ambusher is woken by harvesting; a Fire Salamander notices players within 15 m*, a Frost Wraith within 14 m*; guardians: [Apex Guardians](#apex-guardians). Health of the later realms was raised with the weapons of their tiers in mind: the Base Damage of a tier's best stock kills a mite of its realm in about two hits.
 
@@ -139,6 +139,7 @@ The mobs of a wave are slower than a walking player ([Movement › Walk](Movemen
 
 | Parameter | Value | Notes |
 | --- | --- | --- |
+| Radius of a player | 0.4 m |  |
 | Touch interval | 1 s* | The same mob hurts the same player or rig again only after it |
 | A spitter keeps a distance of | 7–10 m* |  |
 

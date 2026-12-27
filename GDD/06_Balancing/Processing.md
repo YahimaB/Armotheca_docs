@@ -103,7 +103,7 @@ How long a unit lasts once it leaves the station that made it. A walking player 
 | Cold | 60 s* | The plain steel or Shard; a frozen block turns back into its liquid |
 | Charged | 60 s* | A plain Shard |
 | A paste sets | 25 s* | A lump |
-| A molten metal sets | 3 s* | A lump. About ten steps of a player, three cells of an imp |
+| A molten metal sets | 3 s* | A lump. About ten steps of a player, six cells of an imp |
 | A wisp thins out | 45 s* | Nothing |
 | An ember dies | 20 s* | Nothing |
 | Pure beside something Tainted or an essence holder | 8 s* | The same material without Pure |

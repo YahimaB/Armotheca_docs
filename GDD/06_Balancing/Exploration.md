@@ -115,6 +115,7 @@ Owner: [M_Realm_Camera](../02_Systems/Exploration/M_Realm_Camera.md)
 | --- | --- | --- |
 | Angle down from the horizon | 55°* |  |
 | Distance to the player | 18 m* |  |
+| Field of view | 38°, from top to bottom* | At 16:9 the farthest corner of the picture is 17.6 m from the player, just inside the spawn ring |
 
 ## Targets
 

@@ -65,7 +65,7 @@ status: Draft
 ## Harvest Rigs
 
 - **Planting** is a second hold option of `ResourceNode`, offered to a player with a `HarvestRig` item in the hands, with a `HoldProgress` of its own. Blocked with `Occupied` while a rig stands there, with `Busy` while somebody harvests, with `NoRoom` when the realm has its most. On completion the host takes the item, spawns `PF_Realm_HarvestRig` at the node and marks the node as taken; a taken node offers nothing.
-- **`HarvestRig`** (networked, spawned into the realm scene) has a `Health` on the players' team, so mob orbs and friendly fire need no special case, and is an `IHordePrey` ([Horde](Horde.md)): the flow field leads to it and touches hurt it.
+- **`HarvestRig`** (networked, spawned into the realm scene) has a `Health` on the players' team and is an `IPrey` ([_Combat_Module › Targets](../Combat/_Combat_Module.md#targets)) that adds itself to the realm's `TargetField`: the flow field leads to it, touches and the shots of spitters hurt it.
 - **Work:** a deadline tick; when it comes, one unit of the node's main material goes to the basket of the realm's door through `Expedition` ([Door_Instances › Baskets and Hatches](Door_Instances.md#baskets-and-hatches)) after the chute's delay, and a counter goes up. The unit is a number in the basket's storage, never an object, so a rig costs no traffic but its counter.
 - **Overrun:** at zero health the host despawns rig and node and announces it to the players in the realm.
 - **`RigRegister`**, plain, in `RealmScope`: the rigs that stand, for the limit, for the flow field and for the HUD arrow.

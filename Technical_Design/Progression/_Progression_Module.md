@@ -268,8 +268,7 @@ namespace Armotheca.Progression
         }
     }
 
-    /// <summary>One weapon on the wall. Replicated and saved.</summary>
-    [Serializable]
+    /// <summary>One weapon on the wall, as it is replicated.</summary>
     public struct PatternWeapon
     {
         public ItemValue Weapon;
@@ -284,10 +283,13 @@ namespace Armotheca.Progression
         [Serializable]
         public class Progress { public string Id; public int Points; }
 
+        [Serializable]
+        public class Hung { public ItemRecord Weapon; public string ResearchId; public string DeliveredBy; }
+
         public List<string> Done = new();              // without those known at the start
         public List<Progress> Points = new();
         public string Chosen;
-        public List<PatternWeapon> Collection = new();
+        public List<Hung> Collection = new();
     }
 }
 ```

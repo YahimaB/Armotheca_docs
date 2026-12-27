@@ -74,20 +74,20 @@ How a material gets from one station to the next. Each of the eight states moves
 
 ### What Travels With a Material
 
-19. **Conditions keep fading on the way.** Hot, Cold and Charged are lost with time in the hands, on an imp, in a store and on the station that waits for them; only the station that gave the condition holds it. A material that lost its condition is the plain material again and goes back to its Stand.
-20. **Tier VII takes two limits away.** A Sealed material keeps its conditions, so it can travel as far as the team likes. The Frost Stand freezes a liquid into a block that is carried like a solid, fits into a backpack and needs no Phial, until it thaws.
+19. **Conditions keep fading on the way.** Hot, Cold and Charged are lost with time in the hands, on an imp, in a store and on the station that waits for them; only the station that gave the condition holds it, and only the work on a unit stops its clock: once a job has begun, nothing on the tray fades or sets any more. A material that lost its condition is the plain material again and goes back to its Stand.
+20. **Tier VII takes two limits away.** A Sealed material keeps its conditions, so it can travel as far as the team likes. The Frost Stand freezes a liquid into a block that is carried like a solid, fits into a backpack and needs no Phial, until it thaws. A frozen block that is sealed as well never thaws by itself; the Thaw Font turns any frozen liquid back.
 21. **Two things must not be neighbours.** Neighbours are stations and stores whose cells share an edge on the building grid. What one station holds never harms itself.
     - A Tainted material or an essence holder beside a Pure one: the Pure one stops being Pure.
     - A Volatile powder beside a lit fire: it bursts.
 
-    Neither happens at once: the endangered unit shows it for a few seconds, and moving either of the two away saves it.
+    Neither happens at once: the endangered unit shows it for a few seconds, and moving either of the two away, or taking the unit into the hands, saves it.
 22. **A spilled or dropped Volatile powder bursts.** The burst throws back players and loose items around it. It hurts nobody, and the unit is gone.
 23. **A mishap costs time, not rare things.** A set paste or metal is a hard lump that is carried like a solid and softened at the station that made it; a pile is swept up; a tainted liquid is cleaned at the Moon Stand. Only what the workshop can always make again is truly lost: smoke, a faded wisp, a burst unit of powder, a thawed block left on the floor.
 
 ### Imps, Links and Stores
 
 24. **An imp has one route:** take from one place, bring to another. It carries one state, the one its first place gives when the route is shown, in that state's vessel. It stays in its void room and never gathers or fights. A Bound Tool works a station; an imp carries between stations.
-25. **Where imps come from.** Two come with the first void room, one more with every room bought after it, one with every finished batch contract, and the [Void Merchant](../Progression/M_Void_Merchant.md) sometimes sells one. They are spirits looking for work, not something the team makes, so no research is needed.
+25. **Where imps come from.** Two come with the first void room, one more with every room bought after it, one with every finished batch contract, in the room whose crate took the last weapon, and the [Void Merchant](../Progression/M_Void_Merchant.md) sometimes sells one. They are spirits looking for work, not something the team makes, so no research is needed.
 26. **The Workshop Hall is for hands.** Links, stores and Bound Tools work there too, imps do not. What nobody carries in the hall has to stand next to what it feeds.
 27. **A link moves one state one way between two places** and is laid by showing it the first place and then the second, like the route of an imp:
 
@@ -127,6 +127,8 @@ Values: [Processing › Clocks](../../06_Balancing/Processing.md#clocks), [Proce
 - A player who is downed or leaves the session drops a filled vessel where they stand: powder falls as a pile, a paste or a molten metal goes on setting where it lies, and a liquid stays in its Phial.
 - A vessel that last held something Tainted does not taint the next thing put into it. Only a Pipe remembers.
 - An imp whose target is full waits there with its unit; what it holds keeps setting and fading. An imp whose unit has set or faded into something its target refuses puts it down beside the target and goes on.
+- A unit that has faded or set while it waited on a tray, so that the station does not take it any more, slides off and lies beside the station. The line goes on with the next one.
+- An imp or a link puts a unit whose clock is running onto a station only as the last one of a job, and only if nothing holds the job up. Until then the imp waits, and a link leaves the unit where it was made, where no clock runs.
 - A liquid that arrives Tainted at a station that does not take it comes out of the Pipe in a Phial beside the station.
 - A station cannot be lifted while something lies on it or runs through its Pipe.
 

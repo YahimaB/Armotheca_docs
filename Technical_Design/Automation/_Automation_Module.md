@@ -148,6 +148,9 @@ namespace Armotheca.Interaction
         /// <summary>Hands out exactly the unit TryFindFor named. Its clock starts now if it had none.</summary>
         bool TryGive(in ItemValue wanted, out ItemValue item);
 
+        /// <summary>TryReceive would succeed for this unit, with its clock already running.</summary>
+        bool CanReceive(in ItemValue item);
+
         bool TryReceive(in ItemValue item);
     }
 }
@@ -166,10 +169,11 @@ namespace Armotheca.Interaction
 ## Imps
 
 - **`ImpState`** names source and target by `StopId` and carries `Vessel`, the state the route was given for: the source's `GivesState` at the moment the first place is shown. An empty store cannot be shown as the first place ("Put something in first").
-- **`ImpRoutine.Fetch`** asks `source.TryFindFor(target)`, takes the unit only if its state is `Vessel`, and walks. Everything else about jobs, ways, calling and boredom stays as in the build.
+- **`ImpRoutine.Fetch`** asks `source.TryFindFor(target)`, takes the unit only if its state is `Vessel`, and walks. For a unit that will fade it also asks `target.CanReceive` first and waits at the source, where no clock runs. Everything else about jobs, ways, calling and boredom stays as in the build.
 - **What fades on the way:** the imp is an `IMaterialHolder` ([_Interaction_Module › The Material Clock](../Interaction/_Interaction_Module.md#the-material-clock)); the clock service replaces its load, and `ImpRoutine` publishes the new state. If the target does not accept the load any more, the imp drops it beside the target when it arrives and goes back to fetching. A load that is gone (a wisp) ends the trip.
 - **An imp never spills**: spilling is a rule of the player's movement.
 - **Numbers:** a crew has as many `Imp` objects in its scene as its room can hold; `Hired` says how many are awake. The first room starts with two, others with one; a finished contract and the merchant call `Hire`.
+- **Contracts with several rooms:** there is one contract for the team, however many crates there are. `ContractDesk.OnFinished` names the crate that took the last weapon, and only the crew of that room hires. If that room is full, or the last weapon went through the Outgoing Tube, the first room with a place does. `ImpCrewDirectory` decides, instead of every crew listening for itself.
 - **The body** shows the vessel through `IItemPresenter`, like the hands of a player.
 
 ---
@@ -185,7 +189,7 @@ namespace Armotheca.Interaction
 | Pipe | Both are on the same floor; the source gives Liquid and the target takes it | One unit per interval; it arrives after length ÷ speed |
 
 - **Laying:** choosing a link in the building menu starts a local plan as for a station. The `RouteStop` of every piece then offers "from here" and, after the first, "to here"; the second press sends `RequestLay`. "Cut" is an entry of the same list: the next stop that is pressed loses its links.
-- **Moving a unit:** every interval the host asks `from.TryFindFor(to)` and `to.TryReceive`. For a pipe the target is asked when the unit arrives; until then the pipe holds at most as many units as it has intervals of length, and if the target has no room, the last one waits at the end and the pipe backs up.
+- **Moving a unit:** every interval the host asks `from.TryFindFor(to)`, then whether `to` would receive it now, and only then takes it, so a melt stays without a clock in its crucible until the Casting Bed is free. `IItemStop.CanReceive(item)` answers that without changing anything; `TryReceive` uses it too. For a pipe the target is asked when the unit arrives; until then the pipe holds at most as many units as it has intervals of length, and if the target has no room, the last one waits at the end and the pipe backs up.
 - **The film:** `LinkState.FilmId` is the substance of the last unit that went in. A unit of another substance is laid `Tainted` as it enters, and the film becomes the new substance.
 - **What the target refuses for good** (a tainted unit) leaves the pipe as a `WorldItem` beside the target.
 - **Several links from one stop** take turns. Two links with the same ends are refused.
@@ -205,7 +209,7 @@ namespace Armotheca.Interaction
 | The danger has gone | A clock that a neighbour started is cleared | `WithClock(0)` |
 
 - Which clocks a neighbour started follows from the unit: a Pure or Volatile unit has no other clock, except a frozen one, which is left alone.
-- What a piece holds is asked through `IMaterialHolder`: input tray, output, leftover tray, store. A Bound Tool in its slot and what imps and players carry do not count.
+- What a piece holds is asked through `IMaterialHolder`: input tray (not while the station works), output, leftover tray, store. A Bound Tool in its slot and what imps and players carry do not count.
 - **`SmokeDrift`**, in the same component, listens to `Workstation.OnFinished`. For a leftover in the state Vapour it offers one unit to each neighbouring station in turn (`TryReceive`); if none takes it, a wisp of smoke rises and nothing else happens.
 
 ---
@@ -257,17 +261,7 @@ namespace Armotheca.Automation
         public uint WalkStart;
     }
 
-    public enum LinkKind : byte { Channel, Hopper, Pipe }
-
-    [CreateAssetMenu(menuName = "Armotheca/Automation/Link")]
-    public class LinkDefinition : ScriptableObject
-    {
-        [field: SerializeField] public LinkKind Kind { get; private set; }
-        [field: SerializeField] public MatterState State { get; private set; }
-        [field: SerializeField] public bool MustTouch { get; private set; }
-        [field: SerializeField] public float SecondsPerUnit { get; private set; }
-        [field: SerializeField] public float MetresPerSecond { get; private set; }   // 0: arrives at once
-    }
+    // LinkKind and LinkDefinition: Armotheca.Interaction, beside StoreDefinition.
 
     /// <summary>One link of a floor, as it is replicated and saved.</summary>
     [Serializable]

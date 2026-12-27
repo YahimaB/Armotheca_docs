@@ -218,7 +218,7 @@ Data asset names start with the short type name, followed by the identity. The i
 | `WeaponTypeDefinition` | `WeaponType_` | `WeaponType_Sword` |
 | `ItemDefinition` | `Item_` | `Item_IronOre` |
 | `StationDefinition` | `Station_` | `Station_RuneAnvil` |
-| `ProcessingRecipe` | `Recipe_<Station>_`, `Recipe_Fit_` | `Recipe_RuneAnvil_Blade`, `Recipe_Fit_Forked` |
+| `ProcessingRecipe` | `Recipe_<Station>_`, `Recipe_Fit_` | `Recipe_RuneAnvil_Blade`, `Recipe_FrostStand_FreezeLiquid`, `Recipe_Fit_Forked` |
 | Settings of one process step | `Step_<Station>_` | `Step_RuneAnvil_Strike` |
 | `StoreDefinition` / `LinkDefinition` | `Store_` / `Link_` | `Store_Rack`, `Link_Pipe` |
 | `ResearchDefinition` | `Research_` | `Research_SpiritStand` |

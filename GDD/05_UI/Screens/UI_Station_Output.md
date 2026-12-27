@@ -27,11 +27,11 @@ Lets a player choose what a station makes. Opens at a station that can make more
 | --- | --- |
 | Set | The row of the current product has a gold frame |
 | Not researched | The row is missing |
-| Something else lies on the station | The rows that do not take it are dark: "Clear the station first" |
+| Something lies on the station | Only the rows that take it can be chosen; the others are dark: "Clear the station first" |
 
 ## Input & Navigation
 
-With free hands, the choose option of the station's prompt opens it. One press on a row sets the station and closes the screen.
+With free hands, the choose option of the station's prompt opens it: a press at an empty station, a hold at one that waits for more units. One press on a row sets the station and closes the screen.
 
 ## Used By
 

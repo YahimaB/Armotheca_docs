@@ -125,16 +125,27 @@ namespace Armotheca.Combat
         /// <summary>Takes the final amount. Returns true if that killed it.</summary>
         bool TakeDamage(int amount);
 
-        /// <summary>Moves it and stops it for a moment. Never called for a big one.</summary>
-        void Push(Vector3 offset, float staggerSeconds);
+        /// <summary>Moves it and stops it until that tick. Never called for a big one.</summary>
+        void Push(Vector3 offset, uint staggerEndsAt);
     }
 
     [Flags]
     public enum TargetTraits : byte { None = 0, Big = 1, Guardian = 2 }
+
+    /// <summary>What enemies go for and hit: a player (PlayerVitals) or a planted rig (Exploration).</summary>
+    public interface IPrey
+    {
+        Vector3 Position { get; }
+        float Radius { get; }
+        bool IsStanding { get; }
+
+        /// <summary>isAttack: a shot or a strike, which interrupts a hold; a touch does not.</summary>
+        void TakeHit(int damage, Vector3 direction, bool isAttack, uint tick);
+    }
 }
 ```
 
-- **`TargetField`** holds the targets of one realm in cells of 2 m (a dictionary from cell to a small list, updated when a target crosses a border). Queries fill a buffer owned by the caller: `TryFindNearest(point, radius, filter)`, `InArc`, `InCircle`, `InLane` (a strip), `Sweep` (a moving circle between two ticks). All add the target's radius.
+- **`TargetField`** holds the targets of one realm in cells of 2 m (a dictionary from cell to a small list, updated when a target crosses a border). Queries fill a buffer owned by the caller: `TryFindNearest(point, radius, filter)`, `InArc`, `InCircle`, `InLane` (a strip), `Sweep` (a moving circle between two ticks). All add the target's radius. It also keeps the list of `IPrey` of the realm, which the horde and the orbs of mobs read.
 - It is registered in `RealmScope`. The horde adds and moves its mobs; `CreatureTarget`, a component on beasts, guardians and dummies, adds itself and wraps their `Health`.
 - **Who is where:** `Expedition` calls `PlayerCombat.EnterField(field, forecast)` when a player has arrived and `LeaveField()` when they go home. Without a field there are no attacks.
 
@@ -210,7 +221,7 @@ namespace Armotheca.Combat
 
 | Status | Read by |
 | --- | --- |
-| Burn | The realm's burn loop, twice a second: strength × the hit's damage per second, past armour, credited to the weapon that lit it |
+| Burn | The realm's burn loop, twice a second: strength × the weapon's damage (`AttackSpec.Damage`) per second, past armour, credited to the weapon that lit it |
 | Hex, Sunder | `HitRules.Damage` |
 | Shock | Movement and attacks of the target: stands still while it lasts |
 | Quell | The target's own damage, when it touches, strikes or shoots |
@@ -239,7 +250,7 @@ One per session, in the workshop scene, as in the build; each orb now belongs to
 - **Hits** are swept circles against the `TargetField` between two ticks; walls are one `SphereCast` per tick against `Environment`.
 - **Each enemy once per pass:** an orb remembers whom it has hit in a small fixed array and forgets it when it turns round; an orbiting staff orb may hit the same enemy again after half a second.
 - **Clients** are told an orb's end only if it comes before its natural one. A client that missed it cleans up after four seconds.
-- **Orbs of mobs** test the players in the realm, as circles, and hit through `Health` with its gates.
+- **Orbs of mobs** test the `IPrey` of their realm, players and rigs alike, as circles, and hit through `TakeHit`.
 
 ---
 
@@ -435,8 +446,8 @@ namespace Armotheca.Combat
 }
 ```
 
-- If unsafe code is not wanted in the assembly, two arrays of seven per target do the same; they are allocated once with the pooled target.
-- For Burn the caller stores strength × the first hit's damage, so the board holds damage per second.
+- The fixed buffers need `allowUnsafeCode` in `Armotheca.Combat.asmdef`. If that is not wanted, two arrays of seven per target do the same; they are allocated once with the pooled target.
+- For Burn the resolver stores strength × `AttackSpec.Damage`, so the board holds damage per second: the weapon's own damage, without share, size, critical or armour.
 
 ### Health and Gates
 

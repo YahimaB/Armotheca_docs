@@ -120,6 +120,8 @@ What a station leaves over besides its product. Another station takes it.
 | Spent Shard | VIII | Solid | Hollow Stand | Charged Shard |  | **Hunger** |
 | Aged Vitriol | VIII | Liquid | Hourglass Stand | Sap |  | **Sunder** |
 
+Three stations also have a recipe that gives a unit back and makes nothing new: the Moon Stand cleans, the Thaw Font thaws, the Ward Stand seals ([M_Material_States](../../02_Systems/Processing/M_Material_States.md#rules)).
+
 ### Components
 
 The two parts of a weapon are made at stations like any material, and a modifier's materials are worked into them there ([M_Resource_Processing › Components](../../02_Systems/Processing/M_Resource_Processing.md#components)). Each comes in several stocks. The metal of a Blade and the essence of a Core set Base Damage ([Crafting › Payload Damage](../../06_Balancing/Crafting.md#payload-damage)); the timber of a Hilt or a shaft sets how long treatments last ([Crafting › Foundation Timber](../../06_Balancing/Crafting.md#foundation-timber)).

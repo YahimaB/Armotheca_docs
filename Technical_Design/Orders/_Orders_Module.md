@@ -295,7 +295,7 @@ namespace Armotheca.Orders
 }
 ```
 
-- `TryPickWeapon` and `Write` are the build's code: a client by weight among those with a possible weapon, a random pair of stocks that fits one of its weapon types, then the numbers of the letter.
+- Left out of the samples: `TryPickWeapon` and `Write` here, `FindWriters` and `CanMake` in the manager. The first two are the build's code: a client by weight among those with a possible weapon, a random pair of stocks that fits one of its weapon types, then the numbers of the letter.
 
 ### Order Manager
 
@@ -318,6 +318,9 @@ namespace Armotheca.Orders
         [SerializeField] private ShopProgressionManager _progression;   // same scene, lower layer
 
         [Inject] private IHostClock _clock;
+        [Inject] private CraftingCatalog _crafting;
+        [Inject] private ResearchManager _research;
+        [Inject] private IObtainableMaterialsSource _obtainable;
 
         private readonly List<CommissionOrder> _activeOrders = new();
         private int _nextOrderId = 1;
@@ -338,6 +341,7 @@ namespace Armotheca.Orders
             // FindWriters: archetypes whose reputation is met and that Prestige allows.
             // CanMake(rawIds, researchIds): all raws are in IObtainableMaterialsSource, all researches done in ResearchManager.
             var order = OrderGenerator.Generate(_nextOrderId++, FindWriters(), _crafting, CanMake, _settings, _clock, rng);
+            if (order == null) return false;       // nobody wants anything the team can make
             _activeOrders.Add(order);
             OnOrderReceived?.Invoke(order);
             return true;

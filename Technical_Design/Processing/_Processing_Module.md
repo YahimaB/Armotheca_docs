@@ -89,7 +89,7 @@ What one station does with what lies on it. How units get to it and where it sta
 
 ## Networking
 
-- **Host decides everything.** Clients press or hold options ([_Interaction_Module › Networking](../Interaction/_Interaction_Module.md#networking)); choosing a recipe is `RequestSetRecipe(byte)`, refused unless the input tray is empty and the recipe is researched.
+- **Host decides everything.** Clients press or hold options ([_Interaction_Module › Networking](../Interaction/_Interaction_Module.md#networking)); choosing a recipe is `RequestSetRecipe(byte)`, refused while the station is `Loaded` or `Working`, for a recipe that is not researched, and for one that does not take every unit on the tray.
 - **Replicated per station**, on change only:
 
   | Component | State |
@@ -125,7 +125,9 @@ What one station does with what lies on it. How units get to it and where it sta
 The types and the pure rules are in [_Core_Module › Items and Materials](../Core/_Core_Module.md#items-and-materials). What Processing adds:
 
 - **A product lies on its station without a clock.** `Workstation` starts the clock in the moment a player, an imp or a link takes it (`MaterialRules.Start`).
-- **An input that fades on the tray** stays there as what it has become. If the recipe does not take it any more, the station is `Filling` with a wrong unit; the prompt offers to take it back, and an imp's next unit waits. `MaterialClock` watches the tray like any other holder.
+- **While units wait on the tray** `MaterialClock` watches them like any other holder. After each change the station checks what lies there: a unit the set recipe does not take any more is put down beside the station as a `WorldItem`, so it never blocks a line.
+- **When a job begins** (a station that runs alone goes to `Working`, or the first press, hold or tool tick of the first step), all clocks on the tray are cleared (`ItemTray.StopClocks`). From then on nothing on it fades, sets or bursts, and the neighbour rules skip the tray of a station that works. So `Make` always finds the units `IsComplete` found.
+- **Units with a running clock come last:** from an imp or a link a station takes one only if it completes the recipe and nothing stalls. Hands may place it at any time.
 - **Exact conditions:** a recipe takes a unit only with the conditions it names, ignoring Sealed (`MaterialRules.Matches`). Blessed Steel is therefore never mistaken for Cast Steel.
 - **A lump** is taken by the station that has a recipe with that substance as its product, whatever it is set to, while its tray is empty. The job is that recipe's step at half its duration, and gives the unit back soft.
 
@@ -138,11 +140,11 @@ The types and the pure rules are in [_Core_Module › Items and Materials](../Co
 | State | Means | A player with free hands | A player with a unit |
 | --- | --- | --- | --- |
 | `Empty` | Nothing on the tray | Press: choose the product, if there is more than one. Hold: take the Bound Tool off, or an ember from a burning fire | Press: place |
-| `Filling` | Units are missing, or one has faded | Press: take the last unit back | Press: place, if it is missing |
+| `Filling` | Units are missing | Press: take the last unit back. Hold: choose the product, among those that take what lies there | Press: place, if it is missing |
 | `Loaded` | Complete, waits for hands | The work option, press or hold as its step says; the other trigger takes the last unit back | — |
 | `Working` | Somebody, a tool or the station itself works | The work option | — |
 
-- **A finished product** is not a state. It lies on the output socket, and *Take* comes before every other press option while it is there. The tray can be filled for the next job meanwhile; that job starts when the socket is free.
+- **A finished product** is not a state. It lies on the output socket, and *Take* comes before every other press option while it is there. The tray can be filled for the next job meanwhile; that job starts when the socket is free. While a job runs the tray takes nothing.
 - **`StationStall`** says why a complete station does not start: `None`, `OutputFull`, `TrayFull` (leftovers), `NoFire`. The prompt and the marker show it.
 - **Alone:** if the first step runs unattended and nothing stalls, the station goes from `Filling` to `Working` by itself.
 
@@ -152,8 +154,8 @@ The types and the pure rules are in [_Core_Module › Items and Materials](../Co
 
 1. A unit the set recipe takes.
 2. Charcoal, or an ember, if it has a hearth that can use it.
-3. **Hands only:** a unit that a researched recipe of this station takes, while the tray is empty. The station is set to the first such recipe, then takes the unit.
-4. **Hands only:** a Bound Tool, if the station has a `ToolSlot` that is empty.
+3. **Hands only:** a Bound Tool, if the station has a `ToolSlot` that is empty. This comes before the next point, or a tool at the Rivet Stamp would always start a rig.
+4. **Hands only:** a unit that a researched recipe of this station takes, while the tray is empty. The station is set to the first such recipe, then takes the unit; a player who wants another one of those that fit changes it afterwards.
 5. **Hands only:** a lump of one of its products, while the tray is empty.
 
 ### Which recipes are offered
@@ -199,7 +201,7 @@ A recipe names its steps; without any it uses the station's default step. `Stati
 ## Station Catalog
 
 - `StationCatalog` (`Data/Processing/StationCatalog.asset`) lists a `StationCatalogEntry` per station: definition, prefab, description key and `MaterialAmount`s. Gold leaves the entry.
-- A second list holds stores and links: `StoreCatalogEntry` with a `StoreDefinition` ([_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores)) or a `LinkDefinition` ([_Automation_Module › Links](../Automation/_Automation_Module.md#links)), its prefab, and the ID of the first station that makes its state, which is what makes it available.
+- A second list holds stores and links: `StoreCatalogEntry` with a `StoreDefinition` or a `LinkDefinition`, both declared in [_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores), its prefab, and the ID of the first station that makes its state, which is what makes it available.
 - `ProcessingSessionInstaller` registers catalog and `RecipeBook` in `SessionScope`; the building menu reads both.
 - What a station accepts is not stored: `StationDefinition.AcceptedInputs()` derives it from its recipes, one sample unit each.
 
@@ -247,7 +249,7 @@ namespace Armotheca.Processing
     public enum StationStall : byte { None, OutputFull, TrayFull, NoFire }
 
     /// <summary>Which units an ingredient takes. All but Listed are whole classes.</summary>
-    public enum IngredientClass : byte { Listed, AnyLiquid, AnyFading, AnyTainted, AnyWeapon, Workpiece }
+    public enum IngredientClass : byte { Listed, AnyLiquid, AnyFrozenLiquid, AnyFading, AnyTainted, AnyWeapon, Workpiece }
 
     /// <summary>The five ways a job ends.</summary>
     public enum ProductKind : byte { Material, Component, Condition, Cleansing, Modifier }
@@ -277,6 +279,7 @@ namespace Armotheca.Processing
                         if (MaterialRules.Matches(item, choice.SubstanceId, choice.Conditions)) return true;
                     return false;
                 case IngredientClass.AnyLiquid: return MaterialRules.StateOf(item, items) == MatterState.Liquid;
+                case IngredientClass.AnyFrozenLiquid: return item.Has(MaterialConditions.Cold) && items.FormOf(item).State == MatterState.Liquid;
                 case IngredientClass.AnyFading: return MaterialRules.CanFade(item, items) && MaterialRules.StateOf(item, items) == MatterState.Solid;
                 case IngredientClass.AnyTainted: return item.Has(MaterialConditions.Tainted) && !item.Has(MaterialConditions.Cursed) && item.ItemId != "Taint";
                 case IngredientClass.AnyWeapon: return item.Category == ItemCategory.Weapon;
@@ -397,7 +400,7 @@ namespace Armotheca.Processing
 ```
 
 - `CanJoin` runs when a unit arrives and when a prompt is built (10 Hz, one target), so its small allocations are accepted.
-- A fitting recipe also needs `ModifierRules.CanFit` for its workpiece ([_Crafting_Module › Modifiers](../Crafting/_Crafting_Module.md#modifiers)): `Workstation` asks it when the workpiece is placed and refuses with `NoRoom` when the component already carries two other modifiers.
+- A fitting recipe also needs `ModifierRules.CanFit` for its workpiece ([_Crafting_Module › Modifiers](../Crafting/_Crafting_Module.md#modifiers)): `Workstation.Takes`, the one question behind `Accepts`, `TryReceive` and the prompt, asks it for every workpiece and refuses with `NoRoom` when the component already carries two other modifiers.
 
 ### Workstation (host side, shortened)
 
@@ -414,29 +417,59 @@ namespace Armotheca.Processing
         // [Inject] _items, _crafting, _recipes (RecipeBook), _clock
         // SyncVar<byte> _recipe; SyncVar<StationState> _state; SyncVar<StationStall> _stall
 
-        public bool TryReceive(in ItemValue item)   // imps and links
+        // ---------- IItemStop: imps and links (Automation > Stops) ----------
+
+        /// <summary>What lies there now, else what the recipe makes; components and what a stand gives back are solids until seen.</summary>
+        public MatterState? GivesState => !_output.IsEmpty ? MaterialRules.StateOf(_output.Content, _items)
+                                          : Recipe.Output ? Recipe.Output.State : MatterState.Solid;
+
+        public bool Accepts(in ItemValue item) => (_hearth && _hearth.CanUse(item)) || Takes(item, NothingPlaced);
+
+        public bool TryFindFor(IItemStop target, out ItemValue item)
         {
+            item = _output.Content;
+            return !item.IsNone && (target == null || target.Accepts(item));
+        }
+
+        public bool CanReceive(in ItemValue item)
+        {
+            if (_hearth && _hearth.CanFeed(item)) return true;
+            if (State == StationState.Working || !Takes(item, _inputs.Items)) return false;
+            bool isLast = _inputs.Count + 1 == Recipe.Ingredients.Count;
+            return !MaterialRules.CanFade(item, _items) || (isLast && FindStall() == StationStall.None);   // else it waits where it is
+        }
+
+        public bool TryReceive(in ItemValue item)
+        {
+            if (!CanReceive(item)) return false;
             if (_hearth && _hearth.TryFeed(item)) return true;
-            if (!RecipeRules.CanJoin(Recipe, _inputs.Items, item, _definition, _items)) return false;
             _inputs.Add(item);
             Refresh();
             return true;
         }
 
-        public bool TryGive(out ItemValue item)
+        public bool TryGive(in ItemValue wanted, out ItemValue item)
         {
             item = _output.Content;
-            if (item.IsNone) return false;
+            if (item.IsNone || !item.Equals(wanted)) return false;
             _output.Remove();
             item = MaterialRules.Start(item, _items, _clock);   // the clock starts when it leaves
             Refresh();
             return true;
         }
 
+        private bool Takes(in ItemValue item, IReadOnlyList<ItemValue> placed)
+        {
+            if (!RecipeRules.CanJoin(Recipe, placed, item, _definition, _items)) return false;
+            return Recipe.Product != ProductKind.Modifier || !ModifierRules.HasPart(item, _definition.ComponentKinds)
+                   || ModifierRules.CanFit(item, _definition.ComponentKinds, Recipe.Modifier, _crafting);
+        }
+
         /// <summary>After every change of a tray, the socket, the hearth or the recipe.</summary>
         private void Refresh()
         {
-            if (State == StationState.Working && Work.HasBegun) return;          // a job that runs is not disturbed
+            if (State == StationState.Working) return;                           // a job that runs is not disturbed
+            PutDownWhatDoesNotFit();                                              // faded or set while it waited
             if (!RecipeRules.IsComplete(Recipe, _inputs.Items, _definition, _items))
             {
                 SetState(_inputs.IsEmpty ? StationState.Empty : StationState.Filling, StationStall.None);
@@ -450,8 +483,15 @@ namespace Armotheca.Processing
                 return;
             }
 
-            SetState(StationState.Working, StationStall.None);
+            BeginJob();
             Work.RunAlone();
+        }
+
+        /// <summary>Also called by the first press, hold or tool tick of a job.</summary>
+        private void BeginJob()
+        {
+            _inputs.StopClocks();
+            SetState(StationState.Working, StationStall.None);
         }
 
         private StationStall FindStall()
@@ -468,6 +508,7 @@ namespace Armotheca.Processing
             _output.TryInsert(product);
             if (Recipe.Leftover && Recipe.Leftover.State != MatterState.Vapour) _leftovers.Add(MaterialRules.Create(Recipe.Leftover));
             if (_hearth) _hearth.BurnOneJob();
+            SetState(StationState.Empty, StationStall.None);
             OnFinished?.Invoke(product, Recipe.Leftover);
             Refresh();
         }
@@ -480,7 +521,7 @@ namespace Armotheca.Processing
 ## Testing Notes
 
 - EditMode, `RecipeRules`: units join in any order; a third Iron Ingot is refused by the Mingling Crucible; Blessed Steel is refused where Cast Steel is asked for, sealed hot steel is taken where hot steel is; the stock of a Hilt is the timber of its shaft, that of a Core its essence.
-- EditMode, whole stations without a network, as `ProcessingTests` does today: a job alone, by hold, by strikes and by a tool; a full tray, a full socket and a dark hearth stall and start again by themselves; a lump comes back soft.
+- EditMode, whole stations without a network, as `ProcessingTests` does today: a job alone, by hold, by strikes and by a tool; a full tray, a full socket and a dark hearth stall and start again by themselves; molten metal does not set during the long job of a Casting Bed; a hot ingot that cools on the tray lies beside the station; a lump comes back soft.
 - EditMode, content: [Tech_Tree_Data › Testing Notes](Tech_Tree_Data.md#testing-notes).
 - Quality: all strikes perfect gives Flawless, all off-beat Crude, skipped or done by a tool the baseline. Fitting a modifier changes no quality.
 - Host and client: both see the same setting, units and stall after a late join in the middle of a job.
