@@ -17,9 +17,9 @@ A danger level that rises while a realm is occupied — the force that replaces 
 
 1. Pressure starts at level 0 when the realm is created and rises one level at a fixed interval while the realm is occupied.
 2. It never resets during an expedition, including when members step out and back in.
-3. Each level shortens the interval between wandering-mob spawns and raises the number of mobs allowed alive at once, up to a performance cap ([M_Mob_Spawning](M_Mob_Spawning.md)).
-4. From a set level, Deep Grounds groups can spawn in the Outer Grounds, so even the area near the Exit Portal stops being safe.
-5. The level itself keeps rising; the spawn interval and the number of mobs stop at their caps.
+3. Each level shortens the interval between waves, enlarges every wave and raises the number of mobs allowed alive at once, up to a performance cap ([M_Mob_Spawning](M_Mob_Spawning.md)).
+4. From a set level, Elemental Beasts arrive with the waves in every band, so even the area near the Exit Portal stops being safe.
+5. The level itself keeps rising; the wave interval, the wave size and the number of mobs stop at their caps.
 
 ## Tunable Parameters
 

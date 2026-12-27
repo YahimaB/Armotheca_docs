@@ -2,12 +2,14 @@
 id: E_Smelting_Forge
 type: entity
 category: Props
-status: Draft
+status: Cut
 ---
 
 # Smelting Forge
 
 > **Roster:** [_Prop_List](../../_Prop_List.md) · **Technical:** [_Processing_Module › Technical Specifications](../../../../../Technical_Design/Processing/_Processing_Module.md#technical-specifications)
+
+**Cut on 2026-12-27.** The stations of the technology tree replace it ([_Prop_List › Stations of the Technology Tree](../../_Prop_List.md#stations-of-the-technology-tree)); the closest is the Emberheart Forge. The doc is kept for the white-block build, which still has this station ([Implementation Status](../../../../../Development_Phases/Implementation_Status.md)).
 
 ## Description & Role
 

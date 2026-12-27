@@ -14,16 +14,20 @@ pillars: [Dimensional Contract Cycle]
 
 ## Purpose
 
-Magic Doors are the resource lifeline of *Armotheca*. Each door opens onto a compact, hand-crafted pocket realm with its own look, resources and monsters. Buying a door is a deliberate investment ([M_Door_Purchase](../02_Systems/Exploration/M_Door_Purchase.md)), going in is a commitment ([M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md)), and coming home is the team's own decision, pushed by pressure instead of a countdown ([_Exploration_System](../02_Systems/Exploration/_Exploration_System.md)). Resources are the reason to go through, and they lie somewhere else every time, so teams scout and split up instead of running a memorised route.
+Magic Doors are the resource lifeline of *Armotheca*. Each door opens onto a compact, hand-crafted pocket realm with its own look, resources and monsters. Buying a door is a deliberate investment ([M_Door_Purchase](../02_Systems/Exploration/M_Door_Purchase.md)), going in is a commitment ([M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md)), and coming home is the team's own decision, pushed by pressure instead of a countdown ([_Exploration_System](../02_Systems/Exploration/_Exploration_System.md)). Resources are the reason to go through, and they lie somewhere else every time, so teams scout and split up instead of running a memorised route. Inside, a realm is seen from high above ([M_Realm_Camera](../02_Systems/Exploration/M_Realm_Camera.md)) and a horde closes in from every side ([M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md)): the question of every expedition is how much the team can take before the horde is too large.
 
 ## Player Experience
 
 - **Investing in reach:** buying a new door is a visible milestone and a real choice of where to spend gold.
+- **Reading the door:** the forecast on a door says which treatments its horde shrugs off and which it fears, so the team re-treats its weapons before it goes in.
+- **Something to hold:** a planted rig keeps sending raws home for as long as the team keeps the horde off it.
 - **Targeted expeditions:** teams pick a door and a band based on active letters (*"We need a Frost Core and Iron Ore — open the Frostbite Cavern!"*).
 - **Instant identity:** one glance through a door tells players which realm it is and what it offers.
 - **Fresh but learnable:** the layout is familiar enough to plan a route; resources and mobs move every opening.
 - **Commit to the dive:** once the entry window closes, the team inside is the team that has to make it work.
 - **Self-paced return:** pressure comes from the core loop (deadlines, capacity, rising danger), not a countdown.
+- **A horde that never stops:** waves arrive around every player from the first minute and grow with Realm Pressure, so a realm is never safe and never quiet.
+- **Harvest under siege:** striking a node means standing still while the horde closes in; the harvester's own weapons and their teammates buy the seconds it takes.
 - **Escalating danger and room for big fights:** deeper areas hold better materials and stronger mobs; Apex Guardian fights fit in a normal expedition.
 - **Readable, satisfying harvesting:** distinct node silhouettes, and every strike has a crunch, a chip effect and visible damage.
 - **Meaningful capacity:** backpack space is limited; the Aether Chute and teammates relieve the pressure.
@@ -32,6 +36,8 @@ Magic Doors are the resource lifeline of *Armotheca*. Each door opens onto a com
 
 - **Lethal Company:** short extraction runs where greed versus safety drives leaving; small known maps with randomised loot; limited carry capacity.
 - **Deep Rock Galactic:** escalating swarms while the team mines; biomes that change both resources and threats.
+- **Deep Rock Galactic: Survivor:** mining a vein while the horde closes in; a high camera that shows the swarm on every side.
+- **Vampire Survivors:** waves that arrive from off screen and grow with time, until leaving is the only answer.
 - **Moonlighter:** a gate between the safe shop and the dangerous dungeon, crossed many times per day; themed dungeons with distinct material pools.
 - **Valheim:** readable resource nodes with satisfying per-hit feedback.
 
@@ -39,7 +45,9 @@ Magic Doors are the resource lifeline of *Armotheca*. Each door opens onto a com
 
 - [M_Door_Purchase](../02_Systems/Exploration/M_Door_Purchase.md), [M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md), [M_Realm_Instancing](../02_Systems/Exploration/M_Realm_Instancing.md)
 - [M_Harvesting](../02_Systems/Exploration/M_Harvesting.md), [M_Node_Spawning](../02_Systems/Exploration/M_Node_Spawning.md)
-- [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md), [M_Realm_Pressure](../02_Systems/Exploration/M_Realm_Pressure.md)
+- [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md), [M_Realm_Pressure](../02_Systems/Exploration/M_Realm_Pressure.md), [M_Realm_Camera](../02_Systems/Exploration/M_Realm_Camera.md)
+- [M_Horde_Forecast](../02_Systems/Exploration/M_Horde_Forecast.md): what a door says about its horde.
+- [M_Harvest_Rigs](../02_Systems/Exploration/M_Harvest_Rigs.md): rigs that send raws home.
 - [M_Carry_Model](../02_Systems/Interaction/M_Carry_Model.md): backpack capacity.
 - [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md): harvesting. [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md): doors and portals.
 - Traversal: [M_Walk](../02_Systems/Movement/M_Walk.md), [M_Sprint](../02_Systems/Movement/M_Sprint.md), [M_Jump](../02_Systems/Movement/M_Jump.md).
@@ -67,6 +75,8 @@ Magic Doors are the resource lifeline of *Armotheca*. Each door opens onto a com
 | --- | --- | --- |
 | First door (Verdant Corruption) | Yes | |
 | Entry window and Realm Pressure | Yes | |
+| Horde waves and the realm camera | Yes | |
 | All four realms | Yes | |
+| Horde forecast and harvest rigs | Yes | |
 
 Which phase delivers what: [Development Roadmap](../../Development_Phases/Development_Roadmap.md).

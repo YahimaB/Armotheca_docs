@@ -34,15 +34,30 @@ Owner: [M_Assembly](../02_Systems/Crafting/M_Assembly.md)
 
 Owner: [M_Assembly](../02_Systems/Crafting/M_Assembly.md)
 
-| Material | Part | Element | Base damage |
+How each payload is made: [M_Resource_Processing › Components](../02_Systems/Processing/M_Resource_Processing.md#components). A payload has no Element: that comes from a treatment ([M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md)).
+
+| Payload | Stock | Tier | Base damage | Notes |
+| --- | --- | --- | --- | --- |
+| Blade | Iron Ingot | I | 20* |  |
+| Blade | Cast Steel | III | 30* | Between the two cut blades of its tier, Obsidian and Brimstone |
+| Blade | Star-steel | V | 42* | The value of the cut Star Metal blade |
+| Blade | Layered Billet | VIII | Not set |  |
+| Core | Verdant Essence | II | 18* |  |
+| Core | Salamander Ichor | IV | 28* |  |
+| Core | Void Slime Core | VIII | 34* |  |
+| Core | Wraith Essence | VII | 36* |  |
+
+Cut with the pipelines on 2026-12-27: blades of Obsidian 28*, Brimstone 32*, Quartz 36*, Glacial Ice-Ore 40* and Star Metal 42*. These raws go into other materials now.
+
+## Foundation Timber
+
+Owner: [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md)
+
+The timber of a Hilt or a shaft sets how many expeditions a treatment lasts. A later timber holds it longer.
+
+| Timber | Tier | Treatment life | Notes |
 | --- | --- | --- | --- |
-| Iron | Blade | Physical | 20* |
-| Obsidian | Blade | Fire | 28* |
-| Brimstone | Blade | Fire | 32* |
-| Quartz | Blade | Arcane | 36* |
-| Glacial Ice-Ore | Blade | Frost | 40* |
-| Star Metal | Blade | Lightning | 42* |
-| Verdant Essence | Core | Arcane | 18* |
-| Salamander Ichor | Core | Fire | 28* |
-| Void Slime Core | Core | Arcane | 34* |
-| Wraith Essence | Core | Frost | 36* |
+| Ironwood | I | Not set | The shortest |
+| Ash Wood | III | Not set |  |
+| Ebony | V | Not set |  |
+| Willow | VII | Not set | The longest |

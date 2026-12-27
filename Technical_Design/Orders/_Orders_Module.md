@@ -12,6 +12,8 @@ status: Draft
 
 **Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Open Technical Questions](#open-technical-questions)
 
+> **Behind the design since 2026-12-27.** A weapon's Element comes from a treatment, not from its payload ([M_Commission_Criteria](../../GDD/02_Systems/Orders/M_Commission_Criteria.md)). This doc still reads the Element from the payload's material.
+
 ## Scope
 
 | GDD doc | Implemented in |

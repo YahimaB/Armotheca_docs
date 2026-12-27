@@ -12,6 +12,8 @@ status: Draft
 
 Built on the branch `prototype/void-factory`, because it also sells helpers for the void room.
 
+> **Behind the design since 2026-12-27.** Goods are filtered by workshop tier, which is cut; how goods map to the technology tree is not decided ([M_Research](../../GDD/02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated)).
+
 ## Scope
 
 | GDD doc | Implemented in |

@@ -16,7 +16,7 @@ Starts and hosts the Uber-Weapon ritual.
 ## Behaviour & States
 
 - **Input → output:** Catalysts → the Primordial Armament
-- Unlock tier: [M_Workshop_Tiers](../../../../02_Systems/Progression/M_Workshop_Tiers.md).
+- Unlock: not decided since the workshop tiers were cut ([M_Research](../../../../02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated)).
 
 ## Mechanics
 

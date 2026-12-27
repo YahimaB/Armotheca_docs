@@ -16,7 +16,7 @@ The central work counter: a Foundation socket, a Payload socket and a lock mecha
 ## Behaviour & States
 
 - **Input → output:** Foundation + payload → weapon
-- Unlock tier: [M_Workshop_Tiers](../../../../02_Systems/Progression/M_Workshop_Tiers.md).
+- Unlock: not decided since the workshop tiers were cut ([M_Research](../../../../02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated)).
 
 ## Mechanics
 

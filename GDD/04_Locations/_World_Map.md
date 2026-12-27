@@ -29,7 +29,7 @@ Every realm has the same four bands, one behind the other:
 1. **Entry:** arrival point with the [E_Exit_Portal](../03_Entities/Props/Interactive/E_Exit_Portal/E_Exit_Portal.md) and the [E_Aether_Chute](../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md). It is free of mob spawns, but not safe from chasing mobs ([M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md)).
 2. **Outer Grounds:** close to the Entry, with the more common nodes and, in some realms, Minor Fauna. Suited to short supply runs and kept small enough to cross quickly.
 3. **Deep Grounds:** further away, with the rarer nodes and the stronger mobs or larger groups. Reaching them means staying longer under rising Realm Pressure ([M_Realm_Pressure](../02_Systems/Exploration/M_Realm_Pressure.md)).
-4. **Apex Arena:** holds the realm's Apex Guardian behind a gate that opens with a workshop tier ([M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md)). Since realms have no time limit, the fight fits in a normal expedition.
+4. **Apex Arena:** holds the realm's Apex Guardian behind a gate. What opens it, now that the workshop tiers are cut, is not decided ([M_Research](../02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated)). Since realms have no time limit, the fight fits in a normal expedition.
 
 Players enter a realm through its [E_Magic_Door](../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md) in the workshop and see [UI_Realm_Pressure](../05_UI/Hud/UI_Realm_Pressure.md) while inside. The shared lighting of realms: [Colour and Light §4](../../Art_Direction/00_Basics/Colour_and_Light.md#4-light). Layout targets (crossing time): [Exploration › Targets](../06_Balancing/Exploration.md#targets).
 

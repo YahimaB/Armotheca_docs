@@ -103,7 +103,7 @@ All three follow the same listener shape: a view component on the prefab subscri
 - **One-shot VFX and audio go through pooled services**: `Play(cue, position)` returns immediately, the service recycles the instance. Views do not `Instantiate` or `Destroy` effects.
 - **Audio routing** uses mixer groups under `MIX_Master`; volume settings write mixer parameters. Music has one player in `RootScope`, because the menu has music too; what it plays is chosen by a selector in `LocalPlayerScope` that follows the local player's location (workshop or a realm), not by scene objects that would overlap when several realms are loaded on the host.
 - **Relevance gating.** A view does nothing for objects the local player cannot perceive. This matters most on the host, which has every active realm loaded: realm presentation is disabled for realms the host player is not in ([Performance_Architecture §2](Performance_Architecture.md#2-the-host-is-the-bottleneck)).
-- **Camera** is local: one rig that follows the owned character, updated in `LateUpdate`, with realm teleports handled as a cut.
+- **Camera** is local: one rig that follows the owned character, updated in `LateUpdate`, with realm teleports handled as a cut. Inside a realm the rig is the high fixed camera of [M_Realm_Camera](../../GDD/02_Systems/Exploration/M_Realm_Camera.md); how the rig switches and how occluders fade is not designed yet.
 
 ---
 

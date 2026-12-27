@@ -11,16 +11,20 @@ status: Draft
 
 ## Summary
 
-Mobs are placed in hand-made spawn zones when the realm is created, then keep arriving as wandering spawns driven by Realm Pressure.
+Hordes of Minor Fauna arrive in waves around the players for as long as a realm is occupied. Elemental Beasts wait in hand-made zones and later come with the waves.
 
 ## Rules
 
-1. Each realm layout has hand-placed **mob spawn zones** by band (Outer / Deep). No mobs spawn in the Entry area, but they can chase players into it.
-2. **On door open:** each zone rolls whether it is active and which mob group (from the band's weighted table) it spawns.
-3. **Ambushers** spawn hidden next to some nodes and wake when harvesting starts ([M_Harvesting](M_Harvesting.md)).
-4. **Letter guarantee:** if an active letter needs a mob drop available in this realm, at least one group containing that mob spawns.
-5. **Wandering spawns** arrive at an interval and up to an alive cap, both set by the pressure level ([M_Realm_Pressure](M_Realm_Pressure.md)).
-6. Mobs do not leave the realm and never follow players through the Exit Portal or the door.
+1. **Waves:** at an interval a wave of Minor Fauna spawns for each player in the realm, on walkable ground in a ring around that player and outside what their camera shows ([M_Realm_Camera](M_Realm_Camera.md)). Every mob of the wave walks at the nearest player.
+2. **More players, more mobs:** every player gets a wave of their own, so the horde grows with the team. Mob health does not change with the number of players.
+3. **What a wave holds** comes from the weighted table of the band the player stands in (Outer / Deep).
+4. **No wave spawns for a player in the Entry area or in the Apex Arena**, and no mob spawns inside the Entry. Mobs can chase players into both.
+5. **The horde keeps up:** a horde mob left far behind every player is moved into the ring around the nearest one.
+6. **Elemental Beasts** have hand-placed spawn zones in the Deep Grounds of each realm layout. On door open each zone rolls whether it is active and which group it spawns. From a set pressure level, beasts also arrive with the waves in every band ([M_Realm_Pressure](M_Realm_Pressure.md)).
+7. **Ambushers** spawn hidden next to some nodes and wake when harvesting starts ([M_Harvesting](M_Harvesting.md)).
+8. **Letter guarantee:** if an active letter needs a mob drop available in this realm, that mob is part of the waves or of an active zone from the start, and the first kill of it drops the ingredient for certain.
+9. **Size, interval and the number alive at once** are set by the pressure level ([M_Realm_Pressure](M_Realm_Pressure.md)). A wave that would pass the alive cap spawns only as many mobs as still fit.
+10. Mobs do not leave the realm and never follow players through the Exit Portal or the door.
 
 ## Tunable Parameters
 
@@ -33,7 +37,3 @@ Values: [Exploration › Mobs](../../06_Balancing/Exploration.md#mobs)
 ## Used By
 
 - [F03_Expeditions](../../01_Features/F03_Expeditions.md), [F04_Combat](../../01_Features/F04_Combat.md)
-
-## Open Questions
-
-- Should mob health scale with player count, or should more mobs spawn instead?

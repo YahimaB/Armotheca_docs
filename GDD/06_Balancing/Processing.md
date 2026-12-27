@@ -11,6 +11,8 @@ status: Draft
 
 Values marked `*` are initial values not yet validated by playtest.
 
+Every table below names stations cut on 2026-12-27. The values stay as a starting point for the stations that took their jobs: Smelting Forge → Emberheart Forge, Anvil → Rune Anvil, Lathe and Carving Bench → Carving Spindle, Quenching Basin → Quenching Font, Arcane Extractor and Purity Distiller → Essence Alembic. The other stations of the technology tree ([_Prop_List](../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)) have no values yet, and neither have the fade times of conditions ([M_Material_States](../02_Systems/Processing/M_Material_States.md)).
+
 ## Stations
 
 Owner: [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md)

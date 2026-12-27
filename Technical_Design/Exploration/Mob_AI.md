@@ -9,6 +9,8 @@ status: Draft
 
 > **Module:** [_Exploration_Module](_Exploration_Module.md) · **Design:** [_Mob_Roster](../../GDD/03_Entities/Mobs/_Mob_Roster.md) · [M_Mob_Spawning](../../GDD/02_Systems/Exploration/M_Mob_Spawning.md) · [M_Realm_Pressure](../../GDD/02_Systems/Exploration/M_Realm_Pressure.md)
 
+> **Behind the design since 2026-12-26.** The design now has hordes: waves of Minor Fauna around every player, up to the alive cap of [Realm Pressure](../../GDD/06_Balancing/Exploration.md#realm-pressure), and Minor Fauna that hurt by touch ([M_Mob_Spawning](../../GDD/02_Systems/Exploration/M_Mob_Spawning.md), [_Mob_Roster](../../GDD/03_Entities/Mobs/_Mob_Roster.md)). This doc still describes at most 20 mobs per realm, each a networked object with a `NavMeshAgent` and a telegraphed attack. A horde needs mobs held as data by one system per realm, with batched replication and steering instead of path-finding; that design is not written yet. Elemental Beasts and Apex Guardians can stay as described here.
+
 **Contents:** [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Unity C# Reference Code](#unity-c-reference-code)
 
 ---

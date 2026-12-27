@@ -18,11 +18,12 @@ Every weapon has exactly two stats, Quality and Base Damage. Quality is grouped 
 | Stat | Range | Source | Notes |
 |---|---|---|---|
 | **Quality** | 1–100 (integer) | Average of both components' Quality, rounded | Set during processing ([M_Processing_Mini_Game](../Processing/M_Processing_Mini_Game.md)). |
-| **Base Damage** | Constant per payload material | Payload material data (Blade or Core) | Not modified by Quality or by the foundation at this stage. |
+| **Base Damage** | Constant per payload material | The metal of the Blade or the essence of the Core | Not modified by Quality or by the foundation at this stage. |
 
 1. **Quality tiers** are named bands of the single Quality stat: **Crude**, **Standard**, **Masterwork**, **Flawless**. They are used by commissions and by the UI and add **no hidden stat bonuses**.
 2. Typical use: Crude is accepted only by undemanding clients and rejected by the Academy; Standard is the default result of processing without mini-games; Masterwork is required by demanding clients; Flawless gets top payouts.
-3. **Material attributes are not stats.** Each component carries a material identity (e.g. Ironwood, Star Metal) and payloads carry an **Element** ([_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials)). These are used by commission criteria, naming and visuals only, with no numeric effect in combat ([_Combat_System](../Combat/_Combat_System.md)).
+3. **Material attributes are not stats.** Each component carries a material identity (e.g. Ebony, Star-steel), used by commission criteria, naming and visuals ([_Item_List › Components](../../03_Entities/Items/_Item_List.md#components)). A material also sets one constant: the payload's metal or essence sets Base Damage, and the foundation's timber sets how long the weapon's treatments last ([M_Weapon_Modifiers](M_Weapon_Modifiers.md)).
+4. **Modifiers are not stats.** What a weapon does in a fight beyond its Base Damage comes from the modifiers it carries; each has a constant strength that Quality does not change ([M_Weapon_Modifiers](M_Weapon_Modifiers.md)).
 
 ## Tunable Parameters
 
@@ -46,5 +47,4 @@ Flawless weapons emit a subtle particle glow.
 
 ## Open Questions
 
-- When the stat lock is lifted, which stat comes next (attack speed, durability, element effects)?
 - Should the foundation ever contribute to Base Damage, or only to Quality?

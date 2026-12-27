@@ -22,7 +22,7 @@ Owner: [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md)
 | Gold multiplier by demanded tier | 0.7 / 1 / 1.6 / 2.4* | Crude to Flawless |
 | Gold multiplier by payload | Base damage ÷ 20* | Only when the letter names an element or material; never below 1 |
 | Time between letters | 25–45 s* |  |
-| Simulated letters to Tier 2 / from there to Tier 3 | About 16 / 37 | Every letter delivered; from an automated test over 400 letters |
+| Simulated letters to Tier 2 / from there to Tier 3 | About 16 / 37 | Every letter delivered; from an automated test over 400 letters. The tiers are the cut workshop tiers |
 
 ## Client Archetypes
 

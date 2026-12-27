@@ -8,16 +8,21 @@ milestone: Phase 1
 pillars: [Modular Craftsmanship, Cooperative Synergy]
 ---
 
-# Weapon Crafting (Processing & 2-Piece Assembly)
+# Weapon Crafting (Station Chains, 2-Piece Assembly & Modifiers)
 
 > **Hub:** [_Feature_List](_Feature_List.md) · **Technical:** [_Module_Map › Features](../../Technical_Design/_Module_Map.md#features)
 
 ## Purpose
 
-Crafting is the tactile core of workshop life. Raw materials hauled from expeditions cannot go straight onto a weapon: they are refined by hand at workstations, with optional timing mini-games that set each component's Quality. Weapons are then built from **exactly two components**, which avoids the combinatorial explosion and UI fatigue of 5+ part forging while still letting material choice and component quality answer diverse commissions.
+Crafting is the tactile core of workshop life. Raw materials hauled from expeditions cannot go straight onto a weapon: they pass through chains of magical stations, and every tier of the technology tree adds a new kind of matter to handle (molten metal that sets, charge that leaks, smoke that drifts off) and stations that feed on what earlier tiers make. Weapons are still built from **exactly two components**, joined by hand, which avoids the combinatorial explosion and UI fatigue of 5+ part forging. Depth comes from the **modifiers** a weapon carries: up to four, one per group, each made at the end of a chain. Two of the groups fade and are put on again, so the workshop is never done with the team's own weapons.
 
 ## Player Experience
 
+- **Every tier a new toy and a new problem:** a tier brings three modifiers to try on a weapon, and a state or condition of matter that has to be moved and kept alive.
+- **Eight ways to carry:** an ingot goes in the hands, a paste has to be hurried, molten metal is poured to the station next door, powder spills if you run, a liquid wants a pipe of its own, smoke has to be caught as it rises.
+- **Chains that make sense:** a result follows from what went in. A wisp bound into a rune leaps on to the next enemy; a wire spring kicks the target back.
+- **Better stock, same part:** a new metal, essence or timber makes a better Blade, Core or shaft at the first stations, so the oldest lines are rebuilt and not only added to.
+- **Old lines stay busy:** Charcoal from the first hour still feeds the melt and the powder mill at the end.
 - **Tactile satisfaction:** physically placing a blade and a hilt on the bench and hammering them together feels rewarding.
 - **Physical choreography:** players move purposefully around the workshop, transferring heated ingots with tongs, operating bellows and shaving wood at the lathe.
 - **Readable combinatorics:** players look at a letter and immediately deduce which two parts are needed (*Frost Core + Willow Short Shaft = Frost Willow Wand*).
@@ -29,6 +34,8 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 
 - **The Legend of Zelda: Tears of the Kingdom (Fuse):** intuitive 2-part composition with predictable inheritance.
 - **Potion Craft:** component properties combine without UI clutter; physical stirring, heating and grinding to precise targets.
+- **Factorio, Satisfactory:** a technology tree whose every tier is a new logistics problem, and old products that feed new ones.
+- **Alchemy Factory:** a fantasy factory whose stations are read at a glance.
 - **PlateUp! / Overcooked:** multi-step pipelines (chop → cook → plate) and physical placement of prepared parts.
 - **Kingdom Come: Deliverance (sharpening):** timing-dependent smithing that gives weight to the craft.
 - **Ale & Tale Tavern:** hands-on station interactions involving carrying, stirring and cleaning.
@@ -36,7 +43,12 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 
 ## Mechanics
 
-- [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md): station pipelines from raw material to component.
+- [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md): the four kinds of station, their recipes and leftovers.
+- [M_Material_States](../02_Systems/Processing/M_Material_States.md): the states and conditions a chain has to handle.
+- [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md): how each state is carried between stations, by hand, by imp or by a link.
+- [M_Operations](../02_Systems/Processing/M_Operations.md): what a station can do to a material.
+- [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md): the four groups, what each modifier is made from, and fading treatments.
+- [M_Research](../02_Systems/Progression/M_Research.md): the technology tree that unlocks stations and modifiers.
 - [M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.md): optional timing that sets Quality.
 - [M_Assembly](../02_Systems/Crafting/M_Assembly.md): joining foundation and payload.
 - [M_Quality](../02_Systems/Crafting/M_Quality.md): the two weapon stats and Quality tiers.
@@ -49,13 +61,14 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 
 ## Entities
 
-- Workstations: [E_Smelting_Forge](../03_Entities/Props/Workstations/E_Smelting_Forge/E_Smelting_Forge.md), [E_Anvil](../03_Entities/Props/Workstations/E_Anvil/E_Anvil.md), [E_Quenching_Basin](../03_Entities/Props/Workstations/E_Quenching_Basin/E_Quenching_Basin.md), [E_Woodworking_Lathe](../03_Entities/Props/Workstations/E_Woodworking_Lathe/E_Woodworking_Lathe.md), [E_Carving_Bench](../03_Entities/Props/Workstations/E_Carving_Bench/E_Carving_Bench.md), [E_Arcane_Extractor](../03_Entities/Props/Workstations/E_Arcane_Extractor/E_Arcane_Extractor.md), [E_Purity_Distiller](../03_Entities/Props/Workstations/E_Purity_Distiller/E_Purity_Distiller.md), [E_Assembly_Bench](../03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md).
+- Stations: the 42 stations of the technology tree ([_Prop_List › Stations of the Technology Tree](../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)) and the [E_Assembly_Bench](../03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md).
+- Raws, leftovers and materials: [_Item_List › Materials](../03_Entities/Items/_Item_List.md#materials).
 - Components: [E_Blade](../03_Entities/Items/Components/E_Blade/E_Blade.md), [E_Core](../03_Entities/Items/Components/E_Core/E_Core.md), [E_Hilt](../03_Entities/Items/Components/E_Hilt/E_Hilt.md), [E_Short_Shaft](../03_Entities/Items/Components/E_Short_Shaft/E_Short_Shaft.md), [E_Long_Shaft](../03_Entities/Items/Components/E_Long_Shaft/E_Long_Shaft.md).
 - Weapons: [E_Sword](../03_Entities/Items/Weapons/E_Sword/E_Sword.md), [E_Wand](../03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../03_Entities/Items/Weapons/E_Staff/E_Staff.md).
 
 ## Locations
 
-- [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md): all processing and assembly happens in the Workshop Hall.
+- [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md): the Workshop Hall and the void rooms of its tower. Which station stands where is not decided ([M_Station_Building](../02_Systems/Processing/M_Station_Building.md)).
 
 ## UI
 
@@ -67,7 +80,8 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 | Item | MVP | Stretch |
 | --- | --- | --- |
 | Assembly bench with swords, wands and staves | Yes | |
-| Manual processing workstations | Yes | |
-| Further weapon stats | | After a deliberate revision of the stat lock |
+| The technology tree with its stations, materials and modifiers | Yes | |
+| Alternate recipes from the operations the tree leaves out | | [M_Operations](../02_Systems/Processing/M_Operations.md) |
+| Further weapon stats | | Not planned: modifiers carry the depth |
 
 Which phase delivers what: [Development Roadmap](../../Development_Phases/Development_Roadmap.md).

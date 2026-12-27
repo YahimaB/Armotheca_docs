@@ -7,7 +7,7 @@ No concept picture of a single prop yet; the pieces below come from the scene pr
 
 ## Workstations
 
-Hand tier. For all of them:
+Hand tier. The forge, the anvil, the quenching basin, the lathe, the carving bench, the extractor and the distiller were cut from the design on 2026-12-27; their pieces and models stay until the [stations of the technology tree](#stations-of-the-technology-tree) have looks of their own. For all of them:
 
 - **Look:** workstations are hero objects: the largest key details in the workshop and a unique silhouette per station, so players tell them apart across the room.
 - **Model must have:**
@@ -45,6 +45,25 @@ a great crucible of black iron, cold and dark
 ```
 
 Not described yet: [E_Woodworking_Lathe](../../../GDD/03_Entities/Props/Workstations/E_Woodworking_Lathe/E_Woodworking_Lathe.md), [E_Carving_Bench](../../../GDD/03_Entities/Props/Workstations/E_Carving_Bench/E_Carving_Bench.md), [E_Arcane_Extractor](../../../GDD/03_Entities/Props/Workstations/E_Arcane_Extractor/E_Arcane_Extractor.md), [E_Purity_Distiller](../../../GDD/03_Entities/Props/Workstations/E_Purity_Distiller/E_Purity_Distiller.md).
+
+## Stations of the Technology Tree
+
+Hand tier. The 42 stations the team researches ([_Prop_List](../../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)). The rules for all workstations above hold for them too.
+
+- **Look:** a station's kind decides its base shape, so a new station is read at first sight.
+
+  | Kind | Base shape | Shows what it does by |
+  | --- | --- | --- |
+  | Maker | Its own silhouette, one per station | One magical touch that does the work: a living coal, a rune eye, a stone maw |
+  | Mixer | A round-bellied vessel | A swirl above it |
+  | Stand | A stone plinth, the same for all thirteen | The sign of its condition floating above the plinth |
+  | Circle | A rune circle on the floor, without a body | The change shown above it: what goes in and what comes out |
+
+- Magic does the work: no gears, pistons or belts. A real tool is still recognisable in every station (a kiln, an anvil, a cauldron, a loom).
+- No station has a roof, a hood or a flue: the rooms have no ceiling ([M_Material_States](../../../GDD/02_Systems/Processing/M_Material_States.md)).
+- An icon of every station, drawn for the picture of the tree: [Technology tree](../../../GDD/02_Systems/Progression/Technology_Tree.png).
+
+Not described yet: the look of each single station beyond its icon, their prompt pieces, and which models of the cut stations are reused.
 
 ## Magic Door
 

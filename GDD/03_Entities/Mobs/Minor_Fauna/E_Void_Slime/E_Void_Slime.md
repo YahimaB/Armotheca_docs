@@ -11,16 +11,16 @@ status: Draft
 
 ## Description & Role
 
-Minor Fauna of [L03_Astral_Quarry](../../../../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md), found in the Outer and Deep Grounds.
+Minor Fauna of [L03_Astral_Quarry](../../../../04_Locations/L03_Astral_Quarry/L03_Astral_Quarry.md) and the mob its hordes are made of, in the Outer and Deep Grounds.
 
 ## Behaviour & States
 
 - **Archetype:** Swarm ([_Mob_Roster › Behaviour Archetypes](../../_Mob_Roster.md#behaviour-archetypes)).
-- Attacks with a short hop.
+- Hops at the nearest player and hurts by touch.
 
 ## Stats
 
-Health, damage, speed and attack timing: [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs).
+Health, damage and speed: [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs).
 
 ## Outputs
 

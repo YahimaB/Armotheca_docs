@@ -12,6 +12,8 @@ status: Draft
 
 **Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Open Technical Questions](#open-technical-questions)
 
+> **Behind the design since 2026-12-27.** A player has two weapon slots, one sword and one wand or staff ([M_Carry_Model](../../GDD/02_Systems/Interaction/M_Carry_Model.md)). This doc and the build have four.
+
 ## Scope
 
 | GDD doc | Implemented in |

@@ -1,7 +1,7 @@
 ---
 id: L04_Frostbite_Cavern
 type: location
-unlock: Tier 3 + gold
+unlock: Tier VII + gold
 status: Draft
 ---
 

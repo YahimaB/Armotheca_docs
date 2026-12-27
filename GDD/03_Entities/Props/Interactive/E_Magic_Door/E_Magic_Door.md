@@ -19,7 +19,7 @@ When the door changes state: [M_Door_Lifecycle](../../../../02_Systems/Explorati
 
 | State | Look |
 | --- | --- |
-| Locked | Dark, names the workshop tier it needs |
+| Locked | Dark, names the tier of the technology tree it needs |
 | For sale | Sealed, with a price plaque |
 | Ready | Closed |
 | Entry Open | An open portal |
@@ -33,6 +33,7 @@ Realm, price and required tier: [Progression › Doors](../../../../06_Balancing
 ## Mechanics
 
 - [M_Realm_Instancing](../../../../02_Systems/Exploration/M_Realm_Instancing.md): opening creates a fresh realm.
+- [M_Horde_Forecast](../../../../02_Systems/Exploration/M_Horde_Forecast.md): an owned door shows what its horde is hardened against and weak to.
 
 ## UI
 

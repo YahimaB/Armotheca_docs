@@ -11,16 +11,16 @@ status: Draft
 
 ## Description & Role
 
-Minor Fauna of [L01_Verdant_Corruption](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md), found in the Outer and Deep Grounds.
+Minor Fauna of [L01_Verdant_Corruption](../../../../04_Locations/L01_Verdant_Corruption/L01_Verdant_Corruption.md) and the mob its hordes are made of, in the Outer and Deep Grounds.
 
 ## Behaviour & States
 
 - **Archetype:** Chaser and Ambusher ([_Mob_Roster › Behaviour Archetypes](../../_Mob_Roster.md#behaviour-archetypes)).
-- Attacks with a short lunge.
+- Walks at the nearest player and hurts by touch. As an ambusher it waits hidden beside a node.
 
 ## Stats
 
-Health, damage, speed and attack timing: [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs).
+Health, damage and speed: [Combat › Mobs](../../../../06_Balancing/Combat.md#mobs).
 
 ## Outputs
 

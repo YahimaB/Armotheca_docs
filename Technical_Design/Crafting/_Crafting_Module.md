@@ -12,6 +12,8 @@ status: Draft
 
 **Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes)
 
+> **Behind the design since 2026-12-27.** A weapon now carries up to four modifiers, two of which fade ([M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md)), and its Element comes from a treatment instead of its payload ([M_Element_Effects](../../GDD/02_Systems/Combat/M_Element_Effects.md)). This doc still gives the payload an Element and the weapon no modifiers.
+
 ## Scope
 
 | GDD doc | Implemented in |
@@ -23,6 +25,7 @@ status: Draft
 | Components ([E_Blade](../../GDD/03_Entities/Items/Components/E_Blade/E_Blade.md), [E_Core](../../GDD/03_Entities/Items/Components/E_Core/E_Core.md), [E_Hilt](../../GDD/03_Entities/Items/Components/E_Hilt/E_Hilt.md), [E_Short_Shaft](../../GDD/03_Entities/Items/Components/E_Short_Shaft/E_Short_Shaft.md), [E_Long_Shaft](../../GDD/03_Entities/Items/Components/E_Long_Shaft/E_Long_Shaft.md)) | `WeaponComponentData` |
 | Weapons ([E_Sword](../../GDD/03_Entities/Items/Weapons/E_Sword/E_Sword.md), [E_Wand](../../GDD/03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../../GDD/03_Entities/Items/Weapons/E_Staff/E_Staff.md)) | `AssembledWeapon` |
 | [UI_Assembly_Bench](../../GDD/05_UI/World/UI_Assembly_Bench.md) | Events below; view in [_UI_Module › Assembly Bench](../UI/_UI_Module.md#assembly-bench) |
+| [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md) | Gap: modifiers and treatment life are not designed here |
 
 ---
 

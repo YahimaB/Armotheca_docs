@@ -1,7 +1,7 @@
 ---
 id: L03_Astral_Quarry
 type: location
-unlock: Tier 3 + gold
+unlock: Tier V + gold
 status: Draft
 ---
 

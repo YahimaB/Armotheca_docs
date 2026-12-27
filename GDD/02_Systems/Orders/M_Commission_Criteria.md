@@ -19,7 +19,7 @@ Every letter specifies a combination of criteria the delivered weapon must meet.
 |---|---|---|
 | Weapon type | Sword / Wand / Staff | Always |
 | Minimum quality tier | Masterwork | Always |
-| Element | Frost | Optional |
+| Element | Frost: the weapon carries Chill ([M_Element_Effects](../Combat/M_Element_Effects.md)) | Optional |
 | Quantity | 3 identical units | Optional (default 1) |
 | Specific component material | Ancient Bog-Wood Long Shaft | Optional |
 
@@ -37,4 +37,5 @@ Every letter specifies a combination of criteria the delivered weapon must meet.
 
 ## Open Questions
 
+- An Element is a treatment now and fades ([M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md)). Should letters also ask for modifiers of the other three groups, e.g. a Long staff or a Piercing sword?
 - Should orders ever request a minimum Base Damage, or keep criteria purely material/quality based?

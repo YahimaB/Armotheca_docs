@@ -21,14 +21,17 @@ A weapon is assembled on the bench from exactly one foundation and one payload, 
 | **Wand (1-Handed)** | Short Shaft | Magical Core |
 | **Staff (2-Handed)** | Long Shaft | Magical Core |
 
-1. The **payload** (Blade or Core) defines the weapon's Base Damage and Element.
-2. The **foundation** (Hilt or Shaft) defines the weapon category and contributes to Quality.
+1. The **payload** (Blade or Core) defines the weapon's Base Damage. The Element comes from a treatment, not from the payload ([M_Weapon_Modifiers](M_Weapon_Modifiers.md)).
+2. The **foundation** (Hilt or Shaft) defines the weapon category and contributes to Quality. Its timber sets how long the weapon's treatments last ([M_Weapon_Modifiers](M_Weapon_Modifiers.md)).
 3. Any other pairing (e.g. Short Shaft + Blade) is incompatible and rejected by the bench; the last-inserted item returns to the player's hands, or onto the floor if hands are occupied.
 4. Flow on the [E_Assembly_Bench](../../03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md):
    1. A player snaps a processed payload (e.g. *Sun-Forged Blade*) into the Payload socket.
    2. A player snaps a foundation (e.g. *Ebony Hilt*) into the Foundation socket.
    3. Either player strikes the bench with the *Runed Mallet* (instant interaction), triggering a short locking animation.
    4. The finished weapon (*Sun-Forged Ebony Sword*) appears on the output riser showing Quality and Base Damage. It is ready for dispatch or to be equipped.
+
+5. **Joined by hand.** A weapon is always assembled by a player: no helper and no station does it.
+6. **The weapon carries the modifiers of both components** ([M_Weapon_Modifiers](M_Weapon_Modifiers.md)). Two components that both carry a modifier of the same group are rejected like an incompatible pairing.
 
 ## Player Input
 
@@ -49,6 +52,7 @@ Mallet strike, locking animation, output riser. Flawless weapons glow ([M_Qualit
 ## Dependencies
 
 - [M_Weapon_Naming](M_Weapon_Naming.md)
+- [M_Weapon_Modifiers](M_Weapon_Modifiers.md): what the finished weapon can carry.
 - Components: [E_Blade](../../03_Entities/Items/Components/E_Blade/E_Blade.md), [E_Core](../../03_Entities/Items/Components/E_Core/E_Core.md), [E_Hilt](../../03_Entities/Items/Components/E_Hilt/E_Hilt.md), [E_Short_Shaft](../../03_Entities/Items/Components/E_Short_Shaft/E_Short_Shaft.md), [E_Long_Shaft](../../03_Entities/Items/Components/E_Long_Shaft/E_Long_Shaft.md)
 
 ## Used By

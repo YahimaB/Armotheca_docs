@@ -9,6 +9,8 @@
 
 ---
 
+> **Behind the design since 2026-12-27.** The weeks below plan the three processing pipelines, payload Elements, four weapon slots and workshop tiers. The design replaced them with the technology tree ([M_Research](../GDD/02_Systems/Progression/M_Research.md)), its stations ([M_Resource_Processing](../GDD/02_Systems/Processing/M_Resource_Processing.md)), weapon modifiers ([M_Weapon_Modifiers](../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md)) and two weapon slots ([M_Carry_Model](../GDD/02_Systems/Interaction/M_Carry_Model.md)). The plan is not reworked yet.
+
 ## Phase Goal
 
 The success criteria of [Phase 1 in the roadmap](Development_Roadmap.md#phase-1-core-loop--workshop-prototype).

@@ -2,12 +2,14 @@
 id: M_Workshop_Tiers
 type: mechanic
 system: Progression
-status: Draft
+status: Cut
 ---
 
 # Workshop Tiers
 
 > **System:** [_Progression_System](_Progression_System.md) · **Technical:** [_Progression_Module › Tier Assets](../../../Technical_Design/Progression/_Progression_Module.md#tier-assets)
+
+**Cut on 2026-12-27.** The technology tree replaces the three workshop tiers: [M_Research](M_Research.md). Where each thing a tier gated went: [M_Research › What the Workshop Tiers Gated](M_Research.md#what-the-workshop-tiers-gated). The rules below are kept for the white-block build, which still has them ([Implementation Status](../../../Development_Phases/Implementation_Status.md)).
 
 ## Summary
 
@@ -22,7 +24,7 @@ Three workshop tiers, each bought with gold once the reputation threshold is met
 | **Tier 3: Astral Armotheca** | Quenching Basins, the Crucible Hall with **The Great Crucible** (Uber-Weapon), Apex Arena gates in every realm |
 
 1. Upgrading costs gold and needs enough reputation ([M_Currencies](M_Currencies.md)).
-2. Each tier also makes new doors available ([M_Door_Purchase](../Exploration/M_Door_Purchase.md)); which ones: [Progression › Doors](../../06_Balancing/Progression.md#doors).
+2. Each tier also makes new doors available ([M_Door_Purchase](../Exploration/M_Door_Purchase.md)).
 3. Each upgrade opens a new room ([L00_Workshop](../../04_Locations/L00_Workshop/L00_Workshop.md)).
 4. The game signals when an upgrade becomes affordable: a HUD hint and a glow on the upgrade ledger in the workshop.
 
@@ -36,7 +38,7 @@ Values: [Progression › Workshop Tiers](../../06_Balancing/Progression.md#works
 
 ## Used By
 
-- [F05_Shop_Progression](../../01_Features/F05_Shop_Progression.md), [F06_Uber_Weapon](../../01_Features/F06_Uber_Weapon.md)
+- Until 2026-12-27: [F05_Shop_Progression](../../01_Features/F05_Shop_Progression.md), [F06_Uber_Weapon](../../01_Features/F06_Uber_Weapon.md)
 
 ## Open Questions
 

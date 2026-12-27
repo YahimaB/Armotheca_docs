@@ -12,6 +12,8 @@ status: Draft
 
 **Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Open Technical Questions](#open-technical-questions)
 
+> **Behind the design since 2026-12-27.** The three pipelines and their seven stations are cut. The design now has 42 stations of four kinds (Maker, Mixer, Stand, Circle) with recipes of one to three inputs and a leftover ([M_Resource_Processing](../../GDD/02_Systems/Processing/M_Resource_Processing.md)), materials with a state and fading conditions ([M_Material_States](../../GDD/02_Systems/Processing/M_Material_States.md)), and stations worked by a Bound Tool. This doc still describes the cut stations; its workstation shell with composed steps is the part most likely to carry over.
+
 ## Scope
 
 | GDD doc | Implemented in |
@@ -20,6 +22,10 @@ status: Draft
 | [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mini_Game.md) | [Architecture](#architecture--implementation-approaches) — `IProcessStep` implementations (timing strike, temperature hold); [Networking](#networking) |
 | [M_Station_Building](../../GDD/02_Systems/Processing/M_Station_Building.md) | [Station Catalog](#station-catalog) |
 | Workstations ([E_Smelting_Forge](../../GDD/03_Entities/Props/Workstations/E_Smelting_Forge/E_Smelting_Forge.md), [E_Anvil](../../GDD/03_Entities/Props/Workstations/E_Anvil/E_Anvil.md), [E_Quenching_Basin](../../GDD/03_Entities/Props/Workstations/E_Quenching_Basin/E_Quenching_Basin.md), [E_Woodworking_Lathe](../../GDD/03_Entities/Props/Workstations/E_Woodworking_Lathe/E_Woodworking_Lathe.md), [E_Carving_Bench](../../GDD/03_Entities/Props/Workstations/E_Carving_Bench/E_Carving_Bench.md), [E_Arcane_Extractor](../../GDD/03_Entities/Props/Workstations/E_Arcane_Extractor/E_Arcane_Extractor.md), [E_Purity_Distiller](../../GDD/03_Entities/Props/Workstations/E_Purity_Distiller/E_Purity_Distiller.md)) | [Technical Specifications](#technical-specifications) |
+| [M_Material_States](../../GDD/02_Systems/Processing/M_Material_States.md) | Gap: states, conditions and their fading are not designed here |
+| [M_Material_Transport](../../GDD/02_Systems/Processing/M_Material_Transport.md) | Gap: vessels, links and stores are not designed here; imps and routes exist in the Automation code of the [prototype](../../Development_Phases/Prototype_Void_Factory.md#code) |
+| [M_Operations](../../GDD/02_Systems/Processing/M_Operations.md) | Gap: a design catalogue; needs code only once alternate recipes exist |
+| Stations of the technology tree ([_Prop_List](../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)) | Gap: no station definitions yet |
 
 ---
 

@@ -12,6 +12,8 @@ status: Draft
 
 **Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Open Technical Questions](#open-technical-questions)
 
+> **Behind the design since 2026-12-27.** The ritual's required shop tier is cut with the workshop tiers; what gates the ritual is not decided ([M_Research](../../GDD/02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated)).
+
 ## Scope
 
 | GDD doc | Implemented in |

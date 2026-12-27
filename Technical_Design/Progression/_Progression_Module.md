@@ -12,6 +12,8 @@ status: Draft
 
 **Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Tier Assets](#tier-assets) · [Open Technical Questions](#open-technical-questions)
 
+> **Behind the design since 2026-12-27.** The workshop tiers are cut. Research along a technology tree of eight tiers, paid with pattern weapons, replaces them ([M_Research](../../GDD/02_Systems/Progression/M_Research.md)), and doors go on sale by tier of that tree. This doc still describes the ladder of three shop tiers bought with gold.
+
 ## Scope
 
 | GDD doc | Implemented in |
@@ -20,6 +22,7 @@ status: Draft
 | [M_Workshop_Tiers](../../GDD/02_Systems/Progression/M_Workshop_Tiers.md) | [Architecture](#architecture--implementation-approaches) — `ShopTierDefinition` ladder, offers; [Tier Assets](#tier-assets) |
 | [M_Door_Purchase](../../GDD/02_Systems/Exploration/M_Door_Purchase.md) | [Technical Specifications](#technical-specifications) — `PurchaseDoor`; door data in [Door_Instances](../Exploration/Door_Instances.md#data) |
 | [L00_Workshop](../../GDD/04_Locations/L00_Workshop/L00_Workshop.md) | Workshop expansion per tier ([Technical Specifications](#technical-specifications)) |
+| [M_Research](../../GDD/02_Systems/Progression/M_Research.md) | Gap: the tree, its researches and the Armoury's racks are not designed here |
 
 ---
 

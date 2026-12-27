@@ -11,7 +11,7 @@ status: Draft
 
 ## Purpose in Progression
 
-The home base. Every session starts and ends here, and it grows with each workshop tier ([M_Workshop_Tiers](../../02_Systems/Progression/M_Workshop_Tiers.md)), up to a luminous Astral Forge suspended in starlight.
+The home base. Every session starts and ends here, and it grows with the team's research ([M_Research](../../02_Systems/Progression/M_Research.md)), up to a luminous Astral Forge suspended in starlight.
 
 ## Layout
 
@@ -21,7 +21,7 @@ The workshop stands on the Anvil Island: a giant blacksmith's anvil floating in 
 
 | Room | Where | What stands there |
 | --- | --- | --- |
-| **Workshop Hall** | Centre, on the anvil's top | A regular hexagon with one flat side facing north and a stone pillar at five corners; the tower takes the east corner. Walls close the north and north-east sides; the south-east, south, south-west and north-west sides are open onto a strip of the anvil's top and the void beyond it. A glass dome on six ribs covers it, open in a ring above the centre. The [E_Assembly_Bench](../../03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md) stands on a crystal window in a rune ring under that opening; the metal stations stand on the east side, the wood and essence stations on the west side ([_Prop_List](../../03_Entities/Props/_Prop_List.md)). Also storage, the upgrade ledger, the catalyst pedestal, the Weapon Rack, the Void Bin and the Training Dummy ([_Prop_List › Gaps](../../03_Entities/Props/_Prop_List.md#gaps)). |
+| **Workshop Hall** | Centre, on the anvil's top | A regular hexagon with one flat side facing north and a stone pillar at five corners; the tower takes the east corner. Walls close the north and north-east sides; the south-east, south, south-west and north-west sides are open onto a strip of the anvil's top and the void beyond it. A glass dome on six ribs covers it, open in a ring above the centre. The [E_Assembly_Bench](../../03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md) stands on a crystal window in a rune ring under that opening; stations stand on the east and west sides ([_Prop_List › Stations of the Technology Tree](../../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)). Also storage, the upgrade ledger of the cut workshop tiers, the catalyst pedestal, the Weapon Rack, the Void Bin and the Training Dummy ([_Prop_List › Gaps](../../03_Entities/Props/_Prop_List.md#gaps)). |
 | **Threshold of Portals** | North wall | One [E_Magic_Door](../../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md) per realm, each with a receiving basket beside it for what the [E_Aether_Chute](../../03_Entities/Props/Interactive/E_Aether_Chute/E_Aether_Chute.md) sends |
 | **Mailbox Nexus** | A free-standing post in the middle of the open south side | [E_Mailbox_Nexus](../../03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) |
 | **Merchant's corner** | Open south-east side | [E_Void_Merchant](../../03_Entities/Props/Interactive/E_Void_Merchant/E_Void_Merchant.md) |
@@ -29,7 +29,7 @@ The workshop stands on the Anvil Island: a giant blacksmith's anvil floating in 
 | **Crucible Hall** | On the tip of the anvil's horn, which grows out of the west corner of the anvil's top | [E_Great_Crucible](../../03_Entities/Props/Workstations/E_Great_Crucible/E_Great_Crucible.md) and the other stations of the ritual ([M_Forging_Ritual](../../02_Systems/Endgame/M_Forging_Ritual.md)) |
 | **Underside** | Inside the anvil, below the hall | Scenery, not reachable: the anvil narrows into a waist circled by two forged rings and widens again into a base on four feet. The forge-heart, a molten core in a rune cage, burns in the waist; its light rises up a shaft to the crystal window under the Assembly Bench |
 
-The Tower of Void Rooms and the Crucible Hall are closed until an upgrade opens them. Until its upgrade the horn is broken near its root: the tip floats apart across a gap, carrying the ruined Crucible Hall, nothing crosses the gap, and a rune edge closes the break. With the upgrade the tip drifts back and is joined on, and the top of the horn becomes the way to the Crucible Hall. The layout never requires jumping to reach a station, and no open side or edge lets a player fall off by accident.
+The Tower of Void Rooms and the Crucible Hall are closed until an upgrade opens them; what that upgrade is, now that the workshop tiers are cut, is not decided ([M_Research](../../02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated)). Until its upgrade the horn is broken near its root: the tip floats apart across a gap, carrying the ruined Crucible Hall, nothing crosses the gap, and a rune edge closes the break. With the upgrade the tip drifts back and is joined on, and the top of the horn becomes the way to the Crucible Hall. The layout never requires jumping to reach a station, and no open side or edge lets a player fall off by accident.
 
 ## Player Flow
 
@@ -40,8 +40,8 @@ Read letters at the board → process and assemble at stations → dispatch at t
 | Entity | Where | Notes |
 | --- | --- | --- |
 | [E_Assembly_Bench](../../03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md) | Hall centre, in the rune ring | Under the opening of the dome |
-| [E_Smelting_Forge](../../03_Entities/Props/Workstations/E_Smelting_Forge/E_Smelting_Forge.md), [E_Anvil](../../03_Entities/Props/Workstations/E_Anvil/E_Anvil.md), [E_Quenching_Basin](../../03_Entities/Props/Workstations/E_Quenching_Basin/E_Quenching_Basin.md) | Hall, east side | Metal stations |
-| [E_Woodworking_Lathe](../../03_Entities/Props/Workstations/E_Woodworking_Lathe/E_Woodworking_Lathe.md), [E_Carving_Bench](../../03_Entities/Props/Workstations/E_Carving_Bench/E_Carving_Bench.md), [E_Arcane_Extractor](../../03_Entities/Props/Workstations/E_Arcane_Extractor/E_Arcane_Extractor.md), [E_Purity_Distiller](../../03_Entities/Props/Workstations/E_Purity_Distiller/E_Purity_Distiller.md) | Hall, west side | Wood and essence stations |
+| [Stations of the technology tree](../../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree) | Hall, east and west sides; void rooms | Which station stands where is not decided ([M_Station_Building](../../02_Systems/Processing/M_Station_Building.md)). All of them stand under the open sky ([M_Material_States](../../02_Systems/Processing/M_Material_States.md)) |
+| The Armoury's racks | Not placed yet | Where pattern weapons are delivered ([M_Research](../../02_Systems/Progression/M_Research.md)) |
 | [E_Magic_Door](../../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md) | North wall | One per realm |
 | [E_Mailbox_Nexus](../../03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) | Open south side | On a free-standing post |
 | [E_Void_Merchant](../../03_Entities/Props/Interactive/E_Void_Merchant/E_Void_Merchant.md) | Open south-east side |  |
@@ -64,7 +64,9 @@ An ancient sanctum of craft floating at the end of the universe, where magic is 
 
 ## Open Questions
 
-- [M_Workshop_Tiers](../../02_Systems/Progression/M_Workshop_Tiers.md) gives the East Wing "more storage" at Tier 2. Now that the East Wing is the Tower of Void Rooms, where does that storage go?
+- The cut [M_Workshop_Tiers](../../02_Systems/Progression/M_Workshop_Tiers.md) gave the East Wing "more storage". Now that the East Wing is the Tower of Void Rooms, where does that storage go?
+- The hall has a glass dome, open in a ring above the centre. The Moon Stand and the Dawn Stand need the open sky and the Wisp Snare needs smoke that would otherwise drift off: do these stand in the hall at all, or only in void rooms, which have no ceiling?
+- The hall's two sides were the metal side and the wood and essence side of the cut stations. How are 42 stations of eight tiers laid out?
 - How long the Rune Lift waits after it is left empty before it fades, and what happens when players on two levels call it at once.
 - The tower's wall is open towards the hall with no door: what closes the tower before its upgrade?
 - What the players see and do while the horn's tip drifts back at its upgrade; the reconstruction moment is not designed yet ([Implementation_Status](../../../Development_Phases/Implementation_Status.md#where-the-build-differs-from-the-docs)).

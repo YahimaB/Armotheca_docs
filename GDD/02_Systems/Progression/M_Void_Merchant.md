@@ -19,7 +19,7 @@ A stall in the workshop sells a few goods for the team's gold. The goods change 
 2. Each offer has a limited stock. What is sold out stays empty until the next delivery.
 3. New goods come at a fixed interval. Whatever is left is taken away.
 4. Every offer may be cheaper by chance. The discount holds until the next delivery.
-5. The merchant brings only what the team can use: goods of the current workshop tier or below, and a helper only while a void room is open and has a place for one more.
+5. The merchant brings only what the team can use: goods of the tiers the team has researched ([M_Research](M_Research.md#what-the-workshop-tiers-gated)), and a helper only while a void room is open and has a place for one more.
 6. Any player can buy. The price is paid from the shared treasury.
 7. Finished parts are always of Standard quality. Better parts are made by hand ([Vision › Locked Constraints](../../00_Overview/Vision.md#locked-constraints)).
 8. Both halves of a weapon together cost about what a plain commission pays. Buying saves time and earns nothing.
@@ -69,7 +69,7 @@ Values: [Progression › Void Merchant](../../06_Balancing/Progression.md#void-m
 ## Dependencies
 
 - [M_Currencies](M_Currencies.md): gold.
-- [M_Workshop_Tiers](M_Workshop_Tiers.md): decides which goods can come.
+- [M_Research](M_Research.md): decides which goods can come; how the goods map to the eight tiers is not decided.
 - [E_Void_Merchant](../../03_Entities/Props/Interactive/E_Void_Merchant/E_Void_Merchant.md): the stall.
 
 ## Used By

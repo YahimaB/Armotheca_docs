@@ -33,7 +33,7 @@ Weeks, required sources and acceptance checks: [Phase 1 Weekly Plan](Phase_1_Cor
 0. **Networking Foundation (Weeks 1–3):** hosting and joining through a Steam lobby, disconnect and rejoin, networked player movement, and the [networking spike](Phase_1_Core_Loop.md#spike-checklist) as a go/no-go gate before gameplay work.
 1. **Common Mechanics:** [Movement](../GDD/02_Systems/Movement/_Movement_System.md), [Interaction](../GDD/02_Systems/Interaction/_Interaction_System.md) and [Combat](../GDD/02_Systems/Combat/_Combat_System.md).
 2. **2-Piece Modular Assembly:** the assembly bench for swords, wands and staves ([Crafting](../GDD/02_Systems/Crafting/_Crafting_System.md)), with its hologram preview.
-3. **Manual Processing Workstations:** the blade, foundation and core pipelines ([Processing](../GDD/02_Systems/Processing/_Processing_System.md)).
+3. **Manual Processing Workstations:** the blade, foundation and core pipelines ([Processing](../GDD/02_Systems/Processing/_Processing_System.md)). The design replaced the pipelines with the stations of the technology tree on 2026-12-27; which of them Phase 1 delivers is to be planned.
 4. **First Magic Door (Verdant Corruption):**
    - 1 single test realm (may be pre-loaded for the prototype).
    - The door's [lifecycle](../GDD/02_Systems/Exploration/M_Door_Lifecycle.md): entry window, expedition membership, member re-entry, Exit Portal.
@@ -77,7 +77,7 @@ Weeks, required sources and acceptance checks: [Phase 1 Weekly Plan](Phase_1_Cor
 1. **Full Realm Suite:** the 4 realms of [_World_Map](../GDD/04_Locations/_World_Map.md) with their materials and mobs, and per-opening spawning with letter guarantees.
 2. **Apex Creature Encounters:** a unique Apex Guardian in each realm guarding one of the 4 Primordial Catalysts.
 3. **Workshop Tier Evolution:**
-   - The three tiers of [M_Workshop_Tiers](../GDD/02_Systems/Progression/M_Workshop_Tiers.md), with visual shop expansions, new rooms and more storage.
+   - The three tiers of [M_Workshop_Tiers](../GDD/02_Systems/Progression/M_Workshop_Tiers.md), with visual shop expansions, new rooms and more storage. The design cut the workshop tiers on 2026-12-27 for the technology tree of [M_Research](../GDD/02_Systems/Progression/M_Research.md); this deliverable and its milestone are to be planned again.
    - [Magic Door purchases](../GDD/02_Systems/Exploration/M_Door_Purchase.md) at the Threshold of Portals.
 4. **Economy & Reputation Balancing:** tuning gold sinks, upgrade costs, and commission pricing curves.
 

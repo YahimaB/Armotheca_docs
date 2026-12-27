@@ -20,7 +20,7 @@ Each door opening creates a realm instance with a hand-made layout and freshly r
 3. It is then discarded; the next opening generates a fresh one.
 4. Each opening keeps the realm's hand-made layout ([_World_Map](../../04_Locations/_World_Map.md)) but re-rolls:
    - which resource nodes appear and where ([M_Node_Spawning](M_Node_Spawning.md));
-   - which mob groups appear and where ([M_Mob_Spawning](M_Mob_Spawning.md));
+   - which Elemental Beast groups wait in which zones ([M_Mob_Spawning](M_Mob_Spawning.md));
    - in Prestige Endless Mode, the chaos modifier ([M_Prestige](../Endgame/M_Prestige.md)).
 
 ## Used By

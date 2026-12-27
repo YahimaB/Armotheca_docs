@@ -12,6 +12,8 @@ status: Draft
 
 **Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Letter Commission Board](#letter-commission-board) · [Assembly Bench](#assembly-bench) · [Interaction Prompt](#interaction-prompt) · [Realm Pressure](#realm-pressure)
 
+> **Behind the design since 2026-12-27.** The weapon slots are two, not four ([UI_Weapon_Slots](../../GDD/05_UI/Hud/UI_Weapon_Slots.md)), and four displays the design needs have no doc yet: the technology tree, a weapon's modifiers, the door forecast and the state of a rig ([_UI_Flow](../../GDD/05_UI/_UI_Flow.md#screens)).
+
 ## Scope
 
 | GDD doc | Implemented in |

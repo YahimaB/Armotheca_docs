@@ -11,20 +11,14 @@ status: Draft
 
 ## Summary
 
-A short chain of melee swings in a frontal arc.
+A sword in a weapon slot swings by itself in an arc at the nearest enemy within reach.
 
 ## Rules
 
-1. **Chain:** swings alternate right-to-left, then left-to-right. Pressing attack during the late part of a swing queues the next one; after the last swing the chain resets.
-2. **Hit area:** a frontal arc. One swing can hit **several enemies**, but each enemy at most once per swing.
-3. **Damage:** Base Damage of the sword per hit.
-4. **Commitment:** the player slows down heavily during a swing and cannot sprint. Rolling cancels the swing's recovery.
-5. When a player can swing depends on their state, e.g. on the ground with a weapon or nothing in the hands: [_Movement_System › Interactions](../Movement/_Movement_System.md#interactions).
-6. **Knockback:** light; staggers small mobs only ([_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md)).
-
-## Player Input
-
-Attack button with a sword in the hands, or with empty hands, which draws one ([M_Carry_Model](../Interaction/M_Carry_Model.md)).
+1. **Trigger:** at its interval the sword swings, if an enemy is within reach ([M_Auto_Attack](M_Auto_Attack.md)). The arc is centred on the nearest enemy, wherever the player faces.
+2. **Hit area:** an arc. One swing can hit **several enemies**, but each enemy at most once per swing.
+3. **Damage:** Base Damage of the sword per hit, changed by the weapon's modifiers ([M_Attack_Modifiers](M_Attack_Modifiers.md), [M_Element_Effects](M_Element_Effects.md)).
+4. **Knockback:** light; pushes and staggers Minor Fauna only ([_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md)).
 
 ## Tunable Parameters
 
@@ -32,11 +26,11 @@ Values: [Combat › Sword Swing](../../06_Balancing/Combat.md#sword-swing)
 
 ## Feedback
 
-Short hit-stop, enemy flash, impact sound tied to blade material.
+Swings alternate right-to-left and left-to-right. Short hit-stop, enemy flash, impact sound tied to blade material.
 
 ## Dependencies
 
-- [E_Sword](../../03_Entities/Items/Weapons/E_Sword/E_Sword.md), [M_Roll](../Movement/M_Roll.md)
+- [E_Sword](../../03_Entities/Items/Weapons/E_Sword/E_Sword.md), [M_Auto_Attack](M_Auto_Attack.md)
 
 ## Used By
 
@@ -44,4 +38,4 @@ Short hit-stop, enemy flash, impact sound tied to blade material.
 
 ## Open Questions
 
-- Is a heavy / charged sword attack needed for larger mobs, or are swings plus orbs enough?
+- Should the arc follow the player's facing instead of the nearest enemy, so that turning the character matters?

@@ -42,10 +42,14 @@ flowchart LR
 | [UI_Assembly_Bench](World/UI_Assembly_Bench.md) | Sockets, preview, incompatibility | Draft |
 | [UI_Void_Merchant](Screens/UI_Void_Merchant.md) | Goods, prices, discounts and the time until new ones come | Draft |
 | [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | Button, verb, object, hold progress | Draft |
-| [UI_Weapon_Slots](Hud/UI_Weapon_Slots.md) | The four weapon slots and their keys | Draft |
+| [UI_Weapon_Slots](Hud/UI_Weapon_Slots.md) | The two weapon slots and their keys | Draft |
 | [UI_Hud_Hints](Hud/UI_Hud_Hints.md) | Keys of the backpack and the building menu | Draft |
 | [UI_Backpack](Screens/UI_Backpack.md) | Weapon slots, hands and the backpack grid | Draft |
 | [UI_Building_Menu](Screens/UI_Building_Menu.md) | Stations, what they take and what they cost | Draft |
+| Technology tree (no doc yet) | The eight tiers, what is researched, and what a research costs in pattern weapons at the Armoury's racks ([M_Research](../02_Systems/Progression/M_Research.md)) | Draft |
+| Weapon modifiers (no doc yet) | What a weapon carries in each of the four groups and how much life its treatments have left ([M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md)) | Draft |
+| Door forecast (no doc yet) | What the horde behind a door is hardened against and weak to ([M_Horde_Forecast](../02_Systems/Exploration/M_Horde_Forecast.md)) | Draft |
+| Rig state (no doc yet) | Whether a planted rig still stands and what it has sent home ([M_Harvest_Rigs](../02_Systems/Exploration/M_Harvest_Rigs.md)) | Draft |
 
 ## Built Without a Doc
 
@@ -58,7 +62,7 @@ These exist in the white-block build and still need their own UI docs. The categ
 | Vitals, treasury, hands | Hud | Health, the weapon in the hands, gold and reputation, the carried item, downed countdown |
 | Timing bar and gauge | Hud | Cursor with its good and perfect zones; heat with its target zone |
 | Objective bar | Hud | Guardian name and health, or the running ritual phases |
-| Upgrade Ledger | Screens | Current tier, next tier, price and what is missing |
+| Upgrade Ledger | Screens | Current tier, next tier, price and what is missing. It belongs to the cut workshop tiers ([M_Research](../02_Systems/Progression/M_Research.md)) |
 | Victory | Screens | Recap of the campaign and the new Prestige rank |
 | Object markers | World | Station progress, door state and price, mob health, player names, stock on shelves, number of letters at the mailbox, the tier a closed room needs |
 | Messages | Undecided | Short notices: letters, deliveries, rejections, rising pressure, chaos modifiers |

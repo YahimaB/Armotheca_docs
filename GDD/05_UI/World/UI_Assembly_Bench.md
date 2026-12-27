@@ -43,9 +43,9 @@ Values in the mockup are illustrative.
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
 | Socket 1 (Foundation) | World socket | Left brass indentation. Accepts Hilts or Shafts. Unfilled: pulsing soft white silhouette of a handle/shaft. Filled: snapped model with item name and Quality with tier badge. | [M_Assembly](../../02_Systems/Crafting/M_Assembly.md) |
-| Socket 2 (Payload) | World socket | Right runic indentation. Accepts Blades or Cores. Unfilled: pulsing ready glow. Filled: snapped model with elemental aura (embers, frost crystals), Quality and Base Damage. | [M_Assembly](../../02_Systems/Crafting/M_Assembly.md) |
+| Socket 2 (Payload) | World socket | Right runic indentation. Accepts Blades or Cores. Unfilled: pulsing ready glow. Filled: snapped model, Quality and Base Damage. | [M_Assembly](../../02_Systems/Crafting/M_Assembly.md) |
 | Lock mechanism | World element | Runed vise and mini-anvil; prompt `[E] Strike Mallet` | [M_Assembly](../../02_Systems/Crafting/M_Assembly.md) |
-| Preview hologram | Tooltip | Weapon name; Quality with tier badge and small bar; Base Damage; element icon | [M_Weapon_Naming](../../02_Systems/Crafting/M_Weapon_Naming.md), [M_Quality](../../02_Systems/Crafting/M_Quality.md) |
+| Preview hologram | Tooltip | Weapon name; Quality with tier badge and small bar; Base Damage; the modifiers the two parts carry, and a warning when both carry one of the same group ([M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md)) | [M_Weapon_Naming](../../02_Systems/Crafting/M_Weapon_Naming.md), [M_Quality](../../02_Systems/Crafting/M_Quality.md) |
 
 ## States
 

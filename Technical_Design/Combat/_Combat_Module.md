@@ -12,6 +12,10 @@ status: Draft
 
 **Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code)
 
+> **Behind the design since 2026-12-26.** Attacks no longer come from input: in a realm every weapon in a weapon slot attacks by itself ([M_Auto_Attack](../../GDD/02_Systems/Combat/M_Auto_Attack.md)), and the payload's Element adds an effect to each hit ([M_Element_Effects](../../GDD/02_Systems/Combat/M_Element_Effects.md)). This doc still describes attacks started by the attack button, a sword chain and an aimed orb, and its orb budget assumes the old mob cap.
+
+> **Behind the design since 2026-12-27.** A hit is now changed by the weapon's modifiers ([M_Attack_Modifiers](../../GDD/02_Systems/Combat/M_Attack_Modifiers.md), [M_Element_Effects](../../GDD/02_Systems/Combat/M_Element_Effects.md)) and by the door's forecast ([M_Horde_Forecast](../../GDD/02_Systems/Exploration/M_Horde_Forecast.md)), and a player has two weapon slots, not four. Armour, critical hits and a class of big enemies, which four modifiers need, do not exist in this doc.
+
 ## Scope
 
 | GDD doc | Implemented in |
@@ -20,6 +24,7 @@ status: Draft
 | [M_Magic_Orb](../../GDD/02_Systems/Combat/M_Magic_Orb.md) | [Attacks](#attacks) — `MagicOrbAttack`, `MagicOrbProfile`; [Orb System](#controller-and-orb-system) |
 | [M_Health_And_Downed](../../GDD/02_Systems/Combat/M_Health_And_Downed.md) | [Player Downed Flow](#player-downed-flow-host); `Health` |
 | [E_Sword](../../GDD/03_Entities/Items/Weapons/E_Sword/E_Sword.md), [E_Wand](../../GDD/03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../../GDD/03_Entities/Items/Weapons/E_Staff/E_Staff.md) | [Architecture](#architecture--implementation-approaches) — `IAttack` per category, created by its profile |
+| [M_Attack_Modifiers](../../GDD/02_Systems/Combat/M_Attack_Modifiers.md) | Gap: not designed here |
 
 ---
 

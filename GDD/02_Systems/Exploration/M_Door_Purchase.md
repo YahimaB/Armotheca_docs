@@ -11,14 +11,14 @@ status: Draft
 
 ## Summary
 
-A Magic Door is unlocked when the workshop reaches its tier **and** the team pays its gold price.
+A Magic Door goes on sale when the team's research reaches its tier, and is unlocked when the team pays its gold price.
 
 ## Rules
 
-1. Every door stands in the Threshold of Portals from the start. Once the workshop reaches a door's **required tier**, the door is for sale ([E_Magic_Door](../../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md)).
+1. Every door stands in the Threshold of Portals from the start. Once the team's research reaches a door's **required tier** ([M_Research](../Progression/M_Research.md)), the door is for sale ([E_Magic_Door](../../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md)).
 2. The team **pays the door's gold price** from the shared treasury with a hold-to-confirm interaction on the plaque, to avoid accidental purchases.
 3. The first door (Verdant Corruption) is owned at the start.
-4. Tier 3 makes two doors available at once, so the team chooses which realm to invest in first.
+4. A door goes on sale with the tier that first needs its realm's raws, so a new door always comes with new stations to feed.
 5. Commissions only request materials obtainable through doors the team owns ([_Orders_System](../Orders/_Orders_System.md)).
 
 ## Player Input
@@ -35,7 +35,7 @@ Values: [Progression › Doors](../../06_Balancing/Progression.md#doors), [Explo
 
 ## Dependencies
 
-- [M_Workshop_Tiers](../Progression/M_Workshop_Tiers.md), [M_Currencies](../Progression/M_Currencies.md)
+- [M_Research](../Progression/M_Research.md), [M_Currencies](../Progression/M_Currencies.md)
 
 ## Used By
 

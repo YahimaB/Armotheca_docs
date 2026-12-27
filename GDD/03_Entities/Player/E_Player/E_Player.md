@@ -20,13 +20,13 @@ What each state allows is in [_Movement_System › Interactions](../../../02_Sys
 ## Stats
 
 - Health: [Combat › Health and Downed](../../../06_Balancing/Combat.md#health-and-downed).
-- Carry slots: hands, four weapon slots, backpack ([M_Carry_Model](../../../02_Systems/Interaction/M_Carry_Model.md)).
+- Carry slots: hands, two weapon slots, backpack ([M_Carry_Model](../../../02_Systems/Interaction/M_Carry_Model.md)).
 
 ## Mechanics
 
 - Movement: [M_Walk](../../../02_Systems/Movement/M_Walk.md), [M_Sprint](../../../02_Systems/Movement/M_Sprint.md), [M_Jump](../../../02_Systems/Movement/M_Jump.md), [M_Roll](../../../02_Systems/Movement/M_Roll.md)
 - Interaction: [M_Targeting](../../../02_Systems/Interaction/M_Targeting.md), [M_Instant_Interaction](../../../02_Systems/Interaction/M_Instant_Interaction.md), [M_Continuous_Interaction](../../../02_Systems/Interaction/M_Continuous_Interaction.md)
-- Combat: [M_Sword_Swing](../../../02_Systems/Combat/M_Sword_Swing.md), [M_Magic_Orb](../../../02_Systems/Combat/M_Magic_Orb.md), [M_Health_And_Downed](../../../02_Systems/Combat/M_Health_And_Downed.md)
+- Combat: [M_Auto_Attack](../../../02_Systems/Combat/M_Auto_Attack.md), [M_Sword_Swing](../../../02_Systems/Combat/M_Sword_Swing.md), [M_Magic_Orb](../../../02_Systems/Combat/M_Magic_Orb.md), [M_Health_And_Downed](../../../02_Systems/Combat/M_Health_And_Downed.md)
 
 ## UI
 

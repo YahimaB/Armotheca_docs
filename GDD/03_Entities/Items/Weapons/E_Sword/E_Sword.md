@@ -15,11 +15,11 @@ status: Draft
 
 ## Stats
 
-Quality and Base Damage only ([M_Quality](../../../../02_Systems/Crafting/M_Quality.md)).
+Quality and Base Damage only ([M_Quality](../../../../02_Systems/Crafting/M_Quality.md)). It carries up to four modifiers, one per group ([M_Weapon_Modifiers](../../../../02_Systems/Crafting/M_Weapon_Modifiers.md)).
 
 ## Mechanics
 
-- Attack: [M_Sword_Swing](../../../../02_Systems/Combat/M_Sword_Swing.md), dealing Base Damage per hit.
+- Attack: [M_Sword_Swing](../../../../02_Systems/Combat/M_Sword_Swing.md), by itself from a weapon slot ([M_Auto_Attack](../../../../02_Systems/Combat/M_Auto_Attack.md)), dealing Base Damage per hit, changed by the modifiers it carries ([M_Weapon_Modifiers](../../../../02_Systems/Crafting/M_Weapon_Modifiers.md)).
 - Named by [M_Weapon_Naming](../../../../02_Systems/Crafting/M_Weapon_Naming.md).
 - Carried in hands, a weapon slot or the backpack ([M_Carry_Model](../../../../02_Systems/Interaction/M_Carry_Model.md)).
 

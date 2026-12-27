@@ -34,19 +34,21 @@ References: **Overcooked / PlateUp!** (instant movement with a dash for crowded 
 
 What each player state allows:
 
-| State | Can Sprint | Can Jump | Can Roll | Can Attack | Can Interact |
+| State | Can Sprint | Can Jump | Can Roll | Weapons Attack | Can Interact |
 |---|---|---|---|---|---|
 | Grounded, empty hands | Yes | Yes | Yes | Yes | Yes |
 | Grounded, weapon in hands | Yes | Yes | Yes | Yes | Yes |
-| Grounded, carrying another item | Yes | Yes | No | No | Yes (drop/place) |
-| Airborne | — | No | No | Yes (orb only) | No |
-| Rolling | — | No | No | No | No |
-| In continuous interaction | No | No | Yes (cancels) | No | — |
+| Grounded, carrying another item | Yes | Yes | No | Yes | Yes (drop/place) |
+| Airborne | — | No | No | Yes | No |
+| Rolling | — | No | No | Yes | No |
+| In continuous interaction | No | No | Yes (cancels) | Yes | — |
 | Downed | No | No | No | No | No |
+
+Weapons attack by themselves and only in a realm ([M_Auto_Attack](../Combat/M_Auto_Attack.md)).
 
 ## Shared State
 
-- **Carrying** (owned by [M_Carry_Model](../Interaction/M_Carry_Model.md)): slows walk and sprint, blocks roll and attacks.
+- **Carrying** (owned by [M_Carry_Model](../Interaction/M_Carry_Model.md)): slows walk and sprint, blocks roll.
 - **Continuous interaction** (owned by [M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)): roots the player; roll cancels it.
 - **Downed** (owned by [M_Health_And_Downed](../Combat/M_Health_And_Downed.md)): blocks all movement.
 

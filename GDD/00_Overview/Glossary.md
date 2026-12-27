@@ -26,13 +26,39 @@ status: Draft
 | --- | --- | --- |
 | Quality | Weapon and component stat, 1–100, set during processing. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
 | Quality Tier | Named band of Quality, e.g. Masterwork. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
-| Base Damage | Weapon stat; a constant of the payload material. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
-| Element | Non-numeric material identity of a payload, e.g. Fire. | [_Item_List](../03_Entities/Items/_Item_List.md) |
-| Foundation | The component that defines the weapon category: Hilt, Short Shaft or Long Shaft. | [M_Assembly](../02_Systems/Crafting/M_Assembly.md) |
-| Payload | The component that defines Base Damage and Element: Blade or Core. | [M_Assembly](../02_Systems/Crafting/M_Assembly.md) |
+| Base Damage | Weapon stat; a constant of the payload's metal or essence. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
+| Modifier | Something a weapon carries that changes how it fights, made from materials. At most one per group. | [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md) |
+| Modifier Group | Basic, Shape, On-hit Element or On-hit Action. | [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md) |
+| Treatment | An On-hit Element or On-hit Action modifier: it fades after a few expeditions and is put on again. | [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md) |
+| Element | One of six (Physical, Fire, Frost, Lightning, Arcane, Holy). A weapon gets it from an On-hit Element modifier, not from its material. | [M_Element_Effects](../02_Systems/Combat/M_Element_Effects.md) |
+| Status | What a hit leaves on the target because of the weapon's Element, e.g. Burn for Fire. | [M_Element_Effects](../02_Systems/Combat/M_Element_Effects.md) |
+| Forecast | What a Magic Door shows about its horde: the treatments it is hardened against and weak to. | [M_Horde_Forecast](../02_Systems/Exploration/M_Horde_Forecast.md) |
+| Technology Tree | The eight tiers of stations and modifiers the team researches. | [M_Research](../02_Systems/Progression/M_Research.md) |
+| Tier | A level of the technology tree, I to VIII. Not a Quality Tier. | [M_Research](../02_Systems/Progression/M_Research.md) |
+| Research | Unlocking one station or one modifier, paid with pattern weapons. | [M_Research](../02_Systems/Progression/M_Research.md) |
+| Pattern Weapon | A weapon of a set kind made to pay for research. | [M_Research](../02_Systems/Progression/M_Research.md) |
+| Armoury | Where pattern weapons are delivered, on racks. | [M_Research](../02_Systems/Progression/M_Research.md) |
+| Station | A prop that works materials. One of four kinds: Maker, Mixer, Stand or Circle. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#station-kinds) |
+| Raw | A material that comes from a realm. | [_Item_List](../03_Entities/Items/_Item_List.md#raw-materials) |
+| Stock | What a component is made from, where there is a choice: a blade metal, an essence or a timber. It sets one constant of the weapon. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#components) |
+| Leftover | What a station leaves over besides its product, and another station takes: Smoke, Slag, Taint. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#chains) |
+| State | What a material is: Solid, Flame, Paste, Molten, Powder, Liquid, Essence or Vapour. | [M_Material_States](../02_Systems/Processing/M_Material_States.md) |
+| Condition | Something a material has for a while and loses again, e.g. Hot or Charged. | [M_Material_States](../02_Systems/Processing/M_Material_States.md) |
+| Operation | One thing a station can do to a material, e.g. Smelt or Distil. | [M_Operations](../02_Systems/Processing/M_Operations.md) |
+| Unit | The amount of a material a recipe counts in, whatever its state. One unit fills one vessel. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
+| Vessel | What a material that is not a solid is carried in: Ember Pot, Pot, Ladle, Sack, Phial or Jar. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
+| Link | A built connection that moves one state between two neighbours without anyone: Channel, Hopper or Pipe. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
+| Store | Where units of one material wait: Rack, Lidded Pot, Bin or Tank. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
+| Imp | A helper that carries along one route between two places in a void room. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
+| Bound Tool | A Forged Head with a spirit in it. It works a station alone, at Standard. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#hands-and-helpers) |
+| Rig | A device a player plants in a realm that sends raws home until the horde overruns it. | [M_Harvest_Rigs](../02_Systems/Exploration/M_Harvest_Rigs.md) |
+| Automatic Attack | In a realm every weapon in a weapon slot attacks by itself; there is no attack button. | [M_Auto_Attack](../02_Systems/Combat/M_Auto_Attack.md) |
+| Foundation | The component that defines the weapon category: Hilt, Short Shaft or Long Shaft. Its timber sets how long treatments last. | [M_Assembly](../02_Systems/Crafting/M_Assembly.md) |
+| Component | One of the two parts of a weapon: a Blade, Hilt, Short Shaft, Long Shaft or Core. Made at a station; a modifier's materials are worked into it there. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#components) |
+| Payload | The component that defines Base Damage, by its metal or essence: Blade or Core. | [M_Assembly](../02_Systems/Crafting/M_Assembly.md) |
 | Commission / Letter | An order from a client, with criteria, deadline, reward and penalty. | [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md) |
 | Client Archetype | The faction behind a letter, which shapes its demands and stakes. | [_Client_Roster](../03_Entities/NPCs/Clients/_Client_Roster.md) |
-| Workshop Tier | Shop progression level that unlocks stations, clients and doors. | [M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md) |
+| Workshop Tier | Cut: the three shop levels that unlocked stations, clients and doors. Replaced by the technology tree. | [M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md) |
 | Mailbox Nexus | Where letters arrive and finished weapons leave the workshop. | [E_Mailbox_Nexus](../03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) |
 | Emergency Token | Currency earned from SOS letters. | [M_Currencies](../02_Systems/Progression/M_Currencies.md) |
 | Threshold of Portals | The side of the workshop where the Magic Doors stand. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
@@ -47,6 +73,9 @@ status: Draft
 | Letter Guarantee | What an active letter needs appears in a realm that can provide it. | [M_Node_Spawning](../02_Systems/Exploration/M_Node_Spawning.md), [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md) |
 | Band | One of the four areas every realm has, e.g. the Deep Grounds. | [_World_Map](../04_Locations/_World_Map.md) |
 | Realm Pressure | Danger level that rises while a realm is occupied. | [M_Realm_Pressure](../02_Systems/Exploration/M_Realm_Pressure.md) |
+| Horde | The Minor Fauna that close in on the players of a realm from every side. | [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md) |
+| Wave | One arrival of horde mobs in a ring around a player, off screen. | [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md) |
+| Realm Camera | The high, fixed camera used inside realms; the workshop keeps third person. | [M_Realm_Camera](../02_Systems/Exploration/M_Realm_Camera.md) |
 | Downed | Player state at 0 health; can be revived until bleed-out. | [M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md) |
 | Apex Guardian | The boss of a realm, one per realm. | [_Mob_Roster](../03_Entities/Mobs/_Mob_Roster.md#apex-guardians) |
 | Primordial Catalyst | Unique Uber-Weapon ingredient dropped by an Apex Guardian. | [E_Primordial_Catalyst](../03_Entities/Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md) |
@@ -60,5 +89,5 @@ status: Draft
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
 | Soft stylised | The target look: simple sculpted shapes with clean surfaces, in physically based light. | [Style §2](../../Art_Direction/00_Basics/Style.md#2-target-look) |
-| Art tier | World, Set or Hand: how chunky an asset's shape is, decided by its size and by whether hands touch it. Not a Workshop Tier and not a Quality Tier. | [Style §2](../../Art_Direction/00_Basics/Style.md#2-target-look) |
+| Art tier | World, Set or Hand: how chunky an asset's shape is, decided by its size and by whether hands touch it. Not a tier of the technology tree and not a Quality Tier. | [Style §2](../../Art_Direction/00_Basics/Style.md#2-target-look) |
 | Prompt piece | A named block of prompt text, written in capitals (`STYLE`), from which image prompts are put together. | [Prompting §3](../../Art_Direction/00_Basics/Prompting.md#3-building-a-prompt) |

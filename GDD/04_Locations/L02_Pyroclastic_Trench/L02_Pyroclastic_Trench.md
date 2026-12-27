@@ -1,7 +1,7 @@
 ---
 id: L02_Pyroclastic_Trench
 type: location
-unlock: Tier 2 + gold
+unlock: Tier III + gold
 status: Draft
 ---
 
