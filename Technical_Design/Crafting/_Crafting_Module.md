@@ -164,8 +164,7 @@ namespace Armotheca.Crafting
         [SerializeField] private List<string> _researchIds = new();
 
         [field: SerializeField] public string StockId { get; private set; }             // the item ID: "StarSteel", "Ebony"
-        [field: SerializeField] public int Tier { get; private set; }
-        [field: SerializeField] public Color Color { get; private set; }
+        // Tier and colour are those of the item with this ID.
         [field: SerializeField, Min(0)] public int BaseDamage { get; private set; }      // Blade and Core
         [field: SerializeField, Min(0)] public int TreatmentLife { get; private set; }   // Hilt and shafts
 
@@ -351,6 +350,7 @@ namespace Armotheca.Crafting
         }
     }
 
+    // In the build a readonly struct with a field per group instead of the array: prompts and imps rebuild weapons all the time.
     /// <summary>Immutable runtime weapon. Two stats only: Quality and BaseDamage; the rest is what it carries.</summary>
     public sealed class AssembledWeapon
     {

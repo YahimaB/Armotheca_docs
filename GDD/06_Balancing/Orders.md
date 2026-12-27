@@ -20,7 +20,7 @@ Owner: [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md)
 | Max simultaneous letters | 5 |  |
 | Flawless delivery bonus | +50% gold |  |
 | Gold multiplier by demanded tier | 0.7 / 1 / 1.6 / 2.4* | Crude to Flawless |
-| Gold multiplier by payload | Base damage ÷ 20* | Only when the letter names an element or material; never below 1 |
+| Gold multiplier by payload | Base damage ÷ 20* | Only when the letter names a material; never below 1. An element is paid by the row for named modifiers |
 | Time between letters | 25–45 s* |  |
 | Gold multiplier per named modifier | 1 + 10% per tier of the modifier* | Element, Shape and Action alike |
 | Simulated letters to Tier 2 / from there to Tier 3 | About 16 / 37 | Every letter delivered; from an automated test over 400 letters. The tiers are the cut workshop tiers |

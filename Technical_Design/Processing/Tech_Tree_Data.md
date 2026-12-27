@@ -56,7 +56,7 @@ An ID is the English name in PascalCase without spaces, hyphens and apostrophes.
 
 Two more items exist only in code: `Ember` (state Flame, taken from a fire) and `HarvestRig`.
 
-**Saves of the old IDs are not migrated.** `SaveFile.CurrentSchema` becomes 2; a file with an older schema is renamed to `<name>.v1.json` and a new campaign starts. No build with the old IDs was ever released.
+**Saves of the old IDs are not migrated.** `SaveFile.CurrentSchema` becomes 2 and the campaign is written to a new file, `workshop_v2.json`. A `workshop.json` of the old schema is neither read nor changed, and a new campaign starts beside it. No build with the old IDs was ever released.
 
 ## Forms
 
@@ -98,7 +98,7 @@ namespace Armotheca.Editor
                               bool Raw = false, string FormOf = null, MaterialConditions Conditions = default, bool Holder = false);
 
         /// <summary>How a recipe is worked, where it differs from its station.</summary>
-        public enum Work { OfStation, Alone, Hold, Strikes, Cuts, Gauge }
+        public enum Work { OfStation, Strikes, Cuts, Gauge }
 
         /// <summary>WorkVerb: null runs alone. A station's own work is overridden by a recipe that names one.</summary>
         public record StationRow(string Id, string Name, StationKind Kind, int Tier, string Info, string[] Operations, Vector2Int Cells,
@@ -143,7 +143,7 @@ namespace Armotheca.Editor
             new("RivetStamp_Rivets", "RivetStamp", "Rivets", new[] { "Wire" }),             // first, so a new stamp is set to it
             new("RivetStamp_HarvestRig", "RivetStamp", "HarvestRig", new[] { "BoundTool", "TurnedShaft", "Rivets" }, Needs: "SpiritStand"),
             new("SpiritStand_Core", "SpiritStand", "Part:Core", new[] { "Wire", "VerdantEssence|SalamanderIchor|WraithEssence|VoidSlimeCore" }, StockFrom: 1, Work: Work.Gauge),
-            new("SpiritStand_BoundTool", "SpiritStand", "BoundTool", new[] { "ForgedHead" }, Work: Work.Alone),
+            new("SpiritStand_BoundTool", "SpiritStand", "BoundTool", new[] { "ForgedHead" }),
             new("MinglingCrucible_MoltenSteel", "MinglingCrucible", "MoltenSteel", new[] { "IronIngot", "IronIngot", "Charcoal" }, Leaves: "Slag"),
             new("MoonStand_Moonwater", "MoonStand", "Moonwater", new[] { "Essence" }, Leaves: "Taint"),
             new("MoonStand_Clean", "MoonStand", "-Tainted", new[] { "*Tainted" }, Leaves: "Taint"),        // cleans whatever else is tainted
@@ -187,7 +187,7 @@ namespace Armotheca.Editor
 | --- | --- | --- |
 | Items | `Item_<Id>`, `Catalog_Items`, `Settings_Materials` | `Data/Items`, `Data/Settings` |
 | Items used as stock | `Stock_<Id>`, in `Catalog_Crafting` | `Data/Crafting` |
-| Modifiers, and what they do in a fight | `Modifier_<Id>` (Crafting) from `ModifierRow`, `AttackModifier_<Id>` (Combat) from `AttackRow` | `Data/Crafting`, `Data/Combat` |
+| Modifiers, and what they do in a fight | `Modifier_<Id>` (Crafting) from `ModifierRow`; `AttackModifier_<Id>` (Combat) from `AttackRow`, which comes with step C2 of the [build plan](../../Development_Phases/Build_Plan_Factory_And_Combat.md#c2-modifier-pipeline) together with its definition class | `Data/Crafting`, `Data/Combat` |
 | Recipes | `Recipe_<Id>` | `Data/Processing` |
 | Modifiers × nothing | `Recipe_Fit_<Modifier>`: one each, listed by all three component stations | `Data/Processing` |
 | Stations | `Station_<Id>`, `StationCatalog`; prefab `PF_Station_<Id>` ([Station Visuals](_Processing_Module.md#station-visuals)) | `Data/Processing`, `Prefabs/Stations` |

@@ -294,7 +294,7 @@ namespace Armotheca.Progression
 }
 ```
 
-- `ItemValue` has readonly fields, which `JsonUtility` does not write; saves use a serializable mirror, `ItemRecord`, in Core (`ItemRecord.From(item)`, `ToItem()`), with modifiers by name. Stores ([_Automation_Module › Saving](../Automation/_Automation_Module.md#saving)) and the collection share it.
+- `ItemValue` has readonly fields, which `JsonUtility` does not write; saves use a serializable mirror, `ItemRecord`, in Crafting (`ItemRecord.From(item)`, `ToItem()`), with modifiers by name. Stores ([_Automation_Module › Saving](../Automation/_Automation_Module.md#saving)) and the collection share it.
 - `ResearchManager` wraps the tree: it applies intents, writes the `SyncList`s after each change, rebuilds a read-only tree on clients from them, and raises the events. `GrantAll()` and `Grant(id)`, host only, exist for the development starts.
 
 ### Currencies and Offers
