@@ -35,4 +35,4 @@ How players see and hear it: [UI_Realm_Pressure](../../05_UI/Hud/UI_Realm_Pressu
 
 ## Open Questions
 
-- Should Realm Pressure also raise mob damage or health at high levels, or is more mobs enough to push teams home?
+- Should Realm Pressure also raise mob damage or health at high levels, or is more mobs enough to push teams home? The first pass in the arena says that weapons with four modifiers outkill the largest waves several times over ([Combat › First Pass in the Arena](../../06_Balancing/Combat.md#first-pass-in-the-arena)).

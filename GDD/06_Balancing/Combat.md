@@ -29,7 +29,7 @@ Owner: [M_Magic_Orb](../02_Systems/Combat/M_Magic_Orb.md)
 
 | Parameter | Wand | Staff | Notes |
 | --- | --- | --- | --- |
-| Interval | 0.6 s* | 1.2 s* |  |
+| Interval | 0.45 s* | 1.2 s* | The wand's was 0.6 s until the first pass in the arena ([below](#first-pass-in-the-arena)) |
 | Orb speed | 14 m/s* | 6 m/s* |  |
 | Orb radius | 0.25 m* | 0.5 m* |  |
 | Range | 12 m* | 12 m* | Also the distance at which it fires |
@@ -92,6 +92,31 @@ What a modifier gives, set so that each one is seen or felt in the first fight. 
 | Hunger | A kill heals 2 health* | The wielder | At most 6 health per second* |
 
 For comparison: an Iron sword does 20 damage every 0.9 s, a mite of the first realm has 18 health, a player 100.
+
+### First Pass in the Arena
+
+Measured on 2026-12-28 in the combat arena ([Test_Labs](../../Technical_Design/Automation/Test_Labs.md#the-combat-arena)): a player who stands still among 45 mobs of L04 (Rime Mites with 80 health, a few Hailspitters and Rimebacks), 2.4 seconds each, one try. All weapons are of Star-steel or Wraith Essence, so a mite takes two or three hits. Crowds this dense come only at high pressure; read the numbers against each other, not as promises.
+
+| Weapon | Hits per second | Mites killed per second |
+| --- | --- | --- |
+| Sword, plain | 18 | 2.5 |
+| Sword, Swift + Forked + Burn + Chain | 185 | 22 |
+| Sword, Heavy + Ring + Chill + Impact | 40 | 15 |
+| Sword, Layered + Broad + Hex + Hunger | 37 | 13 |
+| Sword, Slayer + Focused + Sunder + Echo | 28 | 3.3 |
+| Wand, plain (at 0.6 s) | 2 | below 0.5 |
+| Wand, Layered + Forked + Burn + Burst | 97 | 14 |
+| Wand, Hard + Focused + Hex + Pierce | 6 | 1.3 |
+| Wand, Swift + Seeking + Shock + Chain | 12 | 0.4 |
+| Staff, plain | 28 | 4.6 |
+| Staff, Layered + Broad + Burn + Pierce | 53 | 20 |
+| Staff, Slayer + Long + Sunder + Echo | 52 | 18 |
+| Staff, Heavy + Ring + Chill + Pierce | 17 | 6.7 |
+| Staff, Swift + Seeking + Shock + Hunger | 37 | 6.3 |
+
+- **Changed:** the wand fires every 0.45 s instead of 0.6 s. Against one target it now deals about 1.7 times what a sword does, which is what it is for; in a crowd it still needs Burst, Chain or Pierce.
+- **Left as it is:** Actions count per hit, so Chain and Burst are worth most on a weapon that hits many at once. A Forked sword with Chain is the strongest crowd weapon by far, and that is a build worth finding.
+- **To watch:** the largest waves bring five mobs per second and player. The best builds kill three to four times as many, so pressure alone does not push such a team home ([M_Realm_Pressure › Open Questions](../02_Systems/Exploration/M_Realm_Pressure.md#open-questions)).
 
 ## Health and Downed
 
