@@ -171,22 +171,30 @@ namespace Armotheca.Combat
 
 ## Modifier Pipeline
 
-`AttackCompiler.Compile(profile, weapon, forecast)` is pure and returns an `AttackSpec`:
+`AttackCompiler.Compile(weapon, settings, forecast)` is pure and returns an `AttackSpec`:
 
-1. **Profile:** the plain attack of the weapon type.
-2. **Basic and Shape:** each has a list of `StatChange`s, a factor and a term for one named number of the spec, applied in the order Basic, Shape. Shape may also set a **form flag** (`Forked`, `Ring`, `Seeking`).
+1. **Profile:** the plain attack of the weapon type sets the numbers of the spec, one per `AttackStat`.
+2. **Basic and Shape:** each is a list of `StatChange`s for a sword and one for an orb, a factor and a term for one named number, applied in the order Basic, Shape.
 3. **Element:** the spec gets the status with its strength times the forecast's factor for that Element.
-4. **Action:** the spec gets the Action's definition and its strength times the forecast's factor.
+4. **Action:** the spec gets the Action's numbers and its strength times the forecast's factor.
 
 | Group | Data it uses | Code it needs |
 | --- | --- | --- |
-| Basic (6) | Stat changes; for Hard the chance, for Slayer the two size factors, for Keen the flag, all numbers of the spec | None of its own |
-| Shape (6) | Stat changes; three form flags | One branch per flag in the sword attack, one flight per flag in the orb system |
-| Element (6) | `StatusKind`, strength, seconds | One rule per status, in `StatusBoard` |
+| Basic (6) | Stat changes: damage, interval, critical chance, armour ignored, the two size factors | None of its own |
+| Shape (6) | Stat changes: reach, arc, speed and radius, and the numbers that switch a behaviour on (below) | One branch per behaviour, in the attack or the orb system |
+| Element (6) | `StatusKind`, strength, seconds | One rule per status, in `StatusRules` |
 | Action (6) | `ActionKind`, strength, reach, count | One `IHitAction` class each, stateless |
 
-- A form flag is checked in one place per attack. The attacks do not know which modifier set it.
-- **A seventh modifier in a group** is a row in the table, and at most one status rule or one Action class.
+- **A form is a number that is not zero,** so nothing in a fight knows a modifier by name:
+
+  | Number | Behaviour | Set by |
+  | --- | --- | --- |
+  | `Spread`, `BlowShare` | Two arcs or two orbs, each with a share of the damage | Forked |
+  | `FollowUpArc`, `FollowUpShare`, `FollowUpDelay` | A sword strikes once more at whoever is left | Seeking |
+  | `HomingSight`, `TurnPerSecond` | The orb homes in | Seeking |
+  | `CircleRadius`, `CircleSeconds`, `TurnPerSecond`, `HitsAgainSeconds` | The orb circles its wielder | Ring |
+
+- **A seventh modifier in a group** is a row in the table (`AttackTable` in `Scripts/Editor/Greybox`), and at most one new number with one branch, one status rule or one Action class.
 - The spec is compiled on every peer from the replicated weapon, so views know arc, reach and orb size without being told.
 
 ---
@@ -237,16 +245,16 @@ namespace Armotheca.Combat
 
 One per session, in the workshop scene, as in the build; each orb now belongs to a `TargetField`, or to none when it comes from a mob.
 
-- **An orb is an event** with a flight that every peer computes from its start: ID, profile, flight, origin, direction, start tick, radius, colour, wielder.
+- **An orb is an event** that every peer flies by itself from its start (`OrbLaunch`): ID, speed, radius, colour, and a **leg**: place, direction, start tick, length, and whether it ends at a wall.
 
-  | `OrbFlight` | Position | Ends |
+  | Flight | How | Ends |
   | --- | --- | --- |
-  | `Straight` | Origin + direction × speed × time | Range, wall, or its last allowed enemy |
-  | `Return` (staff with Pierce) | Out to the range, then back the same line | At the origin, wall |
-  | `Orbit` (Ring) | On a circle around the wielder's current position, start angle from the direction | After its seconds. Walls are ignored |
-  | `Homing` (Seeking) | Direction turns towards the nearest target ahead, on the host's word: the host sends the target when it changes | Range as flown distance, wall, last enemy |
+  | Straight | One leg | Range, wall, or its last allowed enemy |
+  | Back again (staff with Pierce) | A second leg the same way back | At the origin, wall |
+  | Circling (Ring) | On a circle around the wielder's current position, start angle from the direction | After its seconds. Walls are ignored |
+  | Homing (Seeking) | The host turns it towards the nearest target ahead, ten times a second at most, and sends each turn as a new leg | Range as flown distance, wall, last enemy |
 
-- **Forms combine:** Ring wins over Return and Homing for the path, since a weapon has one Shape. Pierce on a circling orb adds passes (wand) or doubles its seconds (staff).
+- **Forms combine:** a weapon has one Shape, so an orb circles or homes in, never both. Pierce on a circling orb adds passes (wand) or doubles its seconds (staff).
 - **Hits** are swept circles against the `TargetField` between two ticks. Walls stand still, so one `SphereCast` at the launch tells how far a straight orb gets; its range is cut there and it ends with a flash on every peer without a message.
 - **Each enemy once per pass:** an orb remembers whom it has hit in a small fixed array and forgets it when it turns round; an orbiting staff orb may hit the same enemy again after half a second.
 - **Clients** are told an orb's end only if it comes before its natural one. A client that missed it cleans up after four seconds.
