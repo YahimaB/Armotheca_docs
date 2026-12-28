@@ -170,6 +170,7 @@ namespace Armotheca.Interaction
 
 - **`ImpState`** names source and target by `StopId` and carries `Vessel`, the state the route was given for: the source's `GivesState` at the moment the first place is shown. A store has one state by its kind, so an empty one can be shown too; only a crate cannot be the first place.
 - **`ImpRoutine.Fetch`** takes a unit with `TryTakeFor(target, Vessel)` and walks. Everything else about jobs, ways, calling and boredom stays as in the build.
+- **Several imps at one place** take turns: `ImpCrew` ticks its imps in the order in which they have waited, the longest first (`ImpRoutine.ByWaiting`). Otherwise the one with the shortest way takes everything.
 - **What fades on the way:** the imp is an `IMaterialHolder` ([_Interaction_Module › The Material Clock](../Interaction/_Interaction_Module.md#the-material-clock)); the clock service replaces its load, and `ImpRoutine` publishes the new state. If the target does not accept the load any more, the imp drops it beside the target when it arrives and goes back to fetching. A load that is gone (a wisp) ends the trip.
 - **An imp never spills**: spilling is a rule of the player's movement.
 - **Numbers:** a crew has as many `Imp` objects in its scene as its room can hold; `Hired` says how many are awake. The first room starts with two, others with one; a finished contract and the merchant call `Hire`.

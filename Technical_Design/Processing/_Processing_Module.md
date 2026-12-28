@@ -183,7 +183,7 @@ A recipe names its steps; without any it uses the station's default step. `Stati
 | `TemperatureHoldSettings` | Hold, with a gauge | A Core |
 
 - **A Bound Tool** is `ToolSlot`: a socket for the tool, a host-side worker, and the rule that it only works while nobody attends (`StationWork.IsAttended`). It advances a hold step by its pace; timed steps and gauges take it the seconds of `ProcessingSettings`, count as skipped and give the baseline. It is put on like any unit and taken off with a short hold while the station is empty.
-- A station that runs alone has no `ToolSlot`.
+- A station has a `ToolSlot` if any of its recipes wants hands: the Spirit Stand does for a Core and for modifiers, although it binds a tool alone.
 - **`StartingQuality`** is a field of the timed step settings; the highest of a job's steps counts, and work without a quality has none.
 - **Quality** is collected only by recipes whose product is a component. Fitting keeps the workpiece's quality.
 

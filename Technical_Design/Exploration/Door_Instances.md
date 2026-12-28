@@ -106,7 +106,7 @@ Design: [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md
 
 - **`ReceivingBasket`**, one beside each Magic Door, has a `WorkshopStorage` of its own for raws (section `basket.<DoorId>` of the save). A press takes one unit into the hands, a hold fills the backpack. The chute and the rigs of the door's realm add to it.
 - Materials, components and weapons from the chute are not raws: they appear as `WorldItem`s in the basket, as in the build.
-- **`SupplyHatch`** of a void room takes raws and materials, from the hands also in vessels. `RoomSupply` offers each unit to the stores of the room (`StoreRegister`, [_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores)): first those that hold the same kind, then empty Raw Shelves for a raw. What finds no place appears as a `WorldItem` inside the room behind its door, not in the workshop.
+- **`SupplyHatch`** of a void room takes raws and materials, from the hands also in vessels. `StoreDirectory` offers each unit to the stores of the room ([_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores)): first those that hold the same kind, then empty Raw Shelves for a raw. What finds no place appears as a `WorldItem` inside the room behind its door, not in the workshop.
 
 ## Void Rooms
 

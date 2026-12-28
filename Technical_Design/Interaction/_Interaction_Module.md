@@ -148,15 +148,15 @@ status: Draft
       {
           [field: SerializeField] public LinkKind Kind { get; private set; }
           [field: SerializeField] public MatterState State { get; private set; }
-          [field: SerializeField] public bool MustTouch { get; private set; }
           [field: SerializeField] public float SecondsPerUnit { get; private set; }
-          [field: SerializeField] public float MetresPerSecond { get; private set; }   // 0: arrives at once
+          [field: SerializeField] public float MetresPerSecond { get; private set; }   // 0: arrives at once, across a shared edge
+          public bool IsPipe => MetresPerSecond > 0f;
       }
   }
   ```
 - **View:** at most twelve units are drawn; the label names the kind and the number.
 - `StorageShelf` and `WorkshopStorage` stay as they are for the raws of the hall: counted, unlimited, saved as numbers.
-- **`StoreRegister`**, one component in the scene of the hall and of every void room, lists the stores that have spawned there. The supply hatch ([Door_Instances › Baskets and Hatches](../Exploration/Door_Instances.md#baskets-and-hatches)) reaches the stores of a room through it, so Exploration does not need to know Automation.
+- **`StoreDirectory`**, a session service, lists the stores that have spawned on the host. The supply hatch ([Door_Instances › Baskets and Hatches](../Exploration/Door_Instances.md#baskets-and-hatches)) asks it for a store in the scene of the room, so Exploration does not need to know Automation.
 
 | Asset | State | Note |
 | --- | --- | --- |
