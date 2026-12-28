@@ -5,17 +5,15 @@
 
 Hand tier. Every piece below is the station's look and follows its icon. Sizes are given against the artisan. One concept picture per station as it was before the merge: [Selected](#selected).
 
-**Merged on 2026-12-29.** Seven stations do the work of several ([_Prop_List](../../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)). The pieces and pictures below were made before that, one for each of 42 stations, so eighteen of them now show one station set to one of its works:
+**One station, several works.** Seven stations do the work of several ([_Prop_List](../../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)). Each is one model: its body stays, and only its one magical touch changes with the work it is set to. What belongs to one work alone (a paddle, drips of ink, a rim of frost) is not built. The pieces and pictures below were made for 42 stations, so eighteen of them show one station set to one of its works:
 
-| Station | The piece for each of its works |
-| --- | --- |
-| Whirling Cauldron | `STATION_BINDING_CAULDRON` (Hide Glue), `STATION_WHIRLING_CAULDRON` (Maelstrom Draught), `STATION_INK_CAULDRON` (Wisp Ink), `STATION_WINTER_CAULDRON` (Frost Draught) |
-| Mingling Crucible | `STATION_MINGLING_CRUCIBLE` (Molten Steel), `STATION_STAR_CRUCIBLE` (Star-steel) |
-| Grinding Maw | `STATION_GRINDING_MAW` (Flux, Brimstone Powder), `STATION_POWDER_MORTAR` (Blasting Powder) |
-| Sky Stand | The plinth with the sign of the Moon Stand (moonlight), the Storm Stand (storm light) or the Dawn Stand (dawn light) |
-| Shadow Stand | The plinth with the sign of the Blight Stand (Blighted Steel), the Hex Stand (Hexed Steel) or the Hollow Stand (Spent Shard) |
-| Hourglass Stand | The plinth with the sign of the Hourglass Stand (Aged Vitriol) or the Bloom Stand (Living Graft) |
-| Transmutation Circle | The circle as the Transmutation Circle (Quicksilver) or the Ouroboros Circle (Reborn Ingot) |
+| Station | Stays: the body of | Changes with the work |
+| --- | --- | --- |
+| Whirling Cauldron | `STATION_WHIRLING_CAULDRON`: black iron, three short legs, waist-high | The liquid and the swirl above it: amber with a thick amber spiral (Hide Glue, `STATION_BINDING_CAULDRON`), violet with the whirlwind of orange and violet bands (Maelstrom Draught), black with a violet curl of smoke (Wisp Ink, `STATION_INK_CAULDRON`), pale cyan with a cyan swirl and one snowflake (Frost Draught, `STATION_WINTER_CAULDRON`) |
+| Mingling Crucible | `STATION_MINGLING_CRUCIBLE`: dark iron, three thick legs, chest-high, the chevron rune | What twists above it, and the rune in its colour: two ribbons, orange and pale gold (Molten Steel), or a cream-gold swirl that ends in a four-pointed star (Star-steel, `STATION_STAR_CRUCIBLE`) |
+| Grinding Maw | `STATION_GRINDING_MAW`: the boulder with the face | The heap on its tray, in the colour of the powder it grinds. The mortar of `STATION_POWDER_MORTAR` is not built |
+| Sky Stand, Shadow Stand, Hourglass Stand | `STATION_PLINTH` | The sign and the colour of the slit: [Stands](#stands) |
+| Transmutation Circle | `STATION_CIRCLE` | Its colour and what is shown above it: [Circles](#circles), the rows of the Transmutation Circle (Quicksilver) and the Ouroboros Circle (Reborn Ingot) |
 
 - **Footprint:** two cells wide and one deep, the front on the long side. The Emberheart Forge and the Mingling Crucible take three by two; a circle lies inside two by two.
 - **Glow:** the one magical touch of a station is its only light, in its [element colour](../../00_Basics/Colour_and_Light.md#3-element-colours). Two colours stand outside the elements: blight and slime `#A6D94A`, essence `#7BF0C0`.
@@ -184,7 +182,7 @@ a round-bellied firepot of red-brown clay on a stone ring, waist-high, with an a
 
 ## Stands
 
-One plinth for all thirteen; only the sign and the colour of the slit change.
+One plinth for all eight. On a stand with several works the sign and the slit change with the work; nothing else does, so what is cut into its plinth has no light.
 
 **`STATION_PLINTH`**
 
@@ -192,21 +190,28 @@ One plinth for all thirteen; only the sign and the colour of the slit change.
 a waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows
 ```
 
-| Stand | Sign | Colour |
-|---|---|---|
-| Ember Stand | A flame | Fire `#FF6A2B` |
-| Spirit Stand | A small pale ghost inside a ball of violet light | Arcane `#C04DFF` |
-| Moon Stand | A crescent moon with one four-pointed star | Physical `#F2F5F8` |
-| Blight Stand | A sickly green drop with one eye, dripping | Blight `#A6D94A` |
-| Hex Stand | A triangle pointing down with one eye in it | Arcane `#C04DFF` |
-| Storm Stand | A lightning bolt in front of a dark ball of cloud | Lightning `#FFD83D` |
-| Prism Stand | A glass pyramid that splits one white ray into an orange, a yellow and a cyan ray | Holy `#FFE7A8` |
-| Dawn Stand | A small sun with a ring of twelve short rays | Holy `#FFE7A8` |
-| Frost Stand | A snowflake; icicles hang under the top slab | Frost `#4FD8F0` |
-| Ward Stand | A cut teal gem under a glass bell | Essence `#7BF0C0` |
-| Bloom Stand | A pink flower bud on a green stem with two leaves | Blight `#A6D94A` |
-| Hollow Stand | A dark ring with a black middle, one amber drop falling from it | Fire `#FF6A2B` |
-| Hourglass Stand | A brass hourglass with glowing sand | Holy `#FFE7A8` |
+| Stand | Set to | Sign | Colour | Its plinth alone has |
+|---|---|---|---|---|
+| Ember Stand | | A flame | Fire `#FF6A2B` | A stone fire bowl with an iron band beside it: the hearth |
+| Spirit Stand | | A small pale ghost inside a ball of violet light | Arcane `#C04DFF` | A post with two brass cradles beside it, for the Bound Tool; one small lit sign on each half of the column |
+| Sky Stand | Moonlight | A crescent moon with one four-pointed star | Physical `#F2F5F8` | A round stone dish on a foot beside it, for what a work leaves; two rings and twelve strokes cut round the slit |
+| | Storm light | A lightning bolt in front of a dark ball of cloud | Lightning `#FFD83D` | |
+| | Dawn light | A small sun: two rings and sixteen rays in two lengths | Holy `#FFE7A8` | |
+| Shadow Stand | Blighted Steel | A sickly green drop with one eye, dripping | Blight `#A6D94A` | A foot laid of six stones; a ring with six strokes cut into the top slab |
+| | Hexed Steel | A triangle pointing down with one eye in it | Arcane `#C04DFF` | |
+| | Spent Shard | A dark ring with a black middle, one amber drop falling from it | Fire `#FF6A2B` | |
+| Prism Stand | | A glass pyramid that splits one white ray into an orange, a yellow and a cyan ray | Holy `#FFE7A8` | Two rings, one in the other, cut into each half of the column |
+| Frost Stand | | A snowflake | Frost `#4FD8F0` | Icicles under the top slab; small lit marks on the slab's edge and at the foot of the column |
+| Ward Stand | | A cut teal gem under a glass bell | Essence `#7BF0C0` | A waisted column of three courses of blocks |
+| Hourglass Stand | Aged Vitriol | A brass hourglass with glowing sand, floating askew | Holy `#FFE7A8` | A dial of twelve strokes cut round the slit |
+| | Living Graft | A pink flower bud on a green stem with two leaves | Blight `#A6D94A` | |
+
+- **Size:** the top slab lies 0.92 m high and takes three units side by side; the middle of the sign floats at 1.58 m. With what stands beside it a stand stays inside two cells by one.
+- **Model must have,** besides the list of every station ([L00_Props › Workstations](L00_Props.md#workstations)):
+  - The sign as `Part_Sign`. A stand with several works has `Part_Sign_<Work>` and `Part_Slit_<Work>` for each, all at the same place; the game shows one pair. Works: `Moon`, `Storm`, `Dawn`; `Blight`, `Hex`, `Hollow`; `Hourglass`, `Bloom`.
+  - `Socket_Hearth` in the fire bowl (Ember Stand), `Socket_Tool` in the cradles (Spirit Stand), `Socket_Leftover` on the dish (Sky Stand).
+  - Three levels of detail and `COL_` boxes for the foot, the column, the top slab and what stands beside.
+- The small rings, dots and strokes of light round a sign in the pictures are an effect, not part of the model.
 
 ## Circles
 
@@ -296,5 +301,6 @@ What the pictures add to or change against the pieces:
 
 ## Open Questions
 
-- A merged station is one model. Which of its old looks is the base, and what changes with the work it is set to? The sign of a stand already does; the contents and the swirl of a cauldron or a crucible could.
+- Built to the rule of [one station, several works](#the-workshop-stations-of-the-technology-tree) so far: the three stands. The Whirling Cauldron, the Mingling Crucible, the Grinding Maw and the Transmutation Circle are still the first pass, one model for each old station.
+- How do the liquid, the swirl and the heap change in the model: one part for each work, as the signs, or one part the game colours?
 - The glow of each station is modelled as a plain glowing part for now; it becomes VFX work ([Modeling Guidelines §8](../../../Guidelines/Modeling_Guidelines.md#8-parts-states-and-effects)).
