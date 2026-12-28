@@ -120,10 +120,10 @@ namespace Armotheca.Combat
         bool IsAlive { get; }
         TargetTraits Traits { get; }          // Big, Guardian
         int Armour { get; }                   // from data; Sunder is on the board
-        ref StatusBoard Statuses { get; }     // changed in place
+        StatusBoard Statuses { get; }
 
         /// <summary>Takes the final amount. Returns true if that killed it.</summary>
-        bool TakeDamage(int amount);
+        bool TakeDamage(int amount, HitMarks marks);
 
         /// <summary>Moves it and stops it until that tick. Never called for a big one.</summary>
         void Push(Vector3 offset, uint staggerEndsAt);
@@ -203,33 +203,34 @@ namespace Armotheca.Combat
 
 `HitResolver.Resolve(in Hit)`, one per realm, follows the steps of [M_Hit_Rules](../../GDD/02_Systems/Combat/M_Hit_Rules.md#rules) in that order. Its arithmetic is the pure `HitRules.Damage`.
 
-- **A `Hit`** is spec, target, point, direction, wielder, share (1 for a first hit), whether it is critical, and whether it may start an Action.
-- **Critical** is rolled once per attack and target for the first hit and passed on to what follows from it.
-- **After the damage:** the status is left on the target, dead or not; the push follows, unless the Action is Impact or the target is big; then the Action runs, if the hit may start one.
-- **Actions** get the resolver and the hit and call `Resolve` again with their share and without the right to an Action:
+- **A `Hit`** is spec, target, direction, wielder, share (1 for a first hit) and whether it is critical.
+- **Critical** is rolled once per attack and target for the first hit (`Strike`) and passed on to what follows from it (`PassOn`).
+- **After the damage:** the status is left on the target if it lives, the push follows, then the Action runs. Only `Strike` starts an Action, so a second hit never does. Impact sets the sword's own push to nothing.
+- **Actions** get the hit and the resolver, look for further targets and call `PassOn`:
 
   | `IHitAction` | Does |
   | --- | --- |
-  | `PierceAction` | Sword only: everything in a lane behind the target. For orbs Pierce is part of the flight: the wand's orb gets three passes, the staff's a way back, and the orb system gives those hits the share |
+  | `PierceAction` | Sword only: everything in a lane behind the target. For orbs Pierce is part of the flight: the wand's orb gets three more enemies, the staff's a second pass, and the orb system gives those hits the share |
   | `ImpactAction` | Pushes the target itself |
   | `BurstAction` | Everything in a circle except the target |
   | `ChainAction` | Nearest target not hit yet, from the last one, up to its count |
-  | `EchoAction` | Puts the hit into the resolver's queue for a later tick |
-  | `HungerAction` | Only on a kill, also one by a second hit or by a burn of this weapon: heals the wielder within a limit per second |
+  | `EchoAction` | `PassOnLater`: the hit waits in the resolver's list for a later tick |
+  | `HungerAction` | Follows a kill instead of a hit, also one by a second hit or by a burn of this weapon: heals the wielder within a limit per second |
 
-- **Guardians** stand outside the forecast: for a target with the trait `Guardian` the resolver divides the two strengths by the spec's forecast factors.
-- **The queue** of late hits (Echo, Seeking's second arc) is a small ring buffer by tick; hits on targets that have died meanwhile are dropped.
+- **`ActionStrength(spec, target)`** is the only place that says how strong an Action is, for swords and orbs alike. That is where the forecast acts, and where a target with the trait `Guardian` is spared it.
+- **Late hits** (Echo, and what a crowded tick had no room for) are dropped if their target has died meanwhile. Seeking's second strike belongs to the sword's attack.
 - **Hits per tick** can grow large (Forked + Burst in a crowd of 100). The resolver handles at most 400 per tick and realm and moves the rest to the next one; nobody sees 33 ms.
+- **`HitDisplay`**, one networked object per realm, drives the resolver on the host tick and sends what Actions did, at most 30 sights per tick in one unreliable message: a streak for Pierce, a ring for Burst, a jagged leap for Chain, a small ring for Echo, a thin line to the wielder for Hunger.
 
 ---
 
 ## Statuses
 
-`StatusBoard` is a struct inside every target: six end ticks and the strengths of those that carry one, plus the tick until which Shock cannot return.
+`StatusBoard` is an object inside every target, made once with it: six end ticks with their strengths, the tick until which Shock cannot return, and whose fire burns. `StatusRules` holds what each status does and is pure.
 
 | Status | Read by |
 | --- | --- |
-| Burn | The realm's burn loop, twice a second: strength × the weapon's damage (`AttackSpec.Damage`) per second, past armour, credited to the weapon that lit it |
+| Burn | The resolver: a bite every half second from the moment it was lit, strength × the weapon's damage (`AttackSpec.Damage`) per second, past armour, credited to the weapon that lit it |
 | Hex, Sunder | `HitRules.Damage` |
 | Shock | Movement and attacks of the target: stands still while it lasts |
 | Quell | The target's own damage, when it touches, strikes or shoots |
@@ -237,7 +238,7 @@ namespace Armotheca.Combat
 
 - **A new status of the same kind renews it.** The stronger of the two strengths stays while both would run; a Burn keeps the higher damage.
 - **Guardians:** `StatusRules.Apply` ignores Chill and Shock and halves Quell.
-- **Views** get a mask of six bits per target and draw one mark per bit in the Element's colour.
+- **Views** get a mask of six bits per target and draw one mark per bit in the Element's colour (`StatusMarks`).
 
 ---
 
@@ -254,7 +255,7 @@ One per session, in the workshop scene, as in the build; each orb now belongs to
   | Circling (Ring) | On a circle around the wielder's current position, start angle from the direction | After its seconds. Walls are ignored |
   | Homing (Seeking) | The host turns it towards the nearest target ahead, ten times a second at most, and sends each turn as a new leg | Range as flown distance, wall, last enemy |
 
-- **Forms combine:** a weapon has one Shape, so an orb circles or homes in, never both. Pierce on a circling orb adds passes (wand) or doubles its seconds (staff).
+- **Forms combine:** a weapon has one Shape, so an orb circles or homes in, never both. Pierce on a circling orb adds enemies (wand) or sends it round once more the other way (staff).
 - **Hits** are swept circles against the `TargetField` between two ticks. Walls stand still, so one `SphereCast` at the launch tells how far a straight orb gets; its range is cut there and it ends with a flash on every peer without a message.
 - **Each enemy once per pass:** an orb remembers whom it has hit in a small fixed array and forgets it when it turns round; an orbiting staff orb may hit the same enemy again after half a second.
 - **Clients** are told an orb's end only if it comes before its natural one. A client that missed it cleans up after four seconds.
@@ -266,196 +267,53 @@ One per session, in the workshop scene, as in the build; each orb now belongs to
 
 ### Specs and Rules
 
-```csharp
-using System;
-using System.Collections.Generic;
-using UnityEngine;
-using Armotheca.Core;
-using Armotheca.Crafting;
+As built; the classes are in `Scripts/Combat/Domain`.
 
+```csharp
 namespace Armotheca.Combat
 {
+    /// <summary>The numbers of an attack: the profile of a weapon type sets them, modifiers change them. 0 switches a behaviour off.</summary>
     public enum AttackStat : byte
     {
-        Damage, Interval, Reach, Arc, OrbSpeed, OrbRadius,      // Reach is range for an orb
-        CritChance, IgnoresArmour, BigFactor, SmallFactor,      // IgnoresArmour: 0 or 1
+        Damage, Interval, Reach, CriticalChance, IgnoresArmour, BigFactor, SmallFactor,
+        Spread, BlowShare,                                                              // two blows side by side
+        Windup, Arc, Push, StaggerSeconds, FollowUpArc, FollowUpShare, FollowUpDelay,   // a sword
+        OrbSpeed, OrbRadius, PassesThrough, HitsAgainSeconds, TurnPerSecond, HomingSight,
+        CircleRadius, CircleSeconds, MoreEnemies, SecondPass,                           // an orb
     }
 
-    [Flags]
-    public enum AttackForm : byte { None = 0, Forked = 1, Ring = 2, Seeking = 4 }
-
-    public enum StatusKind : byte { None, Burn, Hex, Shock, Quell, Chill, Sunder }
-    public enum ActionKind : byte { None, Pierce, Impact, Burst, Chain, Echo, Hunger }
-
-    /// <summary>value = value * Factor + Term</summary>
-    [Serializable]
-    public struct StatChange { public AttackStat Stat; public float Factor; public float Term; }
-
-    [Serializable]
-    public struct FormValues { public float ShareEach; public float SpreadDegrees; public float Seconds; public float Radius; public float TurnPerSecond; }
-
-    [Serializable]
-    public struct StatusValues { public StatusKind Kind; public float Strength; public float Seconds; public float ImmuneSeconds; }
-
-    [Serializable]
-    public struct ActionValues { public ActionKind Kind; public float Strength; public float Reach; public float Width; public int Count; public float Seconds; }
-
-    /// <summary>What one modifier does in a fight. Which fields are used follows from its group.</summary>
-    [CreateAssetMenu(menuName = "Armotheca/Combat/Attack Modifier")]
-    public class AttackModifierDefinition : ScriptableObject
-    {
-        [SerializeField] private List<StatChange> _swordChanges = new();
-        [SerializeField] private List<StatChange> _orbChanges = new();      // most modifiers list the same in both
-
-        [field: SerializeField] public ModifierId Id { get; private set; }
-        [field: SerializeField] public AttackForm Form { get; private set; }
-        [field: SerializeField] public FormValues SwordForm { get; private set; }
-        [field: SerializeField] public FormValues OrbForm { get; private set; }
-        [field: SerializeField] public StatusValues Status { get; private set; }
-        [field: SerializeField] public ActionValues Action { get; private set; }
-
-        public IReadOnlyList<StatChange> ChangesFor(WeaponType type) => type == WeaponType.Sword ? _swordChanges : _orbChanges;
-        public FormValues FormFor(WeaponType type) => type == WeaponType.Sword ? SwordForm : OrbForm;
-    }
-
-    /// <summary>A weapon's attack in final numbers. Compiled once, then only read.</summary>
-    public struct AttackSpec
+    /// <summary>One attack in final numbers: made once for a weapon or a mob's shot, then only read.</summary>
+    public sealed class AttackSpec
     {
         public WeaponType Type;
-        public float Damage;            // Base Damage times what Basic and Shape make of it
-        public float Interval;
-        public float Reach;
-        public float Arc;
-        public float OrbSpeed;
-        public float OrbRadius;
-        public bool PassesThrough;      // staff
-        public float CritChance;
-        public bool IgnoresArmour;
-        public float BigFactor;
-        public float SmallFactor;
-        public AttackForm Form;
-        public FormValues FormValues;
-        public StatusValues Status;     // strength already changed by the forecast
-        public ActionValues Action;     // the same
-        public float StatusForecast;    // the two factors, so that a guardian can be spared them
-        public float ActionForecast;
-    }
-
-    /// <summary>How strong a treatment is in this realm. Implemented by the forecast of the door (Exploration); 1 without one.</summary>
-    public interface ITreatmentForecast
-    {
-        float FactorOf(ModifierId treatment);
-    }
-
-    public static class AttackCompiler
-    {
-        public static AttackSpec Compile(AbstractAttackProfile profile, AssembledWeapon weapon, CombatSettings data, ITreatmentForecast forecast)
-        {
-            AttackSpec spec = profile.CreateSpec(weapon.Type, weapon.BaseDamage);   // all four factors are 1
-
-            foreach (ModifierGroup group in new[] { ModifierGroup.Basic, ModifierGroup.Shape })
-            {
-                if (!data.TryGetModifier(weapon.IdOf(group), out AttackModifierDefinition modifier)) continue;
-                foreach (StatChange change in modifier.ChangesFor(weapon.Type)) Apply(ref spec, change);
-                if (group != ModifierGroup.Shape) continue;
-                spec.Form = modifier.Form;
-                spec.FormValues = modifier.FormFor(weapon.Type);
-            }
-
-            if (data.TryGetModifier(weapon.IdOf(ModifierGroup.Element), out AttackModifierDefinition element))
-            {
-                spec.Status = element.Status;
-                spec.StatusForecast = forecast?.FactorOf(element.Id) ?? 1f;
-                spec.Status.Strength *= spec.StatusForecast;
-            }
-
-            if (data.TryGetModifier(weapon.IdOf(ModifierGroup.Action), out AttackModifierDefinition action))
-            {
-                spec.Action = action.Action;
-                spec.ActionForecast = forecast?.FactorOf(action.Id) ?? 1f;
-                spec.Action.Strength *= spec.ActionForecast;
-            }
-
-            return spec;
-        }
-
-        private static void Apply(ref AttackSpec spec, in StatChange change)
-        {
-            switch (change.Stat)
-            {
-                case AttackStat.Damage: spec.Damage = spec.Damage * change.Factor + change.Term; break;
-                case AttackStat.Interval: spec.Interval = spec.Interval * change.Factor + change.Term; break;
-                case AttackStat.Reach: spec.Reach = spec.Reach * change.Factor + change.Term; break;
-                case AttackStat.Arc: spec.Arc = spec.Arc * change.Factor + change.Term; break;
-                case AttackStat.OrbSpeed: spec.OrbSpeed = spec.OrbSpeed * change.Factor + change.Term; break;
-                case AttackStat.OrbRadius: spec.OrbRadius = spec.OrbRadius * change.Factor + change.Term; break;
-                case AttackStat.CritChance: spec.CritChance = spec.CritChance * change.Factor + change.Term; break;
-                case AttackStat.IgnoresArmour: spec.IgnoresArmour = change.Term > 0f; break;
-                case AttackStat.BigFactor: spec.BigFactor = spec.BigFactor * change.Factor + change.Term; break;
-                case AttackStat.SmallFactor: spec.SmallFactor = spec.SmallFactor * change.Factor + change.Term; break;
-            }
-        }
+        public Team Side;               // whom an orb hurts
+        public StatusValues Status;     // Kind, Strength, Seconds, ImmuneSeconds
+        public ActionValues Action;     // Kind, Strength, Reach, Width, Count, Seconds
+        public Color Color;
+        public float this[AttackStat stat] { get; set; }
     }
 
     /// <summary>M_Hit_Rules in one function. Pure.</summary>
     public static class HitRules
     {
-        public static int Damage(in AttackSpec spec, float share, bool isCritical, TargetTraits traits, int armour,
-                                 in StatusBoard statuses, uint tick, CombatSettings settings)
+        public static int Damage(in Hit hit, uint tick, CombatSettings settings, out HitMarks marks)
         {
-            float damage = spec.Damage * share;
-            damage *= (traits & TargetTraits.Big) != 0 ? spec.BigFactor : spec.SmallFactor;
-            if (isCritical) damage *= settings.CriticalFactor;
-            damage *= 1f + statuses.StrengthOf(StatusKind.Hex, tick);
+            var spec = hit.Spec;
+            var target = hit.Target;
+            var damage = spec.Damage * hit.Share;
+            damage *= (target.Traits & TargetTraits.Big) != 0 ? spec[AttackStat.BigFactor] : spec[AttackStat.SmallFactor];
+            damage *= hit.IsCritical ? settings.CriticalFactor : 1f;
+            damage *= 1f + target.Statuses.StrengthOf(StatusKind.Hex, tick);
 
-            float floor = Mathf.Max(1f, damage * settings.FloorShare);
-            float left = Mathf.Max(settings.LowestArmour, armour - statuses.StrengthOf(StatusKind.Sunder, tick));
-            if (!spec.IgnoresArmour || left < 0f) damage -= left;      // Keen ignores armour, but keeps what Sunder adds
-            return Mathf.RoundToInt(Mathf.Max(floor, damage));
+            var left = Mathf.Max(settings.LowestArmour, target.Armour - target.Statuses.StrengthOf(StatusKind.Sunder, tick));
+            var dealt = spec.Is(AttackStat.IgnoresArmour) && left > 0f ? damage : damage - left;
+            dealt = Mathf.Max(dealt, damage * settings.LeastShare, 1f);
+            marks = /* critical, dulled by armour */;
+            return Mathf.RoundToInt(dealt);
         }
-    }
-
-    /// <summary>The statuses on one target. A value inside the target; no allocation.</summary>
-    public struct StatusBoard
-    {
-        private const int Kinds = 7;        // StatusKind without gaps
-        private unsafe fixed uint _endsAt[Kinds];
-        private unsafe fixed float _strength[Kinds];
-        private uint _shockableFrom;
-
-        public unsafe float StrengthOf(StatusKind kind, uint tick) => tick < _endsAt[(int)kind] ? _strength[(int)kind] : 0f;
-        public bool Has(StatusKind kind, uint tick) => StrengthOf(kind, tick) > 0f;
-
-        public unsafe void Apply(in StatusValues status, TargetTraits traits, uint tick, IHostClock clock)
-        {
-            if (status.Kind == StatusKind.None) return;
-            float strength = status.Strength;
-            if ((traits & TargetTraits.Guardian) != 0)
-            {
-                if (status.Kind is StatusKind.Chill or StatusKind.Shock) return;
-                if (status.Kind == StatusKind.Quell) strength *= 0.5f;
-            }
-
-            float seconds = status.Seconds;
-            if (status.Kind == StatusKind.Shock)
-            {
-                if (tick < _shockableFrom) return;
-                seconds = strength;                                      // for Shock the strength is its length
-                _shockableFrom = tick + clock.ToTicks(strength + status.ImmuneSeconds);
-            }
-
-            int i = (int)status.Kind;
-            _strength[i] = tick < _endsAt[i] ? Mathf.Max(_strength[i], strength) : strength;
-            _endsAt[i] = tick + clock.ToTicks(seconds);
-        }
-
-        public void Clear() => this = default;
     }
 }
 ```
-
-- The fixed buffers need `allowUnsafeCode` in `Armotheca.Combat.asmdef`. If that is not wanted, two arrays of seven per target do the same; they are allocated once with the pooled target.
-- For Burn the resolver stores strength × `AttackSpec.Damage`, so the board holds damage per second: the weapon's own damage, without share, size, critical or armour.
 
 ### Health and Gates
 
