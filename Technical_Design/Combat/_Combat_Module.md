@@ -147,7 +147,7 @@ namespace Armotheca.Combat
 
 - **`TargetField`** holds the targets of one realm in cells of 2 m. It sorts them anew on the first query of a tick or after one came or went, into flat arrays, so nobody has to report a movement. Queries fill a buffer owned by the caller: `FindNearest(place, range, except)`, `InArc`, `InCircle`, `AlongPath` (whatever a circle touches between two places, nearest first: a moving orb and the strip of a Pierce alike). All add the target's radius. It also keeps the list of `IPrey` of the realm, which the horde and the orbs of mobs read. `Flat` (Core) holds the arithmetic in the ground plane.
 - It is registered in `RealmScope`. The horde adds and moves its mobs; `CreatureTarget`, a component on beasts, guardians and dummies, adds itself and wraps their `Health`.
-- **Who is where:** `Expedition` calls `PlayerCombat.EnterField` with the realm's `HitResolver`, which knows the field, when a player has arrived, and `LeaveField()` when they go home. Without a field there are no attacks.
+- **Who is where:** `Expedition` calls `PlayerCombat.EnterField` with the realm's `HitResolver`, which knows the field, when a player has arrived, and `LeaveField()` when they go home. Without a field there are no attacks. A character that despawns inside a realm only forgets the field: its replicated charge stays as it is, because when a session ends the host has already lost the authority to change it.
 
 ---
 

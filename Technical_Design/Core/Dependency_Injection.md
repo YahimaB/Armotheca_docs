@@ -307,6 +307,7 @@ namespace Armotheca.UI
 - **EditMode:** game code contains no scene searches (`ContentTests`).
 - **PlayMode, containers (`ContainerTests`):** every registration of every scope resolves; each scope sees its ancestors and is hidden from them; two open realms share neither state, director nor creatures; leaving closes the session, player and game UI scopes, and the next session gets new services; after leaving the session every anchor is unbound.
 - **PlayMode, host + client (`TwoPlayerTests`):** a second process joins, works in the workshop and enters realms, so its objects are injected from the same scopes as the host's.
+- **PlayMode, how a test runs (`HostedGame`):** a test is a `Task`, not a coroutine: the test runner abandons a coroutine at the first error in the log and starts the next test beside a session that still runs. `HostedGame.Play` hosts, runs the test, tears the session down and keeps its saves in a folder of their own (`TestSaves`). A test that needs a certain raw asks for it first with a letter (`DriverActions.AskFor`), because a realm guarantees only what letters need.
 - **Not tested:** a pooled object that is reused in another realm.
 
 ---

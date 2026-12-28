@@ -85,6 +85,7 @@ Assets/
 │   │   ├── Endgame/                            # Ritual_, Step_Ritual_
 │   │   ├── Market/                             # Goods_
 │   │   ├── Combat/                             # AttackProfile_, AttackModifier_
+│   │   ├── Labs/                               # what only a lab uses, such as the arena's Realm_ and Door_ (generated)
 │   │   └── Settings/                           # Settings_
 │   ├── Prefabs/
 │   │   ├── Common/  Shop/  Stations/  Characters/  Weapons/
