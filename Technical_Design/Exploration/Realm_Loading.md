@@ -43,7 +43,7 @@ stateDiagram-v2
 
 **Key statements**
 - Every realm scene is built at a reserved position away from the workshop origin, within ±10 km so precision stays fine, and is never moved at runtime.
-- A data test checks every `RealmDefinition.AuthoredOrigin`: unique, separated from the workshop and from each other, inside the limit.
+- A data test checks every `RealmDefinition.AuthoredOrigin`: unique, separated from the workshop and from each other, inside the limit. Void rooms follow the same rule: at least 500 m from any other place; the generator sets them 600 m apart.
 - The host loads the scene additively as a private PurrNet scene. The door-opening animation hides the load hitch.
 - One instance per realm at a time, matching one door per realm.
 - All realms share the default physics scene; separation is by distance.

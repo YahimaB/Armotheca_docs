@@ -67,6 +67,8 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
   - The supply hatch no longer falls back on the workshop's shelves: what the room has no store for lies behind the door.
   - Letters count every drop as obtainable, however rare it is.
   - Colours of Elements are fixed and do not follow the colour vision setting; the name always stands beside them.
+  - Aged Vitriol is Sap with Aged on it, as [M_Material_States](../02_Systems/Processing/M_Material_States.md) says. It is no raw any more: neither a shelf nor a backpack takes it.
+  - What a player can reach is measured to the object itself. The long wall of the Armoury no longer counts as near from metres away, and it no longer wins over a station that is closer.
 
   **Found while building combat** (C1 to C6 of the [Build Plan](../../Development_Phases/Build_Plan_Factory_And_Combat.md)); all numbers are first guesses (`*`)
   - Wands and staves pass over an enemy that stands behind a wall and take the next nearest they can reach, so no orb is wasted on a rock ([M_Magic_Orb](../02_Systems/Combat/M_Magic_Orb.md)).

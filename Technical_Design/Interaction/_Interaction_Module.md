@@ -730,6 +730,7 @@ namespace Armotheca.Interaction
 ```
 
 - `OnContinuousStateChanged` sets and clears `LockReason.Interaction` through `PlayerMovementController.SetLock`, `OnCarryChanged` updates `IsCarrying`, and `OnRollStarted` calls `CancelHold()` ([_Movement_Module](../Movement/_Movement_Module.md#events)).
+- Distance is measured to the collider (`Collider.ClosestPoint`), by the player and by the host. Its bounds reach metres too far for something long that stands at an angle, like the Armoury. Interactables use box and sphere colliders; `ClosestPoint` takes no concave mesh.
 - Options are listed in order of importance: the first press and the first hold option are the ones input reaches. A forge offers "place ore" while the player carries ore, and "pump" when it is loaded and the player's hands are empty.
 - An object that offers a hold option owns a `HoldProgress`, advances it in its own `HostTick`, and clears the helpers when the hold completes; that is what ends the hold for every helper.
 

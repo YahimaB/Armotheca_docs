@@ -432,6 +432,7 @@ namespace Armotheca.Core
 ```
 
 - `ItemCatalog` gains `Settings`, a dictionary built on first use instead of the linear search of the build, and `FormOf(item)`: of the forms of its substance whose conditions the item all has, the one with the most, else the substance's own definition. So Cold + Sealed is a Warded Shard and not a Frozen one, and a tainted or frozen Aged Vitriol is still Aged Vitriol. It never returns null for an item the game made.
+- `ItemCatalog.IsRawResource(item)` asks the form, not the ID: Aged Vitriol has the ID of the raw Sap and is no raw. A shelf counts by ID and would turn it back into Sap.
 - In the build all value types implement PurrNet's `IPackedAuto`. `ItemPart.StockId` is the field `MaterialId` of the build, renamed; both hold strings, but the values change (`Iron` becomes `IronIngot`), see [Tech_Tree_Data › IDs](../Processing/Tech_Tree_Data.md#ids).
 - `ItemRecord` is the serializable mirror of `ItemValue` for save files, because `JsonUtility` skips readonly fields: `ItemRecord.From(item)` and `ToItem()`. It writes no clock, and modifiers by name; for those names it lies in Crafting, beside `ModifierId`.
 - A neighbour rule ([_Automation_Module](../Automation/_Automation_Module.md#neighbours)) sets and clears the clock of a Pure or Volatile unit with `WithClock`; `Settle` then does the right thing without knowing why. `Start`, called whenever a unit is taken off a piece, clears such a clock.
