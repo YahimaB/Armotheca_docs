@@ -13,7 +13,7 @@ status: Draft
 
 ## Problem
 
-Nobody can judge 42 stations and 24 modifiers by playing a campaign up to them. Each tier needs a scene in which every one of its stations stands in a complete, running chain, and combat needs a place where every modifier can be tried on every enemy within seconds.
+Nobody can judge 31 stations and 24 modifiers by playing a campaign up to them. Each tier needs a scene in which every one of its stations, and every older station that learns a work in that tier, stands in a complete, running chain, and combat needs a place where every modifier can be tried on every enemy within seconds.
 
 ## Technical Specifications
 

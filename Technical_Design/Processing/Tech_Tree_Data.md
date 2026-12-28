@@ -13,12 +13,13 @@ status: Draft
 
 ## Problem
 
-The technology tree is 42 stations, about 70 materials, 24 modifiers, 66 researches and more than 60 recipes that all refer to each other. They have to become definition assets of five modules, prefabs, texts and test scenes, and stay in step with the GDD and with the picture of the tree.
+The technology tree is 31 stations, about 70 materials, 24 modifiers, 63 researches and more than 60 recipes that all refer to each other. They have to become definition assets of five modules, prefabs, texts and test scenes, and stay in step with the GDD and with the picture of the tree.
 
 ## Technical Specifications
 
 - **One source in the project:** `Scripts/Editor/Greybox/TechTree.cs`, a static class with nothing but tables. It mirrors `Armoury_Tech_Tree_src/tech_tree.py` and the GDD tables, row by row and in the same order.
 - **Nothing is typed twice.** Assets, prefabs, English names, the hall's first layout and the test labs ([Test_Labs](../Automation/Test_Labs.md)) are derived from the table by the greybox generator.
+- **Not built yet:** the merge of 2026-12-29. The design has 31 stations and eight new works that are researches of their own; `TechTree.cs` and everything generated from it still hold the 42 stations of before ([build plan](../../Development_Phases/Build_Plan_Factory_And_Combat.md#left-for-later)). This document describes the table after the merge.
 - **Runtime code never sees the table.** It reads the generated definitions through `ItemCatalog`, `CraftingCatalog`, `StationCatalog` and `ResearchCatalog`.
 
 ## Architecture & Implementation Approaches
@@ -47,11 +48,11 @@ An ID is the English name in PascalCase without spaces, hyphens and apostrophes.
 
 | Kind | Examples | Note |
 | --- | --- | --- |
-| Station | `CinderKiln`, `EmberheartForge`, `OuroborosCircle` | Also the folder and model name ([Station Visuals](_Processing_Module.md#station-visuals)) |
+| Station | `CinderKiln`, `EmberheartForge`, `SkyStand` | Also the folder and model name ([Station Visuals](_Processing_Module.md#station-visuals)) |
 | Raw, leftover, material | `IronOre`, `GlacialIceOre`, `StarMetal`, `Slag`, `CastSteel`, `StarSteel` | The build's `GlacialOre` becomes `GlacialIceOre` |
 | Stock | The item ID of what the component is made from: `IronIngot`, `CastSteel`, `StarSteel`, `LayeredBillet`, `VerdantEssence`, `SalamanderIchor`, `WraithEssence`, `VoidSlimeCore`, `Ironwood`, `AshWood`, `Ebony`, `Willow` | One ID space with items. Replaces the build's `Iron`, `Verdant`, `Ember`, `Void`, `Wraith` and the metals that are cut. What a weapon calls it is a text of its own, `stock.IronIngot` = "Iron", `stock.LayeredBillet` = "Layered" |
 | Modifier | `Heavy`, `Pierce`, `Layered` | The enum `ModifierId`, saved by name |
-| Research | The ID of what it unlocks: `SpiritStand`, `Forked` | Stations and modifiers share no name |
+| Research | The ID of what it unlocks: `SpiritStand`, `Forked`; for a new work the material it makes: `MaelstromDraught`, `StarSteel` | Stations, modifiers and materials share no name |
 | Store, link | `RawShelf`, `Rack`, `LiddedPot`, `Bin`, `Tank`; `Channel`, `Hopper`, `Pipe` |  |
 
 Two more items exist only in code: `Ember` (state Flame, taken from a fire) and `HarvestRig`.
@@ -108,6 +109,7 @@ namespace Armotheca.Editor
         /// In: one entry per unit; "A|B" is a choice of stock, "+Hot" a condition on top, "*Liquid", "*Fading", "*Tainted" and "*Weapon"
         /// take a whole class, "*Frozen" a frozen liquid. Out: an item ID, "Part:Blade", "+Hot" for a stand that lays a condition on the first unit, or "-Tainted" for a station that takes one away.
         /// Id: the asset is Recipe_<Id> and saves name it, so it is given by hand and never derived.
+        /// Needs: a research beyond the station's own. A new work names its own research here, which is the ID of the material it makes.
         /// </summary>
         public record RecipeRow(string Id, string Station, string Out, string[] In, string Leaves = null, int StockFrom = -1,
                                 Work Work = Work.OfStation, float Seconds = 0f, string Needs = null);
@@ -128,7 +130,7 @@ namespace Armotheca.Editor
             new("CinderKiln", "Cinder Kiln", StationKind.Maker, 1, "Burns Bog Oak down to charcoal", new[] { "Char" }, Usual, 10f, Fire: StationFire.Own),
             new("EmberheartForge", "Emberheart Forge", StationKind.Maker, 1, "A living coal smelts ore", new[] { "Smelt" }, Large, 4f, "verb.pump", 2, StationFire.Own),
             new("EmberStand", "Ember Stand", StationKind.Stand, 1, "Makes what lies on it Hot", Array.Empty<string>(), Usual, 4f, Fire: StationFire.Charcoal),
-            // ... 39 more, in the order of _Prop_List
+            // ... 28 more, in the order of _Prop_List
         };
 
         public static readonly RecipeRow[] Recipes =
@@ -145,11 +147,15 @@ namespace Armotheca.Editor
             new("SpiritStand_Core", "SpiritStand", "Part:Core", new[] { "Wire", "VerdantEssence|SalamanderIchor|WraithEssence|VoidSlimeCore" }, StockFrom: 1, Work: Work.Gauge),
             new("SpiritStand_BoundTool", "SpiritStand", "BoundTool", new[] { "ForgedHead" }),
             new("MinglingCrucible_MoltenSteel", "MinglingCrucible", "MoltenSteel", new[] { "IronIngot", "IronIngot", "Charcoal" }, Leaves: "Slag"),
-            new("MoonStand_Moonwater", "MoonStand", "Moonwater", new[] { "Essence" }, Leaves: "Taint"),
-            new("MoonStand_Clean", "MoonStand", "-Tainted", new[] { "*Tainted" }, Leaves: "Taint"),        // cleans whatever else is tainted
-            new("BlightStand_BlightedSteel", "BlightStand", "BlightedSteel", new[] { "CastSteel", "Taint" }),
+            new("WhirlingCauldron_HideGlue", "WhirlingCauldron", "HideGlue", new[] { "ThornedPelt", "Bark" }),
+            new("WhirlingCauldron_MaelstromDraught", "WhirlingCauldron", "MaelstromDraught", new[] { "Essence", "SalamanderIchor" },
+                Seconds: 6f, Needs: "MaelstromDraught"),                                                       // a new work: its own research and its own time
+            new("SkyStand_Moonwater", "SkyStand", "Moonwater", new[] { "Essence" }, Leaves: "Taint"),
+            new("SkyStand_Clean", "SkyStand", "-Tainted", new[] { "*Tainted" }, Leaves: "Taint"),          // cleans whatever else is tainted
+            new("SkyStand_ChargedShard", "SkyStand", "ChargedShard", new[] { "Shard" }, Seconds: 6f, Needs: "ChargedShard"),
+            new("ShadowStand_BlightedSteel", "ShadowStand", "BlightedSteel", new[] { "CastSteel", "Taint" }),
+            new("ShadowStand_HexedSteel", "ShadowStand", "HexedSteel", new[] { "BlightedSteel" }),
             new("QuenchingFont_QuenchedSteel", "QuenchingFont", "QuenchedSteel", new[] { "CastSteel+Hot", "Moonwater" }),
-            new("HexStand_HexedSteel", "HexStand", "HexedSteel", new[] { "BlightedSteel" }),
             new("WispSnare_SmokeWisp", "WispSnare", "SmokeWisp", new[] { "Smoke" }),                           // smoke comes from a neighbour, never from hands
             new("FrostStand_FreezeSolid", "FrostStand", "+Cold", new[] { "CastSteel|Shard" }),
             new("FrostStand_FreezeLiquid", "FrostStand", "+Cold", new[] { "*Liquid" }),
@@ -158,7 +164,7 @@ namespace Armotheca.Editor
             new("WardStand_Seal", "WardStand", "+Sealed", new[] { "*Fading" }),
             new("MirrorCircle_TwinShards", "MirrorCircle", "TwinShards", new[] { "WardedShard", "WardedShard" }),
             new("SlimeVat_Scrap", "SlimeVat", "Scrap", new[] { "*Weapon", "VoidSlimeCore" }),
-            new("BloomStand_LivingGraft", "BloomStand", "LivingGraft", new[] { "Leather", "Sap" }),
+            new("HourglassStand_LivingGraft", "HourglassStand", "LivingGraft", new[] { "Leather", "Sap" }, Seconds: 15f),
             // ... the others, one per row of _Item_List > Made Materials
         };
 
@@ -178,8 +184,9 @@ namespace Armotheca.Editor
 ```
 
 - **Compiler:** Unity's C# 9 knows records but not the type they need. Add `namespace System.Runtime.CompilerServices { internal static class IsExternalInit { } }` as `IsExternalInit.cs` in the Editor assembly.
-- **Footprints:** two cells wide and one deep. `EmberheartForge`, `MinglingCrucible` and `StarCrucible` take three by two, the three Circles two by two, the Assembly Bench three by two, stores two by one.
-- **Order matters:** a station's recipes are offered in the order of the rows, the modifiers after them in the order of `ModifierId`. The first recipe is what a new station is set to.
+- **Footprints:** two cells wide and one deep. `EmberheartForge` and `MinglingCrucible` take three by two, the two Circles two by two, the Assembly Bench three by two, stores two by one.
+- **Order matters:** a station's recipes are offered in the order of the rows, the modifiers after them in the order of `ModifierId`. The first recipe is what a new station is set to, so a station's own works stand before the works it learns later.
+- **A recipe's own time:** `Seconds` on a recipe overrides the station's, for a station whose works differ ([Processing › Stations](../../GDD/06_Balancing/Processing.md#stations)).
 
 ## What Is Generated
 
@@ -191,7 +198,7 @@ namespace Armotheca.Editor
 | Recipes | `Recipe_<Id>` | `Data/Processing` |
 | Modifiers × nothing | `Recipe_Fit_<Modifier>`: one each, listed by all three component stations | `Data/Processing` |
 | Stations | `Station_<Id>`, `StationCatalog`; prefab `PF_Station_<Id>` ([Station Visuals](_Processing_Module.md#station-visuals)) | `Data/Processing`, `Prefabs/Stations` |
-| Stations and modifiers | `Research_<Id>`, `Catalog_Research` | `Data/Progression` |
+| Stations, new works and modifiers | `Research_<Id>`, `Catalog_Research` | `Data/Progression` |
 | Names and infos | The entries of `GameTexts` for items, stocks, stations, modifiers, researches | `Data/Settings/Texts_TechTree` (a text asset that `GameTexts` reads beside its own dictionary) |
 | All of it | The lab scenes ([Test_Labs](../Automation/Test_Labs.md)) | `Scenes/Labs` |
 
@@ -201,8 +208,9 @@ The cut stations, their recipes, `Data/Processing/Step_*` of those stations, `Cr
 
 EditMode, over the shipped assets. These are the assertions of `tech_tree.py` and a few more:
 
-- 42 stations, 24 modifiers, 66 researches, of which the five of Tier I's stations are known at the start; three modifiers per tier from three groups, one of them starred; six per group.
-- Every recipe has one to three units and at most one leftover; a Mixer takes at least two units, a Circle at least two for its one, a Stand lays at least one condition or is one of the listed exceptions (Spirit Stand, Bloom Stand).
+- 31 stations, 8 new works, 24 modifiers, 63 researches, of which the five of Tier I's stations are known at the start; three modifiers per tier from three groups, one of them starred; six per group.
+- Every recipe has one to three units and at most one leftover; a Mixer takes at least two units, a Circle at least two for its one, a Stand lays at least one condition or is one of the listed exceptions (the Spirit Stand; the Living Graft of the Hourglass Stand).
+- A new work's station is of an earlier tier than the work; the work's research is of the tier of the material it makes, and its recipe names that research in `Needs`.
 - Nothing comes from a later tier; every modifier takes a material of its own tier; every material goes into something, except the Bound Tool's and the rig's own use.
 - Every raw can be found: a node or a mob drop provides it, or it is the Rejected Weapon.
 - Every ID in a recipe resolves to a definition, and every form's substance exists.

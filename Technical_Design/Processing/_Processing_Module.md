@@ -33,7 +33,7 @@ What one station does with what lies on it. How units get to it and where it sta
 
 ## Technical Specifications
 
-- **Stations:** all 42 are the one `Workstation` component with their own `StationDefinition` asset and prefab. No station has a class.
+- **Stations:** all are the one `Workstation` component with their own `StationDefinition` asset and prefab. No station has a class.
 - **Units:** at most three on a station's input tray, one on its output socket, four on its leftover tray.
 - **Clocks:** station logic runs on the host tick, and only while something works or a hearth is about to go out. Mini-game cursors run on the client, which sends the timing with the strike request.
 - **Performance:** 60 stations working at once in one session cost less than 0.2 ms per tick on the host; an idle station costs nothing.
@@ -54,14 +54,14 @@ What one station does with what lies on it. How units get to it and where it sta
 - **Fitting a modifier is a recipe like any other:** its first unit is the workpiece, a component of the station's kinds or a weapon that has one, the others are the modifier's materials. The three component stations list all 24.
 
 **Key decisions**
-- 42 stations differ in data; the few that differ in behaviour do so by an extra component, not by a subclass.
+- 31 stations differ in data; the few that differ in behaviour do so by an extra component, not by a subclass.
 - The Spirit Stand is a Stand that makes tools and Cores and fits modifiers. A behaviour class per kind would need an exception for the busiest station of the tree.
 - Imps, links, Bound Tools and players all have to agree on what a station takes next. That needs a setting made ahead, not a guess from the first unit that arrives.
 - The quality calculation stays a pure rule fed by balancing data.
 
 ### Rejected
 
-- **Approach A — A state machine class per station:** 42 classes that repeat loading, output, locking and replication.
+- **Approach A — A state machine class per station:** dozens of classes that repeat loading, output, locking and replication.
 - **Approach B — One behaviour class per kind:** see the Spirit Stand above; Maker, Mixer and Circle would be the same class three times.
 - **Approach C — The build's shell with one input socket and `ItemToItem`, `ItemToPart`, `PartToPart` recipes:** cannot hold two units, a choice of stock, a condition or a leftover.
 

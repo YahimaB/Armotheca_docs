@@ -48,7 +48,7 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 - [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md): how each state is carried between stations, by hand, by imp or by a link.
 - [M_Operations](../02_Systems/Processing/M_Operations.md): what a station can do to a material.
 - [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md): the four groups, what each modifier is made from, and fading treatments.
-- [M_Research](../02_Systems/Progression/M_Research.md): the technology tree that unlocks stations and modifiers.
+- [M_Research](../02_Systems/Progression/M_Research.md): the technology tree that unlocks stations, new works for them and modifiers.
 - [M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.md): optional timing that sets Quality.
 - [M_Assembly](../02_Systems/Crafting/M_Assembly.md): joining foundation and payload.
 - [M_Quality](../02_Systems/Crafting/M_Quality.md): the two weapon stats and Quality tiers.
@@ -61,7 +61,7 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 
 ## Entities
 
-- Stations: the 42 stations of the technology tree ([_Prop_List › Stations of the Technology Tree](../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)) and the [E_Assembly_Bench](../03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md).
+- Stations: the 31 stations of the technology tree ([_Prop_List › Stations of the Technology Tree](../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)) and the [E_Assembly_Bench](../03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md).
 - Raws, leftovers and materials: [_Item_List › Materials](../03_Entities/Items/_Item_List.md#materials).
 - Components: [E_Blade](../03_Entities/Items/Components/E_Blade/E_Blade.md), [E_Core](../03_Entities/Items/Components/E_Core/E_Core.md), [E_Hilt](../03_Entities/Items/Components/E_Hilt/E_Hilt.md), [E_Short_Shaft](../03_Entities/Items/Components/E_Short_Shaft/E_Short_Shaft.md), [E_Long_Shaft](../03_Entities/Items/Components/E_Long_Shaft/E_Long_Shaft.md).
 - Weapons: [E_Sword](../03_Entities/Items/Weapons/E_Sword/E_Sword.md), [E_Wand](../03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../03_Entities/Items/Weapons/E_Staff/E_Staff.md).

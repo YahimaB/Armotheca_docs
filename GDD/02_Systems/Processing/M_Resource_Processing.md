@@ -26,7 +26,7 @@ Raw materials from the realms pass through chains of stations and become the mat
    | Stand | Lays a condition on whatever is put on it | Changes the condition, never the material; the condition fades again ([M_Material_States](M_Material_States.md)) |
    | Circle | Turns one material into another | Always at a loss: at least two units go in for one that comes out |
 
-2. The stations, their kind, their tier and what each one makes: [_Prop_List › Stations of the Technology Tree](../../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree). A station is unlocked by its own research ([M_Research](../Progression/M_Research.md)).
+2. The stations, their kind, their tier and what each one makes: [_Prop_List › Stations of the Technology Tree](../../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree). A station is unlocked by its own research ([M_Research](../Progression/M_Research.md)). Five stations learn more works in later tiers, each by a research of its own: the Whirling Cauldron, the Mingling Crucible, the Sky Stand, the Shadow Stand and the Transmutation Circle. Such a station is set to one of its works like any station that makes several things ([Chains](#chains)), so a team that wants two of them at once builds the station twice.
 
 ### Chains
 
@@ -40,7 +40,7 @@ Raw materials from the realms pass through chains of stations and become the mat
    | --- | --- | --- |
    | Smoke | Cinder Kiln, Emberheart Forge (I) | Wisp Snare (VI) → Smoke Wisp |
    | Slag | Mingling Crucible (III) | Grinding Maw (III) → Flux, ground with Obsidian |
-   | Taint | Moon Stand (IV) | Blight Stand (IV) → Blighted Steel |
+   | Taint | Sky Stand (IV), set to moonlight | Shadow Stand (IV) → Blighted Steel |
 
    Slag and Taint pile up on a small tray beside the station. A full tray stops the station until somebody takes something off it, so a leftover is a line of its own to build, or a walk to the Void Bin. Smoke never stops anything: what no Wisp Snare catches is gone.
 

@@ -14,7 +14,7 @@ World objects players interact with. Props are reused across locations, so behav
 
 - `Interactive/`: doors, portals, chutes, the mailbox, the merchant.
 - `Workstations/`: the assembly bench, the Great Crucible and the stations cut on 2026-12-27. Look and modeling requirements: [L00_Props › Workstations](../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#workstations).
-- The 42 stations of the technology tree have no docs of their own yet; they are listed in [Stations of the Technology Tree](#stations-of-the-technology-tree). Their look: [L00_Props › Stations of the Technology Tree](../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#stations-of-the-technology-tree).
+- The 31 stations of the technology tree have no docs of their own yet; they are listed in [Stations of the Technology Tree](#stations-of-the-technology-tree). Their look: [L00_Props › Stations of the Technology Tree](../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#stations-of-the-technology-tree).
 - `Resource_Nodes/`: harvestable nodes in realms. Look and modeling requirements: [Realm Props › Resource Nodes](../../../Art_Direction/01_Shared/Realm_Props.md#resource-nodes).
 
 ## Roster
@@ -44,6 +44,8 @@ The stations the team researches ([M_Research](../../02_Systems/Progression/M_Re
 
 A station's ID in code and in asset names is its name in PascalCase without spaces: `CinderKiln`, `EmberheartForge`. The same rule gives a material its ID: `CastSteel`, `StarSteel`, `GlacialIceOre`.
 
+A product with a tier in brackets is a new work: the station learns it in that tier, by a research of its own ([M_Research](../../02_Systems/Progression/M_Research.md#rules)). A station with several works is set to one of them ([M_Resource_Processing › Chains](../../02_Systems/Processing/M_Resource_Processing.md#chains)).
+
 | Station | Kind | Tier | What it does | Makes |
 | --- | --- | --- | --- | --- |
 | Cinder Kiln | Maker | I | Burns Bog Oak down to charcoal | Charcoal |
@@ -52,42 +54,31 @@ A station's ID in code and in asset names is its name in PascalCase without spac
 | Rune Anvil | Maker | I | Hammers Hot metal into shape | Forged Head, Blade |
 | Carving Spindle | Maker | I | Spins timber into shafts | Turned Shaft, Hilt, Short Shaft, Long Shaft |
 | Bramble Vat | Maker | II | Bark liquor turns pelt to leather | Leather |
-| Binding Cauldron | Mixer | II | Boils scraps and bark into glue | Hide Glue |
+| Whirling Cauldron | Mixer | II | Stirs what is put into it into one: glue first, draughts and ink later | Hide Glue; Maelstrom Draught (IV); Wisp Ink (VI); Frost Draught (VII) |
 | Drawing Eye | Maker | II | Pulls Hot iron through a rune eye | Wire |
 | Rivet Stamp | Maker | II | Stamps wire into rivets | Rivets, Harvest Rig |
 | Spirit Stand | Stand | II | Binds a spirit into what lies on it | Bound Tool, Core |
-| Mingling Crucible | Mixer | III | Melts metals together by ratio | Molten Steel |
+| Mingling Crucible | Mixer | III | Melts metals together by ratio | Molten Steel; Star-steel (V) |
 | Casting Bed | Maker | III | Molten metal sets in rune moulds | Cast Steel |
-| Grinding Maw | Maker | III | A stone maw chews rock to powder | Flux, Brimstone Powder |
-| Powder Mortar | Mixer | III | Mixes powders by recipe | Blasting Powder |
+| Grinding Maw | Mixer | III | A stone maw chews rock to powder, and powders into one | Flux, Brimstone Powder, Blasting Powder |
 | Essence Alembic | Maker | IV | Boils mob drops into essence | Essence |
-| Whirling Cauldron | Mixer | IV | Stirs liquids into a draught | Maelstrom Draught |
-| Moon Stand | Stand | IV | Moonlight makes a thing Pure | Moonwater |
+| Sky Stand | Stand | IV | The light of the open sky changes what lies on it: moonlight makes it Pure, a storm Charged, the dawn Blessed | Moonwater; Charged Shard (V); Blessed Steel (VI) |
 | Quenching Font | Mixer | IV | A Hot part takes the bath's nature | Quenched Steel |
-| Blight Stand | Stand | IV | Steeps a thing in the taint the Moon Stand left | Blighted Steel |
-| Hex Stand | Stand | IV | Curses what lies on it | Hexed Steel |
+| Shadow Stand | Stand | IV | Steeps a thing in the taint the Sky Stand left, curses it, or drains it | Blighted Steel, Hexed Steel; Spent Shard (VIII) |
 | Crystal Garden | Maker | V | Seed shards grow in essence | Shard |
-| Storm Stand | Stand | V | Calls lightning into a thing | Charged Shard |
 | Filament Loom | Maker | V | Winds wire around quartz | Filament |
 | Prism Stand | Stand | V | Tunes a thing to one Element | Attuned Shard |
-| Transmutation Circle | Circle | V | Turns one material into another | Quicksilver |
-| Star Crucible | Mixer | V | Melts steel with fallen stars | Star-steel |
+| Transmutation Circle | Circle | V | Turns one material into another, and a made thing back to stock | Quicksilver; Reborn Ingot (VIII) |
 | Wisp Snare | Maker | VI | Binds smoke before it drifts off | Smoke Wisp |
-| Ink Cauldron | Mixer | VI | Stirs a wisp into essence | Wisp Ink |
 | Rune Scriber | Maker | VI | An enchanted quill inks runes | Wisp Rune |
 | Sand Hearth | Maker | VI | Melts powder into glass | Lens |
-| Dawn Stand | Stand | VI | Light of the open sky makes a thing Blessed | Blessed Steel |
 | Frost Stand | Stand | VII | Freezes what lies on it | Rimed Steel, Frozen Shard |
 | Ward Stand | Stand | VII | Seals a thing: its condition stops fading | Warded Shard |
 | Mirror Circle | Circle | VII | Turns one thing into a matched pair | Twin Shards |
 | Thaw Font | Maker | VII | Melts Ice-Ore, drop by drop | Meltwater |
-| Winter Cauldron | Mixer | VII | Stirs cold into a draught | Frost Draught |
 | Slime Vat | Maker | VIII | A living slime eats old weapons | Scrap |
-| Ouroboros Circle | Circle | VIII | Turns a made thing back to stock | Reborn Ingot |
 | Twining Forge | Mixer | VIII | Folds metals, layer on layer | Layered Billet |
-| Bloom Stand | Stand | VIII | Wakes life in what lies on it | Living Graft |
-| Hollow Stand | Stand | VIII | Drains a thing and keeps what it held | Spent Shard |
-| Hourglass Stand | Stand | VIII | A year passes in a minute on it | Aged Vitriol |
+| Hourglass Stand | Stand | VIII | A year passes in a minute on it: a liquid ages, a graft takes | Aged Vitriol, Living Graft |
 
 ## Gaps
 

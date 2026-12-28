@@ -68,9 +68,11 @@ What a station leaves over besides its product. Another station takes it.
 | --- | --- | --- | --- |
 | Smoke | Vapour | Cinder Kiln (I), Emberheart Forge (I) | Smoke Wisp |
 | Slag | Solid | Mingling Crucible (III) | Flux |
-| Taint | Solid, and Tainted: it spoils what is Pure beside it | Moon Stand (IV) | Blighted Steel |
+| Taint | Solid, and Tainted: it spoils what is Pure beside it | Sky Stand (IV), set to moonlight | Blighted Steel |
 
 ### Made Materials
+
+A material of a later tier may be made at a station of an earlier one: the station learns that work in the material's tier ([_Prop_List › Stations of the Technology Tree](../Props/_Prop_List.md#stations-of-the-technology-tree)).
 
 | Material | Tier | State | Made at | From | Leaves | Goes into |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -80,7 +82,7 @@ What a station leaves over besides its product. Another station takes it.
 | Forged Head | I | Solid | Rune Anvil | Glowing Ingot |  | Bound Tool, **Pierce**, **Forked** |
 | Turned Shaft | I | Solid | Carving Spindle | Ironwood, or Ash Wood, Ebony or Willow |  | Hilt, Short Shaft, Long Shaft, **Long** |
 | Leather | II | Solid | Bramble Vat | Thorned Pelt + Bark |  | Living Graft, **Swift** |
-| Hide Glue | II | Paste | Binding Cauldron | Thorned Pelt + Bark |  | **Swift** |
+| Hide Glue | II | Paste | Whirling Cauldron | Thorned Pelt + Bark |  | **Swift** |
 | Wire | II | Solid | Drawing Eye | Glowing Ingot |  | Rivets, Core, Filament, **Impact** |
 | Rivets | II | Solid | Rivet Stamp | Wire |  | Harvest Rig, **Forked** |
 | Bound Tool | II | Solid | Spirit Stand | Forged Head |  | Harvest Rig, or nothing: a helper that works a station |
@@ -89,38 +91,38 @@ What a station leaves over besides its product. Another station takes it.
 | Cast Steel | III | Solid | Casting Bed | Molten Steel |  | Quenched Steel, Blighted Steel, Star-steel, Blessed Steel, Rimed Steel, Layered Billet, Blade, **Keen** |
 | Flux | III | Powder | Grinding Maw | Slag + Obsidian |  | Star-steel, Lens |
 | Brimstone Powder | III | Powder | Grinding Maw | Brimstone |  | Blasting Powder, **Burn** |
-| Blasting Powder | III | Powder | Powder Mortar | Brimstone Powder + Charcoal |  | **Burst** |
+| Blasting Powder | III | Powder | Grinding Maw | Brimstone Powder + Charcoal |  | **Burst** |
 | Essence | IV | Liquid | Essence Alembic | Verdant Essence |  | Maelstrom Draught, Moonwater, Shard, Wisp Ink |
 | Maelstrom Draught | IV | Liquid | Whirling Cauldron | Essence + Salamander Ichor |  | **Ring** |
-| Moonwater | IV | Liquid | Moon Stand | Essence | Taint | Quenched Steel |
+| Moonwater | IV | Liquid | Sky Stand | Essence | Taint | Quenched Steel |
 | Quenched Steel | IV | Solid | Quenching Font | Cast Steel made Hot + Moonwater |  | **Hard** |
-| Blighted Steel | IV | Solid | Blight Stand | Cast Steel + Taint |  | Hexed Steel |
-| Hexed Steel | IV | Solid | Hex Stand | Blighted Steel |  | **Hex** |
+| Blighted Steel | IV | Solid | Shadow Stand | Cast Steel + Taint |  | Hexed Steel |
+| Hexed Steel | IV | Solid | Shadow Stand | Blighted Steel |  | **Hex** |
 | Shard | V | Solid | Crystal Garden | Quartz + Essence |  | Charged Shard, Attuned Shard, Frozen Shard |
-| Charged Shard | V | Solid | Storm Stand | Shard |  | Quicksilver, Spent Shard, **Shock** |
+| Charged Shard | V | Solid | Sky Stand | Shard |  | Quicksilver, Spent Shard, **Shock** |
 | Filament | V | Solid | Filament Loom | Wire + Quartz |  | **Shock** |
 | Attuned Shard | V | Solid | Prism Stand | Shard |  | **Seeking** |
 | Quicksilver | V | Liquid | Transmutation Circle | 2 Iron Ingot + Charged Shard |  | **Seeking** |
-| Star-steel | V | Solid | Star Crucible | Cast Steel + Star Metal + Flux |  | Blade, **Slayer** |
+| Star-steel | V | Solid | Mingling Crucible | Cast Steel + Star Metal + Flux |  | Blade, **Slayer** |
 | Smoke Wisp | VI | Vapour | Wisp Snare | Smoke |  | Wisp Ink |
-| Wisp Ink | VI | Liquid | Ink Cauldron | Smoke Wisp + Essence |  | Wisp Rune |
+| Wisp Ink | VI | Liquid | Whirling Cauldron | Smoke Wisp + Essence |  | Wisp Rune |
 | Wisp Rune | VI | Solid | Rune Scriber | Iron Ingot + Wisp Ink |  | **Chain** |
 | Lens | VI | Solid | Sand Hearth | Quartz + Flux |  | **Focused** |
-| Blessed Steel | VI | Solid | Dawn Stand | Cast Steel |  | **Quell** |
+| Blessed Steel | VI | Solid | Sky Stand | Cast Steel |  | **Quell** |
 | Rimed Steel | VII | Solid | Frost Stand | Cast Steel |  | **Broad** |
 | Frozen Shard | VII | Solid | Frost Stand | Shard |  | Warded Shard |
 | Warded Shard | VII | Solid | Ward Stand | Frozen Shard |  | Twin Shards |
 | Twin Shards | VII | Solid | Mirror Circle | 2 Warded Shard |  | **Echo** |
 | Meltwater | VII | Liquid | Thaw Font | Glacial Ice-Ore |  | Frost Draught |
-| Frost Draught | VII | Liquid | Winter Cauldron | Meltwater + Wraith Essence |  | **Chill** |
+| Frost Draught | VII | Liquid | Whirling Cauldron | Meltwater + Wraith Essence |  | **Chill** |
 | Scrap | VIII | Solid | Slime Vat | Rejected Weapon + Void Slime Core |  | Reborn Ingot |
-| Reborn Ingot | VIII | Solid | Ouroboros Circle | 2 Scrap |  | Layered Billet |
+| Reborn Ingot | VIII | Solid | Transmutation Circle | 2 Scrap |  | Layered Billet |
 | Layered Billet | VIII | Solid | Twining Forge | Reborn Ingot + Cast Steel made Hot |  | Blade, **Layered** |
-| Living Graft | VIII | Solid | Bloom Stand | Leather + Sap |  | **Hunger** |
-| Spent Shard | VIII | Solid | Hollow Stand | Charged Shard |  | **Hunger** |
+| Living Graft | VIII | Solid | Hourglass Stand | Leather + Sap |  | **Hunger** |
+| Spent Shard | VIII | Solid | Shadow Stand | Charged Shard |  | **Hunger** |
 | Aged Vitriol | VIII | Liquid | Hourglass Stand | Sap |  | **Sunder** |
 
-Three stations also have a recipe that gives a unit back and makes nothing new: the Moon Stand cleans, the Thaw Font thaws, the Ward Stand seals ([M_Material_States](../../02_Systems/Processing/M_Material_States.md#rules)).
+Three stations also have a recipe that gives a unit back and makes nothing new: the Sky Stand, set to moonlight, cleans, the Thaw Font thaws, the Ward Stand seals ([M_Material_States](../../02_Systems/Processing/M_Material_States.md#rules)).
 
 ### Components
 

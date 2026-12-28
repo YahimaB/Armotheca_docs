@@ -159,12 +159,12 @@ using Armotheca.Crafting;
 
 namespace Armotheca.Progression
 {
-    public enum ResearchKind : byte { Station, Modifier }
+    public enum ResearchKind : byte { Station, Work, Modifier }     // Work: a new work for a station of an earlier tier; not built yet
 
     [CreateAssetMenu(menuName = "Armotheca/Progression/Research")]
     public class ResearchDefinition : ScriptableObject
     {
-        [field: SerializeField] public string ResearchId { get; private set; }     // the ID of what it unlocks: "SpiritStand", "Forked"
+        [field: SerializeField] public string ResearchId { get; private set; }     // the ID of what it unlocks: "SpiritStand", "MaelstromDraught", "Forked"
         [field: SerializeField] public ResearchKind Kind { get; private set; }
         [field: SerializeField] public int Tier { get; private set; }
         [field: SerializeField] public bool IsStarred { get; private set; }

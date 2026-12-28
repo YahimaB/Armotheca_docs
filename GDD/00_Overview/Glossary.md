@@ -39,6 +39,7 @@ status: Draft
 | Pattern Weapon | A weapon of a set kind made to pay for research. | [M_Research](../02_Systems/Progression/M_Research.md) |
 | Armoury | The north-east wall of the hall: eight racks where pattern weapons hang for good, and the lectern with the technology tree. | [M_Research](../02_Systems/Progression/M_Research.md) |
 | Station | A prop that works materials. One of four kinds: Maker, Mixer, Stand or Circle. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#station-kinds) |
+| Work (of a station) | One thing a station can make. A station with several works is set to one. A new work is one that a station learns in a later tier, by a research of its own. | [M_Research](../02_Systems/Progression/M_Research.md#rules) |
 | Raw | A material that comes from a realm. | [_Item_List](../03_Entities/Items/_Item_List.md#raw-materials) |
 | Stock | What a component is made from, where there is a choice: a blade metal, an essence or a timber. It sets one constant of the weapon. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#components) |
 | Leftover | What a station leaves over besides its product, and another station takes: Smoke, Slag, Taint. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#chains) |

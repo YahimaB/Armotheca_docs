@@ -17,20 +17,20 @@ The team unlocks stations and weapon modifiers one by one in a technology tree o
 
 ![Technology tree](Technology_Tree.png)
 
-1. **Eight tiers.** Each tier brings new raw materials, a new state or condition of matter to handle, the stations that work it, and three weapon modifiers.
+1. **Eight tiers.** Each tier brings new raw materials, a new state or condition of matter to handle, the stations that work it, new works for stations the team already has, and three weapon modifiers.
 
-   | Tier | New states | New conditions | New raws | Stations | Modifiers |
-   | --- | --- | --- | --- | --- | --- |
-   | **I · Fire and Iron** | Solid, Flame | Hot | Iron Ore, Bog Oak, Ironwood | Cinder Kiln, Emberheart Forge, Ember Stand, Rune Anvil, Carving Spindle | Heavy, ★ Pierce, Long |
-   | **II · Hide and Glue** | Paste | Bound | Thorned Pelt, Bark, Verdant Essence | Bramble Vat, Binding Cauldron, Drawing Eye, Rivet Stamp, Spirit Stand | Swift, Impact, ★ Forked |
-   | **III · Crucible and Powder** | Molten, Powder | Volatile | Brimstone, Obsidian, Ash Wood | Mingling Crucible, Casting Bed, Grinding Maw, Powder Mortar | Keen, Burn, ★ Burst |
-   | **IV · Still and Bath** | Liquid | Pure, Tainted, Cursed | Salamander Ichor | Essence Alembic, Whirling Cauldron, Moon Stand, Quenching Font, Blight Stand, Hex Stand | ★ Ring, Hard, Hex |
-   | **V · Charge and Crystal** | Essence | Charged, Attuned | Quartz, Star Metal, Ebony | Crystal Garden, Storm Stand, Filament Loom, Prism Stand, Transmutation Circle, Star Crucible | Shock, ★ Seeking, Slayer |
-   | **VI · Mist and Glass** | Vapour | Blessed | Smoke | Wisp Snare, Ink Cauldron, Rune Scriber, Sand Hearth, Dawn Stand | ★ Chain, Focused, Quell |
-   | **VII · Ice** | — | Cold, Sealed | Glacial Ice-Ore, Wraith Essence, Willow | Frost Stand, Ward Stand, Mirror Circle, Thaw Font, Winter Cauldron | Broad, ★ Echo, Chill |
-   | **VIII · Rot and Renewal** | — | Living, Aged, Spent | Void Slime Core, Sap, Rejected Weapon | Slime Vat, Ouroboros Circle, Twining Forge, Bloom Stand, Hollow Stand, Hourglass Stand | Layered, ★ Hunger, Sunder |
+   | Tier | New states | New conditions | New raws | New stations | New works for old stations | Modifiers |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | **I · Fire and Iron** | Solid, Flame | Hot | Iron Ore, Bog Oak, Ironwood | Cinder Kiln, Emberheart Forge, Ember Stand, Rune Anvil, Carving Spindle | — | Heavy, ★ Pierce, Long |
+   | **II · Hide and Glue** | Paste | Bound | Thorned Pelt, Bark, Verdant Essence | Bramble Vat, Whirling Cauldron, Drawing Eye, Rivet Stamp, Spirit Stand | — | Swift, Impact, ★ Forked |
+   | **III · Crucible and Powder** | Molten, Powder | Volatile | Brimstone, Obsidian, Ash Wood | Mingling Crucible, Casting Bed, Grinding Maw | — | Keen, Burn, ★ Burst |
+   | **IV · Still and Bath** | Liquid | Pure, Tainted, Cursed | Salamander Ichor | Essence Alembic, Sky Stand, Quenching Font, Shadow Stand | Whirling Cauldron: Maelstrom Draught | ★ Ring, Hard, Hex |
+   | **V · Charge and Crystal** | Essence | Charged, Attuned | Quartz, Star Metal, Ebony | Crystal Garden, Filament Loom, Prism Stand, Transmutation Circle | Sky Stand: storm light (Charged Shard). Mingling Crucible: Star-steel | Shock, ★ Seeking, Slayer |
+   | **VI · Mist and Glass** | Vapour | Blessed | Smoke | Wisp Snare, Rune Scriber, Sand Hearth | Whirling Cauldron: Wisp Ink. Sky Stand: dawn light (Blessed Steel) | ★ Chain, Focused, Quell |
+   | **VII · Ice** | — | Cold, Sealed | Glacial Ice-Ore, Wraith Essence, Willow | Frost Stand, Ward Stand, Mirror Circle, Thaw Font | Whirling Cauldron: Frost Draught | Broad, ★ Echo, Chill |
+   | **VIII · Rot and Renewal** | — | Living, Aged, Spent | Void Slime Core, Sap, Rejected Weapon | Slime Vat, Twining Forge, Hourglass Stand | Transmutation Circle: Reborn Ingot. Shadow Stand: Spent Shard | Layered, ★ Hunger, Sunder |
 
-2. **One research, one unlock.** A research unlocks one station, with the materials it makes, or one weapon modifier. A modifier group never unlocks as a whole. The vessels, links and stores of a state come with the first station that makes it ([M_Material_Transport](../Processing/M_Material_Transport.md)).
+2. **One research, one unlock.** A research unlocks one station with the works of its own tier, one new work for a station, or one weapon modifier. A new work is one more material that a station of an earlier tier can make; it cannot be researched before its station. A modifier group never unlocks as a whole. The vessels, links and stores of a state come with the first station that makes it ([M_Material_Transport](../Processing/M_Material_Transport.md)).
 3. **Paid in weapons.** A research is paid with pattern weapons delivered to the Armoury ([below](#the-armoury)). Gold buys no research and no tier.
 4. **A pattern weapon proves the tier before.** For a research of Tier I or II it is any sword. From Tier III on it is any weapon that carries at least one modifier of the tier before the research's tier: a Tier III research takes weapons with Swift, Impact or Forked. So a tier cannot be paid without having made something of the last one.
 5. **What a tier is to the team:**
@@ -41,7 +41,7 @@ The team unlocks stations and weapon modifiers one by one in a technology tree o
    Within an open tier the researches have no order, and nobody has to complete a tier to go on.
 6. **The start of a campaign.** The five stations of Tier I and the Assembly Bench are researched and stand in the hall. No modifier is researched, so the first thing a team can do with a spare sword is to choose between Heavy, Pierce and Long.
 7. **Nothing comes from a later tier.** A material is made only from raws, leftovers and materials of its own tier or an earlier one. A modifier takes at least one material of its own tier, so it cannot be had earlier.
-8. **Old materials stay in use.** Every material goes into a later material or into a modifier ([_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials)).
+8. **Old materials stay in use.** Every material goes into a later material or into a modifier ([_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials)). Old stations stay in use as well: five of them learn eight new works in Tiers IV to VIII, so the Whirling Cauldron of Tier II is still being taught in Tier VII.
 9. **Swords first, then wands and staves.** Tier I makes the Blade and the Hilt, so the team can make swords from the start. The Core comes with the Spirit Stand of Tier II, and with it wands and staves ([M_Resource_Processing › Components](../Processing/M_Resource_Processing.md#components)).
 10. **Better stock for the same parts.** Later tiers bring new metals for Blades, new essences for Cores and new timbers for Hilts and shafts ([M_Resource_Processing › Components](../Processing/M_Resource_Processing.md#components)). None is a research of its own: a new stock can be worked as soon as the team can make or gather it. So a tier is also a reason to rebuild the first lines, not only to add to them.
 11. **Every tier is worth unlocking.** A tier unlocks three modifiers, each from a different group, so each of the four groups has six. One of the three, marked ★, changes how the weapon plays and not only its numbers. No tier unlocks two modifiers that multiply each other's targets.
@@ -71,7 +71,7 @@ The three workshop tiers ([M_Workshop_Tiers](M_Workshop_Tiers.md)) are cut. What
 4. **Quality counts.** The better a pattern weapon is made, the more points it is worth; a Crude one is worth nothing and is refused. One Flawless weapon does the work of four from the factory, so hands and factories compete for the same goal.
 5. **Points beyond the cost are lost.** The last weapon of a research may as well be a plain one.
 6. **What is delivered hangs there for good.** Every weapon stays on the rack of the tier it paid for, with its name and the name of the player who delivered it, and cannot be taken back. A rack has exactly as many places as its tier costs points, so it is only ever full when every weapon on it was a Standard one. The collection is the Armotheca.
-7. **Costs** grow with the tier. A station costs more than a modifier, and a ★ modifier more than a plain one.
+7. **Costs** grow with the tier. A station costs more than a modifier, and a ★ modifier more than a plain one. A new work costs as much as a plain modifier: nothing new is built for it.
 
 ## Tunable Parameters
 

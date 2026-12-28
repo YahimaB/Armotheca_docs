@@ -18,9 +18,9 @@ Shows the eight tiers and lets a player choose what the team researches next. Op
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
 | Tiers | Scrollable list, one Row per tier | Name, new states and conditions, and whether the tier is open, reached or complete | [M_Research](../../02_Systems/Progression/M_Research.md) |
-| Researches | Widgets in each row: first the stations, then the three modifiers | Name, ★, and how far it is: not open, open, chosen with its points, done | [M_Research](../../02_Systems/Progression/M_Research.md) |
-| Name and description | Title and Label on the right | What the selected station or modifier does | [_Prop_List](../../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree), [M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md) |
-| Unlocks | List of Labels | What a station makes, or the materials a modifier takes; what is not researched yet is dimmed | [_Item_List](../../03_Entities/Items/_Item_List.md#materials) |
+| Researches | Widgets in each row: first the stations, then the new works for old stations, then the three modifiers | Name, ★, and how far it is: not open, open, chosen with its points, done | [M_Research](../../02_Systems/Progression/M_Research.md) |
+| Name and description | Title and Label on the right | What the selected station, work or modifier does | [_Prop_List](../../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree), [M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md) |
+| Unlocks | List of Labels | What a station makes, what a new work makes and at which station, or the materials a modifier takes; what is not researched yet is dimmed | [_Item_List](../../03_Entities/Items/_Item_List.md#materials) |
 | Cost | Label and progress bar | Points paid and points needed | [Progression › Research](../../06_Balancing/Progression.md#research) |
 | Pattern | Label | Which weapon counts: any sword, or a weapon with one of three named modifiers | [M_Research](../../02_Systems/Progression/M_Research.md) |
 | Opens | Label, only where it applies | A door, a room, an arena or a client that follows from it | [M_Research › What the Workshop Tiers Gated](../../02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated) |

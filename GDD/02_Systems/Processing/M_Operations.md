@@ -47,7 +47,7 @@ For each operation: what it does, and why a factory would care. The last column 
 | Saw, split | A log or block → planks, billets | One input, several sizes of output | I · Carving Spindle |
 | Shred, card | Bark, pelt → fibre | Feeds every binding and winding | — |
 | Press | Squeezes the liquid out of a solid | Two outputs: juice and cake | — |
-| Render | Fat, bone → oil, glue | Slow heat; gives fuel and a bath liquid | II · Binding Cauldron |
+| Render | Fat, bone → oil, glue | Slow heat; gives fuel and a bath liquid | II · Whirling Cauldron |
 | Sieve | Sorts a powder by grain | Rejects go back to the crusher: a loop | III · Grinding Maw |
 | Leach | Water washes a salt out of ash or ore | Leaves spent ash and a weak liquid to boil down | — |
 | Dissolve | A solid vanishes into a solvent | The solvent is used up or must be won back | — |
@@ -67,7 +67,7 @@ For each operation: what it does, and why a factory would care. The last column 
 | Anneal | Slow cooling makes a part soft | A part must be softened before it is drawn or etched | II · Drawing Eye |
 | Boil, reduce | A liquid thickens | Concentrates a bath; too far and it burns | — |
 | Burn | A solid → heat and ash | Any waste can be a fuel, at some rate | — |
-| Flash | A powder burns at once | A charge for a Burst; dangerous to store | III · Powder Mortar |
+| Flash | A powder burns at once | A charge for a Burst; dangerous to store | III · Grinding Maw |
 | Pack-fire | A part is baked in a bed of powder and takes its nature | A slow bake; the powder is spent | — |
 
 #### 3. Shaping
@@ -89,14 +89,14 @@ For each operation: what it does, and why a factory would care. The last column 
 
 | Operation | What it does | Why it is interesting | Used by |
 | --- | --- | --- | --- |
-| Alloy | Two molten metals mix by ratio | The ratio decides the metal | III · Mingling Crucible; V · Star Crucible |
+| Alloy | Two molten metals mix by ratio | The ratio decides the metal | III · Mingling Crucible |
 | Amalgamate | A metal dissolves in quicksilver into a paste | Spread it, heat it, and the metal stays as a skin: gilding | — |
-| Blend | Powders are mixed by recipe | Inks, charges, fluxes | III · Powder Mortar; VI · Ink Cauldron |
-| Bind | Glue, resin or cord holds parts | Needs curing time | II · Binding Cauldron |
+| Blend | Powders are mixed by recipe | Inks, charges, fluxes | III · Grinding Maw; II · Whirling Cauldron |
+| Bind | Glue, resin or cord holds parts | Needs curing time | II · Whirling Cauldron |
 | Rivet, fit | Parts are joined cold | Recipes with several inputs | II · Rivet Stamp |
 | Plate, gild | A thin skin of one metal on another | A rare metal goes a long way | — |
 | Inlay | A groove is filled with another material | Carries runes, wire, crystal | VI · Rune Scriber |
-| Graft | A living part is joined to another | The joint must heal before use | VIII · Bloom Stand |
+| Graft | A living part is joined to another | The joint must heal before use | VIII · Hourglass Stand |
 | Emulsify | Oil and water are forced to mix | Unstable; separates if left | — |
 
 #### 5. Liquids
@@ -105,7 +105,7 @@ For each operation: what it does, and why a factory would care. The last column 
 | --- | --- | --- | --- |
 | Steep, infuse | A liquid takes a property from a solid | Time decides the strength | — |
 | Soak | A solid takes up a liquid | Wood, leather and cores drink a bath | — |
-| Brew | Several ingredients are cooked into one liquid | Order and timing matter | IV · Whirling Cauldron; VII · Winter Cauldron |
+| Brew | Several ingredients are cooked into one liquid | Order and timing matter | II · Whirling Cauldron |
 | Ferment | A living culture changes a liquid | Slow batches; the culture must be kept alive | VIII · Hourglass Stand |
 | Distil | Boil, then condense: the strong part comes over | Two outputs, and each pass is purer | IV · Essence Alembic |
 | Filter | Takes solids out of a liquid | The filter clogs and is itself a product | — |
@@ -162,21 +162,21 @@ For each operation: what it does, and why a factory would care. The last column 
 | Bind | Puts an essence or a spirit into a vessel or a part | The vessel must be good enough to hold it | II · Spirit Stand |
 | Imbue | An essence soaks into a solid | The solid must be prepared: soft, clean, cold | — |
 | Attune | Gives a material one Element | What stands next to the station decides the Element | V · Prism Stand |
-| Purify | Takes the taint out | Makes a tainted waste that must go somewhere | IV · Moon Stand |
-| Corrupt | Adds taint on purpose | Some recipes want it | IV · Blight Stand |
-| Charge | Stores energy in a crystal or a part | Charge leaks; lines want it fresh | V · Storm Stand |
-| Discharge | Lets the energy out in one stroke | Welds, splits, shocks a bath | V · Star Crucible; VIII · Hollow Stand |
+| Purify | Takes the taint out | Makes a tainted waste that must go somewhere | IV · Sky Stand |
+| Corrupt | Adds taint on purpose | Some recipes want it | IV · Shadow Stand |
+| Charge | Stores energy in a crystal or a part | Charge leaks; lines want it fresh | IV · Sky Stand |
+| Discharge | Lets the energy out in one stroke | Welds, splits, shocks a bath | III · Mingling Crucible; IV · Shadow Stand |
 | Inscribe | Cuts or inks a rune | The rune is a part in itself, built in ranks | VI · Rune Scriber |
 | Seal, ward | Stops a condition from fading | Lets a hot, cold or charged part travel | VII · Ward Stand |
 | Awaken | Makes a made thing act by itself | Automation: engines, imps, golems | II · Spirit Stand |
-| Consecrate | Makes a thing Blessed | Needs a pure input and a clean room | VI · Dawn Stand |
-| Curse | Makes a thing Cursed | Paid with a sacrifice | IV · Hex Stand |
+| Consecrate | Makes a thing Blessed | Needs a pure input and a clean room | IV · Sky Stand |
+| Curse | Makes a thing Cursed | Paid with a sacrifice | IV · Shadow Stand |
 | Sacrifice | Destroys an item for a boon | A sink for weapons and rare raws | — |
-| Transmute | Turns one material into another, at a loss | Common raws stay useful | V · Transmutation Circle; VIII · Ouroboros Circle |
+| Transmute | Turns one material into another, at a loss | Common raws stay useful | V · Transmutation Circle |
 | Multiply | A seed of a thing makes more of it | Needs a first piece from a realm | V · Crystal Garden |
 | Resonate | Two parts are tuned to the same pitch | Two lines must deliver a matched pair | — |
 | Mirror | Copies a property from one part to another | A master part feeds many copies, and wears out | VII · Mirror Circle |
-| Expose | A part lies under a moon, a storm, a realm's sky | Only works at certain times or places | VI · Dawn Stand |
+| Expose | A part lies under a moon, a storm, a realm's sky | Only works at certain times or places | IV · Sky Stand |
 | Conjure | Draws a material out of the void | Raws without an expedition, for a price | — |
 | Banish | Sends waste to the void | A paid way out when a loop is not closed | — |
 | Quicken, still | Speeds up or slows down time in one station | Spends essence to cut a waiting time | — |
@@ -187,10 +187,11 @@ For each operation: what it does, and why a factory would care. The last column 
 | Operation | What it does | Why it is interesting | Used by |
 | --- | --- | --- | --- |
 | Skim | Takes slag off a melt | The slag is a raw for flux | III · Mingling Crucible |
-| Regenerate | A spent reagent is made fresh | Reagents circle; they are not eaten | VIII · Ouroboros Circle |
-| Re-smelt | Scrap goes back to the melt | Rejects cost time, not raws | VIII · Ouroboros Circle |
+| Regenerate | A spent reagent is made fresh | Reagents circle; they are not eaten | V · Transmutation Circle |
+| Re-smelt | Scrap goes back to the melt | Rejects cost time, not raws | V · Transmutation Circle |
 | Wash out | A bath's metal is won back before it is dumped | The dearest baths pay for the wash | — |
 | Burn off | A waste is burned for heat | Every loop ends in a fire | — |
+
 
 ### Left Out
 

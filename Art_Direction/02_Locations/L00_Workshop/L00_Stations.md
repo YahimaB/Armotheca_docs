@@ -1,11 +1,23 @@
 # The Workshop: Stations of the Technology Tree
 
-> The look of each of the 42 researched stations, for whoever draws, models or prompts them.
+> The look of the 31 researched stations and of their works, for whoever draws, models or prompts them.
 > **Rules for all of them:** [L00_Props › Stations of the Technology Tree](L00_Props.md#stations-of-the-technology-tree) · **Entities:** [_Prop_List](../../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree) · **Icons:** [Technology tree](../../../GDD/02_Systems/Progression/Technology_Tree.png) · **Models:** [L00_Props › Built Models](L00_Props.md#built-models)
 
-Hand tier. Every piece below is the station's look and follows its icon. Sizes are given against the artisan. One concept picture per station: [Selected](#selected).
+Hand tier. Every piece below is the station's look and follows its icon. Sizes are given against the artisan. One concept picture per station as it was before the merge: [Selected](#selected).
 
-- **Footprint:** two cells wide and one deep, the front on the long side. The Emberheart Forge, the Mingling Crucible and the Star Crucible take three by two; a circle lies inside two by two.
+**Merged on 2026-12-29.** Seven stations do the work of several ([_Prop_List](../../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)). The pieces and pictures below were made before that, one for each of 42 stations, so eighteen of them now show one station set to one of its works:
+
+| Station | The piece for each of its works |
+| --- | --- |
+| Whirling Cauldron | `STATION_BINDING_CAULDRON` (Hide Glue), `STATION_WHIRLING_CAULDRON` (Maelstrom Draught), `STATION_INK_CAULDRON` (Wisp Ink), `STATION_WINTER_CAULDRON` (Frost Draught) |
+| Mingling Crucible | `STATION_MINGLING_CRUCIBLE` (Molten Steel), `STATION_STAR_CRUCIBLE` (Star-steel) |
+| Grinding Maw | `STATION_GRINDING_MAW` (Flux, Brimstone Powder), `STATION_POWDER_MORTAR` (Blasting Powder) |
+| Sky Stand | The plinth with the sign of the Moon Stand (moonlight), the Storm Stand (storm light) or the Dawn Stand (dawn light) |
+| Shadow Stand | The plinth with the sign of the Blight Stand (Blighted Steel), the Hex Stand (Hexed Steel) or the Hollow Stand (Spent Shard) |
+| Hourglass Stand | The plinth with the sign of the Hourglass Stand (Aged Vitriol) or the Bloom Stand (Living Graft) |
+| Transmutation Circle | The circle as the Transmutation Circle (Quicksilver) or the Ouroboros Circle (Reborn Ingot) |
+
+- **Footprint:** two cells wide and one deep, the front on the long side. The Emberheart Forge and the Mingling Crucible take three by two; a circle lies inside two by two.
 - **Glow:** the one magical touch of a station is its only light, in its [element colour](../../00_Basics/Colour_and_Light.md#3-element-colours). Two colours stand outside the elements: blight and slime `#A6D94A`, essence `#7BF0C0`.
 
 ## Makers
@@ -284,4 +296,5 @@ What the pictures add to or change against the pieces:
 
 ## Open Questions
 
+- A merged station is one model. Which of its old looks is the base, and what changes with the work it is set to? The sign of a stand already does; the contents and the swirl of a cauldron or a crucible could.
 - The glow of each station is modelled as a plain glowing part for now; it becomes VFX work ([Modeling Guidelines §8](../../../Guidelines/Modeling_Guidelines.md#8-parts-states-and-effects)).

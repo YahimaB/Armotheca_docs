@@ -22,18 +22,18 @@ Owner: [M_Research](../02_Systems/Progression/M_Research.md)
 | Masterwork | 2* |
 | Flawless | 4* |
 
-| Tier | Plain modifier | ★ modifier | Station | The whole tier, and places on its rack |
-| --- | --- | --- | --- | --- |
-| I | 1* | 2* | Researched at the start | 4 |
-| II | 1* | 2* | 3* | 19 |
-| III | 2* | 3* | 4* | 23 |
-| IV | 2* | 3* | 5* | 37 |
-| V | 3* | 4* | 6* | 46 |
-| VI | 3* | 5* | 7* | 46 |
-| VII | 4* | 6* | 8* | 54 |
-| VIII | 5* | 7* | 9* | 71 |
+| Tier | Plain modifier | ★ modifier | Station | New work | The whole tier, and places on its rack |
+| --- | --- | --- | --- | --- | --- |
+| I | 1* | 2* | Researched at the start | — | 4 |
+| II | 1* | 2* | 3* | — | 19 |
+| III | 2* | 3* | 4* | — | 19 |
+| IV | 2* | 3* | 5* | 2* | 29 |
+| V | 3* | 4* | 6* | 3* | 40 |
+| VI | 3* | 5* | 7* | 3* | 38 |
+| VII | 4* | 6* | 8* | 4* | 50 |
+| VIII | 5* | 7* | 9* | 5* | 54 |
 
-The whole tree costs 300 points: 75 Flawless weapons, 150 Masterwork ones or 300 from the factory.
+A new work costs as much as a plain modifier of its tier. The whole tree costs 253 points: 64 Flawless weapons, 127 Masterwork ones or 253 from the factory.
 
 ## Workshop Tiers
 

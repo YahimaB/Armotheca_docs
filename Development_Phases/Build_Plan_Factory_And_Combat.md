@@ -191,7 +191,8 @@ Start with [_Combat_Module](../Technical_Design/Combat/_Combat_Module.md), then 
 
 ## Left for Later
 
+- **The merged stations.** On 2026-12-29 the design went from 42 stations to 31, with eight new works that are researches of their own ([_Prop_List](../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree), [M_Research](../GDD/02_Systems/Progression/M_Research.md#rules)). Everything built by this plan still has the 42. To follow: `TechTree.cs` and the generator, the research kind for a work, a recipe's own time, the Crucible's fire, the lab scenes, texts and content tests ([Tech_Tree_Data](../Technical_Design/Processing/Tech_Tree_Data.md)).
 - Final models and looks: stations are being made beside this plan; the new mobs have no look yet ([_Mob_Roster › Gaps](../GDD/03_Entities/Mobs/_Mob_Roster.md#gaps)).
 - The Rune Lift, the drifting tip of the horn, alternate recipes, blueprints.
-- Sound for 42 stations and 24 modifiers beyond placeholders.
+- Sound for the stations and the 24 modifiers beyond placeholders.
 - A playtest by people. Every number in these systems is a first guess.

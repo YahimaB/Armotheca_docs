@@ -19,7 +19,7 @@ Values of the cut stations live on in the stations that took their jobs: the Anv
 
 Owner: [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md)
 
-One job of each station. "Alone" starts by itself and needs nobody; every other kind of work is a hold by a player or a Bound Tool. Timed work has its own tables below. What a job takes and gives: [_Item_List › Materials](../03_Entities/Items/_Item_List.md#materials).
+One job of each station; a station with several works may take a different time for each. "Alone" starts by itself and needs nobody; every other kind of work is a hold by a player or a Bound Tool. Timed work has its own tables below. What a job takes and gives: [_Item_List › Materials](../03_Entities/Items/_Item_List.md#materials).
 
 | Station | Tier | Work | Duration | Max players | Fire burns |
 | --- | --- | --- | --- | --- | --- |
@@ -29,42 +29,31 @@ One job of each station. "Alone" starts by itself and needs nobody; every other 
 | Rune Anvil | I | Hammer (Forged Head, modifiers); strikes (Blade) | 3 s* | 1* | — |
 | Carving Spindle | I | Turn (Turned Shaft, modifiers); polish and cuts (Hilt, shafts) | 3 s* | 1* | — |
 | Bramble Vat | II | Alone | 20 s* | — | — |
-| Binding Cauldron | II | Stir | 5 s* | 2* | Charcoal |
+| Whirling Cauldron | II | Stir | 5 s* (Hide Glue, Wisp Ink); 6 s* (Maelstrom Draught, Frost Draught) | 2* | Charcoal |
 | Drawing Eye | II | Pull | 4 s* | 1* | — |
 | Rivet Stamp | II | Stamp | 3 s* | 1* | — |
 | Spirit Stand | II | Alone (Bound Tool); hold the spirit (Core); bind (modifiers) | 8 s* | 1* | — |
-| Mingling Crucible | III | Stir | 6 s* | 2* | In the recipe |
+| Mingling Crucible | III | Stir | 6 s* (Molten Steel); 8 s* (Star-steel) | 2* | Charcoal |
 | Casting Bed | III | Alone | 12 s* | — | — |
-| Grinding Maw | III | Grind | 5 s* | 2* | — |
-| Powder Mortar | III | Grind | 4 s* | 1* | — |
+| Grinding Maw | III | Grind | 5 s* (Flux, Brimstone Powder); 4 s* (Blasting Powder) | 2* | — |
 | Essence Alembic | IV | Alone | 12 s* | — | Charcoal |
-| Whirling Cauldron | IV | Stir | 6 s* | 2* | — |
-| Moon Stand | IV | Alone | 10 s* | — | — |
+| Sky Stand | IV | Alone | 10 s* (moonlight, dawn light); 6 s* (storm light) | — | — |
 | Quenching Font | IV | Alone | 2 s* | — | — |
-| Blight Stand | IV | Alone | 10 s* | — | — |
-| Hex Stand | IV | Alone | 10 s* | — | — |
+| Shadow Stand | IV | Alone | 10 s* (Blighted Steel, Hexed Steel); 5 s* (Spent Shard) | — | — |
 | Crystal Garden | V | Alone | 30 s* | — | — |
-| Storm Stand | V | Alone | 6 s* | — | — |
 | Filament Loom | V | Wind | 5 s* | 1* | — |
 | Prism Stand | V | Alone | 8 s* | — | — |
 | Transmutation Circle | V | Alone | 15 s* | — | — |
-| Star Crucible | V | Stir | 8 s* | 2* | Charcoal |
 | Wisp Snare | VI | Alone | 2 s* | — | — |
-| Ink Cauldron | VI | Stir | 5 s* | 2* | — |
 | Rune Scriber | VI | Inscribe | 6 s* | 1* | — |
 | Sand Hearth | VI | Blow | 5 s* | 1* | Charcoal |
-| Dawn Stand | VI | Alone | 10 s* | — | — |
 | Frost Stand | VII | Alone | 6 s* | — | — |
 | Ward Stand | VII | Alone | 6 s* | — | — |
 | Mirror Circle | VII | Alone | 15 s* | — | — |
 | Thaw Font | VII | Alone | 15 s* | — | — |
-| Winter Cauldron | VII | Stir | 6 s* | 2* | — |
 | Slime Vat | VIII | Alone | 25 s* | — | — |
-| Ouroboros Circle | VIII | Alone | 15 s* | — | — |
 | Twining Forge | VIII | Fold | 6 s* | 2* | Charcoal |
-| Bloom Stand | VIII | Alone | 15 s* | — | — |
-| Hollow Stand | VIII | Alone | 5 s* | — | — |
-| Hourglass Stand | VIII | Alone | 30 s* | — | — |
+| Hourglass Stand | VIII | Alone | 30 s* (Aged Vitriol); 15 s* (Living Graft) | — | — |
 
 | Parameter | Value | Notes |
 | --- | --- | --- |

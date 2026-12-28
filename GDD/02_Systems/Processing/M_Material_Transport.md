@@ -41,7 +41,7 @@ How a material gets from one station to the next. Each of the eight states moves
    | Paste | II | **Hurrying** | Pot | — | Lidded Pot | Sets hard if left | The lump is softened again at the station that made it |
    | Molten | III | **Pouring** | Ladle, a few steps at most | Channel | None: it must be used | Sets when it cools | The lump is melted again |
    | Powder | III | **Containing** | Sack | Hopper | Bin | Spills when the carrier sprints, jumps or rolls | The pile is swept back into a Sack |
-   | Liquid | IV | **Piping** | Phial | Pipe | Tank | Two liquids in one pipe mix and arrive Tainted | Made Pure again at the Moon Stand |
+   | Liquid | IV | **Piping** | Phial | Pipe | Tank | Two liquids in one pipe mix and arrive Tainted | Made Pure again at the Sky Stand |
    | Essence | V | **Shielding** | Inside a holder, carried like a solid | — | Rack, apart from anything Pure | Leaks from its holder; spoils what is Pure beside it | Charged again; the Pure thing made Pure again |
    | Vapour | VI | **Catching** | A bound wisp in its Jar | — | Jar | Drifts off into the void; a bound wisp fades | Nothing: smoke is free |
 
@@ -56,18 +56,18 @@ How a material gets from one station to the next. Each of the eight states moves
 
 ### Fires
 
-15. **Nine stations have a fire.** Three feed it with what they work on anyway: the Cinder Kiln burns the wood it chars, and the Emberheart Forge and the Mingling Crucible take Charcoal in their recipes. These three never go out. Six burn Charcoal on the side and stop without it:
+15. **Eight stations have a fire.** Two feed it with what they work on anyway: the Cinder Kiln burns the wood it chars, and the Emberheart Forge takes Charcoal in its recipe. These two never go out. Six burn Charcoal on the side and stop without it:
 
     | Station | Tier |
     | --- | --- |
     | Ember Stand | I |
-    | Binding Cauldron | II |
+    | Whirling Cauldron | II |
+    | Mingling Crucible | III |
     | Essence Alembic | IV |
-    | Star Crucible | V |
     | Sand Hearth | VI |
     | Twining Forge | VIII |
 
-    No other station burns anything: the rest of the Stands, the Circles and the cold Mixers work by magic alone.
+    The Mingling Crucible also takes Charcoal into its steel; that piece is an ingredient and feeds no fire. No other station burns anything: the rest of the Stands, the Circles and the cold Mixers work by magic alone.
 16. **A hearth is fed like any station.** A player or an imp brings Charcoal; one piece lasts for several jobs, and a hearth holds two. A new station comes with a lit hearth and its first piece.
 17. **A hearth that runs empty glows on for a while.** Charcoal that arrives in time catches by itself. After that the hearth is dark, and the station stands still until somebody brings an ember in an Ember Pot. The ember dies if the way is too long.
 18. **The living coal of the Emberheart Forge never goes out,** so there is always one place to take an ember from. Any other burning fire gives one as well.
@@ -82,7 +82,7 @@ How a material gets from one station to the next. Each of the eight states moves
 
     Neither happens at once: the endangered unit shows it for a few seconds, and moving either of the two away, or taking the unit into the hands, saves it.
 22. **A spilled or dropped Volatile powder bursts.** The burst throws back players and loose items around it. It hurts nobody, and the unit is gone.
-23. **A mishap costs time, not rare things.** A set paste or metal is a hard lump that is carried like a solid and softened at the station that made it; a pile is swept up; a tainted liquid is cleaned at the Moon Stand. Only what the workshop can always make again is truly lost: smoke, a faded wisp, a burst unit of powder, a thawed block left on the floor.
+23. **A mishap costs time, not rare things.** A set paste or metal is a hard lump that is carried like a solid and softened at the station that made it; a pile is swept up; a tainted liquid is cleaned at the Sky Stand. Only what the workshop can always make again is truly lost: smoke, a faded wisp, a burst unit of powder, a thawed block left on the floor.
 
 ### Imps, Links and Stores
 
