@@ -71,5 +71,551 @@
   "kept": [
    "L00_Workshop_Art_12_Workshop_in_the_Void.webp"
   ]
+ },
+ {
+  "name": "13 Cinder Kiln",
+  "date_time": "2026-12-28T00:30:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A squat beehive kiln of warm terracotta bricks on a low ring of cool grey stone, waist-high, closed at the top, without a chimney. An arched mouth in its front glows orange over a bed of charcoal. Two diamond-shaped cinders float above its crown, glowing orange.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_13_Cinder_Kiln.webp"
+  ]
+ },
+ {
+  "name": "14 Emberheart Forge",
+  "date_time": "2026-12-28T00:24:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Medium)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A broad hearth of rounded blue-grey stone blocks, chest-high, with a heavy arch and a keystone, without a hood or a chimney. Inside the arch floats a living coal as large as a pumpkin, shaped like a heart: a dark crust cracked with white-orange light and two bright round eyes. A stone ledge in front of the mouth.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_14_Emberheart_Forge.webp"
+  ]
+ },
+ {
+  "name": "15 Rune Anvil",
+  "date_time": "2026-12-28T00:24:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Medium)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A heavy dark iron anvil on a round block of oak with an iron hoop, its face bright from striking. One diamond-shaped rune glows gold on its side. A short iron mallet with an oak handle hangs in the air above the face.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_15_Rune_Anvil.webp"
+  ]
+ },
+ {
+  "name": "16 Carving Spindle",
+  "date_time": "2026-12-28T00:33:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. Two thick oak discs, one lying on the floor and one floating at chest height above it, each ringed by a hoop of pale gold light. Between them a billet of timber stands upright and spins by itself. A brass chisel floats at its side with its edge on the wood, and one curl of shaving hangs in the air.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_16_Carving_Spindle.webp"
+  ]
+ },
+ {
+  "name": "17 Bramble Vat",
+  "date_time": "2026-12-28T00:33:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A wide oak tub with two iron hoops, hip-high, filled to the rim with dark green bark liquor. One thick thorny bramble vine with two large leaves winds around the tub and over its rim, glowing faint green.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_17_Bramble_Vat.webp"
+  ]
+ },
+ {
+  "name": "18 Binding Cauldron",
+  "date_time": "2026-12-28T00:32:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A round-bellied black iron cauldron on three short legs, waist-high, full of amber glue. A thick amber spiral turns above it, and an oak paddle stands in the glue.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_18_Binding_Cauldron.webp"
+  ]
+ },
+ {
+  "name": "19 Drawing Eye",
+  "date_time": "2026-12-28T13:54:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Helium)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A thick round slab of grey stone, a plain disc, standing upright on a low oak bench, chest-high, with a round hole through its middle: a rune eye. A band of orange light rings the hole. A glowing orange bar of iron floats free in the air, enters the hole from the left and leaves it on the right as one thin glowing wire that floats on through the air. The top of the bench is bare wood: only the slab stands on it.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_19_Drawing_Eye.webp"
+  ]
+ },
+ {
+  "name": "20 Rivet Stamp",
+  "date_time": "2026-12-28T14:26:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Helium)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A square die block of dark iron on a low square stone slab, waist-high. A heavy iron stamp block with a brass band floats free in the air a hand above it, held by nothing: open air on every side of both blocks and above them. On the middle of the die block lies one small glowing orange rivet, a short pin with a domed head.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_20_Rivet_Stamp.webp"
+  ]
+ },
+ {
+  "name": "21 Ember Stand",
+  "date_time": "2026-12-28T00:34:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows. The sign is one flame. The slit and the sign glow orange-red.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_21_Ember_Stand.webp"
+  ]
+ },
+ {
+  "name": "22 Spirit Stand",
+  "date_time": "2026-12-28T00:35:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows. The sign is a small pale ghost inside a ball of violet light. The slit and the sign glow violet.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_22_Spirit_Stand.webp"
+  ]
+ },
+ {
+  "name": "23 Mingling Crucible",
+  "date_time": "2026-12-28T00:35:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A great round-bellied crucible of dark iron on three thick legs, chest-high, with one orange chevron rune glowing on its belly. Two ribbons of molten metal, one orange and one pale gold, twist around each other above it.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_23_Mingling_Crucible.webp"
+  ]
+ },
+ {
+  "name": "24 Casting Bed",
+  "date_time": "2026-12-28T00:36:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A long, low bed of grey stone, knee-high, with the shape of a sword cut into its top and filled with glowing orange metal. One diamond-shaped violet rune glows at a corner of the bed.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_24_Casting_Bed.webp"
+  ]
+ },
+ {
+  "name": "25 Grinding Maw",
+  "date_time": "2026-12-28T14:07:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Helium)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A boulder of grey stone carved into a square face, chest-high: a heavy brow, two glowing orange eyes and a wide mouth with flat square stone teeth. A heap of pale powder lies on a plain flat stone tray under its jaw. The sides and the back of the boulder are bare rough rock.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_25_Grinding_Maw.webp"
+  ]
+ },
+ {
+  "name": "26 Powder Mortar",
+  "date_time": "2026-12-28T00:36:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A round-bellied mortar of pale stone on a short foot, waist-high, filled with yellow powder. An oak pestle floats in it, leaning, and a spiral of yellow dust turns above.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_26_Powder_Mortar.webp"
+  ]
+ },
+ {
+  "name": "27 Essence Alembic",
+  "date_time": "2026-12-28T00:38:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A large round glass flask on a brass tripod, chest-high, its long neck bent down to one side. It is half full of glowing violet essence, with one small pale ghost shape floating inside. One violet drop hangs under the end of the neck above a small brass cup.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_27_Essence_Alembic.webp"
+  ]
+ },
+ {
+  "name": "28 Whirling Cauldron",
+  "date_time": "2026-12-28T00:38:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A round-bellied black iron cauldron on three short legs, waist-high, full of violet liquid. A small whirlwind of orange and violet bands, wide at the top and narrow at the bottom, spins above it.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_28_Whirling_Cauldron.webp"
+  ]
+ },
+ {
+  "name": "29 Moon Stand",
+  "date_time": "2026-12-28T00:39:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows. The sign: a crescent moon with one four-pointed star. The slit and the sign glow silver-white.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_29_Moon_Stand.webp"
+  ]
+ },
+ {
+  "name": "30 Quenching Font",
+  "date_time": "2026-12-28T14:12:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Helium)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A round-bellied font of grey stone on a short foot, waist-high, full of pale teal water that glows. A white spiral of steam rises from it. A glowing orange sword blade without a hilt floats free in the air above the font, point down, with its tip in the water; open air around it and above it.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_30_Quenching_Font.webp"
+  ]
+ },
+ {
+  "name": "31 Blight Stand",
+  "date_time": "2026-12-28T00:39:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows. The sign: a sickly green drop with one eye, dripping. The slit and the sign glow sickly green.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_31_Blight_Stand.webp"
+  ]
+ },
+ {
+  "name": "32 Hex Stand",
+  "date_time": "2026-12-28T00:41:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows. The sign: a triangle pointing down with one eye in it. The slit and the sign glow violet.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_32_Hex_Stand.webp"
+  ]
+ },
+ {
+  "name": "33 Crystal Garden",
+  "date_time": "2026-12-28T00:41:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A wide, shallow stone bowl on a short foot, waist-high, filled with glowing mint-green essence. A cluster of five tall, pale violet crystals grows out of it.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_33_Crystal_Garden.webp"
+  ]
+ },
+ {
+  "name": "34 Storm Stand",
+  "date_time": "2026-12-28T00:41:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows. The sign: a lightning bolt in front of a dark ball of cloud. The slit and the sign glow yellow.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_34_Storm_Stand.webp"
+  ]
+ },
+ {
+  "name": "35 Filament Loom",
+  "date_time": "2026-12-28T00:42:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. An upright oak frame as tall as the artisan: two posts and two crossbars on two feet. In its middle floats a tall quartz crystal. Copper wire winds around the crystal by itself, fed from a brass shuttle floating at the side.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_35_Filament_Loom.webp"
+  ]
+ },
+ {
+  "name": "36 Prism Stand",
+  "date_time": "2026-12-28T00:42:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows. The sign: a glass pyramid that splits one white ray into an orange, a yellow and a cyan ray. The slit and the sign glow warm gold-white.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_36_Prism_Stand.webp"
+  ]
+ },
+ {
+  "name": "37 Transmutation Circle",
+  "date_time": "2026-12-28T14:24:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Helium)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station, seen from the front and a little from above. The station is a rune circle of light and nothing more: the stone floor around it is bare and empty. The floor is level ground of large plain grey stone slabs that reaches every edge of the frame. The rune circle, two steps wide, is drawn in light on these floor slabs, flat and level with them: two thin rings of light, one inside the other, with separate small rings, dots and short strokes of light between them. The circle glows violet. Floating above it: a lump of grey iron on the left and a drop of quicksilver on the right, with an arrow of violet light arcing from the first to the second.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_37_Transmutation_Circle.webp"
+  ]
+ },
+ {
+  "name": "38 Star Crucible",
+  "date_time": "2026-12-28T00:44:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A great round-bellied crucible of dark plum iron with a pale band under its rim, chest-high, on three thick legs. A cream-gold swirl rises from it and ends in one bright four-pointed star.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_38_Star_Crucible.webp"
+  ]
+ },
+ {
+  "name": "39 Wisp Snare",
+  "date_time": "2026-12-28T00:44:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A brass hoop as wide as a shield on a slim oak post with a round stone foot, head-high. Three red feathers hang under the hoop. A small cloud of pale smoke is held inside the hoop, and one pearl of light sits on its rim.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_39_Wisp_Snare.webp"
+  ]
+ },
+ {
+  "name": "40 Ink Cauldron",
+  "date_time": "2026-12-28T00:44:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A small round-bellied black iron cauldron on three short legs, hip-high, with black ink running over its rim in three drips. A violet curl of smoke turns above it.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_40_Ink_Cauldron.webp"
+  ]
+ },
+ {
+  "name": "41 Rune Scriber",
+  "date_time": "2026-12-28T00:46:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A sloped writing desk of grey stone, waist-high, with a dark slate tablet on it that carries one glowing teal rune. A large white quill floats above the tablet, its tip on the rune. A small brass inkwell at the top of the desk.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_41_Rune_Scriber.webp"
+  ]
+ },
+ {
+  "name": "42 Sand Hearth",
+  "date_time": "2026-12-28T00:46:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A wide, shallow pan of red-brown clay on a stone foot, waist-high, filled with glowing orange molten sand. A clear glass ball as large as a head floats above the pan.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_42_Sand_Hearth.webp"
+  ]
+ },
+ {
+  "name": "43 Dawn Stand",
+  "date_time": "2026-12-28T00:46:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows. The sign: a small sun with a ring of twelve short rays. The slit and the sign glow warm gold-white.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_43_Dawn_Stand.webp"
+  ]
+ },
+ {
+  "name": "44 Frost Stand",
+  "date_time": "2026-12-28T00:47:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows. The sign: a snowflake; icicles hang under the top slab. The slit and the sign glow cyan.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_44_Frost_Stand.webp"
+  ]
+ },
+ {
+  "name": "45 Ward Stand",
+  "date_time": "2026-12-28T00:47:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows. The sign: a cut teal gem under a glass bell. The slit and the sign glow mint green.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_45_Ward_Stand.webp"
+  ]
+ },
+ {
+  "name": "46 Mirror Circle",
+  "date_time": "2026-12-28T00:48:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A rune circle two steps wide lying flat on the stone floor, without a body: two thin rings of light, one inside the other, with separate small rings, dots and short strokes of light between them. The circle glows cyan. Floating above it: a thin upright pane of light across the middle, and one pale violet shard on each side of it, mirrored.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_46_Mirror_Circle.webp"
+  ]
+ },
+ {
+  "name": "47 Thaw Font",
+  "date_time": "2026-12-28T06:45:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A shallow dish of grey stone on a slim foot, waist-high. A rough block of pale blue ice floats above it, and three drops of water fall from the block into the dish.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_47_Thaw_Font.webp"
+  ]
+ },
+ {
+  "name": "48 Winter Cauldron",
+  "date_time": "2026-12-28T06:58:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A round-bellied grey iron cauldron, waist-high, with a rim of white frost and a row of icicles hanging from it. A cyan swirl with one snowflake in its middle turns above.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_48_Winter_Cauldron.webp"
+  ]
+ },
+ {
+  "name": "49 Slime Vat",
+  "date_time": "2026-12-28T07:12:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A low oak tub with one iron hoop, knee-high. A big round lime-green slime with two dark eyes sits in it and bulges over the rim, one drip running down the staves. The hilt of an old sword sticks out of its back.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_49_Slime_Vat.webp"
+  ]
+ },
+ {
+  "name": "50 Ouroboros Circle",
+  "date_time": "2026-12-28T13:45:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Helium)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station, seen from the front and a little from above. The station is a rune circle of light and nothing more: the stone floor around it is bare and empty. The floor is level ground of large plain grey stone slabs that reaches every edge of the frame. The rune circle, two steps wide, is drawn in light on these floor slabs, flat and level with them: two thin rings of light, one inside the other, with separate small rings, dots and short strokes of light between them. The circle glows sickly green. The outer ring is a green snake biting its own tail. One pale ingot floats above the middle of the circle.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_50_Ouroboros_Circle.webp"
+  ]
+ },
+ {
+  "name": "51 Twining Forge",
+  "date_time": "2026-12-28T13:30:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Helium)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A round-bellied firepot of red-brown clay on a stone ring, waist-high, with an arched mouth in its belly that glows orange. Above it two ribbons of grey metal twist around each other.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_51_Twining_Forge.webp"
+  ]
+ },
+ {
+  "name": "52 Bloom Stand",
+  "date_time": "2026-12-28T08:12:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Neon, thinking Low)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows. The sign: a pink flower bud on a green stem with two leaves. The slit and the sign glow sickly green.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_52_Bloom_Stand.webp"
+  ]
+ },
+ {
+  "name": "53 Hollow Stand",
+  "date_time": "2026-12-28T13:36:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Helium)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows. The sign: a dark ring with a black middle, one amber drop falling from it. The slit and the sign glow orange-red.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_53_Hollow_Stand.webp"
+  ]
+ },
+ {
+  "name": "54 Hourglass Stand",
+  "date_time": "2026-12-28T13:42:00+03:00",
+  "request_id": null,
+  "model": "Nano Banana 3 (Gemini app, Helium)",
+  "prompt": "A stylised 3D game asset, rendered in a 3D engine with physically based materials and soft studio light: solid sculpted geometry with soft contact shadows and soft highlights. Thick, rounded, hand-crafted shapes, about 15% thicker than in real life, with a few oversized key details and smooth, clean surfaces with almost no fine texture. Calm colours; only magic is saturated and emits light. Plain neutral grey background, whole subject in frame.\n\nSTATION. One workshop station standing alone on the floor, seen from the front and a little from above. A waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that narrows upward and a flat top slab with rounded edges. A narrow slit down the front of the column glows in the colour of the sign. The sign floats a hand above the top slab, as large as a head, and glows. The sign: a brass hourglass with glowing sand. The slit and the sign glow warm gold-white.\n\nSigils are separate rings, dots and short strokes, never letters. No outlines, no brush strokes, no flat colour fills, no cel shading; not a 2D illustration and not a photograph. No interface, no text, no labels, no watermark, no logos, no frame or border. Aspect ratio 3:4.",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "num_images": 1,
+  "kept": [
+   "L00_Workshop_Art_54_Hourglass_Stand.webp"
+  ]
  }
 ]

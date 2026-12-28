@@ -3,7 +3,7 @@
 > The look of each of the 42 researched stations, for whoever draws, models or prompts them.
 > **Rules for all of them:** [L00_Props › Stations of the Technology Tree](L00_Props.md#stations-of-the-technology-tree) · **Entities:** [_Prop_List](../../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree) · **Icons:** [Technology tree](../../../GDD/02_Systems/Progression/Technology_Tree.png) · **Models:** [L00_Props › Built Models](L00_Props.md#built-models)
 
-Hand tier. Every piece below is the station's look and follows its icon. Sizes are given against the artisan. No concept picture is selected yet.
+Hand tier. Every piece below is the station's look and follows its icon. Sizes are given against the artisan. One concept picture per station: [Selected](#selected).
 
 - **Footprint:** two cells wide and one deep, the front on the long side. The Emberheart Forge, the Mingling Crucible and the Star Crucible take three by two; a circle lies inside two by two.
 - **Glow:** the one magical touch of a station is its only light, in its [element colour](../../00_Basics/Colour_and_Light.md#3-element-colours). Two colours stand outside the elements: blight and slime `#A6D94A`, essence `#7BF0C0`.
@@ -43,13 +43,13 @@ a wide oak tub with two iron hoops, hip-high, filled to the rim with dark green 
 **`STATION_DRAWING_EYE`**
 
 ```text
-a thick round slab of grey stone standing upright on a low oak bench, chest-high, with a round hole through its middle: a rune eye. A band of orange light rings the hole. A glowing orange bar of iron enters the hole from the left and leaves it on the right as one thin wire
+a thick round slab of grey stone, a plain disc, standing upright on a low oak bench, chest-high, with a round hole through its middle: a rune eye. A band of orange light rings the hole. A glowing orange bar of iron floats free in the air, enters the hole from the left and leaves it on the right as one thin glowing wire that floats on through the air. The top of the bench is bare wood: only the slab stands on it
 ```
 
 **`STATION_RIVET_STAMP`**
 
 ```text
-a square die block of dark iron on a stone foot, waist-high. A heavy iron stamp block with a brass band floats a hand above it. Between the two sits one glowing orange rivet with a round head
+a square die block of dark iron on a low square stone slab, waist-high. A heavy iron stamp block with a brass band floats free in the air a hand above it, held by nothing: open air on every side of both blocks and above them. On the middle of the die block lies one small glowing orange rivet, a short pin with a domed head
 ```
 
 **`STATION_CASTING_BED`**
@@ -61,7 +61,7 @@ a long, low bed of grey stone, knee-high, with the shape of a sword cut into its
 **`STATION_GRINDING_MAW`**
 
 ```text
-a boulder of grey stone carved into a square face, chest-high: a heavy brow, two glowing orange eyes and a wide mouth with flat square stone teeth. A heap of pale powder lies on a stone tray under its jaw
+a boulder of grey stone carved into a square face, chest-high: a heavy brow, two glowing orange eyes and a wide mouth with flat square stone teeth. A heap of pale powder lies on a plain flat stone tray under its jaw. The sides and the back of the boulder are bare rough rock
 ```
 
 **`STATION_ESSENCE_ALEMBIC`**
@@ -143,7 +143,7 @@ a round-bellied black iron cauldron on three short legs, waist-high, full of vio
 **`STATION_QUENCHING_FONT`**
 
 ```text
-a round-bellied font of grey stone on a short foot, waist-high, full of pale teal water that glows. A white spiral of steam rises from it. A glowing orange blade hangs point down with its tip in the water
+a round-bellied font of grey stone on a short foot, waist-high, full of pale teal water that glows. A white spiral of steam rises from it. A glowing orange sword blade without a hilt floats free in the air above the font, point down, with its tip in the water; open air around it and above it
 ```
 
 **`STATION_STAR_CRUCIBLE`**
@@ -201,7 +201,7 @@ a waist-high plinth of cool blue-grey stone: a wide stepped foot, a column that 
 **`STATION_CIRCLE`**
 
 ```text
-a rune circle two steps wide lying flat on the stone floor, without a body: two thin rings of light, one inside the other, with separate small rings, dots and short strokes of light between them
+a rune circle of light and nothing more: the stone floor around it is bare and empty. The floor is level ground of large plain grey stone slabs that reaches every edge of the frame. The rune circle, two steps wide, is drawn in light on these floor slabs, flat and level with them: two thin rings of light, one inside the other, with separate small rings, dots and short strokes of light between them
 ```
 
 | Circle | Colour | Shown above it |
@@ -210,7 +210,78 @@ a rune circle two steps wide lying flat on the stone floor, without a body: two 
 | Mirror Circle | Frost `#4FD8F0` | A thin upright pane of light across the middle, and one pale violet shard on each side of it, mirrored |
 | Ouroboros Circle | Blight `#A6D94A` | The outer ring is a green snake biting its own tail; one pale ingot floats above the middle |
 
+## Selected
+
+One picture per station, alone on plain grey, each valid for the station's shape, materials and glow. All show the soft stylised look of [Style §2](../../00_Basics/Style.md#2-target-look). Each request is the style opener, the station's piece and the negatives; requests and AI model: [_Concepts/prompts.json](_Concepts/prompts.json).
+
+What the pictures add to or change against the pieces:
+
+- **In many:** carved sigils on stone and iron; ring handles on cauldrons and crucibles; small rings, dots and strokes of light around the floating sign or tool.
+- **Makers:** 13 open flames in the mouth; 14 is 9:16, with tongs and a hammer on the ledge and a flat top slab; 16 brass fittings on the discs; 17 three feet and more than two leaves; 19 two oak chocks under the slab, which is carved, not plain; 20 the rivet stands upright, studs on the brass band; 24 the bed stands on stone blocks; 25 a nose; 27 a small valve wheel on the stand, the cup is a teacup on a bracket; 35 brass brackets; 41 the rune is a ring of many strokes; 47 the ice glows.
+- **Mixers:** 40 a stirring stick; 48 a ladle and tongs on a bracket, three legs on a round base of stone paving; 51 the ribbons rise out of the open top of the pot and carry glowing sigils.
+- **Stands:** 21 the column barely narrows; 43 sixteen rays in two lengths, the column is waisted; 45 the column is built of blocks; 54 the hourglass is tilted.
+- **Circles:** 46 lies on a square of floor slabs, made before the piece named the bare floor.
+
+**Makers**
+
+| 13 Cinder Kiln | 14 Emberheart Forge | 15 Rune Anvil | 16 Carving Spindle |
+| --- | --- | --- | --- |
+| <img src="_Concepts/L00_Workshop_Art_13_Cinder_Kiln.webp" alt="13 Cinder Kiln" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_14_Emberheart_Forge.webp" alt="14 Emberheart Forge" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_15_Rune_Anvil.webp" alt="15 Rune Anvil" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_16_Carving_Spindle.webp" alt="16 Carving Spindle" style="max-width:400px; max-height:400px;"> |
+
+| 17 Bramble Vat | 19 Drawing Eye | 20 Rivet Stamp | 24 Casting Bed |
+| --- | --- | --- | --- |
+| <img src="_Concepts/L00_Workshop_Art_17_Bramble_Vat.webp" alt="17 Bramble Vat" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_19_Drawing_Eye.webp" alt="19 Drawing Eye" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_20_Rivet_Stamp.webp" alt="20 Rivet Stamp" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_24_Casting_Bed.webp" alt="24 Casting Bed" style="max-width:400px; max-height:400px;"> |
+
+| 25 Grinding Maw | 27 Essence Alembic | 33 Crystal Garden | 35 Filament Loom |
+| --- | --- | --- | --- |
+| <img src="_Concepts/L00_Workshop_Art_25_Grinding_Maw.webp" alt="25 Grinding Maw" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_27_Essence_Alembic.webp" alt="27 Essence Alembic" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_33_Crystal_Garden.webp" alt="33 Crystal Garden" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_35_Filament_Loom.webp" alt="35 Filament Loom" style="max-width:400px; max-height:400px;"> |
+
+| 39 Wisp Snare | 41 Rune Scriber | 42 Sand Hearth | 47 Thaw Font |
+| --- | --- | --- | --- |
+| <img src="_Concepts/L00_Workshop_Art_39_Wisp_Snare.webp" alt="39 Wisp Snare" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_41_Rune_Scriber.webp" alt="41 Rune Scriber" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_42_Sand_Hearth.webp" alt="42 Sand Hearth" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_47_Thaw_Font.webp" alt="47 Thaw Font" style="max-width:400px; max-height:400px;"> |
+
+| 49 Slime Vat |
+| --- |
+| <img src="_Concepts/L00_Workshop_Art_49_Slime_Vat.webp" alt="49 Slime Vat" style="max-width:400px; max-height:400px;"> |
+
+**Mixers**
+
+| 18 Binding Cauldron | 23 Mingling Crucible | 26 Powder Mortar | 28 Whirling Cauldron |
+| --- | --- | --- | --- |
+| <img src="_Concepts/L00_Workshop_Art_18_Binding_Cauldron.webp" alt="18 Binding Cauldron" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_23_Mingling_Crucible.webp" alt="23 Mingling Crucible" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_26_Powder_Mortar.webp" alt="26 Powder Mortar" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_28_Whirling_Cauldron.webp" alt="28 Whirling Cauldron" style="max-width:400px; max-height:400px;"> |
+
+| 30 Quenching Font | 38 Star Crucible | 40 Ink Cauldron | 48 Winter Cauldron |
+| --- | --- | --- | --- |
+| <img src="_Concepts/L00_Workshop_Art_30_Quenching_Font.webp" alt="30 Quenching Font" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_38_Star_Crucible.webp" alt="38 Star Crucible" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_40_Ink_Cauldron.webp" alt="40 Ink Cauldron" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_48_Winter_Cauldron.webp" alt="48 Winter Cauldron" style="max-width:400px; max-height:400px;"> |
+
+| 51 Twining Forge |
+| --- |
+| <img src="_Concepts/L00_Workshop_Art_51_Twining_Forge.webp" alt="51 Twining Forge" style="max-width:400px; max-height:400px;"> |
+
+**Stands**
+
+| 21 Ember Stand | 22 Spirit Stand | 29 Moon Stand | 31 Blight Stand |
+| --- | --- | --- | --- |
+| <img src="_Concepts/L00_Workshop_Art_21_Ember_Stand.webp" alt="21 Ember Stand" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_22_Spirit_Stand.webp" alt="22 Spirit Stand" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_29_Moon_Stand.webp" alt="29 Moon Stand" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_31_Blight_Stand.webp" alt="31 Blight Stand" style="max-width:400px; max-height:400px;"> |
+
+| 32 Hex Stand | 34 Storm Stand | 36 Prism Stand | 43 Dawn Stand |
+| --- | --- | --- | --- |
+| <img src="_Concepts/L00_Workshop_Art_32_Hex_Stand.webp" alt="32 Hex Stand" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_34_Storm_Stand.webp" alt="34 Storm Stand" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_36_Prism_Stand.webp" alt="36 Prism Stand" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_43_Dawn_Stand.webp" alt="43 Dawn Stand" style="max-width:400px; max-height:400px;"> |
+
+| 44 Frost Stand | 45 Ward Stand | 52 Bloom Stand | 53 Hollow Stand |
+| --- | --- | --- | --- |
+| <img src="_Concepts/L00_Workshop_Art_44_Frost_Stand.webp" alt="44 Frost Stand" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_45_Ward_Stand.webp" alt="45 Ward Stand" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_52_Bloom_Stand.webp" alt="52 Bloom Stand" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_53_Hollow_Stand.webp" alt="53 Hollow Stand" style="max-width:400px; max-height:400px;"> |
+
+| 54 Hourglass Stand |
+| --- |
+| <img src="_Concepts/L00_Workshop_Art_54_Hourglass_Stand.webp" alt="54 Hourglass Stand" style="max-width:400px; max-height:400px;"> |
+
+**Circles**
+
+| 37 Transmutation Circle | 46 Mirror Circle | 50 Ouroboros Circle |
+| --- | --- | --- |
+| <img src="_Concepts/L00_Workshop_Art_37_Transmutation_Circle.webp" alt="37 Transmutation Circle" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_46_Mirror_Circle.webp" alt="46 Mirror Circle" style="max-width:400px; max-height:400px;"> | <img src="_Concepts/L00_Workshop_Art_50_Ouroboros_Circle.webp" alt="50 Ouroboros Circle" style="max-width:400px; max-height:400px;"> |
+
 ## Open Questions
 
-- Concept pictures of the stations: [L00_Props › Built Models](L00_Props.md#built-models) says which are made.
 - The glow of each station is modelled as a plain glowing part for now; it becomes VFX work ([Modeling Guidelines §8](../../../Guidelines/Modeling_Guidelines.md#8-parts-states-and-effects)).
