@@ -33,7 +33,7 @@ This topic covers Elemental Beasts and Apex Guardians, and the director that own
 - Each mob has one `MobBrain`, a state machine `Idle → Chase/Reposition → Telegraph → Attack → Recover`, with a dormant state for ambushers.
 - Archetype behaviour is an `IMobArchetype` strategy chosen from the definition; `MobBrain` never branches on the archetype. Strategies are stateless: per-mob state stays in the brain.
 - `MobDirector` owns the loop and ticks the brains in time slices, so AI cost is bounded and measured in one place.
-- The director passes each brain a snapshot of the players in the realm, so mobs do not query physics to find targets.
+- The director passes each brain the prey of the realm (`IPrey`: players and rigs), so mobs do not query physics to find targets.
 - A mob's attack is an `AttackPatternDefinition` (range and timings) that several mobs can share; damage stays in the mob definition.
 - An Apex Guardian is a phase controller, `GuardianBrain`, over a `GuardianDefinition`: an ordered list of phases, each starting at a share of health, with its own attacks, speed and summoned mobs. A `GuardianAttackDefinition` marks the ground that will be hit.
 - Realm Pressure is a pure `PressureModel`, used by the `WaveDirector` of the [Horde](Horde.md#waves). Zones, waves, pressure and scheduling are separate collaborators; the director must not absorb their logic.

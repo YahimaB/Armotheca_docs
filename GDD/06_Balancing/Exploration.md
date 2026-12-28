@@ -102,6 +102,7 @@ Owner: [M_Realm_Pressure](../02_Systems/Exploration/M_Realm_Pressure.md)
 | Parameter | Value | Notes |
 | --- | --- | --- |
 | Level-up interval | every 60 s occupied* |  |
+| First wave | 5 s after the first player has arrived* | In the Entry nobody is hunted, however long they stay |
 | Wave interval | 15 s at level 0, −1.5 s per level, minimum 6 s* |  |
 | Wave size per player | 10 at level 0, +4 per level, maximum 30* |  |
 | Max simultaneous mobs per realm | 60 at level 0, +20 per level, hard cap 150* | The hard cap waits for a networking test with four players |

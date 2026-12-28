@@ -72,5 +72,5 @@ Mobs are the danger and the second resource source of every realm. They come as 
 
 ## Gaps
 
-- The three new mobs have no look yet: neither an art section nor prompt pieces for any of their eleven skins.
+- The three new mobs have no look yet: neither an art section nor prompt pieces for any of their eleven skins. The build shows placeholders of a few blocks with a silhouette per mob ([Horde › Data](../../../Technical_Design/Exploration/Horde.md#data)).
 - Which mob drops which raw in the end is open, with the sources of all raws ([_Item_List › Gaps](../Items/_Item_List.md#gaps)).
