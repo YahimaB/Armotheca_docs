@@ -19,8 +19,9 @@ Inside a realm the camera looks steeply down on the player from high above, in a
 2. **Realms only.** The workshop keeps the third-person camera behind the player. The camera changes during the passage through a Magic Door or the Exit Portal ([M_Door_Lifecycle](M_Door_Lifecycle.md)), never in open play.
 3. **Movement follows the screen:** pushing up moves the character away from the camera.
 4. **The player stays visible.** Anything that comes between the camera and the player, such as a tree crown, a rock arch or a wall, fades out around them.
-5. **One camera per player.** Each player's camera follows only that player, so a team can split up across the realm.
-6. **The horde arrives from off screen:** waves spawn outside what this camera shows ([M_Mob_Spawning](M_Mob_Spawning.md)).
+5. **Sounds are heard from the character**, not from the camera above it.
+6. **One camera per player.** Each player's camera follows only that player, so a team can split up across the realm.
+7. **The horde arrives from off screen:** waves spawn outside what this camera shows ([M_Mob_Spawning](M_Mob_Spawning.md)).
 
 ## Player Input
 

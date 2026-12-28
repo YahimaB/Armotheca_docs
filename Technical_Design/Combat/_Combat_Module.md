@@ -220,7 +220,7 @@ namespace Armotheca.Combat
 - **`ActionStrength(spec, target)`** is the only place that says how strong an Action is, for swords and orbs alike. That is where the forecast acts, and where a target with the trait `Guardian` is spared it.
 - **Late hits** (Echo, and what a crowded tick had no room for) are dropped if their target has died meanwhile. Seeking's second strike belongs to the sword's attack.
 - **Hits per tick** can grow large (Forked + Burst in a crowd of 100). The resolver handles at most 400 per tick and realm and moves the rest to the next one; nobody sees 33 ms.
-- **`HitDisplay`**, one networked object per realm, drives the resolver on the host tick and sends what Actions did, at most 30 sights per tick in one unreliable message: a streak for Pierce, a ring for Burst, a jagged leap for Chain, a small ring for Echo, a thin line to the wielder for Hunger.
+- **`HitDisplay`**, one networked object per realm, sends what Actions did, at most 30 sights per tick in one unreliable message: a streak for Pierce, a ring for Burst, a jagged leap for Chain, a small ring for Echo, a thin line to the wielder for Hunger. The resolver itself is driven on the host tick by the realm's `MobDirector`; the two must not know each other both ways, or the container refuses the second realm of a session.
 
 ---
 

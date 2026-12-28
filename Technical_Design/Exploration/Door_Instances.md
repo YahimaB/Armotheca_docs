@@ -98,13 +98,14 @@ sequenceDiagram
 Design: [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md#rules), rule 13. The rule itself is `TreatmentRules.Enter` ([_Crafting_Module › Modifiers](../Crafting/_Crafting_Module.md#modifiers)).
 
 - `ExpeditionCounter`, a host-side session service, gives each opened realm a number from 1 to 255 and saves the last one. `RealmState` carries it.
-- `Expedition` calls `Enter` for the weapons in a player's two slots when the player arrives, and again on `PlayerCarrier.OnCarryChanged` while they are in the realm. The result goes back with `ReplaceWeapon`. The number inside the mark makes repeated calls harmless.
+- `TreatmentWear`, a host-side service in `RealmScope`, calls `Enter` for the weapons in a player's two slots when `RealmInstance.Admit` brings the player in, and again on `PlayerCarrier.OnCarryChanged` while they are in the realm. The result goes back with `ReplaceWeapon`. The number inside the mark makes repeated calls harmless.
 - It runs before `PlayerCombat.EnterField`, so the attack is compiled without the treatments that have just ended.
 - A weapon in the hands or the backpack is not counted.
 
 ## Baskets and Hatches
 
-- **`ReceivingBasket`**, one beside each Magic Door, has a `WorkshopStorage` of its own for raws (section `basket.<DoorId>` of the save). A press takes one unit into the hands, a hold fills the backpack. The chute and the rigs of the door's realm add to it.
+- **`ReceivingBasket`**, one beside each Magic Door, has a `WorkshopStorage` of its own for raws (section `basket.<DoorId>` of the save, written by `BasketSave`). A press takes one unit of what there is most of into the hands, a hold fills the backpack in the same order. The chute and the rigs of the door's realm add to it.
+- `BasketSave` asks for a save within 45 s and not within 5 s like other sections: a rig changes it every few seconds, and a save writes everything. The end of an expedition saves at once with the forecast. `SessionSave` reports two sections with the same key.
 - Materials, components and weapons from the chute are not raws: they appear as `WorldItem`s in the basket, as in the build.
 - **`SupplyHatch`** of a void room takes raws and materials, from the hands also in vessels. `StoreDirectory` offers each unit to the stores of the room ([_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores)): first those that hold the same kind, then empty Raw Shelves for a raw. What finds no place appears as a `WorldItem` inside the room behind its door, not in the workshop.
 
@@ -427,6 +428,7 @@ namespace Armotheca.Exploration
 
 ## Testing Notes
 
+- **A second opening of the same realm** in one session has to be tried after every change of `RealmScope`: a circle of dependencies between two services shows only then, because the container knows their types from the first time on. One between `HitResolver` and `HitDisplay` kept every second expedition from opening until 2026-12-28; `ContainerTests` looks for it now.
 - Door stays `Locked` while its tier is not open even with enough gold; purchase moves it to `Ready` and persists.
 - A non-member is refused after the entry window; a member who used the Exit Portal can re-enter while a teammate is inside.
 - Last player leaving during `InProgress` unloads the realm and starts cooldown; leaving during `EntryOpen` does not.

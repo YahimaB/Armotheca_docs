@@ -234,10 +234,10 @@ Views run on every client and only read replicated state; actions go through the
 
 ## Door Forecast
 
-- `DoorForecastMarker`, a World Space panel on the frame of each Magic Door, reads the door's `DoorForecast` and the local player's weapon slots, and refreshes on `OnTurned`, `OnCarryChanged` and when the door is bought. It is hidden for a door the team does not own.
+- `DoorForecastMarker`, a World Space panel on the frame of each Magic Door, compares the door's `DoorForecast` and the treatments in the local player's weapon slots with what it shows four times a second and writes them into a `ForecastPanel` when they differ; `OnTurned` makes the panel flash. It is hidden for a door the team does not own.
 - Colours of Elements come from `ElementPalette` in Core, the same colours the materials have; they do not follow the colour vision setting. The name always stands beside the colour.
 
 ## Rig State
 
-- `RigMarker` over a rig reads `HarvestRig` (health, units sent, tick of the next unit). `BasketMarker` at a door's basket shows the raws in it and how many rigs send.
-- `RigArrow` on the HUD points to a rig of `PlayerSurroundings` that was hurt within the last three seconds and is off screen.
+- `RigMarker` over a rig reads `HarvestRig` (health, units sent, tick of the next unit). `BasketMarker` at a door's basket shows the raws in it, the most of them first, and how many rigs send.
+- `RigArrow` on the HUD points to a rig of `PlayerSurroundings` that was hurt within the last three seconds and is off screen. It goes by the compass and not through the lens, because a rig behind the camera would come out mirrored.

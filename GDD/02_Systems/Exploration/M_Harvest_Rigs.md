@@ -16,10 +16,10 @@ Players plant a rig on a resource node. It sends raw materials home by itself un
 ## Rules
 
 1. **A rig is made in the workshop:** a Bound Tool that walks. The Rivet Stamp rivets a Bound Tool onto legs of a Turned Shaft ([_Item_List › Made Materials](../../03_Entities/Items/_Item_List.md#made-materials)). It belongs to Tier II, needs no research of its own, and can be made as soon as the Spirit Stand and the Rivet Stamp are researched.
-2. **It is carried like any solid**, in the hands or in a backpack slot, and planted by hand on a resource node, with a short hold.
+2. **It is carried like any solid**, in the hands or in a backpack slot, and planted by hand on a resource node, with a short hold. That is as loud as a strike: whoever hides beside the node wakes up.
 3. **A planted rig gathers what its node gives**, without a player beside it, and sends each unit to the receiving basket of the realm's door. It gives only the main material of the node, no extras.
 4. **It does not use the node up**, and nobody can harvest the node by hand while the rig stands there. A rig is worth more than the node, but only for a team that stays.
-5. **The horde goes for it.** A mob walks at whatever is nearest, a player or a rig, and hurts it like a player. A rig without health left is overrun: it breaks, and both the rig and its node are gone. It cannot be repaired or picked up again.
+5. **The horde goes for it.** A mob walks at whatever is nearest, a player or a rig, and hurts it like a player, with the same moment of safety after each hit. A rig without health left is overrun: it breaks, and both the rig and its node are gone. It cannot be repaired or picked up again.
 6. **It lasts as long as the expedition.** A rig that still stands at the end is lost with the realm ([M_Realm_Instancing](M_Realm_Instancing.md)); what it sent home stays. While all members are outside for a moment, during the entry window, it goes on working, and what is left of the horde goes on attacking it.
 7. **Only a few stand at once** in one realm.
 8. **Rigs are how the workshop gets quantity.** The chains of the technology tree need more raws than hands can carry ([M_Resource_Processing](../Processing/M_Resource_Processing.md)); a rig gives that, and defending it gives the expedition a place to hold.

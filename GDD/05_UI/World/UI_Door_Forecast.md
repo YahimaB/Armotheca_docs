@@ -28,7 +28,7 @@ Shows on a Magic Door what the horde behind it is hardened against and weak to, 
 | --- | --- |
 | Door not owned | Not shown |
 | Owned | Shown in every state of the door, also while an expedition is inside |
-| The forecast has turned | The four names change with a flash, and a message goes to everyone in the workshop |
+| The forecast has turned | The four names change with a flash, and a message goes to everyone, wherever they are |
 
 ## Input & Navigation
 

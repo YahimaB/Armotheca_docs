@@ -120,8 +120,9 @@ Each tick every mob moves; its wish (direction and state) is renewed ten times a
 
 - **`DoorForecast`**, a component beside each `DimensionalDoor`, holds a replicated `ForecastState`: four modifier IDs and the number of expeditions it still holds. It implements `ITreatmentForecast`; the door hands it to the `RealmState` of the realm it opens, and the realm's `HitResolver` asks for the strength of a status or an Action when a hit leaves or starts one. The damage of the hit itself never changes.
 - **Guardians stand outside:** for a target with the trait `Guardian` the resolver does not ask.
-- **Turning:** when an expedition that somebody has entered ends, the number goes down; at zero `ForecastRules.Roll` makes a new one from the researched treatments ([edge cases](../../GDD/02_Systems/Exploration/M_Horde_Forecast.md#edge-cases)). The door's cooldown has begun by then, so nobody is inside.
-- **Saved** in the section `forecast`, one state per door, with the session's expedition counter ([Door_Instances › Counting Treatments](Door_Instances.md#counting-treatments)).
+- **Turning:** when an expedition that somebody has entered ends, the door calls `CountExpedition` and the number goes down; at zero `ForecastRules.Roll` makes a new one from the researched treatments ([edge cases](../../GDD/02_Systems/Exploration/M_Horde_Forecast.md#edge-cases)). The door's cooldown has begun by then, so nobody is inside.
+- **Saved** in a section `forecast.<DoorId>` for each door, with the names of the modifiers and not their numbers; a forecast with an unknown name is rolled anew. The session's expedition counter has the section `expeditions` ([Door_Instances › Counting Treatments](Door_Instances.md#counting-treatments)).
+- **Told:** every peer sees the replicated state change and raises `OnTurned`; `DoorRegistry` passes it to the `ForecastAnnouncer`, which writes two messages, wherever its player is.
 
 ## Unity C# Reference Code
 
@@ -180,7 +181,16 @@ namespace Armotheca.Exploration
 | Frame, 150 mobs in view, two weapons with four modifiers each | 3.7 ms | — |
 | Two processes: the Editor hosts, a development build joins | The client saw the same number of mobs as the host, second by second, through two waves of 150 | The same number |
 
-- **Not measured:** the traffic of PurrNet's own headers, the frame time of a client that draws (the second process ran without graphics), a release build, more than two players, four realms at the cap at once, a Steam Deck, a real network with loss.
+**The performance probe** (`-bot perf`) in a development build on the same Mac, at 1920 × 1080, alone as host:
+
+| What | Frame | Main thread, median and 99 % | Garbage |
+| --- | --- | --- | --- |
+| Workshop | 3.6 ms | 3.6 and 4.0 ms | 0.1 KB per frame |
+| Four realms open, 150 mobs in each at the start, an awake guardian, realm camera | 1.6 ms | 1.6 and 2.0 ms | 0.2 KB per frame |
+
+The first time all of it was seen, one frame took 152 ms and the next 50 ms; the second round had none above 6 ms. What it was has not been looked into.
+
+- **Not measured:** the traffic of PurrNet's own headers, the frame time of a client that draws (the second process ran without graphics), a release build, more than two players, two players since C6, a Steam Deck, a real network with loss.
 
 ## Open Technical Questions
 

@@ -64,12 +64,12 @@ status: Draft
 
 ## Harvest Rigs
 
-- **Planting** is a second hold option of `ResourceNode`, offered to a player with a `HarvestRig` item in the hands, with a `HoldProgress` of its own. Blocked with `Occupied` while a rig stands there, with `Busy` while somebody harvests, with `NoRoom` when the realm has its most. On completion the host takes the item, spawns `PF_Realm_HarvestRig` at the node and marks the node as taken; a taken node offers nothing.
-- **`HarvestRig`** (networked, spawned into the realm scene) has a `Health` on the players' team and is an `IPrey` ([_Combat_Module › Targets](../Combat/_Combat_Module.md#targets)) that adds itself to the realm's `TargetField`: the flow field leads to it, touches and the shots of spitters hurt it.
+- **Planting** is a second hold option of `ResourceNode`, offered to a player with a `HarvestRig` item in the hands; `RigPlanting`, an `AbstractConfirmHold` beside the node, runs it. Blocked with `Occupied` while a rig stands there, with `Busy` while somebody harvests, with `NoRoom` when the realm has its most. On completion the host takes the item, spawns `PF_Realm_HarvestRig` at the node and marks the node as taken; a taken node offers nothing. Ambushers beside the node wake up as from a strike.
+- **`HarvestRig`** (networked, spawned into the realm scene) has a `Health` on the players' team and is an `IPrey` ([_Combat_Module › Targets](../Combat/_Combat_Module.md#targets)) that adds itself to the realm's `TargetField`: the flow field leads to it, touches and the shots of spitters hurt it. After a hit it cannot be hurt for as long as a player cannot: without that, a crowd would break it within a second.
 - **Work:** a deadline tick; when it comes, one unit of the node's main material goes to the basket of the realm's door through `Expedition` ([Door_Instances › Baskets and Hatches](Door_Instances.md#baskets-and-hatches)) after the chute's delay, and a counter goes up. The unit is a number in the basket's storage, never an object, so a rig costs no traffic but its counter.
-- **Overrun:** at zero health the host despawns rig and node and announces it to the players in the realm.
-- **`RigRegister`**, plain, in `RealmScope`: the rigs that stand, for the limit, for the flow field and for the HUD arrow.
-- **Replicated:** health, units sent, tick of the next unit; `UI_Rig_State` reads them.
+- **Overrun:** at zero health the rig leaves the `TargetField` at once, and a second later the host despawns rig and node. Every peer in the realm hears of it from the replicated health.
+- **`RigRegister`**, plain, in `RealmScope` on every peer: the rigs that stand, for the limit and the HUD arrow; the units they send, for `Expedition`; and the news of an overrun one, for the messages. `MobDirector.Rigs` leads to it from outside the realm's container. The door counts the rigs on its basket, because a player at home has not loaded the realm.
+- **Replicated:** health, material, rare or not, units sent, tick of the next unit; `UI_Rig_State` reads them.
 - **Making one** is an ordinary recipe of the Rivet Stamp ([Tech_Tree_Data](../Processing/Tech_Tree_Data.md#the-table)); on the item side it is a solid without conditions.
 
 ---
@@ -354,5 +354,6 @@ namespace Armotheca.Exploration
 
 ## Testing Notes
 
+- **Seen in Play on 2026-12-28:** a rig on an Iron Vein stood after a hold of 2 s, sent its first ore after 8 s, which lay in the basket 1.5 s later, and was overrun by twelve mites after 25 to 50 s while its player stood far away; the node was gone with it, and the ore stayed.
 - EditMode: every raw of [_Item_List](../../GDD/03_Entities/Items/_Item_List.md#raw-materials) that names a node is in the drops of one; each realm has its timber.
 - PlayMode, two peers: a rig sends the same number both see; the node cannot be harvested beside it; it breaks under a horde, and what it sent is still in the basket after the realm has closed.
