@@ -140,14 +140,14 @@ namespace Armotheca.Combat
         bool IsStanding { get; }
 
         /// <summary>isAttack: a shot or a strike, which interrupts a hold; a touch does not.</summary>
-        void TakeHit(int damage, Vector3 direction, bool isAttack, uint tick);
+        void TakeHit(int damage, bool isAttack, uint tick);
     }
 }
 ```
 
-- **`TargetField`** holds the targets of one realm in cells of 2 m (a dictionary from cell to a small list, updated when a target crosses a border). Queries fill a buffer owned by the caller: `TryFindNearest(point, radius, filter)`, `InArc`, `InCircle`, `InLane` (a strip), `Sweep` (a moving circle between two ticks). All add the target's radius. It also keeps the list of `IPrey` of the realm, which the horde and the orbs of mobs read.
+- **`TargetField`** holds the targets of one realm in cells of 2 m. It sorts them anew on the first query of a tick or after one came or went, into flat arrays, so nobody has to report a movement. Queries fill a buffer owned by the caller: `FindNearest(place, range, except)`, `InArc`, `InCircle`, `AlongPath` (whatever a circle touches between two places, nearest first: a moving orb and the strip of a Pierce alike). All add the target's radius. It also keeps the list of `IPrey` of the realm, which the horde and the orbs of mobs read. `Flat` (Core) holds the arithmetic in the ground plane.
 - It is registered in `RealmScope`. The horde adds and moves its mobs; `CreatureTarget`, a component on beasts, guardians and dummies, adds itself and wraps their `Health`.
-- **Who is where:** `Expedition` calls `PlayerCombat.EnterField(field, forecast)` when a player has arrived and `LeaveField()` when they go home. Without a field there are no attacks.
+- **Who is where:** `Expedition` calls `PlayerCombat.EnterField` with the realm's `HitResolver`, which knows the field, when a player has arrived, and `LeaveField()` when they go home. Without a field there are no attacks.
 
 ---
 
@@ -163,7 +163,7 @@ namespace Armotheca.Combat
 | Attack | How it works |
 | --- | --- |
 | `SwordSwingAttack` | After the wind-up it hits once everything in its arc. *Forked* makes two arcs, turned to both sides; a target in both is hit twice. *Ring* makes the arc 360°. *Seeking* plans a second, smaller arc towards the nearest target not hit yet, 0.15 s later |
-| `MagicOrbAttack` | Launches one orb, or two with *Forked*, with the flight of the spec |
+| `MagicOrbAttack` | Launches one orb, or two with *Forked*, with the flight of the spec. It passes over enemies behind a wall: of the four nearest it takes the first with a free line (`IOrbLauncher.IsFree`) |
 
 **Pushes:** a sword pushes away from the player, an orb along its flight. Big targets are skipped by the resolver.
 
@@ -247,7 +247,7 @@ One per session, in the workshop scene, as in the build; each orb now belongs to
   | `Homing` (Seeking) | Direction turns towards the nearest target ahead, on the host's word: the host sends the target when it changes | Range as flown distance, wall, last enemy |
 
 - **Forms combine:** Ring wins over Return and Homing for the path, since a weapon has one Shape. Pierce on a circling orb adds passes (wand) or doubles its seconds (staff).
-- **Hits** are swept circles against the `TargetField` between two ticks; walls are one `SphereCast` per tick against `Environment`.
+- **Hits** are swept circles against the `TargetField` between two ticks. Walls stand still, so one `SphereCast` at the launch tells how far a straight orb gets; its range is cut there and it ends with a flash on every peer without a message.
 - **Each enemy once per pass:** an orb remembers whom it has hit in a small fixed array and forgets it when it turns round; an orbiting staff orb may hit the same enemy again after half a second.
 - **Clients** are told an orb's end only if it comes before its natural one. A client that missed it cleans up after four seconds.
 - **Orbs of mobs** test the `IPrey` of their realm, players and rigs alike, as circles, and hit through `TakeHit`.
@@ -450,6 +450,8 @@ namespace Armotheca.Combat
 - For Burn the resolver stores strength × `AttackSpec.Damage`, so the board holds damage per second: the weapon's own damage, without share, size, critical or armour.
 
 ### Health and Gates
+
+**In the build:** `TeamMember`, `IDamageable` and the direction, source and team of `DamageInfo` are gone. `ITarget` and `IPrey` decide who can hurt whom; `DamageInfo` holds amount, tick and `IsAttack`.
 
 Players, Elemental Beasts, Apex Guardians and dummies have a `Health`; horde mobs do not ([Horde](../Exploration/Horde.md)).
 

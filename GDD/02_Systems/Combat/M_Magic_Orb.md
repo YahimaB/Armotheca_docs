@@ -15,7 +15,7 @@ A wand or a staff in the weapon slot fires a glowing orb by itself at the neares
 
 ## Rules
 
-1. **Trigger:** at its interval the weapon fires, if an enemy is within range ([M_Auto_Attack](M_Auto_Attack.md)).
+1. **Trigger:** at its interval the weapon fires, if an enemy is within range ([M_Auto_Attack](M_Auto_Attack.md)). An enemy behind a wall is passed over for the next nearest that can be reached, so no orb is wasted on a rock.
 2. **Projectile:** the orb flies straight at where the nearest enemy stands. A wall ends every orb.
 3. **Wand and staff differ in how the orb meets enemies:**
 

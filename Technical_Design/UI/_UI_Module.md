@@ -193,8 +193,8 @@ Views run on every client and only read replicated state; actions go through the
 
 - `PF_UI_WeaponSlots_Panel` holds two `PF_UI_Weapon_Slot` instances side by side; `WeaponSlotsPanel` fills them from `PlayerCarrier` (`WeaponAt`, `DrawnSlot`, `WeaponSlotSettings`) on `OnCarryChanged`, and their keys from `GameplayInput.WeaponSlots` on `InputBindings.OnChanged`.
 - The HUD and the backpack screen use the same panel. Its `_clickable` field is off on the HUD: the slot buttons are disabled, so gamepad navigation never reaches the HUD. In the backpack a click calls `CarrierControls.SwapWithWeaponSlot`.
-- Each slot is a diamond: the frame and fill are turned 45°, the name and key badge are not. Under it hangs a small [Weapon Modifiers](#weapon-modifiers) row.
-- **Interval:** in a realm the fill runs from the last attack to `PlayerCombat.NextAttackAt(slot)`; `OnAttackShown` flashes the slot.
+- Each slot is a diamond: the frame and fill are turned 45°, the name and key badge are not. Over it stand its treatments in short (`TreatmentsText`: name and pips of Element and Action).
+- **Interval:** in a realm the fill runs from the last attack to the next one: `PlayerCombat.ChargeOf(slot)` is 0 to 1, or null outside of a realm. `OnAttackShown` flashes the slot.
 
 ## Weapon Modifiers
 
