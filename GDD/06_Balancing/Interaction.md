@@ -11,15 +11,6 @@ status: Draft
 
 Values marked `*` are initial values not yet validated by playtest.
 
-## Carry Model
-
-Owner: [M_Carry_Model](../02_Systems/Interaction/M_Carry_Model.md)
-
-| Parameter | Value | Notes |
-| --- | --- | --- |
-| Backpack slots | 24* | Any item; six columns and four rows |
-| Weapon slots | 1 sword, 1 wand or staff |  |
-
 ## Continuous Interaction
 
 Owner: [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md)

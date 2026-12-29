@@ -18,12 +18,12 @@ What one station does with what lies on it. How units get to it and where it sta
 
 | GDD doc | Implemented in |
 | --- | --- |
-| [M_Resource_Processing](../../GDD/02_Systems/Processing/M_Resource_Processing.md) | [Stations](#stations): `Workstation`, `StationDefinition`, `ProcessingRecipe`, `RecipeRules` |
-| [M_Material_States](../../GDD/02_Systems/Processing/M_Material_States.md) | [Material Rules](#material-rules), over the types of [_Core_Module](../Core/_Core_Module.md#items-and-materials) |
+| [M_Resource_Processing](../../GDD/02_Systems/Processing/M_Resource_Processing.md) | [Stations](#stations): `Workstation`, `StationDefinition`, `ProcessingRecipe`, `RecipeRules`; [Fires](#fires) |
+| [M_Material_States](../../GDD/02_Systems/Inventory/M_Material_States.md) | [Material Rules](#material-rules), over the types of [_Core_Module](../Core/_Core_Module.md#items-and-materials) |
 | [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mini_Game.md) | [Work Steps](#work-steps) |
-| [M_Material_Transport](../../GDD/02_Systems/Processing/M_Material_Transport.md) | [Fires](#fires) here; everything else in [_Automation_Module](../Automation/_Automation_Module.md) |
+| [M_Material_Transport](../../GDD/02_Systems/Processing/M_Material_Transport.md) | [_Automation_Module](../Automation/_Automation_Module.md) |
 | [M_Station_Building](../../GDD/02_Systems/Processing/M_Station_Building.md) | [Station Catalog](#station-catalog) here; placing in [_Automation_Module › Building](../Automation/_Automation_Module.md#building) |
-| [M_Operations](../../GDD/02_Systems/Processing/M_Operations.md) | [Data](#data): names on `StationDefinition`, without behaviour |
+| [Operation_Pool](../../GDD/00_Overview/Operation_Pool.md) | [Data](#data): names on `StationDefinition`, without behaviour |
 | Stations of the technology tree ([_Prop_List](../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)) | [Tech_Tree_Data](Tech_Tree_Data.md), [Station Visuals](#station-visuals) |
 | The cut stations ([E_Smelting_Forge](../../GDD/03_Entities/Props/Workstations/E_Smelting_Forge/E_Smelting_Forge.md), [E_Anvil](../../GDD/03_Entities/Props/Workstations/E_Anvil/E_Anvil.md), [E_Quenching_Basin](../../GDD/03_Entities/Props/Workstations/E_Quenching_Basin/E_Quenching_Basin.md), [E_Woodworking_Lathe](../../GDD/03_Entities/Props/Workstations/E_Woodworking_Lathe/E_Woodworking_Lathe.md), [E_Carving_Bench](../../GDD/03_Entities/Props/Workstations/E_Carving_Bench/E_Carving_Bench.md), [E_Arcane_Extractor](../../GDD/03_Entities/Props/Workstations/E_Arcane_Extractor/E_Arcane_Extractor.md), [E_Purity_Distiller](../../GDD/03_Entities/Props/Workstations/E_Purity_Distiller/E_Purity_Distiller.md)) | Removed with the data of the technology tree; their models stay in `Art/` until the new ones have replaced them |
 
@@ -71,7 +71,7 @@ What one station does with what lies on it. How units get to it and where it sta
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `StationDefinition` | kind, tier, operations | [_Prop_List › Stations of the Technology Tree](../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree), [M_Operations](../../GDD/02_Systems/Processing/M_Operations.md) |
+| `StationDefinition` | kind, tier, operations | [_Prop_List › Stations of the Technology Tree](../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree), [Operation_Pool](../../GDD/00_Overview/Operation_Pool.md) |
 | `StationDefinition` | fire, default work step | [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations) |
 | `StationDefinition` | cells | [Tech_Tree_Data › The Table](Tech_Tree_Data.md#the-table) |
 | `ProcessingRecipe` | units, conditions, product, leftover | [_Item_List › Made Materials](../../GDD/03_Entities/Items/_Item_List.md#made-materials), [Components](../../GDD/03_Entities/Items/_Item_List.md#components) |

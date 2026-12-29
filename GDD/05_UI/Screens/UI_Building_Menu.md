@@ -17,7 +17,7 @@ Shows the stations the team can build, what each one is for and what it costs. O
 
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
-| Stations | Scrollable list on the left, one Row per station, under a heading per tier. Links and stores follow the station that brings their state | Name, and how many stand already | [M_Station_Building](../../02_Systems/Processing/M_Station_Building.md) |
+| Stations | Scrollable list on the left, one Row per station, under a heading per tier. Stores follow the station that brings their state | Name, and how many stand already | [M_Station_Building](../../02_Systems/Processing/M_Station_Building.md) |
 | Name | Title on the right | The selected station | [M_Station_Building](../../02_Systems/Processing/M_Station_Building.md) |
 | Description | Label | What the station is for | [M_Station_Building](../../02_Systems/Processing/M_Station_Building.md) |
 | Makes | Label | What it makes; not shown for a store | [M_Resource_Processing](../../02_Systems/Processing/M_Resource_Processing.md) |

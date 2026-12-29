@@ -33,7 +33,7 @@ Values: [Combat › Health and Downed](../../06_Balancing/Combat.md#health-and-d
 
 ## Dependencies
 
-- [M_Carry_Model](../Interaction/M_Carry_Model.md): dropped cargo.
+- [M_Carry_Model](../Inventory/M_Carry_Model.md): dropped cargo.
 
 ## Used By
 

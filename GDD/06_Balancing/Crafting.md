@@ -43,8 +43,8 @@ How each payload is made: [M_Resource_Processing › Components](../02_Systems/P
 | Blade | Star-steel | V | 42* | The value of the cut Star Metal blade |
 | Blade | Layered Billet | VIII | 56* |  |
 | Core | Verdant Essence | II | 18* |  |
-| Core | Salamander Ichor | IV | 28* |  |
-| Core | Void Slime Core | VIII | 34* |  |
+| Core | Salamander Essence | IV | 28* |  |
+| Core | Void Essence | VIII | 34* |  |
 | Core | Wraith Essence | VII | 36* |  |
 
 Cut with the pipelines on 2026-12-27: blades of Obsidian 28*, Brimstone 32*, Quartz 36*, Glacial Ice-Ore 40* and Star Metal 42*. These raws go into other materials now.

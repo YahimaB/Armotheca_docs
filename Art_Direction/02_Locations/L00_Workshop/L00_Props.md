@@ -60,7 +60,7 @@ Hand tier. The 31 stations the team researches ([_Prop_List](../../../GDD/03_Ent
   | Circle | A rune circle on the floor, without a body | The change shown above it: what goes in and what comes out |
 
 - Magic does the work: no gears, pistons or belts. A real tool is still recognisable in every station (a kiln, an anvil, a cauldron, a loom).
-- No station has a roof, a hood or a flue: the rooms have no ceiling ([M_Material_States](../../../GDD/02_Systems/Processing/M_Material_States.md)).
+- No station has a roof, a hood or a flue: the rooms have no ceiling ([M_Material_States](../../../GDD/02_Systems/Inventory/M_Material_States.md)).
 - An icon of every station, drawn for the picture of the tree: [Technology tree](../../../GDD/02_Systems/Progression/Technology_Tree.png).
 
 The look and the prompt piece of each station: [L00_Stations](L00_Stations.md).

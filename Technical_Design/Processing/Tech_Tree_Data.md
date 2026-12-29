@@ -87,7 +87,7 @@ Named materials that are a substance with conditions ([_Core_Module › Items an
 
 ## The Table
 
-Records and one row of every special case. The remaining rows follow from the GDD tables without a decision: units and conditions from [_Item_List › Made Materials](../../GDD/03_Entities/Items/_Item_List.md#made-materials), work, duration, helpers and fire from [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations), kind, tier and description from [_Prop_List](../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree), operations from [M_Operations](../../GDD/02_Systems/Processing/M_Operations.md), researches and modifiers from [M_Research](../../GDD/02_Systems/Progression/M_Research.md) and [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md).
+Records and one row of every special case. The remaining rows follow from the GDD tables without a decision: units and conditions from [_Item_List › Made Materials](../../GDD/03_Entities/Items/_Item_List.md#made-materials), work, duration, helpers and fire from [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations), kind, tier and description from [_Prop_List](../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree), operations from [Operation_Pool](../../GDD/00_Overview/Operation_Pool.md), researches and modifiers from [M_Research](../../GDD/02_Systems/Progression/M_Research.md) and [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md).
 
 ```csharp
 namespace Armotheca.Editor

@@ -9,7 +9,7 @@
 
 ---
 
-> **Behind the design since 2026-12-27.** The weeks below plan the three processing pipelines, payload Elements, four weapon slots and workshop tiers. The design replaced them with the technology tree ([M_Research](../GDD/02_Systems/Progression/M_Research.md)), its stations ([M_Resource_Processing](../GDD/02_Systems/Processing/M_Resource_Processing.md)), weapon modifiers ([M_Weapon_Modifiers](../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md)) and two weapon slots ([M_Carry_Model](../GDD/02_Systems/Interaction/M_Carry_Model.md)). The plan is not reworked; the work goes on in [Build Plan: Factory, Then Combat](Build_Plan_Factory_And_Combat.md).
+> **Behind the design since 2026-12-27.** The weeks below plan the three processing pipelines, payload Elements, four weapon slots and workshop tiers. The design replaced them with the technology tree ([M_Research](../GDD/02_Systems/Progression/M_Research.md)), its stations ([M_Resource_Processing](../GDD/02_Systems/Processing/M_Resource_Processing.md)), weapon modifiers ([M_Weapon_Modifiers](../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md)) and two weapon slots ([M_Carry_Model](../GDD/02_Systems/Inventory/M_Carry_Model.md)). The plan is not reworked; the work goes on in [Build Plan: Factory, Then Combat](Build_Plan_Factory_And_Combat.md).
 
 ## Phase Goal
 
@@ -148,7 +148,7 @@ Specs: [F07_Co_Op](../GDD/01_Features/F07_Co_Op.md) · [_Networking_Module](../T
 
 ### Required sources
 
-Specs: [M_Carry_Model](../GDD/02_Systems/Interaction/M_Carry_Model.md) · [M_Instant_Interaction](../GDD/02_Systems/Interaction/M_Instant_Interaction.md) · [M_Targeting](../GDD/02_Systems/Interaction/M_Targeting.md) · [UI_Interaction_Prompt](../GDD/05_UI/Hud/UI_Interaction_Prompt.md) · [_Interaction_Module](../Technical_Design/Interaction/_Interaction_Module.md) · [Interaction balancing](../GDD/06_Balancing/Interaction.md)
+Specs: [M_Carry_Model](../GDD/02_Systems/Inventory/M_Carry_Model.md) · [M_Instant_Interaction](../GDD/02_Systems/Interaction/M_Instant_Interaction.md) · [M_Targeting](../GDD/02_Systems/Interaction/M_Targeting.md) · [UI_Interaction_Prompt](../GDD/05_UI/Hud/UI_Interaction_Prompt.md) · [_Interaction_Module](../Technical_Design/Interaction/_Interaction_Module.md) · [Interaction balancing](../GDD/06_Balancing/Interaction.md)
 
 | Source | Type | Notes |
 |---|---|---|

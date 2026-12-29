@@ -14,7 +14,7 @@ pillars: [Dimensional Contract Cycle]
 
 ## Purpose
 
-Combat is a means to an end: it keeps the team alive while they harvest and it produces the mob drops that wand and staff cores need. In a realm a horde closes in from every side and the weapons in a player's slots attack by themselves, so fighting is a matter of where to stand, when to roll and which weapons to bring ([_Combat_System](../02_Systems/Combat/_Combat_System.md)). It never competes with the shop for attention: there are no attacks to learn, no levels to gain and no hidden numbers: everything a weapon does beyond its Base Damage comes from the modifiers the team put on it ([M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md)). The only way to get stronger is to forge better weapons, which is the shop's work. The horde is what makes staying longer in a realm a gamble ([_Mob_Roster](../03_Entities/Mobs/_Mob_Roster.md)).
+Combat is a means to an end: it keeps the team alive while they harvest and it produces the essence cores that wands and staves are made from. In a realm a horde closes in from every side and the weapons in a player's slots attack by themselves, so fighting is a matter of where to stand, when to roll and which weapons to bring ([_Combat_System](../02_Systems/Combat/_Combat_System.md)). It never competes with the shop for attention: there are no attacks to learn, no levels to gain and no hidden numbers: everything a weapon does beyond its Base Damage comes from the modifiers the team put on it ([M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md)). The only way to get stronger is to forge better weapons, which is the shop's work. The horde is what makes staying longer in a realm a gamble ([_Mob_Roster](../03_Entities/Mobs/_Mob_Roster.md)).
 
 ## Player Experience
 
@@ -25,7 +25,7 @@ Combat is a means to an end: it keeps the team alive while they harvest and it p
 - **A team that covers the spread:** with two weapons each, no player answers every forecast alone, so the team decides who carries which treatment.
 - **Protect the gatherers:** a player locked into harvesting cannot dodge, making bodyguarding a real role.
 - **Readable danger:** the horde hurts by touch, so the danger is being surrounded; beasts and guardians telegraph every attack so that the roll is the answer, not a guess.
-- **Hunt with purpose:** players seek out specific mobs because a letter needs their essence.
+- **Hunt with purpose:** players seek out specific mobs because a letter needs their essence core.
 - **Crafting pride:** players win with weapons they forged themselves.
 
 ## References
@@ -44,7 +44,7 @@ Combat is a means to an end: it keeps the team alive while they harvest and it p
 - [M_Roll](../02_Systems/Movement/M_Roll.md): the main defensive tool.
 - [M_Quality](../02_Systems/Crafting/M_Quality.md): Base Damage. [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md): what a weapon carries and how long.
 - [M_Horde_Forecast](../02_Systems/Exploration/M_Horde_Forecast.md): what the horde is hardened against and weak to.
-- [M_Carry_Model](../02_Systems/Interaction/M_Carry_Model.md): the two weapon slots.
+- [M_Carry_Model](../02_Systems/Inventory/M_Carry_Model.md): the two weapon slots.
 - [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md), [M_Realm_Pressure](../02_Systems/Exploration/M_Realm_Pressure.md), [M_Realm_Camera](../02_Systems/Exploration/M_Realm_Camera.md)
 
 ## Entities

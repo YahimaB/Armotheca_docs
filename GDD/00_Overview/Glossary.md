@@ -34,24 +34,42 @@ status: Draft
 | Status | What a hit leaves on the target because of the weapon's Element, e.g. Burn for Fire. | [M_Element_Effects](../02_Systems/Combat/M_Element_Effects.md) |
 | Forecast | What a Magic Door shows about its horde: the treatments it is hardened against and weak to. | [M_Horde_Forecast](../02_Systems/Exploration/M_Horde_Forecast.md) |
 | Technology Tree | The eight tiers of stations and modifiers the team researches. | [M_Research](../02_Systems/Progression/M_Research.md) |
-| Tier | A level of the technology tree, I to VIII. Not a Quality Tier. | [M_Research](../02_Systems/Progression/M_Research.md) |
+| Tier | A level of the technology tree, I to VIII. Not a Quality Tier and not a Pixie tier. | [M_Research](../02_Systems/Progression/M_Research.md) |
 | Research | Unlocking one station or one modifier, paid with pattern weapons. | [M_Research](../02_Systems/Progression/M_Research.md) |
 | Pattern Weapon | A weapon of a set kind made to pay for research. | [M_Research](../02_Systems/Progression/M_Research.md) |
 | Armoury | The north-east wall of the hall: eight racks where pattern weapons hang for good, and the lectern with the technology tree. | [M_Research](../02_Systems/Progression/M_Research.md) |
 | Station | A prop that works materials. One of four kinds: Maker, Mixer, Stand or Circle. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#station-kinds) |
 | Work (of a station) | One thing a station can make. A station with several works is set to one. A new work is one that a station learns in a later tier, by a research of its own. | [M_Research](../02_Systems/Progression/M_Research.md#rules) |
-| Raw | A material that comes from a realm. | [_Item_List](../03_Entities/Items/_Item_List.md#raw-materials) |
+| Raw | A material no station makes: it comes from a realm, apart from the Rejected Weapon. | [_Item_List](../03_Entities/Items/_Item_List.md#raw-materials) |
 | Stock | What a component is made from, where there is a choice: a blade metal, an essence or a timber. It sets one constant of the weapon. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#components) |
-| Leftover | What a station leaves over besides its product, and another station takes: Smoke, Slag, Taint. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#chains) |
-| State | What a material is: Solid, Flame, Paste, Molten, Powder, Liquid, Essence or Vapour. | [M_Material_States](../02_Systems/Processing/M_Material_States.md) |
-| Condition | Something a material has for a while and loses again, e.g. Hot or Charged. | [M_Material_States](../02_Systems/Processing/M_Material_States.md) |
-| Operation | One thing a station can do to a material, e.g. Smelt or Distil. | [M_Operations](../02_Systems/Processing/M_Operations.md) |
-| Unit | The amount of a material a recipe counts in, whatever its state. One unit fills one vessel. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
-| Vessel | What a material that is not a solid is carried in: Ember Pot, Pot, Ladle, Sack, Phial or Jar. Always at hand, never an item of its own. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
-| Link | A connection laid between two places that moves one state without anyone: Channel, Hopper or Pipe. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
-| Store | Where units of one material wait: Rack, Lidded Pot, Bin or Tank. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
-| Imp | A helper that carries along one route between two places in a void room. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
-| Bound Tool | A Forged Head with a spirit in it. It works a station alone, at Standard. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#hands-and-helpers) |
+| Leftover | What a station leaves over besides its product, and another station takes: Smoke, Slag, Taint. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#leftovers) |
+| State | What a material is: Solid, Flame, Paste, Molten, Powder, Liquid, Essence or Vapour. | [M_Material_States](../02_Systems/Inventory/M_Material_States.md) |
+| Shaped | A solid, or anything kept in a container: a paste, a powder, bound smoke. A pixie carries it. | [M_Material_States](../02_Systems/Inventory/M_Material_States.md#states) |
+| Shapeless | What flows and has no container of its own: molten metal, a liquid, an essence. A nixie carries it. | [M_Material_States](../02_Systems/Inventory/M_Material_States.md#states) |
+| Essence core | What a mob drops: a solid raw with an essence inside it. The Essence Extractor draws the essence out. | [_Item_List](../03_Entities/Items/_Item_List.md#raw-materials) |
+| Essence | A state, and the four materials in it: what is drawn out of an essence core, thinner than a liquid and heavier than a gas. It goes into Cores, draughts and the concentrate. | [M_Material_States](../02_Systems/Inventory/M_Material_States.md#states) |
+| Essence Concentrate | The liquid the Essence Alembic boils an essence down to. | [_Item_List](../03_Entities/Items/_Item_List.md#materials) |
+| Condition | Something laid on a material, on top of its state, that leaves it the same material and that a recipe can ask for. There are four: Hot, Cold and Charged fade with time, and Sealed stops the fading. | [M_Material_States](../02_Systems/Inventory/M_Material_States.md#conditions) |
+| Operation | One thing a station can do to a material, e.g. Smelt or Distil. | [Operation_Pool](Operation_Pool.md) |
+| Item | Anything a player can hold: a unit of a material, a component, a weapon, a helper, a letter or a catalyst. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#items) |
+| Inventory | A place that holds items: hands, a backpack, a station's buffer or output, a store, a wisp, a stream, the floor. Every item is in exactly one. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#inventories) |
+| Floor | The inventory of a room: every item that lies loose in it. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#the-floor) |
+| Unit | The amount of a material a recipe counts in, whatever its state. One unit fills one vessel. | [M_Material_States](../02_Systems/Inventory/M_Material_States.md#units) |
+| Vessel | What a material that is not a solid is carried in: Ember Pot, Pot, Ladle, Sack, Phial or Jar. Always at hand, never an item of its own. | [M_Carry_Model › Vessels](../02_Systems/Inventory/M_Carry_Model.md#vessels) |
+| Channel | Set aside: a link that poured molten metal into the station next door. A nixie carries molten metal now. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#open-questions) |
+| Container | What a paste, a powder or bound smoke is always kept in outside a station: Pot, Sack or Jar. It makes the unit Shaped. | [M_Material_States](../02_Systems/Inventory/M_Material_States.md#containers) |
+| Store | Where units of one material wait: Raw Shelf, Rack, Lidded Pot, Bin or Tank. | [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md#stores) |
+| Holder | Cut: what an essence sat in while it was never loose. An essence core is a plain solid now, and an essence is carried in a Phial or by a nixie. | [M_Carry_Model › Vessels](../02_Systems/Inventory/M_Carry_Model.md#vessels) |
+| Pixie | A helper that sits on an output and sends what lies there along its line to one target, as wisps. It carries what is Shaped. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#pixies) |
+| Nixie | A helper that sits on an output and sends what lies there along its line to one target, as a stream. It carries what is Shapeless, and is made from a pixie. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#nixies) |
+| Wisp | What a pixie sends: it takes one unit along the line, puts it into the target and vanishes. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#wisps) |
+| Stream | What a nixie sends: a flow of something Shapeless along the line into the target. It pours without a pause between units. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#the-stream) |
+| Line | The straight way from the output a pixie or a nixie sits on to its one target. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#lines) |
+| Pixie tier | How good a pixie or a nixie is, 1 to 3: a higher tier sends more in a minute, reaches farther and flies higher. Not a tier of the technology tree. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#lines) |
+| Output slot | A place on an output where one pixie or nixie can sit. A station and a store each have their own number. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#outputs) |
+| Input buffer | The few units of each ingredient that wait at a station for its next jobs. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#buffers) |
+| Imp | A helper that works a station that wants hands: a spirit bound into a Forged Head. It has three tiers that differ in speed, and what it makes is Standard. Until 2026-12-29 the word meant a walking carrier. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#hands-and-helpers) |
+| Bound Tool | Cut: the helper that worked a station. The imp took its place. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#hands-and-helpers) |
 | Rig | A device a player plants in a realm that sends raws home until the horde overruns it. | [M_Harvest_Rigs](../02_Systems/Exploration/M_Harvest_Rigs.md) |
 | Automatic Attack | In a realm every weapon in a weapon slot attacks by itself; there is no attack button. | [M_Auto_Attack](../02_Systems/Combat/M_Auto_Attack.md) |
 | Foundation | The component that defines the weapon category: Hilt, Short Shaft or Long Shaft. Its timber sets how long treatments last. | [M_Assembly](../02_Systems/Crafting/M_Assembly.md) |
@@ -81,9 +99,9 @@ status: Draft
 | Big enemy | An Elemental Beast, an Apex Guardian or a shellback: never pushed, and what Slayer is for. | [M_Hit_Rules](../02_Systems/Combat/M_Hit_Rules.md) |
 | Strength (of a modifier) | The one value of a treatment that a forecast halves or raises. | [Combat › Weapon Modifiers](../06_Balancing/Combat.md#weapon-modifiers) |
 | Open, reached, complete tier | The team can pay for the tier's research; has done one of them; has done all of them. | [M_Research](../02_Systems/Progression/M_Research.md) |
-| Leftover tray | The small tray beside a station where Slag or Taint piles up. Full, it stops the station. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#chains) |
-| Hearth | The fire of a station that burns Charcoal on the side. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#fires) |
-| Lump | A paste or a molten metal that has set. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md) |
+| Leftover tray | The small tray beside a station where Slag or Taint piles up. Full, it stops the station. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#leftovers) |
+| Hearth | The fire of a station that burns Charcoal on the side. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#fires) |
+| Lump | A paste or a molten metal that has set. | [M_Material_States › Mishaps](../02_Systems/Inventory/M_Material_States.md#mishaps) |
 | Downed | Player state at 0 health; can be revived until bleed-out. | [M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md) |
 | Apex Guardian | The boss of a realm, one per realm. | [_Mob_Roster](../03_Entities/Mobs/_Mob_Roster.md#apex-guardians) |
 | Primordial Catalyst | Unique Uber-Weapon ingredient dropped by an Apex Guardian. | [E_Primordial_Catalyst](../03_Entities/Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md) |

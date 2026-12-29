@@ -182,16 +182,16 @@ Elemental Beasts and spitters; the other Minor Fauna hurt by touch.
 
 | ID | Main drop | Extra drop |
 | --- | --- | --- |
-| [E_Bramble_Stalker](../03_Entities/Mobs/Minor_Fauna/E_Bramble_Stalker/E_Bramble_Stalker.md) | Verdant Essence, 12%* | Thorned Pelt, 6%* (ambusher 35%*) |
-| [E_Void_Slime](../03_Entities/Mobs/Minor_Fauna/E_Void_Slime/E_Void_Slime.md) | Void Slime Core, 8%* |  |
-| [E_Mite](../03_Entities/Mobs/Minor_Fauna/E_Mite/E_Mite.md) | Verdant Essence, Salamander Ichor or Wraith Essence, by realm, 6%* |  |
+| [E_Bramble_Stalker](../03_Entities/Mobs/Minor_Fauna/E_Bramble_Stalker/E_Bramble_Stalker.md) | Verdant Essence Core, 12%* | Thorned Pelt, 6%* (ambusher 35%*) |
+| [E_Void_Slime](../03_Entities/Mobs/Minor_Fauna/E_Void_Slime/E_Void_Slime.md) | Void Essence Core, 8%* |  |
+| [E_Mite](../03_Entities/Mobs/Minor_Fauna/E_Mite/E_Mite.md) | Verdant, Salamander or Wraith Essence Core, by realm, 6%* |  |
 | [E_Shellback](../03_Entities/Mobs/Minor_Fauna/E_Shellback/E_Shellback.md), Barkback | 1–2 Thorned Pelt* | Bark, 50%* |
 | [E_Shellback](../03_Entities/Mobs/Minor_Fauna/E_Shellback/E_Shellback.md), Slagback | 1–2 Obsidian* | Brimstone, 50%* |
 | [E_Shellback](../03_Entities/Mobs/Minor_Fauna/E_Shellback/E_Shellback.md), Geodeback | 1–2 Quartz* | Star Metal, 25%* |
 | [E_Shellback](../03_Entities/Mobs/Minor_Fauna/E_Shellback/E_Shellback.md), Rimeback | 1–2 Glacial Ice-Ore* | Willow, 25%* |
-| [E_Spitter](../03_Entities/Mobs/Minor_Fauna/E_Spitter/E_Spitter.md) | Verdant Essence, Salamander Ichor, Void Slime Core or Wraith Essence, by realm, 15%* |  |
-| [E_Fire_Salamander](../03_Entities/Mobs/Elemental_Beasts/E_Fire_Salamander/E_Fire_Salamander.md) | 1–2 Salamander Ichor* |  |
-| [E_Frost_Wraith](../03_Entities/Mobs/Elemental_Beasts/E_Frost_Wraith/E_Frost_Wraith.md) | 1–2 Wraith Essence* |  |
+| [E_Spitter](../03_Entities/Mobs/Minor_Fauna/E_Spitter/E_Spitter.md) | Verdant, Salamander, Void or Wraith Essence Core, by realm, 15%* |  |
+| [E_Fire_Salamander](../03_Entities/Mobs/Elemental_Beasts/E_Fire_Salamander/E_Fire_Salamander.md) | 1–2 Salamander Essence Core* |  |
+| [E_Frost_Wraith](../03_Entities/Mobs/Elemental_Beasts/E_Frost_Wraith/E_Frost_Wraith.md) | 1–2 Wraith Essence Core* |  |
 
 The first kill of a mob whose drop an active letter needs always drops it ([M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md)).
 

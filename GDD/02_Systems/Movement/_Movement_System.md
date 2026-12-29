@@ -48,7 +48,7 @@ Weapons attack by themselves and only in a realm ([M_Auto_Attack](../Combat/M_Au
 
 ## Shared State
 
-- **Carrying** (owned by [M_Carry_Model](../Interaction/M_Carry_Model.md)): slows walk and sprint, blocks roll.
+- **Carrying** (owned by [M_Carry_Model](../Inventory/M_Carry_Model.md)): slows walk and sprint, blocks roll.
 - **Continuous interaction** (owned by [M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)): roots the player; roll cancels it.
 - **Downed** (owned by [M_Health_And_Downed](../Combat/M_Health_And_Downed.md)): blocks all movement.
 

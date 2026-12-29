@@ -25,18 +25,19 @@ References: **Overcooked / PlateUp!** (one-button pick up / put down, hold-to-ch
 
 | ID | Summary | Status |
 | --- | --- | --- |
-| [M_Carry_Model](M_Carry_Model.md) | Hands, weapon slots and backpack | Draft |
 | [M_Instant_Interaction](M_Instant_Interaction.md) | One-press actions: pick up, place, hand over, open, dispatch | Draft |
 | [M_Continuous_Interaction](M_Continuous_Interaction.md) | Hold actions with progress: harvest, work station, revive | Draft |
 | [M_Targeting](M_Targeting.md) | Choosing the target and its prompt | Draft |
 
+What a player holds, and where, belongs to [_Inventory_System](../Inventory/_Inventory_System.md): [M_Carry_Model](../Inventory/M_Carry_Model.md).
+
 ## Interactions
 
-[M_Targeting](M_Targeting.md) picks one object; the object decides whether the press is instant or continuous and what it does with the player's carry slots ([M_Carry_Model](M_Carry_Model.md)). Movement limits per state are in [_Movement_System](../Movement/_Movement_System.md#interactions).
+[M_Targeting](M_Targeting.md) picks one object; the object decides whether the press is instant or continuous and what it does with the player's carry slots ([M_Carry_Model](../Inventory/M_Carry_Model.md)). Movement limits per state are in [_Movement_System](../Movement/_Movement_System.md#interactions).
 
 ## Shared State
 
-- **Hands** (owned by M_Carry_Model): read by every interaction, by attacks and by roll.
+- **Hands** (owned by [M_Carry_Model](../Inventory/M_Carry_Model.md) of the Inventory system): read by every interaction, by attacks and by roll.
 - **Interaction progress** (owned by [M_Continuous_Interaction](M_Continuous_Interaction.md)): stored on the object, shared by helpers.
 
 ## UI

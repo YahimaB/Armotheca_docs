@@ -14,13 +14,13 @@ pillars: [Modular Craftsmanship, Cooperative Synergy]
 
 ## Purpose
 
-Crafting is the tactile core of workshop life. Raw materials hauled from expeditions cannot go straight onto a weapon: they pass through chains of magical stations, and every tier of the technology tree adds a new kind of matter to handle (molten metal that sets, charge that leaks, smoke that drifts off) and stations that feed on what earlier tiers make. Weapons are still built from **exactly two components**, joined by hand, which avoids the combinatorial explosion and UI fatigue of 5+ part forging. Depth comes from the **modifiers** a weapon carries: up to four, one per group, each made at the end of a chain. Two of the groups fade and are put on again, so the workshop is never done with the team's own weapons.
+Crafting is the tactile core of workshop life. Raw materials hauled from expeditions cannot go straight onto a weapon: they pass through chains of magical stations, and nearly every tier of the technology tree adds a new kind of matter to handle (molten metal that sets, charge that leaks, smoke that drifts off) and stations that feed on what earlier tiers make. Weapons are still built from **exactly two components**, joined by hand, which avoids the combinatorial explosion and UI fatigue of 5+ part forging. Depth comes from the **modifiers** a weapon carries: up to four, one per group, each made at the end of a chain. Two of the groups fade and are put on again, so the workshop is never done with the team's own weapons.
 
 ## Player Experience
 
-- **Every tier a new toy and a new problem:** a tier brings three modifiers to try on a weapon, and a state or condition of matter that has to be moved and kept alive.
-- **Eight ways to carry:** an ingot goes in the hands, a paste has to be hurried, molten metal is poured to the station next door, powder spills if you run, a liquid wants a pipe of its own, smoke has to be caught as it rises.
-- **Chains that make sense:** a result follows from what went in. A wisp bound into a rune leaps on to the next enemy; a wire spring kicks the target back.
+- **Every tier a new toy and a new problem:** a tier brings three modifiers to try on a weapon, and every tier but the last a state or condition of matter that has to be moved and kept alive.
+- **Eight ways to carry:** an ingot goes in the hands, a paste has to be hurried, powder spills if you run, molten metal, liquids and essence flow through the air in a nixie's stream, smoke has to be caught as it rises.
+- **Chains that make sense:** a result follows from what went in. Smoke bound into a rune leaps on to the next enemy; a wire spring kicks the target back.
 - **Better stock, same part:** a new metal, essence or timber makes a better Blade, Core or shaft at the first stations, so the oldest lines are rebuilt and not only added to.
 - **Old lines stay busy:** Charcoal from the first hour still feeds the melt and the powder mill at the end.
 - **Tactile satisfaction:** physically placing a blade and a hilt on the bench and hammering them together feels rewarding.
@@ -44,9 +44,10 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 ## Mechanics
 
 - [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md): the four kinds of station, their recipes and leftovers.
-- [M_Material_States](../02_Systems/Processing/M_Material_States.md): the states and conditions a chain has to handle.
-- [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md): how each state is carried between stations, by hand, by imp or by a link.
-- [M_Operations](../02_Systems/Processing/M_Operations.md): what a station can do to a material.
+- [M_Material_States](../02_Systems/Inventory/M_Material_States.md): the states and conditions a chain has to handle.
+- [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md): how a material is carried between stations without hands: by pixie or by nixie.
+- [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md): the stores a material waits in.
+- [M_Inventory](../02_Systems/Inventory/M_Inventory.md): every place an item can be, the floor among them.
 - [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md): the four groups, what each modifier is made from, and fading treatments.
 - [M_Research](../02_Systems/Progression/M_Research.md): the technology tree that unlocks stations, new works for them and modifiers.
 - [M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.md): optional timing that sets Quality.
@@ -55,13 +56,13 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 - [M_Weapon_Naming](../02_Systems/Crafting/M_Weapon_Naming.md): automatic weapon names.
 - [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md): working stations, with helpers.
 - [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md): loading, unloading and joining parts.
-- [M_Carry_Model](../02_Systems/Interaction/M_Carry_Model.md): carrying parts between stations.
+- [M_Carry_Model](../02_Systems/Inventory/M_Carry_Model.md): carrying parts between stations.
 - [M_Targeting](../02_Systems/Interaction/M_Targeting.md): socket and station prompts.
 - [M_Walk](../02_Systems/Movement/M_Walk.md), [M_Sprint](../02_Systems/Movement/M_Sprint.md): carrying through the workshop.
 
 ## Entities
 
-- Stations: the 31 stations of the technology tree ([_Prop_List › Stations of the Technology Tree](../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)) and the [E_Assembly_Bench](../03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md).
+- Stations: the 32 stations of the technology tree ([_Prop_List › Stations of the Technology Tree](../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)) and the [E_Assembly_Bench](../03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md).
 - Raws, leftovers and materials: [_Item_List › Materials](../03_Entities/Items/_Item_List.md#materials).
 - Components: [E_Blade](../03_Entities/Items/Components/E_Blade/E_Blade.md), [E_Core](../03_Entities/Items/Components/E_Core/E_Core.md), [E_Hilt](../03_Entities/Items/Components/E_Hilt/E_Hilt.md), [E_Short_Shaft](../03_Entities/Items/Components/E_Short_Shaft/E_Short_Shaft.md), [E_Long_Shaft](../03_Entities/Items/Components/E_Long_Shaft/E_Long_Shaft.md).
 - Weapons: [E_Sword](../03_Entities/Items/Weapons/E_Sword/E_Sword.md), [E_Wand](../03_Entities/Items/Weapons/E_Wand/E_Wand.md), [E_Staff](../03_Entities/Items/Weapons/E_Staff/E_Staff.md).
@@ -83,7 +84,7 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 | --- | --- | --- |
 | Assembly bench with swords, wands and staves | Yes | |
 | The technology tree with its stations, materials and modifiers | Yes | |
-| Alternate recipes from the operations the tree leaves out | | [M_Operations](../02_Systems/Processing/M_Operations.md) |
+| Alternate recipes from the operations the tree leaves out | | [Operation_Pool](../00_Overview/Operation_Pool.md) |
 | Further weapon stats | | Not planned: modifiers carry the depth |
 
 Which phase delivers what: [Development Roadmap](../../Development_Phases/Development_Roadmap.md).

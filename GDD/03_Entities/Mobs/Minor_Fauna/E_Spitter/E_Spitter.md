@@ -35,7 +35,7 @@ Health, armour, damage and speed of each skin: [Combat › Mobs](../../../../06_
 
 ## Outputs
 
-The essence of its realm, a little more often than the rest of the horde. Chances: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops).
+The essence core of its realm, a little more often than the rest of the horde. Chances: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops).
 
 ## UI
 

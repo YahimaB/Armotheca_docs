@@ -13,17 +13,38 @@ status: Draft
 
 Optional, lightweight timing interactions at stations that set a component's Quality.
 
-## Rules
+**Contents:** [The Timing](#the-timing) · [What the Timing Gives](#what-the-timing-gives)
 
-1. Mini-games are **rhythmic micro-interactions**, not full-screen pausing puzzles.
-2. **Only the making of a component has a timing,** because only components have Quality. Every other job is a plain hold or runs alone, and working a modifier into a component is a plain hold that leaves its Quality as it is.
-3. **Strikes and cuts** (a Blade at the Rune Anvil; a Hilt or a shaft at the Carving Spindle): a sweeping cursor crosses a target zone for a series of strikes or cuts. Each one is Perfect, Good or Off-beat and adjusts Quality from a base value.
-4. **Holding the spirit** (a Core at the Spirit Stand): the essence struggles in its cage of wire. Holding the button tightens the cage, letting go loosens it, and the player keeps it inside the sweet-spot zone for a set time. It is the heat regulation of the cut Purity Distiller with another picture.
-5. **Accessibility guarantee:** a player who skips the timing (or has accessibility aids enabled) still completes the station and receives a baseline **Standard** component.
-6. Engaging with the mini-game lets players reach **Masterwork** and **Flawless**, which top-paying Collector and Academy commissions require.
-7. **Forgiving failure:** botched mini-games never destroy materials; they yield Crude or Standard items.
-8. Final Quality is always clamped to **1–100**.
-9. **Only hands play the timing.** A station worked by a Bound Tool gives the baseline of rule 5 ([M_Resource_Processing › Hands and Helpers](M_Resource_Processing.md#hands-and-helpers)).
+## The Timing
+
+A timing is a short rhythmic interaction while a player works a station. It is never a full-screen puzzle and never pauses the game. It is how hands make a component better than a helper can.
+
+### What Has a Timing
+
+Only the making of a component has a timing, because only components have Quality. Every other job is a plain hold or runs alone. Working a modifier into a component is a plain hold as well, and leaves its Quality as it is.
+
+### The Two Timings
+
+- **Strikes and cuts,** for a Blade at the Rune Anvil and for a Hilt or a shaft at the Carving Spindle. A sweeping cursor crosses a target zone for a series of strikes or cuts. Each one is Perfect, Good or Off-beat and adjusts Quality from a base value.
+- **Holding the spirit,** for a Core at the Spirit Stand. The essence struggles in its cage of wire. Holding the button tightens the cage, letting go loosens it, and the player keeps it inside the sweet-spot zone for a set time.
+
+## What the Timing Gives
+
+### Playing It Well
+
+Playing the timing well lets players reach **Masterwork** and **Flawless**. What each tier of Quality is good for: [M_Quality](../Crafting/M_Quality.md). The final Quality always stays inside the range of Quality.
+
+### Skipping It
+
+A player who skips the timing, or has accessibility aids on, still completes the station and gets a **Standard** component.
+
+### Failing It
+
+A botched timing never destroys materials. It gives a Crude or a Standard component.
+
+### Imps
+
+Only hands play the timing. A station worked by an imp gives the same Standard component as a player who skips the timing ([M_Resource_Processing › Hands and Helpers](M_Resource_Processing.md#hands-and-helpers)).
 
 ## Player Input
 
@@ -40,6 +61,7 @@ Values: [Processing › Anvil Strike](../../06_Balancing/Processing.md#anvil-str
 ## Dependencies
 
 - [M_Quality](../Crafting/M_Quality.md): tiers.
+- [M_Resource_Processing](M_Resource_Processing.md): the three stations that make components, and the imp that works them without timing.
 
 ## Used By
 

@@ -35,7 +35,7 @@ Health, armour, damage and speed of each skin: [Combat › Mobs](../../../../06_
 
 ## Outputs
 
-A mite of L02 and L04 is the horde's source of its realm's essence; a Thorn Mite drops Verdant Essence like the Bramble Stalker. Chances: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops).
+A mite of L02 and L04 is the horde's source of its realm's essence core; a Thorn Mite drops the Verdant Essence Core like the Bramble Stalker. Chances: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops).
 
 ## UI
 

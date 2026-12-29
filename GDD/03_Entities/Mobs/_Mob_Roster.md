@@ -10,7 +10,7 @@ status: Draft
 
 ## Overview
 
-Mobs are the danger and the second resource source of every realm. They come as a horde that closes in on players from every side, hardest on those who stand still to harvest, and they drop the organic ingredients — essences, cores, ichor — that wand and staff cores need. They are simple, readable enemies built on a few behaviour archetypes, so they work with weapons that attack by themselves ([F04_Combat](../../01_Features/F04_Combat.md)). Look and modeling requirements shared by all mobs: [Characters and Creatures §1](../../../Art_Direction/00_Basics/Characters_and_Creatures.md#1-shared-rules).
+Mobs are the danger and the second resource source of every realm. They come as a horde that closes in on players from every side, hardest on those who stand still to harvest, and they drop the essence cores that wands and staves are made from. They are simple, readable enemies built on a few behaviour archetypes, so they work with weapons that attack by themselves ([F04_Combat](../../01_Features/F04_Combat.md)). Look and modeling requirements shared by all mobs: [Characters and Creatures §1](../../../Art_Direction/00_Basics/Characters_and_Creatures.md#1-shared-rules).
 
 ### Categories
 
@@ -36,7 +36,7 @@ Mobs are the danger and the second resource source of every realm. They come as 
 1. Each mob type has fixed **health**, **armour** and **damage** defined in data, and is either big or not. What a player's hit does with them: [M_Hit_Rules](../../02_Systems/Combat/M_Hit_Rules.md).
 2. **Minor Fauna hurt by touch**, all but the spitters. A player touched by one takes its damage; the same mob hurts again only after an interval, and the player's invulnerability after a hit limits what a whole crowd can do ([M_Health_And_Downed](../../02_Systems/Combat/M_Health_And_Downed.md)).
 3. **Elemental Beasts, Apex Guardians and spitters attack**, and every attack is telegraphed long enough to step or roll away.
-4. On death an Elemental Beast and a brute drop a guaranteed main drop; the rest of the Minor Fauna drop theirs only by chance, because so many of them die. Both can drop chance-based extras ([Combat › Mob Drops](../../06_Balancing/Combat.md#mob-drops)). Drops are collected like node yields ([M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md)).
+4. On death an Elemental Beast and a brute drop a guaranteed main drop; the rest of the Minor Fauna drop theirs only by chance, because so many of them die. Both can drop chance-based extras ([Combat › Mob Drops](../../06_Balancing/Combat.md#mob-drops)). Drops are collected like node yields ([M_Carry_Model](../../02_Systems/Inventory/M_Carry_Model.md)).
 5. Big enemies are never pushed or staggered; all others are, by every sword hit.
 6. **The horde goes for whatever is nearest:** a player, or a planted rig ([M_Harvest_Rigs](../../02_Systems/Exploration/M_Harvest_Rigs.md)). Mobs ignore dropped cargo.
 7. **A realm's skins behave alike.** Mites, shellbacks and spitters are one mob each with a skin per realm, so a player who has learned one knows all four.

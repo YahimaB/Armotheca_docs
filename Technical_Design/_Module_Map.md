@@ -17,6 +17,7 @@ Each module is one `Armotheca.<Module>` namespace, one assembly (`Scripts/<Modul
 | Core | `Armotheca.Core` | — | [_Core_Module](Core/_Core_Module.md) | — |
 | Networking | `Armotheca.Networking` | — (serves [F07_Co_Op](../GDD/01_Features/F07_Co_Op.md)) | [_Networking_Module](Networking/_Networking_Module.md) | Core |
 | Movement | `Armotheca.Movement` | [Movement](../GDD/02_Systems/Movement/_Movement_System.md) | [_Movement_Module](Movement/_Movement_Module.md) | Core |
+| Inventory (designed, not built) | `Armotheca.Inventory` | [Inventory](../GDD/02_Systems/Inventory/_Inventory_System.md) | [_Inventory_Module](Inventory/_Inventory_Module.md) | No assembly yet |
 | Interaction | `Armotheca.Interaction` | [Interaction](../GDD/02_Systems/Interaction/_Interaction_System.md) | [_Interaction_Module](Interaction/_Interaction_Module.md) | Core, Movement |
 | Combat | `Armotheca.Combat` | [Combat](../GDD/02_Systems/Combat/_Combat_System.md) | [_Combat_Module](Combat/_Combat_Module.md) | Core, Movement, Interaction, Crafting |
 | Crafting | `Armotheca.Crafting` | [Crafting](../GDD/02_Systems/Crafting/_Crafting_System.md) | [_Crafting_Module](Crafting/_Crafting_Module.md) | Core, Interaction |
@@ -31,6 +32,8 @@ Each module is one `Armotheca.<Module>` namespace, one assembly (`Scripts/<Modul
 | UI | `Armotheca.UI` | — (serves [_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | [_UI_Module](UI/_UI_Module.md) | every module it displays |
 
 `Depends on` lists the modules each assembly references. Layers, ports and the rules for adding a dependency: [Module_Architecture](Architectures/Module_Architecture.md#2-module-layers).
+
+**Inventory was designed on 2026-12-29 and is not built:** it has no assembly, and no module references it. Until it is built, its code lives mostly in Core, Interaction, Processing and Automation ([_Inventory_Module › Scope](Inventory/_Inventory_Module.md#scope)).
 
 ## Entities and UI
 

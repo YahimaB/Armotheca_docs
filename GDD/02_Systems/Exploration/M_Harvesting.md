@@ -16,7 +16,7 @@ Players hold interact on a resource node to strike it with a contextual tool unt
 ## Rules
 
 1. Harvesting is a **continuous interaction** ([M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)): the player holds interact and the character performs repeated strikes with a contextual tool (pickaxe for veins, axe for flora). Each strike is one hit.
-2. When a node's hits are exhausted, it breaks and drops its yield on the ground around it. Drops are collected as described in [M_Carry_Model](../Interaction/M_Carry_Model.md).
+2. When a node's hits are exhausted, it breaks and drops its yield on the ground around it. Drops are collected as described in [M_Carry_Model](../Inventory/M_Carry_Model.md).
 3. A limited number of players can harvest the same node together; each adds strikes.
 4. Releasing the button, or an attack of an Elemental Beast, an Apex Guardian or a spitter, interrupts harvesting; hits already dealt are kept. The touch of a horde mob hurts but does not interrupt. The harvester stands still, and that is the risk: the horde closes in meanwhile ([M_Mob_Spawning](M_Mob_Spawning.md)).
 5. The harvester's weapons keep attacking while they strike the node ([M_Auto_Attack](../Combat/M_Auto_Attack.md)), and teammates can stand guard.

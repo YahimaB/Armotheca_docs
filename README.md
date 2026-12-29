@@ -40,8 +40,10 @@ Armotheca_docs/
 - [Core Loop](GDD/00_Overview/Core_Loop.md): how play repeats
 - [Glossary](GDD/00_Overview/Glossary.md) and [Changelog](GDD/00_Overview/Changelog.md)
 - [Viral Ideas](GDD/00_Overview/Viral_Ideas.md): possible features meant to spread through clips and streams, not yet in the design
+- [Operation Pool](GDD/00_Overview/Operation_Pool.md): every operation that could be done to a material; the ones no station does yet are ideas for alternate recipes and later stations
 - [Roguelike Breakdown](Roguelike_Breakdown.md): working paper on the roguelike version: how it plays per section, and the decisions of 2026-12-27 that are not in the GDD yet. Its Crafting section and parts of Combat and Factory are superseded by the technology tree
 - [Research](GDD/02_Systems/Progression/M_Research.md): the technology tree of eight tiers, with its picture; stations in [_Prop_List](GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree), recipes in [_Item_List](GDD/03_Entities/Items/_Item_List.md#materials), modifiers in [M_Weapon_Modifiers](GDD/02_Systems/Crafting/M_Weapon_Modifiers.md)
+- [Inventory](GDD/02_Systems/Inventory/_Inventory_System.md): what an item is and every place it can be, from a player's hands to the floor
 - [_Feature_List](GDD/01_Features/_Feature_List.md): all features with priority and milestone
 - [_Module_Map](Technical_Design/_Module_Map.md): all systems with their design and technical docs; each system hub links its balancing sheet
 - Entities: [E_Player](GDD/03_Entities/Player/E_Player/E_Player.md) · [_Mob_Roster](GDD/03_Entities/Mobs/_Mob_Roster.md) · [_Client_Roster](GDD/03_Entities/NPCs/Clients/_Client_Roster.md) · [_Item_List](GDD/03_Entities/Items/_Item_List.md) · [_Prop_List](GDD/03_Entities/Props/_Prop_List.md)

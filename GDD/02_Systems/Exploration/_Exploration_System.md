@@ -34,7 +34,7 @@ Doors are bought, opened into a freshly rolled realm, and kept open for entering
 There is no expedition timer. Instead:
 
 1. **Letter deadlines** keep ticking in the workshop ([M_Letter_Flow](../Orders/M_Letter_Flow.md)).
-2. **Backpack capacity** fills up ([M_Carry_Model](../Interaction/M_Carry_Model.md)).
+2. **Backpack capacity** fills up ([M_Carry_Model](../Inventory/M_Carry_Model.md)).
 3. **Realm Pressure** rises the longer the realm is occupied, and the hordes grow with it ([M_Realm_Pressure](M_Realm_Pressure.md), [M_Mob_Spawning](M_Mob_Spawning.md)).
 4. **Depletion:** harvested nodes do not regrow, so a realm gradually runs out of easy resources ([M_Harvesting](M_Harvesting.md)).
 

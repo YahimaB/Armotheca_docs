@@ -5,148 +5,196 @@ system: Processing
 status: Draft
 ---
 
-# Material Transport (Carrying Between Stations)
+# Material Transport (Carrying Without Hands)
 
 > **System:** [_Processing_System](_Processing_System.md) · **Technical:** [_Automation_Module](../../../Technical_Design/Automation/_Automation_Module.md)
 
 ## Summary
 
-How a material gets from one station to the next. Each of the eight states moves in its own way, so every tier that brings a new state brings a new problem of moving it.
+How a material gets from one station to the next without a player: a pixie sends what is Shaped through the air as wisps, and a nixie sends what is Shapeless as a stream. Where a material waits in between: [M_Material_Storage](../Inventory/M_Material_Storage.md). How a player carries by hand: [M_Carry_Model](../Inventory/M_Carry_Model.md#vessels).
 
-## Rules
+**Contents:** [Basics](#basics) · [Lines](#lines) · [Pixies](#pixies) · [Nixies](#nixies)
 
-### Units and Movers
+## Basics
 
-1. **Every material is counted in units**, whatever its state. A recipe takes and gives whole units ([M_Resource_Processing](M_Resource_Processing.md#chains)).
-2. **Three things move a unit:**
+Two helpers carry for the team. Each stays where it sits and sends what it carries through the air.
 
-   | Mover | Moves | Limit |
-   | --- | --- | --- |
-   | A player's hands | One solid, or one vessel with one unit in it ([M_Carry_Model](../Interaction/M_Carry_Model.md)) | The player is busy |
-   | An imp | What a pair of hands can: one solid, or one unit in a vessel | One route and one state, in its own room |
-   | A link | One state, from one place to another, without anyone | It has to be laid, and most links reach only the neighbour |
+### The Two Movers
 
-3. **Only a solid is carried bare.** Every other state needs its vessel, its link, or a holder.
-4. **Only solids go into a backpack.** A filled vessel stays in the hands. Every raw is a solid: essences come home in their husk, ichor and sap as clots.
-5. **Vessels are always at hand.** A player with free hands who takes a paste takes it in a Pot, and emptying the Pot frees the hands again. Nobody looks for empty vessels, builds them or puts them away. A vessel is therefore a limit on how something is carried, never a thing to manage.
+Which helper moves a material depends on whether it is Shaped or Shapeless ([M_Material_States › States](../Inventory/M_Material_States.md#states)). Each sends along one straight line, from the output it sits on to one target.
 
-### The Eight States
+| Mover | Moves | How |
+| --- | --- | --- |
+| A [pixie](#pixies) | What is Shaped: a solid, or a paste, a powder or bound smoke in its container | Wisps that carry one thing each |
+| A [nixie](#nixies) | What is Shapeless: molten metal, a liquid, an essence | A stream |
 
-6. Each state has one word for how it is moved.
+Loose smoke and fire are moved by neither ([M_Material_States › States](../Inventory/M_Material_States.md#states)).
 
-   | State | Tier | It is moved by | By hand or imp | Link | Store | What goes wrong | How it is put right |
-   | --- | --- | --- | --- | --- | --- | --- | --- |
-   | Solid | I | **Carrying** | Bare | — | Rack; a Raw Shelf for raws | Nothing | — |
-   | Flame | I | **Feeding** | An ember in an Ember Pot | — | The station's own hearth | The fire goes out without Charcoal | Relit with an ember from the Emberheart Forge or any burning fire |
-   | Paste | II | **Hurrying** | Pot | — | Lidded Pot | Sets hard if left | The lump is softened again at the station that made it |
-   | Molten | III | **Pouring** | Ladle, a few steps at most | Channel | None: it must be used | Sets when it cools | The lump is melted again |
-   | Powder | III | **Containing** | Sack | Hopper | Bin | Spills when the carrier sprints, jumps or rolls | The pile is swept back into a Sack |
-   | Liquid | IV | **Piping** | Phial | Pipe | Tank | Two liquids in one pipe mix and arrive Tainted | Made Pure again at the Sky Stand |
-   | Essence | V | **Shielding** | Inside a holder, carried like a solid | — | Rack, apart from anything Pure | Leaks from its holder; spoils what is Pure beside it | Charged again; the Pure thing made Pure again |
-   | Vapour | VI | **Catching** | A bound wisp in its Jar | — | Jar | Drifts off into the void; a bound wisp fades | Nothing: smoke is free |
+## Lines
 
-7. **Solid: carrying.** One in the hands, one per imp. Solids wait on Racks, one kind per Rack; raws on a Raw Shelf, which holds far more.
-8. **Flame: feeding.** A fire is not carried down a line; it is fed where it burns ([Fires](#fires)).
-9. **Paste: hurrying.** A paste is taken from its Mixer in a Pot and has to reach the next station before it sets. A Lidded Pot stops its clock for as long as the paste stays in it. Paste has no link: the answer is a short way.
-10. **Molten: pouring.** A Ladle carries one unit only a few steps before it sets. A Channel runs molten metal from a Mixer into the station beside it. Nothing stores it, so the station that takes it stands next to the one that makes it.
-11. **Powder: containing.** A Sack carries one unit, and a carrier who sprints, jumps or rolls spills it as a pile on the floor. An imp only walks, so it never spills. A Hopper feeds the station beside it from a Bin.
-12. **Liquid: piping.** A Phial carries one unit. A Pipe runs any distance from a Tank or a station to a station or a Tank. It keeps a film of the last liquid it carried: the first unit of another liquid arrives Tainted, and from then on the Pipe carries the new one.
-13. **Essence: shielding.** An essence is never loose. It sits in a holder, and the holder is carried like a solid. Holders are the four mob essences in their husk and the Charged Shard, whose charge leaks out with time ([M_Material_States](M_Material_States.md)). A Rack of holders that stands beside something Pure spoils it.
-14. **Vapour: catching.** Smoke rises from the Cinder Kiln and the Emberheart Forge with every piece they finish and is gone, because the rooms have no ceiling. A Wisp Snare that stands beside the station catches it and gives a Smoke Wisp in a Jar. The Jar is carried like a solid, and the wisp in it fades.
+A line is the straight way from the output a pixie or a nixie sits on to its one target. A pixie's wisps fly along it, and a nixie's stream runs along it. Where lines can go is what makes the layout of a floor matter. This section is about the line itself; what is sent along it is in [Pixies](#pixies) and [Nixies](#nixies).
 
-### Fires
+### Where a Line Can Go
 
-15. **Eight stations have a fire.** Two feed it with what they work on anyway: the Cinder Kiln burns the wood it chars, and the Emberheart Forge takes Charcoal in its recipe. These two never go out. Six burn Charcoal on the side and stop without it:
+- **Straight.** A line never bends around anything, so a player sees at a glance where it can go.
+- **Inside one room.** A line stays in the Workshop Hall or in one void room. Between rooms a material goes by hand, or through the supply hatch ([M_Carry_Model](../Inventory/M_Carry_Model.md#rules)).
+- **Within reach.** A line is no longer than the reach of the pixie or nixie at its start. A higher tier reaches farther.
 
-    | Station | Tier |
-    | --- | --- |
-    | Ember Stand | I |
-    | Whirling Cauldron | II |
-    | Mingling Crucible | III |
-    | Essence Alembic | IV |
-    | Sand Hearth | VI |
-    | Twining Forge | VIII |
+### Flight Heights
 
-    The Mingling Crucible also takes Charcoal into its steel; that piece is an ingredient and feeds no fire. From a player's hands Charcoal goes into the melt first and into the fire when the melt has its piece; an imp feeds the fire first, so one line of Charcoal keeps both going. No other station burns anything: the rest of the Stands, the Circles and the cold Mixers work by magic alone.
-16. **A hearth is fed like any station.** A player or an imp brings Charcoal; one piece lasts for several jobs, and a hearth holds two. A new station comes with a lit hearth and its first piece.
-17. **A hearth that runs empty glows on for a while.** Charcoal that arrives in time catches by itself. After that the hearth is dark, and the station stands still until somebody brings an ember in an Ember Pot. The ember dies if the way is too long.
-18. **The living coal of the Emberheart Forge never goes out,** so there is always one place to take an ember from. Any other burning fire gives one as well.
+A line lies at one of three heights, set by the tier of the pixie or nixie at its start.
 
-### What Travels With a Material
+| Tier | Height | What blocks the line |
+| --- | --- | --- |
+| 1 | Low | Every station and store that stands in it |
+| 2 | Middle | The tall stations and stores; it passes over the low ones |
+| 3 | High | Nothing |
 
-19. **Conditions keep fading on the way.** Hot, Cold and Charged are lost with time in the hands, on an imp, in a store and on the station that waits for them; only the station that gave the condition holds it, and only the work on a unit stops its clock: once a job has begun, nothing on the tray fades or sets any more. A material that lost its condition is the plain material again and goes back to its Stand.
-20. **Tier VII takes two limits away.** A Sealed material keeps its conditions, so it can travel as far as the team likes. The Frost Stand freezes a liquid into a block that is carried like a solid, fits into a backpack and needs no Phial, until it thaws. A frozen block that is sealed as well never thaws by itself; the Thaw Font turns any frozen liquid back.
-21. **Two things must not be neighbours.** Neighbours are stations and stores whose cells share an edge on the building grid. What one station holds never harms itself.
-    - A Tainted material or an essence holder beside a Pure one: the Pure one stops being Pure.
-    - A Volatile powder beside a lit fire: it bursts.
+No station or store counts as tall yet, so for now nothing blocks Tier 2 ([Open Questions](#open-questions)).
 
-    Neither happens at once: the endangered unit shows it for a few seconds, and moving either of the two away, or taking the unit into the hands, saves it.
-22. **A spilled or dropped Volatile powder bursts.** The burst throws back players and loose items around it. It hurts nobody, and the unit is gone.
-23. **A mishap costs time, not rare things.** A set paste or metal is a hard lump that is carried like a solid and softened at the station that made it; a pile is swept up; a tainted liquid is cleaned at the Sky Stand. Only what the workshop can always make again is truly lost: smoke, a faded wisp, a burst unit of powder, a thawed block left on the floor.
+Players block nothing. A player walks through a low line, and so does a loose item on the floor.
 
-### Imps, Links and Stores
+### Crossing
 
-24. **An imp has one route:** take from one place, bring to another. It carries one state, the one its first place gives when the route is shown, in that state's vessel. It stays in its void room and never gathers or fights. A Bound Tool works a station; an imp carries between stations.
-25. **Where imps come from.** Two come with the first void room, one more with every room bought after it, one with every finished batch contract, in the room whose crate took the last weapon, and the [Void Merchant](../Progression/M_Void_Merchant.md) sometimes sells one. They are spirits looking for work, not something the team makes, so no research is needed.
-26. **The Workshop Hall is for hands.** Links, stores and Bound Tools work there too, imps do not. What nobody carries in the hall has to stand next to what it feeds.
-27. **A link moves one state one way between two places** and is laid by showing it the first place and then the second, like the route of an imp. Showing the same two places again takes it away:
+- Lines of one height never cross.
+- Lines may meet at their ends: several lines start at one output, and several end at one input.
+- A higher line crosses a lower one freely.
 
-    | Link | State | Reach | Rule |
-    | --- | --- | --- | --- |
-    | Channel | Molten | Two places that stand side by side | The metal sets in a longer one |
-    | Hopper | Powder | From a Bin or a station into the station beside it | Nothing spills |
-    | Pipe | Liquid | Any distance on the same floor | A film of the last liquid stays in it |
+### Laying a Line
 
-28. **Links lie on the floor and block nobody.** Players and imps step over them, and a Pipe finds its own way around what stands there. A Channel or a Hopper falls away when one of its two ends is moved off; a Pipe follows.
-29. **A store holds one material,** the one put into it first, until it is empty again. A store keeps a material from setting or spilling, but not from fading: only Sealed does that.
-30. **Links and stores come with their state.** They need no research of their own: the first station that makes a state brings what moves it. They are built from the building menu like stations and cost nothing ([M_Station_Building](M_Station_Building.md)).
-31. **The supply hatch takes everything.** What a player sends through the hatch of a void room lands on the room's raw shelves, in a store that holds the same material, or on the floor behind the door in its vessel. The way back is through the door, by hand.
+- A player lays a line by showing the pixie or nixie its target, and takes the line away by showing the same target again.
+- A line is checked when it is laid. One that is too long, blocked, or would cross another line of its height cannot be laid, and the player sees why.
+
+### A Line That Stops
+
+A line goes only when a player takes it away or its target is taken down; its pixie or nixie then stays on its output. When a station is built or moved so that a line becomes too long, blocked or crossing, the line stops and shows it, and goes on by itself as soon as it is allowed again. Of two lines that came to cross, the one that was changed last stops.
+
+## Pixies
+
+A pixie is the helper for what is Shaped. It sits on an output and sends each unit that lies there to one target, as a wisp.
+
+### What a Pixie Carries
+
+A pixie carries anything Shaped, one unit at a time:
+
+- a solid, an essence core among them;
+- a paste in its Pot;
+- a powder in its Sack, which it never spills;
+- bound smoke in its Jar.
+
+It carries nothing Shapeless: no molten metal, no liquid and no essence. It carries no ember either.
+
+### Making and Merging
+
+- A pixie is made at the Spirit Stand from one Turned Shaft, which becomes the perch it sits on ([_Item_List › Made Materials](../../03_Entities/Items/_Item_List.md#made-materials)).
+- Pixies of the same tier are merged into one pixie of the next tier, at the Spirit Stand. Merging is not undone.
+- Some pixies are not made: void rooms bring some ([Progression › Void Rooms](../../06_Balancing/Progression.md#void-rooms)), a finished batch contract brings one, and the [Void Merchant](../Progression/M_Void_Merchant.md) sells one now and then. These are of Tier 1.
+
+### Tiers
+
+A pixie has one of three tiers, written 1 to 3. A higher tier sends wisps more often, reaches farther and flies higher ([Lines](#lines)).
+
+### Placing a Pixie
+
+- A pixie is an item. A player carries it like a solid and sets it onto an output: the product of a station, its leftover tray, a Rack, a Bin, a Lidded Pot or a Raw Shelf.
+- The player then shows the pixie its target: a station that takes what the output gives, or a store. That lays its one [line](#lines).
+- A pixie is taken off again by hand and keeps its tier.
+
+### Wisps
+
+- A pixie sends each unit with a wisp. Whenever a unit lies on the output and the target has room, the pixie makes a wisp. The wisp takes the unit, rises to the height of the line, flies along it, puts the unit into the target and is gone.
+- A wisp reserves its place as it starts, so none arrives at a full target. Until there is room, the unit waits on the output.
+- Transfer speed is the time between two wisps. It depends on the tier of the pixie alone, not on the length of the line, and several wisps of one line may be in the air at once.
+- A unit that can set or fade is never sent to wait. The wisp takes it only when the target takes it straight away ([M_Resource_Processing › Units That Can Set or Fade](M_Resource_Processing.md#units-that-can-set-or-fade)).
+
+### Sharing an Output
+
+- A pixie takes one slot of the output it sits on. How many slots an output has is a matter of the station ([M_Resource_Processing › Slots](M_Resource_Processing.md#slots)) or of the store ([M_Material_Storage › Taking From a Store](../Inventory/M_Material_Storage.md#taking-from-a-store)).
+- Pixies that share an output take turns, unit by unit. A pixie whose target is full is passed over.
+
+## Nixies
+
+A nixie is the helper for what is Shapeless. It sits on an output and sends what lies there to one target, as a stream.
+
+### What a Nixie Carries
+
+A nixie carries anything Shapeless:
+
+- molten metal;
+- a liquid;
+- an essence.
+
+It carries nothing Shaped. A liquid that was frozen is a solid ([M_Material_States › A Frozen Liquid](../Inventory/M_Material_States.md#a-frozen-liquid)), so a pixie carries the block, not a nixie. A nixie takes the next material clean: nothing of the last one stays behind.
+
+### Making and Merging
+
+- A nixie is made at the Spirit Stand from one pixie and one unit of anything Shapeless ([_Item_List › Made Materials](../../03_Entities/Items/_Item_List.md#made-materials)). It has the tier of that pixie.
+- The first nixie can be made as soon as the team has something Shapeless.
+- Nixies of the same tier are merged into one nixie of the next tier, at the Spirit Stand. Merging is not undone.
+- A nixie and a pixie never merge.
+
+### Tiers
+
+A nixie has one of three tiers, written 1 to 3. A higher tier lets more through its stream, reaches farther and sends its stream higher ([Lines](#lines)).
+
+### Placing a Nixie
+
+- A nixie is an item. A player carries it like a solid and sets it onto the output of a station that gives something Shapeless, or onto a Tank.
+- The player then shows the nixie its target: a station that takes what the output gives, or a Tank. That lays its one [line](#lines).
+- A nixie is taken off again by hand and keeps its tier.
+
+### The Stream
+
+- A nixie sends no wisps. It draws what lies on its output into a stream that rises to the height of the line, runs along it and pours into the target. The material flows bare, without a Ladle or a Phial.
+- **A stream pours without a pause.** For as long as the output has something to give and the target has room, one unit follows the other without a gap, and the target fills evenly. Then the stream stops, and it runs again by itself.
+- A stream is still counted in units. A unit has arrived when all of it has poured in; until then the target shows how much of it has come. The stream begins a unit only when the target has room for it, and holds that room until the unit is in, so nothing pours into a full target.
+- Transfer speed is how many units the stream lets through in a minute. It depends on the tier of the nixie alone, not on the length of the line.
+- Nothing sets or fades in a stream: the clock of a unit does not run while it pours ([M_Material_States › Clocks](../Inventory/M_Material_States.md#clocks)).
+- A unit that can set or fade, as molten metal can, is never sent to wait. The stream takes it only when the target takes it straight away ([M_Resource_Processing › Units That Can Set or Fade](M_Resource_Processing.md#units-that-can-set-or-fade)).
+
+### Sharing an Output
+
+- A nixie takes one slot of the output it sits on. How many slots an output has is a matter of the station ([M_Resource_Processing › Slots](M_Resource_Processing.md#slots)) or of the store ([M_Material_Storage › Taking From a Store](../Inventory/M_Material_Storage.md#taking-from-a-store)).
+- Nixies that share an output take turns, unit by unit. A nixie whose target is full is passed over.
 
 ## Player Input
 
-Taking a unit from a station or a store fills its vessel, and putting it into one empties it; both are instant interactions ([M_Instant_Interaction](../Interaction/M_Instant_Interaction.md)). A filled vessel is put down like any item. Sweeping a pile into a Sack is a short hold ([M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)). Stores are placed on the grid like stations; a link is laid by pressing interact at its first and its second place.
+A pixie or a nixie is set onto an output with the interact key, as an item is set onto a station. Its line is laid by pressing interact at the pixie or nixie and then at the target.
 
 ## Tunable Parameters
 
-Values: [Processing › Clocks](../../06_Balancing/Processing.md#clocks), [Processing › Transport](../../06_Balancing/Processing.md#transport). Walking speed and patience of an imp, and the size of the grid: [Void Factory prototype](../../../Development_Phases/Prototype_Void_Factory.md#values).
+Values: [Processing › Transport](../../06_Balancing/Processing.md#transport). How many pixies a void room brings: [Progression › Void Rooms](../../06_Balancing/Progression.md#void-rooms).
 
 | Parameter | Meaning |
 | --- | --- |
-| Set time | How long a paste stays soft in a Pot and a metal molten in a Ladle |
-| Ember life | How long an ember lasts in an Ember Pot |
-| Fuel | How many jobs a hearth does on one piece of Charcoal, and how long it glows on without one |
-| Wisp life | How long a wisp lasts in its Jar |
-| Thaw time | How long a frozen block stays solid |
-| Store size | How many units a Rack, Lidded Pot, Bin and Tank hold |
-| Pipe flow | How fast a unit travels through a Pipe |
-| Neighbour time | How long an endangered unit holds out beside its enemy |
-| Burst | How far a bursting powder throws things |
+| Transfer speed | How many units a minute a pixie of each tier sends as wisps, and a nixie of each tier lets through its stream |
+| Reach | How long a line of each tier may be |
+| Flight speed | How fast a wisp flies and a stream runs along its line |
+| Merging | How many of one tier make one of the next |
 
 ## Edge Cases
 
-- A player who is downed or leaves the session drops a filled vessel where they stand: powder falls as a pile, a paste or a molten metal goes on setting where it lies, and a liquid stays in its Phial.
-- A vessel that last held something Tainted does not taint the next thing put into it. Only a Pipe remembers.
-- An imp whose target is full waits there with its unit; what it holds keeps setting and fading. An imp whose unit has set or faded into something its target refuses puts it down beside the target and goes on.
-- A unit that has faded or set while it waited on a tray, so that the station does not take it any more, slides off and lies beside the station. The line goes on with the next one.
-- An imp or a link puts a unit whose clock is running onto a station only as the last one of a job, and only if nothing holds the job up. Until then the imp waits, and a link leaves the unit where it was made, where no clock runs.
-- A liquid that arrives Tainted at a station that does not take it comes out of the Pipe in a Phial beside the station.
-- A station cannot be lifted while something lies on it or runs through its Pipe.
+- A wisp that is in the air finishes its flight, also when its line stops or its pixie is taken off meanwhile. If its target is gone or does not take the unit any more, for example because the unit set or faded on the way, it puts the unit down beside the place it flew to, and the line goes on with the next one.
+- A stream that is cut off, because its line stops or its nixie is taken off, still delivers the unit it had begun. If its target is gone or does not take the unit any more, the unit is left beside the place it ran to, in the vessel a player would carry it in ([M_Carry_Model › Vessels](../Inventory/M_Carry_Model.md#vessels)).
+- Two players lay lines that would cross at the same moment: the first one stands, the second is refused.
+- What drops when a station is taken down, and when one can be lifted: [M_Station_Building › Moving and Taking Down](M_Station_Building.md#moving-and-taking-down).
 
 ## Feedback
 
-What a vessel holds is seen from outside: the colour and the level in a Phial, the glow in a Ladle, the bulge of a Sack. A material that is about to set, fade or thaw shows it before it happens: a paste skins over, a ladle dims, a wisp thins.
+A line is seen as a faint thread in the air, from the pixie or nixie to its target, at the height it runs. A wisp carries what it holds in plain sight, and a stream has the colour and glow of what flows in it. A line that has stopped turns to the colour for "danger", and the unit it could not send waits on its output. A player who lays a line sees how far it can reach and, where the line is refused, what stands in its way or which line it would cross. The three tiers of a pixie look different from each other, and so do the three tiers of a nixie.
 
 ## UI
 
-- [UI_Building_Menu](../../05_UI/Screens/UI_Building_Menu.md): links and stores beside the stations.
-- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md): take, pour, sweep, feed and light.
+- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md): set a pixie or a nixie, show its target.
+- The preview of a line while it is laid has no doc yet ([_UI_Flow › Designed Without a Doc](../../05_UI/_UI_Flow.md#designed-without-a-doc)).
 
 ## Dependencies
 
-- [M_Material_States](M_Material_States.md): the states and the conditions that fade.
-- [M_Resource_Processing](M_Resource_Processing.md): the stations a material travels between.
-- [M_Carry_Model](../Interaction/M_Carry_Model.md): what a player's hands and backpack hold.
-- [M_Station_Building](M_Station_Building.md): placing links and stores on the grid.
+- [M_Material_States](../Inventory/M_Material_States.md): the states and their containers, the clocks that run on the way, and what goes wrong with a material.
+- [M_Resource_Processing](M_Resource_Processing.md): the stations a material travels between, their input buffers and the slots of their outputs.
+- [M_Material_Storage](../Inventory/M_Material_Storage.md): the stores a line starts or ends at.
+- [M_Carry_Model](../Inventory/M_Carry_Model.md): how a player carries by hand, and the vessel of each state.
+- [M_Station_Building](M_Station_Building.md): the grid that lines lie on.
 
 ## Used By
 
@@ -154,5 +202,6 @@ What a vessel holds is seen from outside: the colour and the level in a Phial, t
 
 ## Open Questions
 
-- Essence has no link. A conduit that carries charge was left out because no recipe moves loose charge; it is the first thing to add if one does.
-- Every number of this mechanic is a first guess, and so are the few seconds of rule 21: play decides whether neighbours are a puzzle or a nuisance.
+- Which stations and stores are tall? It is decided with the review of the stations.
+- A long line is as fast as a short one, so reach, flight height and crossing are all that make the layout matter. Play decides whether that is enough.
+- The Channel, which poured molten metal into the station next door, is set aside for now: a nixie carries molten metal. Whether molten metal gets a mover of its own again is open.

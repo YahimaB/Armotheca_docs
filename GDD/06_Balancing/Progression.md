@@ -25,7 +25,7 @@ Owner: [M_Research](../02_Systems/Progression/M_Research.md)
 | Tier | Plain modifier | ★ modifier | Station | New work | The whole tier, and places on its rack |
 | --- | --- | --- | --- | --- | --- |
 | I | 1* | 2* | Researched at the start | — | 4 |
-| II | 1* | 2* | 3* | — | 19 |
+| II | 1* | 2* | 3* | — | 22 |
 | III | 2* | 3* | 4* | — | 19 |
 | IV | 2* | 3* | 5* | 2* | 29 |
 | V | 3* | 4* | 6* | 3* | 40 |
@@ -33,7 +33,7 @@ Owner: [M_Research](../02_Systems/Progression/M_Research.md)
 | VII | 4* | 6* | 8* | 4* | 50 |
 | VIII | 5* | 7* | 9* | 5* | 54 |
 
-A new work costs as much as a plain modifier of its tier. The whole tree costs 253 points: 64 Flawless weapons, 127 Masterwork ones or 253 from the factory.
+A new work costs as much as a plain modifier of its tier. The whole tree costs 256 points: 64 Flawless weapons, 128 Masterwork ones or 256 from the factory.
 
 ## Workshop Tiers
 
@@ -64,14 +64,14 @@ A door's tier is the first one that needs its realm's raws ([_Item_List › Raw 
 
 Owner: [M_Research](../02_Systems/Progression/M_Research.md#what-the-workshop-tiers-gated)
 
-| Room | Opens | Gold price | Imps it brings |
+| Room | Opens | Gold price | Pixies it brings |
 | --- | --- | --- | --- |
 | First | With the Spirit Stand | Free | 2* |
 | Second | With the first room | 1,000* | 1* |
 | Third | With the second room | 2,000* | 1* |
 | Fourth | With the third room | 3,000* | 1* |
 
-A room holds at most 8 imps*. The tower has places for more rooms than these four.
+The pixies are Tier 1. The tower has places for more rooms than these four.
 
 ## Void Merchant
 
@@ -95,13 +95,13 @@ Prices in gold, for one bundle or one piece.
 | From tier reached | Ingredients | Parts | Helpers |
 | --- | --- | --- | --- |
 | I | Bog Oak 30*, Iron Ore 36*, Ironwood 54* | Iron Blade 70*, Ironwood Hilt 55* | — |
-| II | Bark 45*, Thorned Pelt 60*, Verdant Essence 75* | Ironwood Short Shaft 55*, Ironwood Long Shaft 55*, Verdant Core 80* | Imp 600*, once a void room is open |
+| II | Bark 45*, Thorned Pelt 60*, Verdant Essence Core 75* | Ironwood Short Shaft 55*, Ironwood Long Shaft 55*, Verdant Core 80* | Pixie 120*, once the Spirit Stand is researched |
 | III | Ash Wood 66*, Obsidian 75*, Brimstone 90* | — | — |
-| IV | Salamander Ichor 120* | — | — |
+| IV | Salamander Essence Core 120* | — | — |
 | V | Ebony 96*, Quartz 120*, Star Metal 165* | — | — |
-| VII | Willow 120*, Glacial Ice-Ore 150*, Wraith Essence 150* | — | — |
-| VIII | Sap 120*, Void Slime Core 135* | — | — |
+| VII | Willow 120*, Glacial Ice-Ore 150*, Wraith Essence Core 150* | — | — |
+| VIII | Sap 120*, Void Essence Core 135* | — | — |
 
 - **Parts:** the cheapest hilt and blade together cost as much as a letter of the [Adventurers Guild](Orders.md#client-archetypes) pays before multipliers.
 - **Pattern weapons from the stall:** a bought Blade and Hilt make a sword worth one point of research for 125 gold. A team that hates smithing can buy its way through Tier II, and no further.
-- **Imp:** eight contract swords or more, so a finished contract stays the normal way to get one.
+- **Pixie:** about the price of two bought hilts. The team makes pixies itself from a Turned Shaft at the Spirit Stand, so buying one only saves the work.

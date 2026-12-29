@@ -71,7 +71,7 @@ Start with [Tech_Tree_Data](../Technical_Design/Processing/Tech_Tree_Data.md), t
 **Work:** `MaterialClock` with its holders, vessels in `IItemPresenter`, the backpack rule, spilling, piles, `BurstService`, `Push`, the five stores as prefabs, clocks on labels and slots.
 
 **Done when**
-- Every row of [Processing › Clocks](../GDD/06_Balancing/Processing.md#clocks) but the two about neighbours (F6) can be seen running out in the hands, in a store and on the floor.
+- Every row of [Inventory › Clocks](../GDD/06_Balancing/Inventory.md#clocks) but the two about neighbours (F6) can be seen running out in the hands, in a store and on the floor.
 - A sprint with a Sack leaves a pile that another player sweeps up; dropped Blasting Powder throws both back.
 
 ### F4: Components and Modifiers
@@ -191,6 +191,17 @@ Start with [_Combat_Module](../Technical_Design/Combat/_Combat_Module.md), then 
 
 ## Left for Later
 
+- **The transport redesign** of 2026-12-29 is designed but not built ([M_Material_Transport](../GDD/02_Systems/Processing/M_Material_Transport.md)).
+  - The build still has imps with their routes, Pipes with the film rule, and Hoppers. It has no input buffer and no output slots, and its data and code use the old names Wisp Snare, Smoke Wisp, Wisp Ink and Wisp Rune.
+  - To build: pixies, nixies, lines and wisps in place of imps, Pipes and Hoppers; input buffers and output slots; the new works of the Spirit Stand; the four new names; the eight labs and their schemes; the saves of rooms.
+  - [_Automation_Module](../Technical_Design/Automation/_Automation_Module.md) and [Test_Labs](../Technical_Design/Automation/Test_Labs.md) still describe the built state and are updated with the build.
+- **The Inventory system** of 2026-12-29 is designed but not built ([_Inventory_System](../GDD/02_Systems/Inventory/_Inventory_System.md)). The build has no module of that name: hands, backpack and stores are in Interaction, material rules in Core and Processing, units in flight in Automation ([_Inventory_Module](../Technical_Design/Inventory/_Inventory_Module.md#what-building-it-touches)).
+- **Shaped and Shapeless, and the essence cores,** of 2026-12-29 are designed but not built ([M_Material_States](../GDD/02_Systems/Inventory/M_Material_States.md#states)).
+  - The build still pours molten metal through a Channel, has 31 stations and no Essence Extractor, and uses the old names of the four mob drops and of the liquid Essence.
+  - The build has fourteen conditions, the rule that a tainted thing spoils a pure neighbour, and the Sky Stand's cleaning work, where the design has four conditions ([M_Material_States › Conditions](../GDD/02_Systems/Inventory/M_Material_States.md#conditions)).
+  - The build has the Bound Tool at one pace and no tiers, where the design has imps of three tiers ([M_Resource_Processing › Hands and Helpers](../GDD/02_Systems/Processing/M_Resource_Processing.md#hands-and-helpers)).
+  - To build: a nixie's stream for everything Shapeless and the Channel taken out; the Essence Extractor with its model, its icon and the four essences; the recipes that take an essence in place of a drop; imps with their tiers and looks in place of the Bound Tool; the renames in data, code and saves.
+  - Everything in [Technical_Design](../Technical_Design/Processing/Tech_Tree_Data.md) still describes the built state and is updated with the build.
 - **The merged stations** of 2026-12-29 are built: 31 stations, eight new works as researches, a recipe's own time, the Crucible's fed fire, and the labs planned from the works of a tier ([Tech_Tree_Data](../Technical_Design/Processing/Tech_Tree_Data.md)). All 31 stations have their models of the second pass, with textures, levels of detail and collision ([L00_Props › Built Models](../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#built-models)); vessels, links and stores are still the first pass.
 - Final looks: the stations are modelled, not yet seen close up in the game; the new mobs have no look yet ([_Mob_Roster › Gaps](../GDD/03_Entities/Mobs/_Mob_Roster.md#gaps)).
 - The Rune Lift, the drifting tip of the horn, alternate recipes, blueprints.

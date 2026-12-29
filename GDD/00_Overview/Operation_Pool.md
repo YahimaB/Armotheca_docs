@@ -1,26 +1,23 @@
 ---
-id: M_Operations
-type: mechanic
-system: Processing
+id: Operation_Pool
+type: overview
 status: Draft
 ---
 
-# Operations
+# Operation Pool
 
-> **System:** [_Processing_System](_Processing_System.md) · **Technical:** [_Processing_Module › Data](../../../Technical_Design/Processing/_Processing_Module.md#data)
+> **Vision:** [Vision](Vision.md) · **System:** [_Processing_System](../02_Systems/Processing/_Processing_System.md) · **Technical:** [_Processing_Module › Data](../../Technical_Design/Processing/_Processing_Module.md#data)
 
-## Summary
+Every smithing, alchemical and magical operation that could be done to a material. A station does one or more operations of the list, and the technology tree uses some of them. The rest is the pool for alternate recipes and later stations: ideas, not yet part of the design. An operation that is adopted is named on its station in [_Prop_List › Stations of the Technology Tree](../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree).
 
-Every smithing, alchemical and magical operation that can be done to a material. A station does one or more of them; the ones no station does yet are the pool for alternate recipes and later stations.
+## How to Read It
 
-## Rules
+- **An operation changes a state, a condition or a form** of a material ([M_Material_States](../02_Systems/Inventory/M_Material_States.md)). The tree uses only four conditions: Hot, Cold, Charged and Sealed. Any other change, such as a curse or a blessing, makes a new material there. The [Map of Changes](#map-of-changes) shows which operations turn one state into another.
+- **The [Operation Lists](#operation-lists)** say for each operation what it does and why a factory would care. "Used by" names the station that does it and the first tier in which that station has a work that needs it. This can be a later tier than the station's own.
+- **"—" in "Used by"** marks an operation no station does yet. [Left Out](#left-out) lists all of them in one place.
+- **How much is used:** the tree uses 57 of the 103 operations: Breaking Down 5 of 10; Fire 6 of 11; Shaping 7 of 10; Joining and Mixing 6 of 9; Liquids 5 of 13; Vapours 1 of 8; Cold 4 of 6; Time and Life 4 of 8; Essence and Magic 16 of 23; Winning Back 3 of 5.
 
-1. **A station is defined by its operations.** What a station does to a material is one or more operations of this list ([_Prop_List › Stations of the Technology Tree](../../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)).
-2. **An operation changes a state, a condition or a form** ([M_Material_States](M_Material_States.md)). The map below shows which operations turn one state into another.
-3. **The technology tree picks from the list.** The tree uses 57 of the 103 operations: Breaking Down 5 of 10; Fire 6 of 11; Shaping 7 of 10; Joining and Mixing 6 of 9; Liquids 5 of 13; Vapours 1 of 8; Cold 4 of 6; Time and Life 4 of 8; Essence and Magic 16 of 23; Winning Back 3 of 5.
-4. **What is left out is a pool.** An operation no station does yet can become an alternate recipe or a later station without a new idea being needed.
-
-### Map of Changes
+## Map of Changes
 
 Operations that keep the state are in the lists below.
 
@@ -35,11 +32,9 @@ Operations that keep the state are in the lists below.
 | **Flame** | — | Ash | — | — | — | Smoke | Feed, bank | Kindle a spirit |
 | **Essence** | Crystallise, bind into a part | — | — | Dissolve into a bath | — | Release | Discharge | Attune, purify |
 
-### Operation Lists
+## Operation Lists
 
-For each operation: what it does, and why a factory would care. The last column names the tier and the station that does it.
-
-#### 1. Breaking Down
+### 1. Breaking Down
 
 | Operation | What it does | Why it is interesting | Used by |
 | --- | --- | --- | --- |
@@ -54,7 +49,7 @@ For each operation: what it does, and why a factory would care. The last column 
 | Scrap | A weapon → its parts | Rejects become stock again | VIII · Slime Vat |
 | Rot | A solid decays into slime, gas and salts | Slow, smelly, and gives things nothing else gives | — |
 
-#### 2. Fire
+### 2. Fire
 
 | Operation | What it does | Why it is interesting | Used by |
 | --- | --- | --- | --- |
@@ -70,7 +65,7 @@ For each operation: what it does, and why a factory would care. The last column 
 | Flash | A powder burns at once | A charge for a Burst; dangerous to store | III · Grinding Maw |
 | Pack-fire | A part is baked in a bed of powder and takes its nature | A slow bake; the powder is spent | — |
 
-#### 3. Shaping
+### 3. Shaping
 
 | Operation | What it does | Why it is interesting | Used by |
 | --- | --- | --- | --- |
@@ -85,13 +80,13 @@ For each operation: what it does, and why a factory would care. The last column 
 | Blow | Molten glass → vessels, lenses | Phials, bell jars, lenses for Shape | VI · Sand Hearth |
 | Sinter | A pressed powder is baked solid | A way to make parts from metals that will not melt | — |
 
-#### 4. Joining and Mixing
+### 4. Joining and Mixing
 
 | Operation | What it does | Why it is interesting | Used by |
 | --- | --- | --- | --- |
 | Alloy | Two molten metals mix by ratio | The ratio decides the metal | III · Mingling Crucible |
 | Amalgamate | A metal dissolves in quicksilver into a paste | Spread it, heat it, and the metal stays as a skin: gilding | — |
-| Blend | Powders are mixed by recipe | Inks, charges, fluxes | III · Grinding Maw; II · Whirling Cauldron |
+| Blend | Powders are mixed by recipe | Inks, charges, fluxes | III · Grinding Maw; VI · Whirling Cauldron |
 | Bind | Glue, resin or cord holds parts | Needs curing time | II · Whirling Cauldron |
 | Rivet, fit | Parts are joined cold | Recipes with several inputs | II · Rivet Stamp |
 | Plate, gild | A thin skin of one metal on another | A rare metal goes a long way | — |
@@ -99,13 +94,13 @@ For each operation: what it does, and why a factory would care. The last column 
 | Graft | A living part is joined to another | The joint must heal before use | VIII · Hourglass Stand |
 | Emulsify | Oil and water are forced to mix | Unstable; separates if left | — |
 
-#### 5. Liquids
+### 5. Liquids
 
 | Operation | What it does | Why it is interesting | Used by |
 | --- | --- | --- | --- |
 | Steep, infuse | A liquid takes a property from a solid | Time decides the strength | — |
 | Soak | A solid takes up a liquid | Wood, leather and cores drink a bath | — |
-| Brew | Several ingredients are cooked into one liquid | Order and timing matter | II · Whirling Cauldron |
+| Brew | Several ingredients are cooked into one liquid | Order and timing matter | IV · Whirling Cauldron |
 | Ferment | A living culture changes a liquid | Slow batches; the culture must be kept alive | VIII · Hourglass Stand |
 | Distil | Boil, then condense: the strong part comes over | Two outputs, and each pass is purer | IV · Essence Alembic |
 | Filter | Takes solids out of a liquid | The filter clogs and is itself a product | — |
@@ -117,7 +112,7 @@ For each operation: what it does, and why a factory would care. The last column 
 | Dye, stain | A liquid colours a solid | Marks a part as attuned | — |
 | Tan | A pelt soaks in bark liquor → leather | Slow; eats bark, gives spent liquor | II · Bramble Vat |
 
-#### 6. Vapours
+### 6. Vapours
 
 | Operation | What it does | Why it is interesting | Used by |
 | --- | --- | --- | --- |
@@ -126,11 +121,11 @@ For each operation: what it does, and why a factory would care. The last column 
 | Condense | A vapour turns back to liquid on something cold | Needs a cold source nearby | — |
 | Deposit | A vapour grows a solid crust or crystals | Coats a part, or grows a crystal from nothing | — |
 | Fume, smoke | A solid sits in a vapour | Cures leather, blackens steel, preserves | — |
-| Capture | A gas or a breath is caught in a vessel | Smoke, mist and miasma become stock | VI · Wisp Snare |
+| Capture | A gas or a breath is caught in a vessel | Smoke, mist and miasma become stock | VI · Smoke Snare |
 | Scrub | A vapour is washed through a liquid | Cleans the air and loads the liquid | — |
 | Pressurise | A vapour is squeezed | Stored force: bellows, launchers | — |
 
-#### 7. Cold
+### 7. Cold
 
 | Operation | What it does | Why it is interesting | Used by |
 | --- | --- | --- | --- |
@@ -141,7 +136,7 @@ For each operation: what it does, and why a factory would care. The last column 
 | Freeze out | Cold separates a mixture | Distilling without fire | — |
 | Preserve | Cold stops rot and fading | Buys time for perishables | VII · Ward Stand |
 
-#### 8. Time and Life
+### 8. Time and Life
 
 | Operation | What it does | Why it is interesting | Used by |
 | --- | --- | --- | --- |
@@ -154,23 +149,23 @@ For each operation: what it does, and why a factory would care. The last column 
 | Compost | Waste → soil and gas | Closes the loop for every organic waste | — |
 | Petrify | A living thing turns to stone | Makes a rare stone from a common plant | — |
 
-#### 9. Essence and Magic
+### 9. Essence and Magic
 
 | Operation | What it does | Why it is interesting | Used by |
 | --- | --- | --- | --- |
-| Extract | Pulls the essence out of a mob drop | The husk is left as a second output | IV · Essence Alembic |
+| Extract | Pulls the essence out of an essence core | What is left of the core can be a second output | II · Essence Extractor |
 | Bind | Puts an essence or a spirit into a vessel or a part | The vessel must be good enough to hold it | II · Spirit Stand |
 | Imbue | An essence soaks into a solid | The solid must be prepared: soft, clean, cold | — |
 | Attune | Gives a material one Element | What stands next to the station decides the Element | V · Prism Stand |
 | Purify | Takes the taint out | Makes a tainted waste that must go somewhere | IV · Sky Stand |
 | Corrupt | Adds taint on purpose | Some recipes want it | IV · Shadow Stand |
-| Charge | Stores energy in a crystal or a part | Charge leaks; lines want it fresh | IV · Sky Stand |
-| Discharge | Lets the energy out in one stroke | Welds, splits, shocks a bath | III · Mingling Crucible; IV · Shadow Stand |
+| Charge | Stores energy in a crystal or a part | Charge leaks; lines want it fresh | V · Sky Stand |
+| Discharge | Lets the energy out in one stroke | Welds, splits, shocks a bath | V · Mingling Crucible; VIII · Shadow Stand |
 | Inscribe | Cuts or inks a rune | The rune is a part in itself, built in ranks | VI · Rune Scriber |
 | Seal, ward | Stops a condition from fading | Lets a hot, cold or charged part travel | VII · Ward Stand |
-| Awaken | Makes a made thing act by itself | Automation: engines, imps, golems | II · Spirit Stand |
-| Consecrate | Makes a thing Blessed | Needs a pure input and a clean room | IV · Sky Stand |
-| Curse | Makes a thing Cursed | Paid with a sacrifice | IV · Shadow Stand |
+| Awaken | Makes a made thing act by itself | Automation: engines, pixies, golems | II · Spirit Stand |
+| Consecrate | Blesses a thing | Needs a pure input and a clean room | VI · Sky Stand |
+| Curse | Lays a curse on a thing | Paid with a sacrifice | IV · Shadow Stand |
 | Sacrifice | Destroys an item for a boon | A sink for weapons and rare raws | — |
 | Transmute | Turns one material into another, at a loss | Common raws stay useful | V · Transmutation Circle |
 | Multiply | A seed of a thing makes more of it | Needs a first piece from a realm | V · Crystal Garden |
@@ -182,30 +177,20 @@ For each operation: what it does, and why a factory would care. The last column 
 | Quicken, still | Speeds up or slows down time in one station | Spends essence to cut a waiting time | — |
 | Name | The maker gives the finished weapon its name | A last rite done by hand | — |
 
-#### 10. Winning Back
+### 10. Winning Back
 
 | Operation | What it does | Why it is interesting | Used by |
 | --- | --- | --- | --- |
 | Skim | Takes slag off a melt | The slag is a raw for flux | III · Mingling Crucible |
-| Regenerate | A spent reagent is made fresh | Reagents circle; they are not eaten | V · Transmutation Circle |
-| Re-smelt | Scrap goes back to the melt | Rejects cost time, not raws | V · Transmutation Circle |
+| Regenerate | A spent reagent is made fresh | Reagents circle; they are not eaten | VIII · Transmutation Circle |
+| Re-smelt | Scrap goes back to the melt | Rejects cost time, not raws | VIII · Transmutation Circle |
 | Wash out | A bath's metal is won back before it is dumped | The dearest baths pay for the wash | — |
 | Burn off | A waste is burned for heat | Every loop ends in a fire | — |
 
-
-### Left Out
+## Left Out
 
 Shred, card; Press; Leach; Dissolve; Rot; Roast; Calcine; Boil, reduce; Burn; Pack-fire; Roll; Grind, hone; Sinter; Amalgamate; Plate, gild; Emulsify; Steep, infuse; Soak; Filter; Settle, decant; Precipitate; Neutralise; Pickle, etch; Dye, stain; Evaporate; Sublimate; Condense; Deposit; Fume, smoke; Scrub; Pressurise; Shatter; Freeze out; Season, dry; Hatch; Compost; Petrify; Imbue; Sacrifice; Resonate; Conjure; Banish; Quicken, still; Name; Wash out; Burn off.
 
-## Dependencies
-
-- [M_Material_States](M_Material_States.md): the states and conditions the operations change.
-- [M_Resource_Processing](M_Resource_Processing.md): the stations and their recipes.
-
-## Used By
-
-- [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md)
-
 ## Open Questions
 
-- Alternate recipes come later, from the blueprints that Academy and Collectors already pay with ([M_Currencies](../Progression/M_Currencies.md)). Which operation makes the first ones worth having?
+- Alternate recipes come later, from the blueprints that Academy and Collectors already pay with ([M_Currencies](../02_Systems/Progression/M_Currencies.md)). Which operation makes the first ones worth having?

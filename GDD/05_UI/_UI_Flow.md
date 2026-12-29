@@ -71,4 +71,13 @@ These exist in the white-block build and still need their own UI docs. The categ
 | Location name and controls hint | Hud | Where the player is; the most important keys |
 | Hurt and fade overlays | Undecided | A hit taken; hiding a change of place |
 
+## Designed Without a Doc
+
+These are named by a mechanic and have no UI doc yet.
+
+| Element | Category | Shows | Mechanic |
+| --- | --- | --- | --- |
+| Line preview | World | While a line of a pixie or a nixie is laid: how far it reaches, what stands in its way and which line it would cross; a stopped line in the colour for "danger" | [M_Material_Transport › Lines](../02_Systems/Processing/M_Material_Transport.md#lines) |
+| Placement preview | World | While a station or a store is carried: the cells it would cover, in the colour for "good" or for "danger" | [M_Station_Building › The Grid](../02_Systems/Processing/M_Station_Building.md#the-grid) |
+
 The UI visual style (fonts, colours, icons) is set in [VFX and UI §2](../../Art_Direction/00_Basics/VFX_and_UI.md#2-interface).

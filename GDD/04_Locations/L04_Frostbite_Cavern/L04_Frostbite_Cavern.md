@@ -11,7 +11,7 @@ status: Draft
 
 ## Purpose in Progression
 
-The main source of the materials of Tier VII: Glacial Ice-Ore, Wraith Essence and Willow.
+The main source of the materials of Tier VII: Glacial Ice-Ore, Wraith Essence Cores and Willow.
 
 ## Layout
 

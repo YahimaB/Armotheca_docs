@@ -24,7 +24,7 @@ Health, damage, speed and attack timing: [Combat › Mobs](../../../../06_Balanc
 
 ## Outputs
 
-Drops: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops). Its essence becomes a core ([M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md)).
+Drops: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops). Its essence core gives the essence for a weapon's Core ([M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md)).
 
 ## UI
 

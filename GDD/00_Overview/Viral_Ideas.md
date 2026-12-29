@@ -36,7 +36,7 @@ Every idea below keeps the [Locked Constraints](Vision.md#locked-constraints) un
 
 - **The clip:** a limp artisan carried past a horde, stuffed into a chute, landing in a basket of ore at home.
 - **Why it matters for play:** today a bleed-out drops the backpack in the realm ([M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md)). A chuted player could arrive with their backpack, so sending a friend home is a real choice between reviving them on the spot and saving their cargo.
-- **Builds on:** [M_Carry_Model](../02_Systems/Interaction/M_Carry_Model.md) (hands hold one world object), [M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md), the chute's delay and basket.
+- **Builds on:** [M_Carry_Model](../02_Systems/Inventory/M_Carry_Model.md) (hands hold one world object), [M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md), the chute's delay and basket.
 - **Conflicts:** none. The chute accepts only items today, so its doc gains a new rule.
 - **Open questions:**
   - Is the chuted player still downed in the workshop, or revived on landing?

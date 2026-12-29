@@ -24,7 +24,7 @@ Health, damage and speed: [Combat › Mobs](../../../../06_Balancing/Combat.md#m
 
 ## Outputs
 
-Drops: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops). Its core becomes a weapon core or feeds the Slime Vat ([M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md)).
+Drops: [Combat › Mob Drops](../../../../06_Balancing/Combat.md#mob-drops). Its essence core gives the essence for a weapon's Core or for the Slime Vat ([M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md)).
 
 ## UI
 

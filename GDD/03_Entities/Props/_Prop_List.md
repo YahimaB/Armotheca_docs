@@ -14,7 +14,7 @@ World objects players interact with. Props are reused across locations, so behav
 
 - `Interactive/`: doors, portals, chutes, the mailbox, the merchant.
 - `Workstations/`: the assembly bench, the Great Crucible and the stations cut on 2026-12-27. Look and modeling requirements: [L00_Props › Workstations](../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#workstations).
-- The 31 stations of the technology tree have no docs of their own yet; they are listed in [Stations of the Technology Tree](#stations-of-the-technology-tree). Their look: [L00_Props › Stations of the Technology Tree](../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#stations-of-the-technology-tree).
+- The 32 stations of the technology tree have no docs of their own yet; they are listed in [Stations of the Technology Tree](#stations-of-the-technology-tree). Their look: [L00_Props › Stations of the Technology Tree](../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#stations-of-the-technology-tree).
 - `Resource_Nodes/`: harvestable nodes in realms. Look and modeling requirements: [Realm Props › Resource Nodes](../../../Art_Direction/01_Shared/Realm_Props.md#resource-nodes).
 
 ## Roster
@@ -54,23 +54,24 @@ A product with a tier in brackets is a new work: the station learns it in that t
 | Rune Anvil | Maker | I | Hammers Hot metal into shape | Forged Head, Blade |
 | Carving Spindle | Maker | I | Spins timber into shafts | Turned Shaft, Hilt, Short Shaft, Long Shaft |
 | Bramble Vat | Maker | II | Bark liquor turns pelt to leather | Leather |
-| Whirling Cauldron | Mixer | II | Stirs what is put into it into one: glue first, draughts and ink later | Hide Glue; Maelstrom Draught (IV); Wisp Ink (VI); Frost Draught (VII) |
+| Whirling Cauldron | Mixer | II | Stirs what is put into it into one: glue first, draughts and ink later | Hide Glue; Maelstrom Draught (IV); Smoke Ink (VI); Frost Draught (VII) |
+| Essence Extractor | Maker | II | Draws the essence out of an essence core | Verdant Essence, Salamander Essence, Wraith Essence, Void Essence |
 | Drawing Eye | Maker | II | Pulls Hot iron through a rune eye | Wire |
 | Rivet Stamp | Maker | II | Stamps wire into rivets | Rivets, Harvest Rig |
-| Spirit Stand | Stand | II | Binds a spirit into what lies on it | Bound Tool, Core |
+| Spirit Stand | Stand | II | Binds a spirit into what lies on it | Imp, Core, Pixie; Nixie, once a station that makes something Shapeless is researched |
 | Mingling Crucible | Mixer | III | Melts metals together by ratio | Molten Steel; Star-steel (V) |
 | Casting Bed | Maker | III | Molten metal sets in rune moulds | Cast Steel |
 | Grinding Maw | Mixer | III | A stone maw chews rock to powder, and powders into one | Flux, Brimstone Powder, Blasting Powder |
-| Essence Alembic | Maker | IV | Boils mob drops into essence | Essence |
-| Sky Stand | Stand | IV | The light of the open sky changes what lies on it: moonlight makes it Pure, a storm Charged, the dawn Blessed | Moonwater; Charged Shard (V); Blessed Steel (VI) |
+| Essence Alembic | Maker | IV | Boils essence down to a concentrate | Essence Concentrate |
+| Sky Stand | Stand | IV | The light of the open sky changes what lies on it: moonlight draws the taint out of a concentrate, a storm makes a thing Charged, the dawn blesses steel | Moonwater; Charged Shard (V); Blessed Steel (VI) |
 | Quenching Font | Mixer | IV | A Hot part takes the bath's nature | Quenched Steel |
 | Shadow Stand | Stand | IV | Steeps a thing in the taint the Sky Stand left, curses it, or drains it | Blighted Steel, Hexed Steel; Spent Shard (VIII) |
-| Crystal Garden | Maker | V | Seed shards grow in essence | Shard |
+| Crystal Garden | Maker | V | Seed shards grow in essence concentrate | Shard |
 | Filament Loom | Maker | V | Winds wire around quartz | Filament |
 | Prism Stand | Stand | V | Tunes a thing to one Element | Attuned Shard |
 | Transmutation Circle | Circle | V | Turns one material into another, and a made thing back to stock | Quicksilver; Reborn Ingot (VIII) |
-| Wisp Snare | Maker | VI | Binds smoke before it drifts off | Smoke Wisp |
-| Rune Scriber | Maker | VI | An enchanted quill inks runes | Wisp Rune |
+| Smoke Snare | Maker | VI | Binds smoke before it drifts off | Bound Smoke |
+| Rune Scriber | Maker | VI | An enchanted quill inks runes | Smoke Rune |
 | Sand Hearth | Maker | VI | Melts powder into glass | Lens |
 | Frost Stand | Stand | VII | Freezes what lies on it | Rimed Steel, Frozen Shard |
 | Ward Stand | Stand | VII | Seals a thing: its condition stops fading | Warded Shard |
@@ -84,15 +85,16 @@ A product with a tier in brackets is a new work: the station learns it in that t
 
 Mentioned in the design or in the build, but without a doc yet:
 
-- Storage crate (workshop backpack drop-off, [M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md)); shelves, one per item, in the build.
+- Storage crate (workshop backpack drop-off, [M_Carry_Model](../../02_Systems/Inventory/M_Carry_Model.md)); shelves, one per item, in the build.
 - Weapon Rack (keeps finished weapons), Void Bin (destroys items) and Training Dummy (in the build only; since weapons no longer attack in the workshop it stands in the test arena, not in the hall).
 - Receiving baskets for the Aether Chute and for rigs, one beside each door. A basket keeps raws as a stock that players take out into the backpack; anything else lies in it as an item.
 - Catalyst display pedestal ([E_Primordial_Catalyst](../Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md)).
 - Upgrade ledger of the cut workshop tiers, in the build only ([M_Workshop_Tiers](../../02_Systems/Progression/M_Workshop_Tiers.md)). The lectern of the Armoury takes its place.
 - The Armoury: eight racks on the north-east wall of the Workshop Hall, one for each tier, and the lectern with the technology tree before them ([M_Research](../../02_Systems/Progression/M_Research.md#the-armoury)).
 - Harvest Rig ([M_Harvest_Rigs](../../02_Systems/Exploration/M_Harvest_Rigs.md)).
-- What moves and keeps the states of matter ([M_Material_Transport](../../02_Systems/Processing/M_Material_Transport.md)). Vessels, seen only while they are full: Ember Pot, Pot, Ladle, Sack, Phial, Jar. Links: Channel, Hopper, Pipe. Stores, all two cells wide and one deep: Raw Shelf, Rack, Lidded Pot, Bin, Tank.
-- Imp: carries between stations in a void room. Its rules are in [M_Material_Transport](../../02_Systems/Processing/M_Material_Transport.md) and the [Void Factory prototype](../../../Development_Phases/Prototype_Void_Factory.md#imps).
+- What holds and keeps the states of matter. Vessels, seen only while they are full ([M_Carry_Model › Vessels](../../02_Systems/Inventory/M_Carry_Model.md#vessels)): Ember Pot, Pot, Ladle, Sack, Phial, Jar. Stores, all two cells wide and one deep ([M_Material_Storage](../../02_Systems/Inventory/M_Material_Storage.md#stores)): Raw Shelf, Rack, Lidded Pot, Bin, Tank.
+- Pixie and nixie: sit on an output and carry from it to one target, a pixie what is Shaped, a nixie what is Shapeless. Their rules are in [M_Material_Transport › Pixies](../../02_Systems/Processing/M_Material_Transport.md#pixies) and [Nixies](../../02_Systems/Processing/M_Material_Transport.md#nixies).
+- Essence Extractor: it has no model and no look yet.
 - Grand Assembly Bench and high-speed lathe used by the ritual ([M_Forging_Ritual](../../02_Systems/Endgame/M_Forging_Ritual.md)).
 - Runed Mallet and tongs (tools used at stations).
 - Rune Lift: a see-through rune platform that fills the open middle of the Tower of Void Rooms and is the only way between its levels; it fades when left empty and comes back when a player walks up to a walkway edge ([L00_Workshop](../../04_Locations/L00_Workshop/L00_Workshop.md)).

@@ -17,10 +17,10 @@ Shows everything a player carries and lets them put items in and take them out. 
 
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
-| Weapon slots | Two Slots, on the left | As [UI_Weapon_Slots](../Hud/UI_Weapon_Slots.md) | [M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md) |
-| Hands | Slot under the weapon slots | What the hands hold | [M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md) |
-| Backpack | Grid of Slots on the right, six columns and four rows | One item per slot in its colour, with its name | [M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md) |
-| Details | Label under the grid | Name and details of the selected item | [M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md) |
+| Weapon slots | Two Slots, on the left | As [UI_Weapon_Slots](../Hud/UI_Weapon_Slots.md) | [M_Carry_Model](../../02_Systems/Inventory/M_Carry_Model.md) |
+| Hands | Slot under the weapon slots | What the hands hold | [M_Carry_Model](../../02_Systems/Inventory/M_Carry_Model.md) |
+| Backpack | Grid of Slots on the right, six columns and four rows | One item per slot in its colour, with its name | [M_Carry_Model](../../02_Systems/Inventory/M_Carry_Model.md) |
+| Details | Label under the grid | Name and details of the selected item | [M_Carry_Model](../../02_Systems/Inventory/M_Carry_Model.md) |
 | Close | Button | Back to the game | — |
 
 ## States
@@ -36,7 +36,7 @@ The backpack key opens and closes it, as do Close, Escape and the gamepad's Star
 
 ## Used By
 
-- [M_Carry_Model](../../02_Systems/Interaction/M_Carry_Model.md)
+- [M_Carry_Model](../../02_Systems/Inventory/M_Carry_Model.md)
 
 ## Open Questions
 

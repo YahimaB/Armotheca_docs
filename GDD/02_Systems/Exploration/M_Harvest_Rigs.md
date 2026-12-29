@@ -15,7 +15,7 @@ Players plant a rig on a resource node. It sends raw materials home by itself un
 
 ## Rules
 
-1. **A rig is made in the workshop:** a Bound Tool that walks. The Rivet Stamp rivets a Bound Tool onto legs of a Turned Shaft ([_Item_List › Made Materials](../../03_Entities/Items/_Item_List.md#made-materials)). It belongs to Tier II, needs no research of its own, and can be made as soon as the Spirit Stand and the Rivet Stamp are researched.
+1. **A rig is made in the workshop:** an imp that walks. The Rivet Stamp rivets an imp onto legs of a Turned Shaft ([_Item_List › Made Materials](../../03_Entities/Items/_Item_List.md#made-materials)). It belongs to Tier II, needs no research of its own, and can be made as soon as the Spirit Stand and the Rivet Stamp are researched.
 2. **It is carried like any solid**, in the hands or in a backpack slot, and planted by hand on a resource node, with a short hold. That is as loud as a strike: whoever hides beside the node wakes up.
 3. **A planted rig gathers what its node gives**, without a player beside it, and sends each unit to the receiving basket of the realm's door. It gives only the main material of the node, no extras.
 4. **It does not use the node up**, and nobody can harvest the node by hand while the rig stands there. A rig is worth more than the node, but only for a team that stays.

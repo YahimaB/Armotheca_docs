@@ -18,9 +18,10 @@ Where things stand on a floor and how a unit gets from one to the next without a
 
 | GDD doc | Implemented in |
 | --- | --- |
-| [M_Material_Transport](../../GDD/02_Systems/Processing/M_Material_Transport.md) | Rules 1–5, 19, 20, 22 and 23 in [_Core_Module](../Core/_Core_Module.md#items-and-materials) and [_Interaction_Module › Vessels](../Interaction/_Interaction_Module.md#vessels) (hands, clocks, stores, spilling, burst); rules 15–18 in [_Processing_Module › Fires](../Processing/_Processing_Module.md#fires); [Imps](#imps), [Links](#links), [Neighbours](#neighbours) here |
+| [M_Material_Transport](../../GDD/02_Systems/Processing/M_Material_Transport.md) | Stores in [_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores); [Imps](#imps), [Links](#links) here |
+| [M_Material_States › Neighbours](../../GDD/02_Systems/Inventory/M_Material_States.md#neighbours) | [Neighbours](#neighbours) here; clocks and the burst in [_Core_Module](../Core/_Core_Module.md#items-and-materials) |
 | [M_Station_Building](../../GDD/02_Systems/Processing/M_Station_Building.md) | [Building](#building), [Floors and Pieces](#floors-and-pieces) |
-| [Prototype: Void Factory](../../Development_Phases/Prototype_Void_Factory.md#prototype-rules) (rules of imps and of the grid, until they move into the GDD) | [Imps](#imps), [Floors and Pieces](#floors-and-pieces) |
+| [Prototype: Void Factory](../../Development_Phases/Prototype_Void_Factory.md#prototype-rules) (rules of imps) | [Imps](#imps) |
 
 - [Test_Labs](Test_Labs.md): scenes with fully built chains for each tier, and the combat arena.
 

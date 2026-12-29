@@ -16,7 +16,7 @@ In a realm every weapon in a player's weapon slots attacks by itself. The player
 ## Rules
 
 1. **Realms only.** No weapon attacks in the workshop ([_Combat_System › Interactions](_Combat_System.md#interactions)).
-2. **No attack button.** Each weapon in a weapon slot ([M_Carry_Model](../Interaction/M_Carry_Model.md)) attacks on its own interval, in the way of its family: swords by [M_Sword_Swing](M_Sword_Swing.md), wands and staves by [M_Magic_Orb](M_Magic_Orb.md).
+2. **No attack button.** Each weapon in a weapon slot ([M_Carry_Model](../Inventory/M_Carry_Model.md)) attacks on its own interval, in the way of its family: swords by [M_Sword_Swing](M_Sword_Swing.md), wands and staves by [M_Magic_Orb](M_Magic_Orb.md).
 3. **Up to two weapons at once**, one per slot: a sword and a wand or staff.
 4. **A weapon needs a target.** It attacks the nearest enemy within its reach or range; with none there it waits and attacks as soon as one comes close.
 5. **Only the slots attack.** A weapon in the hands or the backpack is cargo and does nothing.
@@ -26,7 +26,7 @@ In a realm every weapon in a player's weapon slots attacks by itself. The player
 
 ## Player Input
 
-None. A player chooses what attacks by filling the weapon slots before and during an expedition ([M_Carry_Model](../Interaction/M_Carry_Model.md)).
+None. A player chooses what attacks by filling the weapon slots before and during an expedition ([M_Carry_Model](../Inventory/M_Carry_Model.md)).
 
 ## Tunable Parameters
 
@@ -48,7 +48,7 @@ A weapon is seen for the moment of its attack, so teammates can tell which weapo
 
 ## Dependencies
 
-- [M_Carry_Model](../Interaction/M_Carry_Model.md): the two weapon slots.
+- [M_Carry_Model](../Inventory/M_Carry_Model.md): the two weapon slots.
 - [M_Sword_Swing](M_Sword_Swing.md), [M_Magic_Orb](M_Magic_Orb.md): what an attack is.
 - [M_Attack_Modifiers](M_Attack_Modifiers.md), [M_Element_Effects](M_Element_Effects.md): what the weapon's modifiers change.
 

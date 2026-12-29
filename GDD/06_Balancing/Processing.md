@@ -11,15 +11,17 @@ status: Draft
 
 Values marked `*` are initial values not yet validated by playtest.
 
+How long a unit lasts and how much a store holds: [Inventory](Inventory.md).
+
 Values of the cut stations live on in the stations that took their jobs: the Anvil in the Rune Anvil, Lathe and Carving Bench in the Carving Spindle, the Purity Distiller in the Spirit Stand.
 
-**Contents:** [Stations](#stations) · [Station Building](#station-building) · [Clocks](#clocks) · [Transport](#transport) · [Anvil Strike](#anvil-strike) · [Carving](#carving) · [Holding the Spirit](#holding-the-spirit) · [Accessibility](#accessibility)
+**Contents:** [Stations](#stations) · [Station Building](#station-building) · [Transport](#transport) · [Anvil Strike](#anvil-strike) · [Carving](#carving) · [Holding the Spirit](#holding-the-spirit) · [Accessibility](#accessibility)
 
 ## Stations
 
 Owner: [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md)
 
-One job of each station; a station with several works may take a different time for each. "Alone" starts by itself and needs nobody; every other kind of work is a hold by a player or a Bound Tool. Timed work has its own tables below. What a job takes and gives: [_Item_List › Materials](../03_Entities/Items/_Item_List.md#materials).
+One job of each station; a station with several works may take a different time for each. "Alone" starts by itself and needs nobody; every other kind of work is a hold by a player or an imp. Timed work has its own tables below. What a job takes and gives: [_Item_List › Materials](../03_Entities/Items/_Item_List.md#materials).
 
 | Station | Tier | Work | Duration | Max players | Fire burns |
 | --- | --- | --- | --- | --- | --- |
@@ -29,10 +31,11 @@ One job of each station; a station with several works may take a different time 
 | Rune Anvil | I | Hammer (Forged Head, modifiers); strikes (Blade) | 3 s* | 1* | — |
 | Carving Spindle | I | Turn (Turned Shaft, modifiers); polish and cuts (Hilt, shafts) | 3 s* | 1* | — |
 | Bramble Vat | II | Alone | 20 s* | — | — |
-| Whirling Cauldron | II | Stir | 5 s* (Hide Glue, Wisp Ink); 6 s* (Maelstrom Draught, Frost Draught) | 2* | Charcoal |
+| Whirling Cauldron | II | Stir | 5 s* (Hide Glue, Smoke Ink); 6 s* (Maelstrom Draught, Frost Draught) | 2* | Charcoal |
+| Essence Extractor | II | Alone | 8 s* | — | — |
 | Drawing Eye | II | Pull | 4 s* | 1* | — |
 | Rivet Stamp | II | Stamp | 3 s* | 1* | — |
-| Spirit Stand | II | Alone (Bound Tool); hold the spirit (Core); bind (modifiers) | 8 s* | 1* | — |
+| Spirit Stand | II | Alone (Imp, Pixie, Nixie, merging two of a kind); hold the spirit (Core); bind (modifiers) | 8 s* | 1* | — |
 | Mingling Crucible | III | Stir | 6 s* (Molten Steel); 8 s* (Star-steel) | 2* | Charcoal |
 | Casting Bed | III | Alone | 12 s* | — | — |
 | Grinding Maw | III | Grind | 5 s* (Flux, Brimstone Powder); 4 s* (Blasting Powder) | 2* | — |
@@ -44,7 +47,7 @@ One job of each station; a station with several works may take a different time 
 | Filament Loom | V | Wind | 5 s* | 1* | — |
 | Prism Stand | V | Alone | 8 s* | — | — |
 | Transmutation Circle | V | Alone | 15 s* | — | — |
-| Wisp Snare | VI | Alone | 2 s* | — | — |
+| Smoke Snare | VI | Alone | 2 s* | — | — |
 | Rune Scriber | VI | Inscribe | 6 s* | 1* | — |
 | Sand Hearth | VI | Blow | 5 s* | 1* | Charcoal |
 | Frost Stand | VII | Alone | 6 s* | — | — |
@@ -60,8 +63,15 @@ One job of each station; a station with several works may take a different time 
 | Speed bonus per extra player | [Interaction › Continuous Interaction](Interaction.md#continuous-interaction) |  |
 | Working a modifier in | 4 s* | At all three component stations |
 | Softening a set lump | Half the station's duration* | At the station that made it |
-| Pace of a Bound Tool | 0.5 of a player* | Timed work counts as 4 s of a player's work* |
+| Pace of an imp, Tier 1 / 2 / 3 | 0.5 / 0.75 / 1 of a player* | Timed work counts as 4 s of a player's work* |
+| Merging imps | 2 into 1* | Same tier; gives the next tier |
 | Leftover tray | 4 units* | Slag and Taint |
+| Input buffer of a station | 5 units per ingredient* | Beyond what the running job took |
+| Output slots, station product | 2* | Pixies and nixies on the product of one station |
+| Output slots, leftover tray | 1* |  |
+| Jobs per piece of Charcoal | 4* | A hearth holds two pieces |
+| A hearth glows on | 60 s* | Then it needs an ember |
+| Essence from one essence core | 1 unit* |  |
 
 ## Station Building
 
@@ -72,47 +82,37 @@ Owner: [M_Station_Building](../02_Systems/Processing/M_Station_Building.md)
 | I | 4 Iron Ore, 4 Bog Oak* |
 | II | 4 Iron Ore, 2 Thorned Pelt* |
 | III | 4 Obsidian, 2 Brimstone* |
-| IV | 4 Obsidian, 2 Salamander Ichor* |
+| IV | 4 Obsidian, 2 Salamander Essence Core* |
 | V | 4 Quartz, 2 Star Metal* |
 | VI | 4 Quartz, 2 Brimstone* |
 | VII | 4 Glacial Ice-Ore, 2 Willow* |
-| VIII | 4 Star Metal, 2 Void Slime Core* |
+| VIII | 4 Star Metal, 2 Void Essence Core* |
 
-Links and stores cost nothing.
+Stores cost nothing.
 
-## Clocks
-
-Owner: [M_Material_States](../02_Systems/Processing/M_Material_States.md), [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md)
-
-How long a unit lasts once it leaves the station that made it. A walking player carries at about 3.4 m/s, an imp walks at 2 m/s.
-
-| Clock | Time | What is left |
-| --- | --- | --- |
-| Hot | 45 s* | The plain metal |
-| Cold | 60 s* | The plain steel or Shard; a frozen block turns back into its liquid |
-| Charged | 60 s* | A plain Shard |
-| A paste sets | 25 s* | A lump |
-| A molten metal sets | 3 s* | A lump. About ten steps of a player, six cells of an imp |
-| A wisp thins out | 45 s* | Nothing |
-| An ember dies | 20 s* | Nothing |
-| Pure beside something Tainted or an essence holder | 8 s* | The same material without Pure |
-| Volatile beside a lit fire | 8 s* | It bursts |
-
-## Transport
-
-Owner: [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md)
+The building grid. Sizes are width × depth, with the front on the width.
 
 | Parameter | Value | Notes |
 | --- | --- | --- |
-| Raw Shelf | 60 units* | One raw |
-| Rack | 12 units* | Solids |
-| Lidded Pot | 4 units* | Pastes; the clock starts anew when a unit is taken out |
-| Bin | 8 units* | Powders |
-| Tank | 8 units* | Liquids |
-| Jobs per piece of Charcoal | 4* | A hearth holds two pieces |
-| A hearth glows on | 60 s* | Then it needs an ember |
-| Channel, Hopper | One unit per second* |  |
-| Pipe | One unit every 2 s, 4 m/s* |  |
+| Cell | 1 × 1 m* |  |
+| Floor of the Workshop Hall | 24 × 20 cells* | Around the middle of the hall. What is kept free leaves four fields of 9 × 7 cells |
+| Kept free around the Assembly Bench | 8 × 8 cells* | The ring of the bench |
+| Kept free as lanes in the hall | 6 cells wide* | From the tower to the horn, and from the Magic Doors to the mailbox |
+| Floor of a void room | 20 × 16 cells* | The same for every room |
+| Station or store | 2 × 1 cells* | All that are not named below |
+| Emberheart Forge, Mingling Crucible | 3 × 2 cells* | The largest stations |
+| Transmutation Circle, Mirror Circle | 2 × 2 cells* |  |
+
+## Transport
+
+Owner: [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md); sweeping up and the burst: [M_Material_States](../02_Systems/Inventory/M_Material_States.md#mishaps)
+
+| Parameter | Value | Notes |
+| --- | --- | --- |
+| Transfer speed, Tier 1 / 2 / 3: units a minute | 10 / 15 / 20* | A pixie sends that many wisps, with a wait between them; a nixie's stream lets that many units through without a gap. Keeps up with a work of 6 s, 4 s and 3 s or longer. Pixies and nixies share all values of a line |
+| Reach of a line, Tier 1 / 2 / 3 | 4 / 7 / 10 cells* | A cell is 1 m |
+| Flight speed of a wisp and of a stream | 4 m/s* | The same for every tier |
+| Merging pixies or nixies | 2 into 1* | Same kind and tier; gives the next tier |
 | Sweeping up a pile | 1.5 s* |  |
 | Burst | Throws everything within 3 m back by 4 m* | No damage |
 
