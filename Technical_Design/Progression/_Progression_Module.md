@@ -159,7 +159,7 @@ using Armotheca.Crafting;
 
 namespace Armotheca.Progression
 {
-    public enum ResearchKind : byte { Station, Work, Modifier }     // Work: a new work for a station of an earlier tier; not built yet
+    public enum ResearchKind : byte { Station, Modifier, Work }     // Work: a new work for a station of an earlier tier
 
     [CreateAssetMenu(menuName = "Armotheca/Progression/Research")]
     public class ResearchDefinition : ScriptableObject
@@ -170,6 +170,7 @@ namespace Armotheca.Progression
         [field: SerializeField] public bool IsStarred { get; private set; }
         [field: SerializeField] public int Cost { get; private set; }              // points
         [field: SerializeField] public bool IsKnownAtStart { get; private set; }
+        [field: SerializeField] public string NeedsId { get; private set; }        // the research that comes first: the station of a new work
     }
 
     [CreateAssetMenu(menuName = "Armotheca/Progression/Research Catalog")]
@@ -213,7 +214,7 @@ namespace Armotheca.Progression
 
         public bool TryChoose(string id)
         {
-            if (!_catalog.TryGet(id, out ResearchDefinition research) || IsDone(id) || !IsOpen(research.Tier)) return false;
+            if (!_catalog.TryGet(id, out ResearchDefinition research) || !CanChoose(research)) return false;   // open tier, not done, and what it needs is done
             Chosen = research;
             return true;
         }

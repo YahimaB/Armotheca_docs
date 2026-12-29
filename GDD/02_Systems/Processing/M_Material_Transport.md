@@ -67,7 +67,7 @@ How a material gets from one station to the next. Each of the eight states moves
     | Sand Hearth | VI |
     | Twining Forge | VIII |
 
-    The Mingling Crucible also takes Charcoal into its steel; that piece is an ingredient and feeds no fire. No other station burns anything: the rest of the Stands, the Circles and the cold Mixers work by magic alone.
+    The Mingling Crucible also takes Charcoal into its steel; that piece is an ingredient and feeds no fire. From a player's hands Charcoal goes into the melt first and into the fire when the melt has its piece; an imp feeds the fire first, so one line of Charcoal keeps both going. No other station burns anything: the rest of the Stands, the Circles and the cold Mixers work by magic alone.
 16. **A hearth is fed like any station.** A player or an imp brings Charcoal; one piece lasts for several jobs, and a hearth holds two. A new station comes with a lit hearth and its first piece.
 17. **A hearth that runs empty glows on for a while.** Charcoal that arrives in time catches by itself. After that the hearth is dark, and the station stands still until somebody brings an ember in an Ember Pot. The ember dies if the way is too long.
 18. **The living coal of the Emberheart Forge never goes out,** so there is always one place to take an ember from. Any other burning fire gives one as well.

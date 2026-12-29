@@ -19,7 +19,7 @@ The technology tree is 31 stations, about 70 materials, 24 modifiers, 63 researc
 
 - **One source in the project:** `Scripts/Editor/Greybox/TechTree.cs`, a static class with nothing but tables. It mirrors `Armoury_Tech_Tree_src/tech_tree.py` and the GDD tables, row by row and in the same order.
 - **Nothing is typed twice.** Assets, prefabs, English names, the hall's first layout and the test labs ([Test_Labs](../Automation/Test_Labs.md)) are derived from the table by the greybox generator.
-- **Not built yet:** the merge of 2026-12-29. The design has 31 stations and eight new works that are researches of their own; `TechTree.cs` and everything generated from it still hold the 42 stations of before ([build plan](../../Development_Phases/Build_Plan_Factory_And_Combat.md#left-for-later)). This document describes the table after the merge.
+- **A work that a station learns later** is a recipe row whose product is of a later tier than its station (`TechTree.IsLearnedLater`). The generator gives it a research of its own, named like its product, and the recipe needs that research. No tier is typed twice.
 - **Runtime code never sees the table.** It reads the generated definitions through `ItemCatalog`, `CraftingCatalog`, `StationCatalog` and `ResearchCatalog`.
 
 ## Architecture & Implementation Approaches
@@ -52,7 +52,7 @@ An ID is the English name in PascalCase without spaces, hyphens and apostrophes.
 | Raw, leftover, material | `IronOre`, `GlacialIceOre`, `StarMetal`, `Slag`, `CastSteel`, `StarSteel` | The build's `GlacialOre` becomes `GlacialIceOre` |
 | Stock | The item ID of what the component is made from: `IronIngot`, `CastSteel`, `StarSteel`, `LayeredBillet`, `VerdantEssence`, `SalamanderIchor`, `WraithEssence`, `VoidSlimeCore`, `Ironwood`, `AshWood`, `Ebony`, `Willow` | One ID space with items. Replaces the build's `Iron`, `Verdant`, `Ember`, `Void`, `Wraith` and the metals that are cut. What a weapon calls it is a text of its own, `stock.IronIngot` = "Iron", `stock.LayeredBillet` = "Layered" |
 | Modifier | `Heavy`, `Pierce`, `Layered` | The enum `ModifierId`, saved by name |
-| Research | The ID of what it unlocks: `SpiritStand`, `Forked`; for a new work the material it makes: `MaelstromDraught`, `StarSteel` | Stations, modifiers and materials share no name |
+| Research | The ID of what it unlocks: `SpiritStand`, `Forked`; for a new work the material it makes: `MaelstromDraught`, `StarSteel` | Stations and modifiers share no name with the eight materials that are a work |
 | Store, link | `RawShelf`, `Rack`, `LiddedPot`, `Bin`, `Tank`; `Channel`, `Hopper`, `Pipe` |  |
 
 Two more items exist only in code: `Ember` (state Flame, taken from a fire) and `HarvestRig`.
@@ -109,10 +109,13 @@ namespace Armotheca.Editor
         /// In: one entry per unit; "A|B" is a choice of stock, "+Hot" a condition on top, "*Liquid", "*Fading", "*Tainted" and "*Weapon"
         /// take a whole class, "*Frozen" a frozen liquid. Out: an item ID, "Part:Blade", "+Hot" for a stand that lays a condition on the first unit, or "-Tainted" for a station that takes one away.
         /// Id: the asset is Recipe_<Id> and saves name it, so it is given by hand and never derived.
-        /// Needs: a research beyond the station's own. A new work names its own research here, which is the ID of the material it makes.
+        /// The part of the Id before the underscore names the station.
+        /// Needs: a research beyond the station's own. Seconds: its own time, where the works of a station differ.
+        /// A product of a later tier than its station is a work the station learns then, by a research named like the product.
+        /// Sign: where the station's model has a part for each work, the one this work shows: Part_Sign_<Sign>.
         /// </summary>
-        public record RecipeRow(string Id, string Station, string Out, string[] In, string Leaves = null, int StockFrom = -1,
-                                Work Work = Work.OfStation, float Seconds = 0f, string Needs = null);
+        public record RecipeRow(string Id, string Out, string[] In, string Leaves = null, int StockFrom = -1, Work Work = Work.OfStation,
+                                string Needs = null, string Name = null, float Seconds = 0f, string Sign = null);
 
         public record ModifierRow(ModifierId Id, ModifierGroup Group, int Tier, bool Star, string[] Materials, ElementType? Element = null);
 
@@ -135,36 +138,22 @@ namespace Armotheca.Editor
 
         public static readonly RecipeRow[] Recipes =
         {
-            new("CinderKiln_Charcoal", "CinderKiln", "Charcoal", new[] { "BogOak" }, Leaves: "Smoke"),
-            new("EmberheartForge_IronIngot", "EmberheartForge", "IronIngot", new[] { "IronOre", "Charcoal" }, Leaves: "Smoke"),
-            new("EmberStand_Heat", "EmberStand", "+Hot", new[] { "IronIngot|CastSteel|StarSteel|LayeredBillet" }),
-            new("RuneAnvil_Blade", "RuneAnvil", "Part:Blade", new[] { "IronIngot+Hot|CastSteel+Hot|StarSteel+Hot|LayeredBillet+Hot" }, StockFrom: 0, Work: Work.Strikes),
-            new("RuneAnvil_ForgedHead", "RuneAnvil", "ForgedHead", new[] { "GlowingIngot" }),
-            new("CarvingSpindle_TurnedShaft", "CarvingSpindle", "TurnedShaft", new[] { "Ironwood|AshWood|Ebony|Willow" }, StockFrom: 0),
-            new("CarvingSpindle_Hilt", "CarvingSpindle", "Part:Hilt", new[] { "TurnedShaft" }, StockFrom: 0, Work: Work.Cuts),
-            new("RivetStamp_Rivets", "RivetStamp", "Rivets", new[] { "Wire" }),             // first, so a new stamp is set to it
-            new("RivetStamp_HarvestRig", "RivetStamp", "HarvestRig", new[] { "BoundTool", "TurnedShaft", "Rivets" }, Needs: "SpiritStand"),
-            new("SpiritStand_Core", "SpiritStand", "Part:Core", new[] { "Wire", "VerdantEssence|SalamanderIchor|WraithEssence|VoidSlimeCore" }, StockFrom: 1, Work: Work.Gauge),
-            new("SpiritStand_BoundTool", "SpiritStand", "BoundTool", new[] { "ForgedHead" }),
-            new("MinglingCrucible_MoltenSteel", "MinglingCrucible", "MoltenSteel", new[] { "IronIngot", "IronIngot", "Charcoal" }, Leaves: "Slag"),
-            new("WhirlingCauldron_HideGlue", "WhirlingCauldron", "HideGlue", new[] { "ThornedPelt", "Bark" }),
-            new("WhirlingCauldron_MaelstromDraught", "WhirlingCauldron", "MaelstromDraught", new[] { "Essence", "SalamanderIchor" },
-                Seconds: 6f, Needs: "MaelstromDraught"),                                                       // a new work: its own research and its own time
-            new("SkyStand_Moonwater", "SkyStand", "Moonwater", new[] { "Essence" }, Leaves: "Taint"),
-            new("SkyStand_Clean", "SkyStand", "-Tainted", new[] { "*Tainted" }, Leaves: "Taint"),          // cleans whatever else is tainted
-            new("SkyStand_ChargedShard", "SkyStand", "ChargedShard", new[] { "Shard" }, Seconds: 6f, Needs: "ChargedShard"),
-            new("ShadowStand_BlightedSteel", "ShadowStand", "BlightedSteel", new[] { "CastSteel", "Taint" }),
-            new("ShadowStand_HexedSteel", "ShadowStand", "HexedSteel", new[] { "BlightedSteel" }),
-            new("QuenchingFont_QuenchedSteel", "QuenchingFont", "QuenchedSteel", new[] { "CastSteel+Hot", "Moonwater" }),
-            new("WispSnare_SmokeWisp", "WispSnare", "SmokeWisp", new[] { "Smoke" }),                           // smoke comes from a neighbour, never from hands
-            new("FrostStand_FreezeSolid", "FrostStand", "+Cold", new[] { "CastSteel|Shard" }),
-            new("FrostStand_FreezeLiquid", "FrostStand", "+Cold", new[] { "*Liquid" }),
-            new("ThawFont_Meltwater", "ThawFont", "Meltwater", new[] { "GlacialIceOre" }),
-            new("ThawFont_Thaw", "ThawFont", "-Cold-Sealed", new[] { "*Frozen" }),
-            new("WardStand_Seal", "WardStand", "+Sealed", new[] { "*Fading" }),
-            new("MirrorCircle_TwinShards", "MirrorCircle", "TwinShards", new[] { "WardedShard", "WardedShard" }),
-            new("SlimeVat_Scrap", "SlimeVat", "Scrap", new[] { "*Weapon", "VoidSlimeCore" }),
-            new("HourglassStand_LivingGraft", "HourglassStand", "LivingGraft", new[] { "Leather", "Sap" }, Seconds: 15f),
+            new("CinderKiln_Charcoal", "Charcoal", new[] { "BogOak" }, "Smoke"),
+            new("EmberStand_Heat", "+Hot", new[] { "IronIngot|CastSteel|StarSteel|LayeredBillet" }, Name: "Hot metal"),
+            new("RuneAnvil_Blade", "Part:Blade", new[] { AnyHotMetal }, StockFrom: 0, Work: Work.Strikes),
+            new("RivetStamp_Rivets", "Rivets", new[] { "Wire" }),             // first, so a new stamp is set to it
+            new("RivetStamp_HarvestRig", "HarvestRig", new[] { "BoundTool", "TurnedShaft", "Rivets" }, Needs: "SpiritStand"),
+            new("SpiritStand_Core", "Part:Core", new[] { "Wire", AnySpirit }, StockFrom: 1, Work: Work.Gauge),
+            new("WhirlingCauldron_HideGlue", "HideGlue", new[] { "ThornedPelt", "Bark" }),
+            new("WhirlingCauldron_MaelstromDraught", "MaelstromDraught", new[] { "Essence", "SalamanderIchor" }, Seconds: 6f),   // a new work
+            new("SkyStand_Moonwater", "Moonwater", new[] { "Essence" }, "Taint", Sign: "Moon"),
+            new("SkyStand_Clean", "-Tainted", new[] { "*Tainted" }, "Taint", Name: "Clean what is tainted", Sign: "Moon"),
+            new("SkyStand_ChargedShard", "ChargedShard", new[] { "Shard" }, Seconds: 6f, Sign: "Storm"),
+            new("WispSnare_SmokeWisp", "SmokeWisp", new[] { "Smoke" }),                          // smoke comes from a neighbour, never from hands
+            new("FrostStand_FreezeLiquid", "+Cold", new[] { "*Liquid" }, Name: "Frozen liquid"),
+            new("ThawFont_Thaw", "-Cold-Sealed", new[] { "*Frozen" }, Name: "Thawed liquid"),
+            new("WardStand_Seal", "+Sealed", new[] { "*Fading" }, Name: "Sealed, so that it lasts"),
+            new("SlimeVat_Scrap", "Scrap", new[] { "*Weapon", "VoidSlimeCore" }),
             // ... the others, one per row of _Item_List > Made Materials
         };
 

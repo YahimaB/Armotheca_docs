@@ -55,6 +55,8 @@ Nobody can judge 31 stations and 24 modifiers by playing a campaign up to them. 
 - **A development build** starts one with `-lab Lab_Tier_4`.
 - After a change of the tree, **Armotheca › Generate › Rebuild Greybox** builds the labs anew with everything else.
 
+- **All sinks at a glance:** in Play, **Armotheca › Labs › Log What the Sinks Hold** writes one line to the console with what every sink has taken, and which are still empty.
+
 ### How to read a lab
 
 | What | Meaning |

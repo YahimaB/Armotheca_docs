@@ -10,7 +10,7 @@ status: Draft
 
 Newest first. Required when a rule or number changes in an `Approved` or `Implemented` doc.
 
-- 2026-12-29 — [_Prop_List](../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree) — **42 stations become 31.** Stations that are worked in the same way are merged; no material, recipe input or modifier changes. The build still has the 42 stations ([build plan](../../Development_Phases/Build_Plan_Factory_And_Combat.md#left-for-later)).
+- 2026-12-29 — [_Prop_List](../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree) — **42 stations become 31.** Stations that are worked in the same way are merged; no material, recipe input or modifier changes. Built the same day ([build plan](../../Development_Phases/Build_Plan_Factory_And_Combat.md#left-for-later)).
   - Whirling Cauldron (II) takes over the Binding, Ink and Winter Cauldron; Mingling Crucible (III) the Star Crucible; Grinding Maw (III) the Powder Mortar; Transmutation Circle (V) the Ouroboros Circle; Hourglass Stand (VIII) the Bloom Stand.
   - Two stands have a new name: the Sky Stand (IV) is the Moon, Storm and Dawn Stand and is set to one light; the Shadow Stand (IV) is the Blight, Hex and Hollow Stand.
   - A research can unlock a new work for a station that is researched. Five stations learn eight works in Tiers IV to VIII; a new work costs as much as a plain modifier ([M_Research](../02_Systems/Progression/M_Research.md#rules)).

@@ -212,7 +212,7 @@ A recipe names its steps; without any it uses the station's default step. `Stati
 
 Another session makes the models while the code is written, so a prefab must work without its model and pick it up later by a rebuild alone. `GreyboxStations` builds `Prefabs/Stations/PF_Station_<Id>`:
 
-1. **With a model:** if `Assets/_Project/Art/Shop/Workstations/<Id>/SM_Shop_<Id>.fbx` exists, it is placed under a child `Body`. The empties `Socket_Input`, `Socket_Output` and `Interact_Point` are found by name anywhere below it. Solid collision comes from its `COL_` meshes, or one box around its bounds.
+1. **With a model:** if `Assets/_Project/Art/Shop/Workstations/<Id>/SM_Shop_<Id>.fbx` exists, it is placed under a child `Body`. The empties `Socket_Input`, `Socket_Output` and `Interact_Point` are found by name anywhere below it. Solid collision comes from its `COL_` meshes, each of which becomes a box of its size and is not drawn, or from one box around its bounds.
 2. **Without:** a white block in the base shape of its kind, tinted by tier:
 
    | Kind | Shape |
@@ -225,6 +225,8 @@ Another session makes the models while the code is written, so a prefab must wor
 3. **Always, by the builder:** trigger volume over the footprint, `Workstation`, `StationWork`, `ItemTray` at `Socket_Input` (its units lie side by side), `ItemSocket` at `Socket_Output`, `GridPiece` with the footprint, `RouteStop` on the standing cell, marker, effects, feedback. `ToolSlot`, `Hearth` and `LeftoverTray` where the definition asks for them; their anchors are `Socket_Tool`, `Socket_Hearth` and `Socket_Leftover` if the model has them, else fixed points at the back, the front and the right side.
 4. **Missing sockets** fall back to those of the white block, with a warning that names the model. A model that is larger than its footprint by more than 0.3 m is reported the same way. Neither stops the build.
 5. The front of model and prefab is +Z, the pivot the middle of the footprint on the floor.
+6. **One model, several works.** A stand that lays several conditions is one model with a part for each: `Part_Sign_Moon`, `Part_Sign_Storm`, `Part_Sign_Dawn` on the Sky Stand, and `Part_Slit_<Sign>` where the slit changes too. A recipe row names its sign, and `StationSigns` shows the parts of the work the station is set to. A model without such parts keeps all it has. A `Part_` object moves while the station works; a `Part_Slit_` stays still.
+7. A prefab whose station has no row any more is deleted by the builder, like its definition.
 
 ---
 
