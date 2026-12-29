@@ -8,15 +8,21 @@ for each broken link and exits 1 if there are any. Standard library only.
 A template's links are written for the documents made from it, so they resolve from the folder
 in its "<!-- File: path -->" comment. Where a link in a skill holds a placeholder such as <Name>,
 only the folders before the first placeholder are checked.
+
+On the rebuild branch most documents are not back yet (Development_Phases/Rebuild_Plan.md). A link
+to a file that is missing here but exists on the branch named in WAITING_BRANCH is counted as
+waiting, not as broken, and does not fail the check.
 """
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import unquote
 
 SKIP_DIRS = {".git", ".obsidian", ".idea", ".trash"}
 SKILLS_DIR = Path(".claude/skills")
+WAITING_BRANCH = "master"
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 IMG = re.compile(r"<img\s[^>]*src=\"([^\"]+)\"")
 HEADING = re.compile(r"^\s{0,3}#{1,6}\s+(.*?)(?:\s+#+)?\s*$")
@@ -73,6 +79,17 @@ def anchors(path, cache):
     return cache[path]
 
 
+def files_on(branch, root):
+    """Return the files and folders of another branch, as paths from the root; empty if it cannot be read."""
+    listing = subprocess.run(["git", "-C", str(root), "ls-tree", "-r", "--name-only", "-z", branch],
+                             capture_output=True, text=True, check=False)
+    if listing.returncode != 0:
+        return set()
+    files = {name for name in listing.stdout.split("\0") if name}
+    folders = {parent.as_posix() for name in files for parent in Path(name).parents}
+    return files | folders
+
+
 def link_base(path, root, in_skill):
     """Return the folder a file's links resolve from."""
     if in_skill:
@@ -83,21 +100,22 @@ def link_base(path, root, in_skill):
 
 
 def find_problem(target, path, base, in_skill, cache):
-    """Return why a link is broken, or None."""
+    """Return why a link is broken (or None), and the file it misses (or None)."""
     file_part, _, anchor = target.partition("#")
     if file_part:
         destination = Path(os.path.normpath(base / unquote(file_part)))
         if in_skill and PLACEHOLDER.search(str(destination)):
             parts = destination.parts
             first = next(i for i, part in enumerate(parts) if PLACEHOLDER.search(part))
-            return None if Path(*parts[:first]).is_dir() else "missing folder"
+            folder = Path(*parts[:first])
+            return (None, None) if folder.is_dir() else ("missing folder", folder)
         if not destination.exists():
-            return "missing file"
+            return "missing file", destination
     else:
         destination = path
     if not anchor or destination.suffix != ".md" or (in_skill and PLACEHOLDER.search(anchor)):
-        return None
-    return None if unquote(anchor) in anchors(destination, cache) else "missing section"
+        return None, None
+    return (None if unquote(anchor) in anchors(destination, cache) else "missing section"), None
 
 
 def main():
@@ -105,7 +123,8 @@ def main():
     if not (root / SKILLS_DIR).is_dir():
         print(f"{root} has no {SKILLS_DIR}: run this from Armotheca_docs/ or pass its path")
         return 2
-    broken, cache = 0, {}
+    broken, waiting, cache = 0, 0, {}
+    elsewhere = files_on(WAITING_BRANCH, root)
     for path in iter_files(root):
         relative = path.relative_to(root)
         in_skill = relative.is_relative_to(SKILLS_DIR)
@@ -115,11 +134,17 @@ def main():
             for target in LINK.findall(line) + IMG.findall(line):
                 if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target):
                     continue
-                problem = find_problem(target, path, base, in_skill, cache)
-                if problem:
-                    broken += 1
-                    print(f"{relative}:{number}: {target} ({problem})")
+                problem, missing = find_problem(target, path, base, in_skill, cache)
+                if not problem:
+                    continue
+                if missing is not None and missing.is_relative_to(root) and missing.relative_to(root).as_posix() in elsewhere:
+                    waiting += 1
+                    continue
+                broken += 1
+                print(f"{relative}:{number}: {target} ({problem})")
     print(f"{broken} broken link(s)")
+    if waiting:
+        print(f"{waiting} link(s) waiting for a document that is not back from {WAITING_BRANCH} yet")
     return 1 if broken else 0
 
 

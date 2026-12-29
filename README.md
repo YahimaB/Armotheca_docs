@@ -1,5 +1,7 @@
 # Armotheca Documentation
 
+> **This is the `rebuild` branch.** The systems, entities, screens, balancing sheets and the technical design are emptied here and come back one at a time: [Rebuild_Plan](Development_Phases/Rebuild_Plan.md). The full docs are on `master`. Links to docs that are not back yet lead nowhere on this branch.
+
 **Armotheca** is a co-op game for 1–4 players about a magical weapon workshop and expeditions into other realms. Start with the [Vision](GDD/00_Overview/Vision.md).
 
 ## Structure
