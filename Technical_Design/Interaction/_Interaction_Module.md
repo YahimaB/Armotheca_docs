@@ -16,10 +16,10 @@ status: Draft
 
 | GDD doc | Implemented in |
 | --- | --- |
-| [M_Carry_Model](../../GDD/02_Systems/Inventory/M_Carry_Model.md) | [Player Components](#player-components) — `PlayerCarrier`; [Vessels](#vessels) |
-| [M_Carry_Model › Vessels](../../GDD/02_Systems/Inventory/M_Carry_Model.md#vessels) | [Vessels](#vessels) |
-| [M_Material_States › Clocks](../../GDD/02_Systems/Inventory/M_Material_States.md#clocks) | [The Material Clock](#the-material-clock) |
-| [M_Material_Storage › Stores](../../GDD/02_Systems/Inventory/M_Material_Storage.md#stores) | [Stores](#stores) |
+| [M_Inventory_Player](../../GDD/02_Systems/Inventory/M_Inventory_Player.md) | [Player Components](#player-components) — `PlayerCarrier`; [Vessels](#vessels) |
+| [M_Item › Vessels](../../GDD/02_Systems/Inventory/M_Item.md#vessels), [M_Inventory_Player › Vessels](../../GDD/02_Systems/Inventory/M_Inventory_Player.md#vessels) | [Vessels](#vessels) |
+| [M_Item_Conditions › Clocks](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#clocks) | [The Material Clock](#the-material-clock) |
+| [M_Material_Storage › Stores](../../GDD/02_Systems/Processing/M_Material_Storage.md#stores) | [Stores](#stores) |
 | [M_Instant_Interaction](../../GDD/02_Systems/Interaction/M_Instant_Interaction.md) | [Architecture](#architecture--implementation-approaches) — `IInstantInteractable` |
 | [M_Continuous_Interaction](../../GDD/02_Systems/Interaction/M_Continuous_Interaction.md) | [Architecture](#architecture--implementation-approaches) — `IContinuousInteractable`; [Networking](#networking) |
 | [M_Targeting](../../GDD/02_Systems/Interaction/M_Targeting.md) | [Technical Specifications](#technical-specifications) — `PlayerInteractor` targeting |
@@ -82,10 +82,10 @@ status: Draft
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `InteractionSettings` | backpack slots; two weapon slots, each with the foundation part kinds it takes (Hilt; Short Shaft and Long Shaft) | [Inventory › Carry Model](../../GDD/06_Balancing/Inventory.md#carry-model) |
+| `InteractionSettings` | backpack slots; two weapon slots, each with the foundation part kinds it takes (Hilt; Short Shaft and Long Shaft) | [Inventory › Player Inventory](../../GDD/06_Balancing/Inventory.md#player-inventory) |
 | Owners of a `HoldProgress` | `ProgressRetentionSeconds`, helper bonus; duration and max helpers come from the sheet of the owner's system | [Interaction › Continuous Interaction](../../GDD/06_Balancing/Interaction.md#continuous-interaction) |
-| `StoreDefinition` (five assets) | state, raws only, capacity, whether it stops the clock | [Processing › Transport](../../GDD/06_Balancing/Processing.md#transport) |
-| `InteractionSettings` | seconds to sweep a pile, radius and push of a burst | [Processing › Transport](../../GDD/06_Balancing/Processing.md#transport) |
+| `StoreDefinition` (five assets) | state, raws only, capacity, whether it stops the clock | [Processing › Storage](../../GDD/06_Balancing/Processing.md#storage) |
+| `InteractionSettings` | seconds to sweep a pile, radius and push of a burst | [Inventory › Mishaps](../../GDD/06_Balancing/Inventory.md#mishaps) |
 | `PlayerInteractor` | reach | [Interaction › Targeting](../../GDD/06_Balancing/Interaction.md#targeting) |
 
 ---

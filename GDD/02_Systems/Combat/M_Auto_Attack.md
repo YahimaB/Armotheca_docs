@@ -16,17 +16,17 @@ In a realm every weapon in a player's weapon slots attacks by itself. The player
 ## Rules
 
 1. **Realms only.** No weapon attacks in the workshop ([_Combat_System › Interactions](_Combat_System.md#interactions)).
-2. **No attack button.** Each weapon in a weapon slot ([M_Carry_Model](../Inventory/M_Carry_Model.md)) attacks on its own interval, in the way of its family: swords by [M_Sword_Swing](M_Sword_Swing.md), wands and staves by [M_Magic_Orb](M_Magic_Orb.md).
-3. **Up to two weapons at once**, one per slot: a sword and a wand or staff.
+2. **No attack button.** Each weapon in a weapon slot ([M_Inventory_Player](../Inventory/M_Inventory_Player.md)) attacks on its own interval, in the way of its family: swords by [M_Sword_Swing](M_Sword_Swing.md), wands and staves by [M_Magic_Orb](M_Magic_Orb.md).
+3. **Up to two weapons at once**, one per slot: a sword and a wand or staff. Two and no more: a player cannot bring a weapon for every enemy, so the team has to choose and to cover the spread between its players ([M_Horde_Forecast](../Exploration/M_Horde_Forecast.md)).
 4. **A weapon needs a target.** It attacks the nearest enemy within its reach or range; with none there it waits and attacks as soon as one comes close.
-5. **Only the slots attack.** A weapon in the hands or the backpack is cargo and does nothing.
-6. **Attacks go on in every player state except Downed:** walking, sprinting, jumping, rolling, carrying an item, and during a continuous interaction such as harvesting or reviving ([M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)).
+5. **Only the slots attack.** Only a weapon in a slot is ready to fight; a weapon in the backpack is cargo and does nothing.
+6. **Attacks go on in every player state except Downed:** walking, sprinting, jumping, rolling, and during a continuous interaction such as harvesting or reviving ([M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)).
 7. **Attacks never slow the player.**
 8. **Damage** per hit is the weapon's Base Damage ([M_Quality](../Crafting/M_Quality.md)), changed by the modifiers the weapon carries ([M_Attack_Modifiers](M_Attack_Modifiers.md), [M_Element_Effects](M_Element_Effects.md)) and by what it meets ([M_Hit_Rules](M_Hit_Rules.md)). Quality has no effect.
 
 ## Player Input
 
-None. A player chooses what attacks by filling the weapon slots before and during an expedition ([M_Carry_Model](../Inventory/M_Carry_Model.md)).
+None. A player chooses what attacks by filling the weapon slots before and during an expedition ([M_Inventory_Player](../Inventory/M_Inventory_Player.md)).
 
 ## Tunable Parameters
 
@@ -48,7 +48,7 @@ A weapon is seen for the moment of its attack, so teammates can tell which weapo
 
 ## Dependencies
 
-- [M_Carry_Model](../Inventory/M_Carry_Model.md): the two weapon slots.
+- [M_Inventory_Player](../Inventory/M_Inventory_Player.md): the two weapon slots.
 - [M_Sword_Swing](M_Sword_Swing.md), [M_Magic_Orb](M_Magic_Orb.md): what an attack is.
 - [M_Attack_Modifiers](M_Attack_Modifiers.md), [M_Element_Effects](M_Element_Effects.md): what the weapon's modifiers change.
 
@@ -58,5 +58,4 @@ A weapon is seen for the moment of its attack, so teammates can tell which weapo
 
 ## Open Questions
 
-- Should a weapon in the hands attack too, so a third weapon can be brought at the price of free hands?
 - Does the player need one action of their own on the old attack button, e.g. a short burst on a long cooldown?

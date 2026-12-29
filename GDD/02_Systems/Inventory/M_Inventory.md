@@ -5,140 +5,92 @@ system: Inventory
 status: Draft
 ---
 
-# Inventory (Where Every Item Is)
+# Inventory
 
 > **System:** [_Inventory_System](_Inventory_System.md) · **Technical:** [_Inventory_Module](../../../Technical_Design/Inventory/_Inventory_Module.md)
 
 ## Summary
 
-Every item is somewhere: in a player's hands, in a station, in a store, on its way through the air or on the floor. Each of these places is an inventory, and all inventories follow the same few rules.
+An inventory is a place that holds items ([M_Item](M_Item.md)). Every place that holds items is one, whoever owns it: a player, a station, a line or a room. An inventory is told by two things, how many slots it has and which items it takes, and all inventories follow the same rules for moving an item.
 
-**Contents:** [Items](#items) · [Inventories](#inventories) · [The Floor](#the-floor) · [Moving an Item](#moving-an-item) · [When an Inventory Goes Away](#when-an-inventory-goes-away)
-
-## Items
-
-### What an Item Is
-
-An item is anything a player can hold ([_Item_List](../../03_Entities/Items/_Item_List.md)):
-
-- a unit of a material: a raw, a made material or a leftover ([M_Material_States › Units](M_Material_States.md#units));
-- a component or a weapon;
-- a helper: an imp, a pixie or a nixie;
-- a letter or a catalyst.
-
-### One Place at a Time
-
-Every item is in exactly one inventory at any moment. It is never in two, and never nowhere.
+**Contents:** [Inventories](#inventories) · [The Floor](#the-floor) · [Moving an Item](#moving-an-item) · [When an Inventory Goes Away](#when-an-inventory-goes-away)
 
 ## Inventories
 
-### What an Inventory Is
+An inventory is a number of slots with a filter on what goes into them. All inventories share this one model, so a player always knows where a thing is, and a rule learned at one of them holds at every other.
 
-An inventory is a place that holds items. It has one slot or several. A slot holds one item, or, where the inventory counts units, several units of one material. Each inventory takes only certain items.
+### Slots
 
-### Why One Model
+- **A slot holds one unit** of an item ([M_Item › Units](M_Item.md#units)). An inventory that holds twelve units has twelve slots.
+- **The slot count is how many units an inventory holds.** A full inventory takes nothing more.
 
-- **A player always knows where a thing is.** Nothing vanishes into a machine: what a station holds lies on it, and what a line carries is seen in the air.
-- **A rule learned once holds everywhere.** A full inventory takes nothing more, a clock runs or does not run by the place, and what an inventory held is never lost when the inventory goes.
+### Item Filter
 
-### The Inventories
+- **The filter says which items an inventory takes,** and it refuses every other.
+- **A filter picks by what an item is:** its kind, such as a weapon or a helper; its state, such as a paste; or the very material, such as one ingredient of a recipe.
+- **A filter may depend on what the inventory holds already.** An inventory can take any material of a state and then keep to the one that was put in first, until it is empty again.
+- **A filter that takes anything** is a filter too: an inventory may take every item.
 
-| Inventory | Belongs to | Holds | Does a clock run there? | Rules |
-| --- | --- | --- | --- | --- |
-| Hands | A player | One item of any kind; what is not a solid, in its vessel | Yes | [M_Carry_Model](M_Carry_Model.md) |
-| Weapon slots | A player | One sword, and one wand or staff | Weapons have no clock | [M_Carry_Model](M_Carry_Model.md) |
-| Backpack | A player | Solid items, one in each slot | Yes | [M_Carry_Model](M_Carry_Model.md) |
-| Input buffer | A station | A few units of each ingredient of its work | Yes | [M_Resource_Processing › Buffers](../Processing/M_Resource_Processing.md#buffers) |
-| The job | A station | The units the running job took | No: it has stopped for good | [M_Material_States › Clocks](M_Material_States.md#clocks) |
-| Product output | A station | The product of its last job | No, on the station that made it | [M_Resource_Processing › Outputs](../Processing/M_Resource_Processing.md#outputs) |
-| Leftover tray | A station that leaves Slag or Taint | Units of its leftover | Leftovers have no clock | [M_Resource_Processing › Leftovers](../Processing/M_Resource_Processing.md#leftovers) |
-| Hearth | A station with a fire | Pieces of Charcoal | Charcoal has no clock | [M_Resource_Processing › Fires](../Processing/M_Resource_Processing.md#fires) |
-| Helper places | A station or a store | An imp on the station; a pixie or a nixie in each slot of an output | Helpers have no clock | [M_Resource_Processing › Imps](../Processing/M_Resource_Processing.md#imps), [Slots](../Processing/M_Resource_Processing.md#slots) |
-| Store | The team's floor | Units of one material | Fading goes on; setting does not | [M_Material_Storage](M_Material_Storage.md) |
-| Wisp | A pixie's line | One unit, while it flies | Yes | [M_Material_Transport › Wisps](../Processing/M_Material_Transport.md#wisps) |
-| Stream | A nixie's line | The unit that is pouring | No | [M_Material_Transport › The Stream](../Processing/M_Material_Transport.md#the-stream) |
-| Floor | A room: the hall, a void room or a realm | Every item that lies loose | Yes, as in the hands | [The Floor](#the-floor) |
+### What Its Owner Adds
 
-Other props hold items too, for example the Assembly Bench, the Weapon Rack and the receiving baskets beside the doors ([_Prop_List](../../03_Entities/Props/_Prop_List.md)). They are inventories as well, and what each one takes is told with the prop.
+The slot count and the filter are the two values of every inventory. Whatever owns an inventory gives them in its own doc, and says three more things there:
+
+| It says | Meaning |
+| --- | --- |
+| Whether a clock runs in it | A clock runs in an inventory unless its owner says that it is held up there ([M_Item_Conditions › Clocks](M_Item_Conditions.md#clocks)) |
+| Who puts in and who takes out | A player, the owner by itself, or a helper |
+| What becomes of its items when it goes | They fall to the floor beside it, or they travel with its owner ([When an Inventory Goes Away](#when-an-inventory-goes-away)) |
+
+Which inventories there are, and where each is described: [_Inventory_System › Every Inventory](_Inventory_System.md#every-inventory).
 
 ## The Floor
 
-The floor of a room holds every item that lies loose in it: a drop from a node or a mob, a unit that came out beside a station, something a player put down or lost.
+The floor is the one inventory that belongs to nobody. The floor of a room holds every item that lies loose in it: a drop, a unit that came out beside the thing that could not keep it, something a player dropped or lost.
 
-- **A unit on the floor is in its container or vessel,** and its clock runs there as it does in the hands ([M_Material_States › Clocks](M_Material_States.md#clocks)).
-- **Only hands take from the floor.** No pixie and no nixie does. A player picks an item up into the hands, and a drop from a node or a mob goes into the backpack of a player who walks over it ([M_Carry_Model](M_Carry_Model.md)).
-- **Two things do not last on the floor:** Blasting Powder that is dropped bursts, and a frozen block that thaws there is lost. Spilled powder lies as a pile until somebody sweeps it up ([M_Material_States › Mishaps](M_Material_States.md#mishaps)).
+- **It has no slot count and no filter:** it holds any item, and it is never full.
+- **A unit of a material on the floor is in its material container,** and its clock runs there ([M_Item › Material Containers](M_Item.md#material-containers)). Powder is the exception: it lies as a pile.
+- **Only a player takes from the floor.** Nothing else picks a loose item up.
+- **Some things do not last on the floor** ([M_Item_Conditions › Mishaps](M_Item_Conditions.md#mishaps)).
 
 ## Moving an Item
 
+An item changes its inventory in one step, and only to an inventory that takes it.
+
 ### Who Moves an Item
 
-- **A player,** by hand: taking, putting down, handing over ([M_Instant_Interaction](../Interaction/M_Instant_Interaction.md)).
-- **A station,** when a job takes its units from the buffer and puts its product on the output.
-- **A pixie or a nixie,** from the output it sits on to its target ([M_Material_Transport](../Processing/M_Material_Transport.md)).
+- **A player,** who takes an item into the backpack and gives it out of the backpack ([M_Inventory_Player › Taking and Putting](M_Inventory_Player.md#taking-and-putting)).
+- **The owner of an inventory,** by itself, between its own inventories.
+- **A helper,** from the inventory it is set on to another.
 
 ### When a Move Happens
 
 - **An item moves whole,** from one inventory to another. There is no half of an item on the way.
-- **A move needs a target that takes the item and has room for it.** A wisp and a stream hold that room from the moment they start.
-- **Where there is no room, the item stays where it is.** Nothing is lost because something was full: a station waits, a line waits, a drop stays on the floor.
-
-### Between Rooms
-
-A line never leaves its room. Between rooms an item goes by hand, through the Aether Chute from a realm, or through the supply hatch of a void room ([M_Carry_Model](M_Carry_Model.md#rules)).
-
-### Where an Item Ends
-
-An item leaves the game when a job uses it up, when a weapon is delivered, when the Void Bin destroys it, or by a mishap ([M_Material_States › Mishaps](M_Material_States.md#mishaps)).
+- **An item moves only to an inventory whose filter takes it and that has a free slot.** Otherwise it stays where it is: nothing is lost because something was full.
+- **When two reach for the same item at the same moment,** one gets it, and nothing changes for the other.
 
 ## When an Inventory Goes Away
 
-What an inventory held is not lost with it. The items go to the floor beside where it was, or travel with it.
-
-| What happens | Where its items go |
-| --- | --- |
-| A station is taken down | Everything on it drops beside it: its leftover tray, its imp, its pixies and nixies ([M_Station_Building](../Processing/M_Station_Building.md#edge-cases)) |
-| A station is moved | Its leftover tray and its helpers are carried along; nothing else may lie on it ([M_Station_Building › What Can Be Lifted](../Processing/M_Station_Building.md#what-can-be-lifted)) |
-| A store is moved | It is lifted with everything in it |
-| A station is set to another work | What the new work does not take comes out beside the station ([M_Resource_Processing › A Change of Work](../Processing/M_Resource_Processing.md#a-change-of-work)) |
-| The target of a wisp or a stream is gone | The unit is put down beside the place it was sent to ([M_Material_Transport](../Processing/M_Material_Transport.md#edge-cases)) |
-| A player leaves the session | Hands, backpack and weapon slots drop where the player stood ([M_Carry_Model](M_Carry_Model.md#rules)) |
-| A player bleeds out | [M_Health_And_Downed](../Combat/M_Health_And_Downed.md) |
-
-## Player Input
-
-A player moves items with the interact button and the backpack screen ([M_Carry_Model › Player Input](M_Carry_Model.md#player-input), [M_Instant_Interaction](../Interaction/M_Instant_Interaction.md)).
+What an inventory held is not lost with it. The items go to the floor beside where it was, or they travel with the thing that owns the inventory. Which of the two, each owner says in its own doc.
 
 ## Tunable Parameters
 
-Values: [Inventory › Carry Model](../../06_Balancing/Inventory.md#carry-model) and [Inventory › Storage](../../06_Balancing/Inventory.md#storage); a station's buffers, tray and slots in [Processing › Stations](../../06_Balancing/Processing.md#stations).
+Every inventory has these two. Values: [Inventory › Player Inventory](../../06_Balancing/Inventory.md#player-inventory) for a player; for every other inventory, the sheet of its owner.
 
 | Parameter | Meaning |
 | --- | --- |
-| Size | How many slots, or how many units, each inventory holds |
-
-## Edge Cases
-
-- **Two players reach for the same item at the same moment:** one gets it, and the other's hands stay as they were.
+| Slot count | How many items the inventory holds |
+| Item filter | Which items the inventory takes |
 
 ## UI
 
-- [UI_Backpack](../../05_UI/Screens/UI_Backpack.md), [UI_Weapon_Slots](../../05_UI/Hud/UI_Weapon_Slots.md), [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md)
+- [UI_Backpack](../../05_UI/Screens/UI_Backpack.md), [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md)
 
 ## Dependencies
 
-- [M_Material_States](M_Material_States.md): what a unit is, and the clock that runs or stops by the place.
-- [M_Carry_Model](M_Carry_Model.md): the inventories of a player.
-- [M_Material_Storage](M_Material_Storage.md): the stores.
-- [M_Resource_Processing](../Processing/M_Resource_Processing.md): the inventories of a station.
-- [M_Material_Transport](../Processing/M_Material_Transport.md): the wisps and streams that move a unit between two inventories.
-- [M_Station_Building](../Processing/M_Station_Building.md): what happens to a station's items when it is moved or taken down.
+- [M_Item](M_Item.md): what an inventory holds.
+- [M_Item_Conditions](M_Item_Conditions.md): the clock that runs in an inventory or is held up there.
 
 ## Used By
 
+- [M_Inventory_Player](M_Inventory_Player.md): the inventories of a player.
 - [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md), [F03_Expeditions](../../01_Features/F03_Expeditions.md)
-
-## Open Questions
-
-- A store that is taken down while it holds units: do they drop to the floor, or is it refused until the store is empty?
-- The Assembly Bench, the Weapon Rack and the receiving baskets are inventories by these rules, but their docs do not say what each takes in these words yet.

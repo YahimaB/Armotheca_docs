@@ -18,7 +18,7 @@ A quick directional burst with a short invulnerability window — the main defen
 1. Triggered on a single press, in the input direction (or the facing direction with no input).
 2. Grants an **invulnerability window** at the start of the roll.
 3. A short cooldown prevents chaining rolls as a faster-than-sprint travel method.
-4. When a player can roll depends on their state, e.g. empty hands: [_Movement_System › Interactions](_Movement_System.md#interactions).
+4. When a player can roll depends on their state: [_Movement_System › Interactions](_Movement_System.md#interactions).
 5. Cancels a continuous interaction ([M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)).
 
 ## Tunable Parameters

@@ -17,7 +17,6 @@ Default locomotion on the movement stick or WASD.
 
 1. The character rotates to face the movement direction quickly (no tank controls).
 2. Analog input scales speed between a slow step and full walk speed.
-3. Carrying an item multiplies walk speed by the carrying multiplier.
 
 ## Player Input
 

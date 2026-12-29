@@ -85,14 +85,14 @@ A product with a tier in brackets is a new work: the station learns it in that t
 
 Mentioned in the design or in the build, but without a doc yet:
 
-- Storage crate (workshop backpack drop-off, [M_Carry_Model](../../02_Systems/Inventory/M_Carry_Model.md)); shelves, one per item, in the build.
+- Storage crate (workshop backpack drop-off, [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md)); shelves, one per item, in the build.
 - Weapon Rack (keeps finished weapons), Void Bin (destroys items) and Training Dummy (in the build only; since weapons no longer attack in the workshop it stands in the test arena, not in the hall).
 - Receiving baskets for the Aether Chute and for rigs, one beside each door. A basket keeps raws as a stock that players take out into the backpack; anything else lies in it as an item.
 - Catalyst display pedestal ([E_Primordial_Catalyst](../Items/Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md)).
 - Upgrade ledger of the cut workshop tiers, in the build only ([M_Workshop_Tiers](../../02_Systems/Progression/M_Workshop_Tiers.md)). The lectern of the Armoury takes its place.
 - The Armoury: eight racks on the north-east wall of the Workshop Hall, one for each tier, and the lectern with the technology tree before them ([M_Research](../../02_Systems/Progression/M_Research.md#the-armoury)).
 - Harvest Rig ([M_Harvest_Rigs](../../02_Systems/Exploration/M_Harvest_Rigs.md)).
-- What holds and keeps the states of matter. Vessels, seen only while they are full ([M_Carry_Model › Vessels](../../02_Systems/Inventory/M_Carry_Model.md#vessels)): Ember Pot, Pot, Ladle, Sack, Phial, Jar. Stores, all two cells wide and one deep ([M_Material_Storage](../../02_Systems/Inventory/M_Material_Storage.md#stores)): Raw Shelf, Rack, Lidded Pot, Bin, Tank.
+- What holds and keeps the states of matter. Vessels, seen only while they are full, on the floor and as the picture of a backpack slot ([M_Item › Containers](../../02_Systems/Inventory/M_Item.md#containers), [Vessels](../../02_Systems/Inventory/M_Item.md#vessels)): Ember Pot, Pot, Ladle, Sack, Phial, Jar. Stores, all two cells wide and one deep ([M_Material_Storage](../../02_Systems/Processing/M_Material_Storage.md#stores)): Raw Shelf, Rack, Lidded Pot, Bin, Tank.
 - Pixie and nixie: sit on an output and carry from it to one target, a pixie what is Shaped, a nixie what is Shapeless. Their rules are in [M_Material_Transport › Pixies](../../02_Systems/Processing/M_Material_Transport.md#pixies) and [Nixies](../../02_Systems/Processing/M_Material_Transport.md#nixies).
 - Essence Extractor: it has no model and no look yet.
 - Grand Assembly Bench and high-speed lathe used by the ritual ([M_Forging_Ritual](../../02_Systems/Endgame/M_Forging_Ritual.md)).

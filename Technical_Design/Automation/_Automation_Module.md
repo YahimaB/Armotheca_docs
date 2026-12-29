@@ -19,7 +19,7 @@ Where things stand on a floor and how a unit gets from one to the next without a
 | GDD doc | Implemented in |
 | --- | --- |
 | [M_Material_Transport](../../GDD/02_Systems/Processing/M_Material_Transport.md) | Stores in [_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores); [Imps](#imps), [Links](#links) here |
-| [M_Material_States › Neighbours](../../GDD/02_Systems/Inventory/M_Material_States.md#neighbours) | [Neighbours](#neighbours) here; clocks and the burst in [_Core_Module](../Core/_Core_Module.md#items-and-materials) |
+| [M_Resource_Processing › Blasting Powder Beside a Fire](../../GDD/02_Systems/Processing/M_Resource_Processing.md#blasting-powder-beside-a-fire) | [Neighbours](#neighbours) here; clocks and the burst in [_Core_Module](../Core/_Core_Module.md#items-and-materials) |
 | [M_Station_Building](../../GDD/02_Systems/Processing/M_Station_Building.md) | [Building](#building), [Floors and Pieces](#floors-and-pieces) |
 | [Prototype: Void Factory](../../Development_Phases/Prototype_Void_Factory.md#prototype-rules) (rules of imps) | [Imps](#imps) |
 
@@ -68,7 +68,7 @@ Where things stand on a floor and how a unit gets from one to the next without a
 | --- | --- | --- |
 | `AutomationSettings` | imp speed, patience; how many imps come with a room is a field of its `ImpCrew` | [Progression › Void Rooms](../../GDD/06_Balancing/Progression.md#void-rooms), [Prototype › Values](../../Development_Phases/Prototype_Void_Factory.md#values) |
 | `LinkDefinition` (three assets) | state, seconds per unit, speed (none: both ends must touch) | [Processing › Transport](../../GDD/06_Balancing/Processing.md#transport) |
-| `StoreDefinition` ([_Interaction_Module](../Interaction/_Interaction_Module.md#stores)) | state, capacity | [Processing › Transport](../../GDD/06_Balancing/Processing.md#transport) |
+| `StoreDefinition` ([_Interaction_Module](../Interaction/_Interaction_Module.md#stores)) | state, capacity | [Processing › Storage](../../GDD/06_Balancing/Processing.md#storage) |
 | `StationCatalog` ([_Processing_Module](../Processing/_Processing_Module.md#station-catalog)) | building cost | [Processing › Station Building](../../GDD/06_Balancing/Processing.md#station-building) |
 
 ---

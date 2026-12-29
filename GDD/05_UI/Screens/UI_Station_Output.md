@@ -31,7 +31,7 @@ Lets a player choose what a station makes. Opens at a station that can make more
 
 ## Input & Navigation
 
-With free hands, the choose option of the station's prompt opens it: a press at an empty station, a hold at one that waits for more units. One press on a row sets the station and closes the screen.
+The options button at a station that can make more than one thing opens it, whatever lies on the station and whatever the backpack holds ([M_Targeting › Options](../../02_Systems/Interaction/M_Targeting.md#options)). One press on a row sets the station and closes the screen.
 
 ## Used By
 

@@ -40,6 +40,7 @@ In a realm the weapons in a player's two weapon slots attack by themselves: the 
 ## Shared State
 
 - **Health and downed state** (owned by [M_Health_And_Downed](M_Health_And_Downed.md)): blocks movement and interactions while downed.
+- **Weapon slots** (owned by [M_Inventory_Player](../Inventory/M_Inventory_Player.md) of the Inventory system): the attacks read which weapons are in them.
 
 ## UI
 

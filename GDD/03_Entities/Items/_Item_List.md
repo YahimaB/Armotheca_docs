@@ -28,13 +28,13 @@ Everything a player can hold: weapons, weapon components, raw materials, the mat
 
 ## Materials
 
-Everything the workshop's chains run on. A recipe is one row: what goes in, at which station, and what is left over. One unit of each input goes in unless a number stands before it, and one unit comes out ([M_Resource_Processing](../../02_Systems/Processing/M_Resource_Processing.md)). Tiers are those of the technology tree ([M_Research](../../02_Systems/Progression/M_Research.md)); states are those of [M_Material_States](../../02_Systems/Inventory/M_Material_States.md). A name in bold is a weapon modifier ([M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md)).
+Everything the workshop's chains run on. A recipe is one row: what goes in, at which station, and what is left over. One unit of each input goes in unless a number stands before it, and one unit comes out ([M_Resource_Processing](../../02_Systems/Processing/M_Resource_Processing.md)). Tiers are those of the technology tree ([M_Research](../../02_Systems/Progression/M_Research.md)); states are those of [M_Item](../../02_Systems/Inventory/M_Item.md#material-states). A name in bold is a weapon modifier ([M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md)).
 
 A material has an identity that letters, names and looks use. It has no Element: a weapon gets its Element from a treatment ([M_Element_Effects](../../02_Systems/Combat/M_Element_Effects.md)). Base Damage of a payload: [Crafting › Payload Damage](../../06_Balancing/Crafting.md#payload-damage).
 
 ### Raw Materials
 
-They come only from the realms, except for the Rejected Weapon. The tier is the first one that uses the raw. Every raw is a solid: a mob's essence comes home as its essence core, and the Essence Extractor draws it out. Where each one comes from holds for now and is still open as a design: [Gaps](#gaps). Weights and chances: [Exploration › Nodes](../../06_Balancing/Exploration.md#nodes), [Combat › Mob Drops](../../06_Balancing/Combat.md#mob-drops).
+They come only from the realms, except for the Rejected Weapon. The tier is the first one that uses the raw. Every raw is a solid: a mob's essence comes home as its essence core, and the Essence Extractor draws it out; sap comes home as a clot. Where each one comes from holds for now and is still open as a design: [Gaps](#gaps). Weights and chances: [Exploration › Nodes](../../06_Balancing/Exploration.md#nodes), [Combat › Mob Drops](../../06_Balancing/Combat.md#mob-drops).
 
 Four of them are timbers for Hilts and shafts, one for each realm: Ironwood, Ash Wood, Ebony and Willow. Bog Oak is burned to Charcoal only.
 

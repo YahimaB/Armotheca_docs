@@ -11,11 +11,11 @@ status: Draft
 
 Values marked `*` are initial values not yet validated by playtest.
 
-How long a unit lasts and how much a store holds: [Inventory](Inventory.md).
+How long a unit lasts: [Inventory › Clocks](Inventory.md#clocks).
 
 Values of the cut stations live on in the stations that took their jobs: the Anvil in the Rune Anvil, Lathe and Carving Bench in the Carving Spindle, the Purity Distiller in the Spirit Stand.
 
-**Contents:** [Stations](#stations) · [Station Building](#station-building) · [Transport](#transport) · [Anvil Strike](#anvil-strike) · [Carving](#carving) · [Holding the Spirit](#holding-the-spirit) · [Accessibility](#accessibility)
+**Contents:** [Stations](#stations) · [Station Building](#station-building) · [Transport](#transport) · [Storage](#storage) · [Anvil Strike](#anvil-strike) · [Carving](#carving) · [Holding the Spirit](#holding-the-spirit) · [Accessibility](#accessibility)
 
 ## Stations
 
@@ -71,6 +71,7 @@ One job of each station; a station with several works may take a different time 
 | Output slots, leftover tray | 1* |  |
 | Jobs per piece of Charcoal | 4* | A hearth holds two pieces |
 | A hearth glows on | 60 s* | Then it needs an ember |
+| Blasting Powder beside a lit fire | 8 s* | Then it bursts |
 | Essence from one essence core | 1 unit* |  |
 
 ## Station Building
@@ -105,7 +106,7 @@ The building grid. Sizes are width × depth, with the front on the width.
 
 ## Transport
 
-Owner: [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md); sweeping up and the burst: [M_Material_States](../02_Systems/Inventory/M_Material_States.md#mishaps)
+Owner: [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md)
 
 | Parameter | Value | Notes |
 | --- | --- | --- |
@@ -113,8 +114,19 @@ Owner: [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md);
 | Reach of a line, Tier 1 / 2 / 3 | 4 / 7 / 10 cells* | A cell is 1 m |
 | Flight speed of a wisp and of a stream | 4 m/s* | The same for every tier |
 | Merging pixies or nixies | 2 into 1* | Same kind and tier; gives the next tier |
-| Sweeping up a pile | 1.5 s* |  |
-| Burst | Throws everything within 3 m back by 4 m* | No damage |
+
+## Storage
+
+Owner: [M_Material_Storage](../02_Systems/Processing/M_Material_Storage.md)
+
+| Parameter | Value | Notes |
+| --- | --- | --- |
+| Raw Shelf | 60 units* | One raw |
+| Rack | 12 units* | Solids |
+| Lidded Pot | 4 units* | Pastes; the clock starts anew when a unit is taken out |
+| Bin | 8 units* | Powders |
+| Tank | 8 units* | A liquid or an essence* |
+| Output slots of a store | 4* | Pixies and nixies on one store; the Raw Shelf too |
 
 ## Anvil Strike
 

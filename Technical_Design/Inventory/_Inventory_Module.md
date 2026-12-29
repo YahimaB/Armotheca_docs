@@ -16,14 +16,16 @@ status: Draft
 
 ## Scope
 
-The right column is where the code is described **today**. Those docs describe the build, which is behind the design in places: imps and links instead of pixies and nixies, no input buffers, more conditions ([Implementation_Status](../../Development_Phases/Implementation_Status.md)).
+The right column is where the code is described **today**. Those docs describe the build, which is behind the design in places: hands that hold an item, imps and links instead of pixies and nixies, no input buffers, more conditions ([Implementation_Status](../../Development_Phases/Implementation_Status.md)).
+
+The module covers the four docs of the Inventory system. The inventories of stations, stores and lines are designed in Processing ([_Inventory_System › Every Inventory](../../GDD/02_Systems/Inventory/_Inventory_System.md#every-inventory)); they would use this module and not be part of it.
 
 | GDD doc | Code today |
 | --- | --- |
 | [M_Inventory](../../GDD/02_Systems/Inventory/M_Inventory.md) | No single place. The closest is the list of material holders in [_Interaction_Module › The Material Clock](../Interaction/_Interaction_Module.md#the-material-clock). Places at a station: [_Processing_Module › Stations](../Processing/_Processing_Module.md#stations) and [Fires](../Processing/_Processing_Module.md#fires). On the way: [_Automation_Module › Imps](../Automation/_Automation_Module.md#imps) and [Links](../Automation/_Automation_Module.md#links) |
-| [M_Material_States](../../GDD/02_Systems/Inventory/M_Material_States.md) | Types and pure rules: [_Core_Module › Items and Materials](../Core/_Core_Module.md#items-and-materials). At a station: [_Processing_Module › Material Rules](../Processing/_Processing_Module.md#material-rules). Ending the clocks: [_Interaction_Module › The Material Clock](../Interaction/_Interaction_Module.md#the-material-clock). Spilling, piles and the burst: [Vessels](../Interaction/_Interaction_Module.md#vessels). Blasting Powder beside a fire: [_Automation_Module › Neighbours](../Automation/_Automation_Module.md#neighbours) |
-| [M_Carry_Model](../../GDD/02_Systems/Inventory/M_Carry_Model.md) | Hands, weapon slots and backpack: [_Interaction_Module › Player Components](../Interaction/_Interaction_Module.md#player-components). Vessels: [Vessels](../Interaction/_Interaction_Module.md#vessels). The supply hatch: [Door_Instances › Baskets and Hatches](../Exploration/Door_Instances.md#baskets-and-hatches) |
-| [M_Material_Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.md) | The stores: [_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores). What imps and links take from them: [_Automation_Module › Stops](../Automation/_Automation_Module.md#stops). Building one: [Building](../Automation/_Automation_Module.md#building) |
+| [M_Item](../../GDD/02_Systems/Inventory/M_Item.md) | Item and material types, states: [_Core_Module › Items and Materials](../Core/_Core_Module.md#items-and-materials). Containers and vessels: [_Interaction_Module › Vessels](../Interaction/_Interaction_Module.md#vessels) |
+| [M_Item_Conditions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md) | Pure rules of conditions and clocks: [_Core_Module › Items and Materials](../Core/_Core_Module.md#items-and-materials). At a station: [_Processing_Module › Material Rules](../Processing/_Processing_Module.md#material-rules). Ending the clocks: [_Interaction_Module › The Material Clock](../Interaction/_Interaction_Module.md#the-material-clock). Spilling, piles and the burst: [Vessels](../Interaction/_Interaction_Module.md#vessels). Blasting Powder beside a fire: [_Automation_Module › Neighbours](../Automation/_Automation_Module.md#neighbours) |
+| [M_Inventory_Player](../../GDD/02_Systems/Inventory/M_Inventory_Player.md) | Weapon slots and backpack, and the hands the design no longer has: [_Interaction_Module › Player Components](../Interaction/_Interaction_Module.md#player-components). Vessels: [Vessels](../Interaction/_Interaction_Module.md#vessels). The supply hatch: [Door_Instances › Baskets and Hatches](../Exploration/Door_Instances.md#baskets-and-hatches) |
 
 ---
 
@@ -31,7 +33,8 @@ The right column is where the code is described **today**. Those docs describe t
 
 This is intent. No approach has been worked out or compared yet, and there is no reference code.
 
-- **One abstraction, an inventory:** a place that holds items. Every row of [M_Inventory › The Inventories](../../GDD/02_Systems/Inventory/M_Inventory.md#the-inventories) implements it: a player's hands, weapon slots and backpack, the places at a station, a store, a pixie's wisp, a nixie's stream and the floor of a room.
+- **One abstraction, an inventory:** a place that holds items and says the things of [M_Inventory › Inventories](../../GDD/02_Systems/Inventory/M_Inventory.md#inventories). Every row of [_Inventory_System › Every Inventory](../../GDD/02_Systems/Inventory/_Inventory_System.md#every-inventory) implements it: a player's weapon slots and backpack, the places at a station, a store, a pixie's wisp, a nixie's stream and the floor of a room.
+- **It references nothing above Core.** The design makes Inventory the base system: Interaction, Processing and Automation reference it, and it references none of them.
 - **One owner for "where every item is".** Every item is in exactly one inventory, and moving it is one transfer from one inventory to another. The host already works this way for each transfer ([Gameplay_Architecture §4](../Architectures/Gameplay_Architecture.md#4-items-are-data)); the module makes it one piece of code.
 - **One way to be saved and one way to be replicated,** instead of one per kind of place. Which inventories are saved is a design decision, not something this module settles.
 - **An item stays a value.** `ItemValue` ([_Core_Module](../Core/_Core_Module.md#items-and-materials)) is what an inventory holds.
@@ -65,4 +68,4 @@ Taken from the module docs as they stand. "Gives up" follows from the intended s
 - **Material rules:** do `MaterialRules` and `ItemCatalog` move here from Core, or stay because modules that need no inventory use them?
 - **Counted units:** the design lets a slot hold several units of one material, but units in a store can carry clocks that end at different times. Whether a slot keeps a number or a list of `ItemValue`s is not worked out.
 - **Other props that hold items:** the Weapon Rack, the mailbox and the Aether Chute. The module docs name `ItemSocket` and `ItemTray` as what they are built from, but do not describe each one closely enough to say what would move.
-- **Replication:** hands are a `SyncVar`, slots a `SyncList`, a loose item is a networked object of its own. Which one form serves all of them is not worked out.
+- **Replication:** hands are a `SyncVar` today, slots a `SyncList`, a loose item is a networked object of its own. Which one form serves all of them is not worked out.

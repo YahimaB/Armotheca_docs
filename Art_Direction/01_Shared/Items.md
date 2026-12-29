@@ -3,7 +3,7 @@
 > The look of what players craft and carry, for whoever draws, models or prompts it.
 > **Entities:** [_Item_List](../../GDD/03_Entities/Items/_Item_List.md) · **Assembly:** [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md) · **Look and tiers:** [Style §2](../00_Basics/Style.md#2-target-look) · **Budgets:** [3D Modeling Guidelines](../../Guidelines/Modeling_Guidelines.md)
 
-All items are Hand tier, seen up close in hands and on the bench.
+All items are Hand tier, seen up close on the bench, on a station and on the floor.
 
 ## Weapon Components
 

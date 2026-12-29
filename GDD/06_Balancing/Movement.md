@@ -18,7 +18,6 @@ Owner: [M_Walk](../02_Systems/Movement/M_Walk.md)
 | Parameter | Value | Notes |
 | --- | --- | --- |
 | Walk speed | 4.0 m/s* |  |
-| Carrying multiplier | 0.85x* | Applies to walk and sprint |
 | Acceleration | 45 m/s²* | Applies to walk and sprint |
 | Turn speed | 900°/s* |  |
 

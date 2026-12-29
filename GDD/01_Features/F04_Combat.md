@@ -44,7 +44,7 @@ Combat is a means to an end: it keeps the team alive while they harvest and it p
 - [M_Roll](../02_Systems/Movement/M_Roll.md): the main defensive tool.
 - [M_Quality](../02_Systems/Crafting/M_Quality.md): Base Damage. [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md): what a weapon carries and how long.
 - [M_Horde_Forecast](../02_Systems/Exploration/M_Horde_Forecast.md): what the horde is hardened against and weak to.
-- [M_Carry_Model](../02_Systems/Inventory/M_Carry_Model.md): the two weapon slots.
+- [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md): the two weapon slots.
 - [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md), [M_Realm_Pressure](../02_Systems/Exploration/M_Realm_Pressure.md), [M_Realm_Camera](../02_Systems/Exploration/M_Realm_Camera.md)
 
 ## Entities

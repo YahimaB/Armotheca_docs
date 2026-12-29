@@ -23,7 +23,7 @@ Building is how a researched station gets onto the floor. The team decides how m
 
 - **Every researched station,** from the building menu ([M_Research](../Progression/M_Research.md), [UI_Building_Menu](../../05_UI/Screens/UI_Building_Menu.md)).
 - **The same station again,** as often as the team wants. A second Rune Anvil is the answer to a bottleneck and needs no second research.
-- **Stores,** from the same menu. Which station brings them: [M_Material_Storage › Stores](../Inventory/M_Material_Storage.md#stores).
+- **Stores,** from the same menu. Which station brings them: [M_Material_Storage › Stores](M_Material_Storage.md#stores).
 
 ### What Is Not Built
 
@@ -62,7 +62,7 @@ A place is allowed only if all of this is true:
 
 ### Neighbours
 
-Neighbours are objects whose cells share an edge. What a neighbour can do: [M_Material_States › Neighbours](../Inventory/M_Material_States.md#neighbours).
+Neighbours are objects whose cells share an edge. What a fire does to a neighbour: [M_Resource_Processing › Blasting Powder Beside a Fire](M_Resource_Processing.md#blasting-powder-beside-a-fire).
 
 ## Moving and Taking Down
 
@@ -70,7 +70,7 @@ Trying a layout never costs anything but time.
 
 ### Lifting and Taking Down
 
-- A station can be lifted and set down elsewhere on its floor, for free.
+- A station can be lifted and set down elsewhere on its floor, for free. Until then it follows the player as a preview on the grid; it is not an item.
 - A station that has been lifted can be taken down instead of set down, and that gives its full cost back.
 
 ### What Can Be Lifted
@@ -87,10 +87,10 @@ Trying a layout never costs anything but time.
 | `B` | D-pad up | Open the building menu |
 | Interact | — | Set the station down |
 | `R` | Right shoulder | Turn it by a quarter |
-| Drop | — | Put it back: nothing is built, nothing is paid |
-| `B`, while carrying something that stood already | D-pad up | Take it down for its full cost |
+| Options button | Options button | Put it back: nothing is built, nothing is paid |
+| `B`, while moving something that stood already | D-pad up | Take it down for its full cost |
 
-An object that already stands is lifted by a hold at the grip on its front corner, with empty hands. Building needs empty hands too.
+An object that already stands is lifted by a hold at the grip on its front corner.
 
 ## Tunable Parameters
 
@@ -121,11 +121,10 @@ The player sees beforehand whether a place is allowed. The two colours for it fo
 
 ## Dependencies
 
-- [M_Resource_Processing](M_Resource_Processing.md): the stations and their recipes.
+- [M_Resource_Processing](M_Resource_Processing.md): the stations and their recipes, and what a fire does to a neighbour.
 - [M_Research](../Progression/M_Research.md): which stations the team may build.
-- [M_Material_Storage](../Inventory/M_Material_Storage.md): the stores that are built beside the stations.
+- [M_Material_Storage](M_Material_Storage.md): the stores that are built beside the stations.
 - [M_Material_Transport](M_Material_Transport.md): the lines that lie on the grid.
-- [M_Material_States](../Inventory/M_Material_States.md): what a neighbour can do.
 
 ## Used By
 

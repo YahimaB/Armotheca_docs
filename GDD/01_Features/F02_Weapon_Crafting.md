@@ -19,12 +19,12 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 ## Player Experience
 
 - **Every tier a new toy and a new problem:** a tier brings three modifiers to try on a weapon, and every tier but the last a state or condition of matter that has to be moved and kept alive.
-- **Eight ways to carry:** an ingot goes in the hands, a paste has to be hurried, powder spills if you run, molten metal, liquids and essence flow through the air in a nixie's stream, smoke has to be caught as it rises.
+- **Eight ways to carry:** an ingot goes into the backpack as it is, a paste has to be hurried, powder spills if you run, molten metal, liquids and essence flow through the air in a nixie's stream, smoke has to be caught as it rises.
 - **Chains that make sense:** a result follows from what went in. Smoke bound into a rune leaps on to the next enemy; a wire spring kicks the target back.
 - **Better stock, same part:** a new metal, essence or timber makes a better Blade, Core or shaft at the first stations, so the oldest lines are rebuilt and not only added to.
 - **Old lines stay busy:** Charcoal from the first hour still feeds the melt and the powder mill at the end.
 - **Tactile satisfaction:** physically placing a blade and a hilt on the bench and hammering them together feels rewarding.
-- **Physical choreography:** players move purposefully around the workshop, transferring heated ingots with tongs, operating bellows and shaving wood at the lathe.
+- **Physical choreography:** players move purposefully around the workshop, hurrying heated ingots to the anvil before they cool, operating bellows and shaving wood at the lathe.
 - **Readable combinatorics:** players look at a letter and immediately deduce which two parts are needed (*Frost Core + Willow Short Shaft = Frost Willow Wand*).
 - **Mastery through feel:** skilled players learn the rhythm of each station and produce Flawless components, with only a small timing bar or gauge to guide them.
 - **Quality differentiation:** careful processing raises Quality, which decides which clients accept the weapon and how much they pay.
@@ -44,9 +44,10 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 ## Mechanics
 
 - [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md): the four kinds of station, their recipes and leftovers.
-- [M_Material_States](../02_Systems/Inventory/M_Material_States.md): the states and conditions a chain has to handle.
-- [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md): how a material is carried between stations without hands: by pixie or by nixie.
-- [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md): the stores a material waits in.
+- [M_Item](../02_Systems/Inventory/M_Item.md): the units and states a chain has to handle.
+- [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md): the conditions and clocks a chain has to keep alive.
+- [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md): how a material is carried between stations without a player: by pixie or by nixie.
+- [M_Material_Storage](../02_Systems/Processing/M_Material_Storage.md): the stores a material waits in.
 - [M_Inventory](../02_Systems/Inventory/M_Inventory.md): every place an item can be, the floor among them.
 - [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md): the four groups, what each modifier is made from, and fading treatments.
 - [M_Research](../02_Systems/Progression/M_Research.md): the technology tree that unlocks stations, new works for them and modifiers.
@@ -56,7 +57,7 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 - [M_Weapon_Naming](../02_Systems/Crafting/M_Weapon_Naming.md): automatic weapon names.
 - [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md): working stations, with helpers.
 - [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md): loading, unloading and joining parts.
-- [M_Carry_Model](../02_Systems/Inventory/M_Carry_Model.md): carrying parts between stations.
+- [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md): carrying parts between stations.
 - [M_Targeting](../02_Systems/Interaction/M_Targeting.md): socket and station prompts.
 - [M_Walk](../02_Systems/Movement/M_Walk.md), [M_Sprint](../02_Systems/Movement/M_Sprint.md): carrying through the workshop.
 

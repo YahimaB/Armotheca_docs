@@ -147,7 +147,7 @@ namespace Armotheca.Core
 
 ## Items and Materials
 
-Design: [M_Material_States](../../GDD/02_Systems/Inventory/M_Material_States.md). The rules live in Core because hands, stores, stations, imps and pipes all need them and none of those modules may depend on the others.
+Design: [M_Item](../../GDD/02_Systems/Inventory/M_Item.md) and [M_Item_Conditions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md). The rules live in Core because hands, stores, stations, imps and pipes all need them and none of those modules may depend on the others.
 
 **Key statements**
 - An item is one immutable value, `ItemValue`. A material instance is a **substance ID** plus a **set of conditions** plus **one clock**; everything else is looked up.
@@ -439,4 +439,4 @@ namespace Armotheca.Core
 
 ### Testing Notes
 
-- EditMode: every pair of [M_Material_States › Exclusions](../../GDD/02_Systems/Inventory/M_Material_States.md#exclusions) excludes both ways; a sealed item never gets a clock; `Settle` of every fading form gives the substance; a lump and a frozen liquid are solids; `FormOf` finds every form of the tree from an instance made by `Create`.
+- EditMode: every pair of [M_Item_Conditions › Exclusions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#exclusions) excludes both ways; a sealed item never gets a clock; `Settle` of every fading form gives the substance; a lump and a frozen liquid are solids; `FormOf` finds every form of the tree from an instance made by `Create`.

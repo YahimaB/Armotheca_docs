@@ -19,7 +19,7 @@ What one station does with what lies on it. How units get to it and where it sta
 | GDD doc | Implemented in |
 | --- | --- |
 | [M_Resource_Processing](../../GDD/02_Systems/Processing/M_Resource_Processing.md) | [Stations](#stations): `Workstation`, `StationDefinition`, `ProcessingRecipe`, `RecipeRules`; [Fires](#fires) |
-| [M_Material_States](../../GDD/02_Systems/Inventory/M_Material_States.md) | [Material Rules](#material-rules), over the types of [_Core_Module](../Core/_Core_Module.md#items-and-materials) |
+| [M_Item](../../GDD/02_Systems/Inventory/M_Item.md), [M_Item_Conditions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md) | [Material Rules](#material-rules), over the types of [_Core_Module](../Core/_Core_Module.md#items-and-materials) |
 | [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mini_Game.md) | [Work Steps](#work-steps) |
 | [M_Material_Transport](../../GDD/02_Systems/Processing/M_Material_Transport.md) | [_Automation_Module](../Automation/_Automation_Module.md) |
 | [M_Station_Building](../../GDD/02_Systems/Processing/M_Station_Building.md) | [Station Catalog](#station-catalog) here; placing in [_Automation_Module › Building](../Automation/_Automation_Module.md#building) |

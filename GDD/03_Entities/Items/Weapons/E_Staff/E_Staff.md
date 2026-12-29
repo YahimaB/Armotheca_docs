@@ -21,7 +21,7 @@ Quality and Base Damage only ([M_Quality](../../../../02_Systems/Crafting/M_Qual
 
 - Attack: [M_Magic_Orb](../../../../02_Systems/Combat/M_Magic_Orb.md), a slow orb that passes through every enemy in its line, by itself from a weapon slot ([M_Auto_Attack](../../../../02_Systems/Combat/M_Auto_Attack.md)), dealing Base Damage per hit, changed by the modifiers it carries ([M_Weapon_Modifiers](../../../../02_Systems/Crafting/M_Weapon_Modifiers.md)).
 - Named by [M_Weapon_Naming](../../../../02_Systems/Crafting/M_Weapon_Naming.md).
-- Carried in hands, a weapon slot or the backpack ([M_Carry_Model](../../../../02_Systems/Inventory/M_Carry_Model.md)).
+- Carried in a weapon slot or the backpack ([M_Inventory_Player](../../../../02_Systems/Inventory/M_Inventory_Player.md)).
 
 ## UI
 

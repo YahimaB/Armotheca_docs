@@ -22,7 +22,7 @@ Shows the stations the team can build, what each one is for and what it costs. O
 | Description | Label | What the station is for | [M_Station_Building](../../02_Systems/Processing/M_Station_Building.md) |
 | Makes | Label | What it makes; not shown for a store | [M_Resource_Processing](../../02_Systems/Processing/M_Resource_Processing.md) |
 | Cost | Label | Raw resources; what the team lacks is in red | [Processing › Station Building](../../06_Balancing/Processing.md#station-building) |
-| Build | Button | Closes the menu and puts the station into the player's hands as a preview on the grid | [M_Station_Building](../../02_Systems/Processing/M_Station_Building.md) |
+| Build | Button | Closes the menu; the station follows the player as a preview on the grid | [M_Station_Building](../../02_Systems/Processing/M_Station_Building.md) |
 | Close | Button | Back to the game | — |
 
 ## States

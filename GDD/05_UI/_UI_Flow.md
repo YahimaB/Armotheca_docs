@@ -43,9 +43,9 @@ flowchart LR
 | [UI_Assembly_Bench](World/UI_Assembly_Bench.md) | Sockets, preview, incompatibility | Draft |
 | [UI_Void_Merchant](Screens/UI_Void_Merchant.md) | Goods, prices, discounts and the time until new ones come | Draft |
 | [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | Button, verb, object, hold progress | Draft |
-| [UI_Weapon_Slots](Hud/UI_Weapon_Slots.md) | The two weapon slots and their keys | Draft |
+| [UI_Weapon_Slots](Hud/UI_Weapon_Slots.md) | The two weapon slots and the time to each weapon's next attack | Draft |
 | [UI_Hud_Hints](Hud/UI_Hud_Hints.md) | Keys of the backpack and the building menu | Draft |
-| [UI_Backpack](Screens/UI_Backpack.md) | Weapon slots, hands and the backpack grid | Draft |
+| [UI_Backpack](Screens/UI_Backpack.md) | Weapon slots and the backpack grid | Draft |
 | [UI_Building_Menu](Screens/UI_Building_Menu.md) | Stations, what they take and what they cost | Draft |
 | [UI_Technology_Tree](Screens/UI_Technology_Tree.md) | The eight tiers, what is researched, and what a research costs | Draft |
 | [UI_Station_Output](Screens/UI_Station_Output.md) | What a station can make, and what it is set to | Draft |
@@ -61,7 +61,7 @@ These exist in the white-block build and still need their own UI docs. The categ
 | --- | --- | --- |
 | Main menu, Join, Lobby, Pause, Notice | Screens, Popups | Name, host or continue, start over, LAN search, direct address, ready state |
 | Settings and Controls | Screens | Volumes, look, display, skip mini-games, colour vision, remapping of keyboard and gamepad |
-| Vitals, treasury, hands | Hud | Health, the weapon in the hands, gold and reputation, the carried item, downed countdown |
+| Vitals, treasury, hands | Hud | Health, the weapon in the hands, gold and reputation, the carried item, downed countdown. The hands display is in the build only: in the design a player carries nothing in the hands ([M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md)) |
 | Timing bar and gauge | Hud | Cursor with its good and perfect zones; heat with its target zone |
 | Objective bar | Hud | Guardian name and health, or the running ritual phases |
 | Upgrade Ledger | Screens | Current tier, next tier, price and what is missing. It belongs to the cut workshop tiers; [UI_Technology_Tree](Screens/UI_Technology_Tree.md) takes its place |
@@ -78,6 +78,6 @@ These are named by a mechanic and have no UI doc yet.
 | Element | Category | Shows | Mechanic |
 | --- | --- | --- | --- |
 | Line preview | World | While a line of a pixie or a nixie is laid: how far it reaches, what stands in its way and which line it would cross; a stopped line in the colour for "danger" | [M_Material_Transport › Lines](../02_Systems/Processing/M_Material_Transport.md#lines) |
-| Placement preview | World | While a station or a store is carried: the cells it would cover, in the colour for "good" or for "danger" | [M_Station_Building › The Grid](../02_Systems/Processing/M_Station_Building.md#the-grid) |
+| Placement preview | World | While a station or a store is being placed: the cells it would cover, in the colour for "good" or for "danger" | [M_Station_Building › The Grid](../02_Systems/Processing/M_Station_Building.md#the-grid) |
 
 The UI visual style (fonts, colours, icons) is set in [VFX and UI §2](../../Art_Direction/00_Basics/VFX_and_UI.md#2-interface).

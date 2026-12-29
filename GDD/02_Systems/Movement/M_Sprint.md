@@ -17,7 +17,6 @@ A held modifier for higher top speed.
 
 1. Higher top speed than walk, with a slightly wider turning radius to sell momentum.
 2. **No stamina cost at this stage**, so the workshop never feels sluggish.
-3. Allowed while carrying an item (the carrying multiplier applies).
 
 ## Player Input
 

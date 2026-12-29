@@ -92,7 +92,7 @@ Materials use the standard URP Lit shader ([Technical Overview §1](../Technical
 |---|---|
 | Environment, architecture, props, workstations | 512 px/m (5.12 px/cm) |
 | Player characters, mobs | 1024 px/m |
-| Weapon components and carried items (seen up close in hands and on the bench) | 1024 px/m |
+| Weapon components and carried items (seen up close on the bench, on a station and on the floor) | 1024 px/m |
 
 ### Texture sets
 

@@ -23,7 +23,7 @@ A weapon is assembled on the bench from exactly one foundation and one payload, 
 
 1. The **payload** (Blade or Core) defines the weapon's Base Damage. The Element comes from a treatment, not from the payload ([M_Weapon_Modifiers](M_Weapon_Modifiers.md)).
 2. The **foundation** (Hilt or Shaft) defines the weapon category and contributes to Quality. Its timber sets how long the weapon's treatments last ([M_Weapon_Modifiers](M_Weapon_Modifiers.md)).
-3. Any other pairing (e.g. Short Shaft + Blade) is incompatible and rejected by the bench; the last-inserted item returns to the player's hands, or onto the floor if hands are occupied.
+3. Any other pairing (e.g. Short Shaft + Blade) is incompatible and rejected by the bench; the last-inserted item returns to the player's backpack, or onto the floor if the backpack is full.
 4. Flow on the [E_Assembly_Bench](../../03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md):
    1. A player snaps a processed payload (e.g. *Sun-Forged Blade*) into the Payload socket.
    2. A player snaps a foundation (e.g. *Ebony Hilt*) into the Foundation socket.

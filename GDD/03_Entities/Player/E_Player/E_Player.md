@@ -15,12 +15,12 @@ An artisan of the Armotheca. Every player has the same abilities: there are no c
 
 ## Behaviour & States
 
-What each state allows is in [_Movement_System › Interactions](../../../02_Systems/Movement/_Movement_System.md#interactions): grounded (empty hands or carrying), airborne, rolling, in continuous interaction, downed.
+What each state allows is in [_Movement_System › Interactions](../../../02_Systems/Movement/_Movement_System.md#interactions): grounded, airborne, rolling, in continuous interaction, downed.
 
 ## Stats
 
 - Health: [Combat › Health and Downed](../../../06_Balancing/Combat.md#health-and-downed).
-- Carry slots: hands, two weapon slots, backpack ([M_Carry_Model](../../../02_Systems/Inventory/M_Carry_Model.md)).
+- Inventories: two weapon slots and a backpack ([M_Inventory_Player](../../../02_Systems/Inventory/M_Inventory_Player.md)).
 
 ## Mechanics
 

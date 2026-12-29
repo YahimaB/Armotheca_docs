@@ -12,7 +12,7 @@ Every smithing, alchemical and magical operation that could be done to a materia
 
 ## How to Read It
 
-- **An operation changes a state, a condition or a form** of a material ([M_Material_States](../02_Systems/Inventory/M_Material_States.md)). The tree uses only four conditions: Hot, Cold, Charged and Sealed. Any other change, such as a curse or a blessing, makes a new material there. The [Map of Changes](#map-of-changes) shows which operations turn one state into another.
+- **An operation changes a state, a condition or a form** of a material ([M_Item › Material States](../02_Systems/Inventory/M_Item.md#material-states), [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md)). The tree uses only four conditions: Hot, Cold, Charged and Sealed. Any other change, such as a curse or a blessing, makes a new material there. The [Map of Changes](#map-of-changes) shows which operations turn one state into another.
 - **The [Operation Lists](#operation-lists)** say for each operation what it does and why a factory would care. "Used by" names the station that does it and the first tier in which that station has a work that needs it. This can be a later tier than the station's own.
 - **"—" in "Used by"** marks an operation no station does yet. [Left Out](#left-out) lists all of them in one place.
 - **How much is used:** the tree uses 57 of the 103 operations: Breaking Down 5 of 10; Fire 6 of 11; Shaping 7 of 10; Joining and Mixing 6 of 9; Liquids 5 of 13; Vapours 1 of 8; Cold 4 of 6; Time and Life 4 of 8; Essence and Magic 16 of 23; Winning Back 3 of 5.

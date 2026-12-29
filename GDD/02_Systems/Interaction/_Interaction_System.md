@@ -16,7 +16,7 @@ Design goals:
 
 - **One button, clear outcome:** the interact button always does the most obvious thing for what the player is facing.
 - **Always know what will happen:** a short prompt names the action before it happens.
-- **Physical, tactile workshop:** items exist in the world; players carry them, set them down, hand them over and snap them into sockets.
+- **Physical, tactile workshop:** items exist in the world; players pick them up, set them down and snap them into sockets.
 - **Teamwork through shared objects:** some continuous interactions go faster with more than one player.
 
 References: **Overcooked / PlateUp!** (one-button pick up / put down, hold-to-chop progress), **Ale & Tale Tavern** (carrying logs and kegs through a shared space), **Deep Rock Galactic** (hold-to-revive and hold-to-deposit), **Lethal Company** (limited carry capacity forcing prioritisation).
@@ -25,19 +25,19 @@ References: **Overcooked / PlateUp!** (one-button pick up / put down, hold-to-ch
 
 | ID | Summary | Status |
 | --- | --- | --- |
-| [M_Instant_Interaction](M_Instant_Interaction.md) | One-press actions: pick up, place, hand over, open, dispatch | Draft |
+| [M_Instant_Interaction](M_Instant_Interaction.md) | One-press actions: pick up, place, take, open, dispatch | Draft |
 | [M_Continuous_Interaction](M_Continuous_Interaction.md) | Hold actions with progress: harvest, work station, revive | Draft |
-| [M_Targeting](M_Targeting.md) | Choosing the target and its prompt | Draft |
+| [M_Targeting](M_Targeting.md) | Choosing the target and its prompt, and what a press, a hold and the options button mean at every target | Draft |
 
-What a player holds, and where, belongs to [_Inventory_System](../Inventory/_Inventory_System.md): [M_Carry_Model](../Inventory/M_Carry_Model.md).
+What a player carries, and where, belongs to [_Inventory_System](../Inventory/_Inventory_System.md): [M_Inventory_Player](../Inventory/M_Inventory_Player.md).
 
 ## Interactions
 
-[M_Targeting](M_Targeting.md) picks one object; the object decides whether the press is instant or continuous and what it does with the player's carry slots ([M_Carry_Model](../Inventory/M_Carry_Model.md)). Movement limits per state are in [_Movement_System](../Movement/_Movement_System.md#interactions).
+[M_Targeting](M_Targeting.md) picks one object and says what each input means there: a press moves one item, a hold does the object's own job, and the options button does the rest. The object decides what it takes from the player's backpack and gives into it ([M_Inventory_Player](../Inventory/M_Inventory_Player.md)). Movement limits per state are in [_Movement_System](../Movement/_Movement_System.md#interactions).
 
 ## Shared State
 
-- **Hands** (owned by [M_Carry_Model](../Inventory/M_Carry_Model.md) of the Inventory system): read by every interaction, by attacks and by roll.
+- **Backpack and weapon slots** (owned by [M_Inventory_Player](../Inventory/M_Inventory_Player.md) of the Inventory system): interactions take from the backpack and put into it; attacks read the weapon slots.
 - **Interaction progress** (owned by [M_Continuous_Interaction](M_Continuous_Interaction.md)): stored on the object, shared by helpers.
 
 ## UI

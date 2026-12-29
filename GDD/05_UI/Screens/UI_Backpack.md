@@ -11,16 +11,15 @@ status: Draft
 
 ## Purpose
 
-Shows everything a player carries and lets them put items in and take them out. Opens with its key; the game goes on behind it.
+Shows everything a player carries, and lets them choose the weapons they fight with and drop items. Opens with its key; the game goes on behind it.
 
 ## Elements
 
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
-| Weapon slots | Two Slots, on the left | As [UI_Weapon_Slots](../Hud/UI_Weapon_Slots.md) | [M_Carry_Model](../../02_Systems/Inventory/M_Carry_Model.md) |
-| Hands | Slot under the weapon slots | What the hands hold | [M_Carry_Model](../../02_Systems/Inventory/M_Carry_Model.md) |
-| Backpack | Grid of Slots on the right, six columns and four rows | One item per slot in its colour, with its name | [M_Carry_Model](../../02_Systems/Inventory/M_Carry_Model.md) |
-| Details | Label under the grid | Name and details of the selected item | [M_Carry_Model](../../02_Systems/Inventory/M_Carry_Model.md) |
+| Weapon slots | Two Slots, on the left | As [UI_Weapon_Slots](../Hud/UI_Weapon_Slots.md) | [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md) |
+| Backpack | Grid of Slots on the right, six columns and four rows | One item per slot in its colour, with its name; a vessel with what it holds; how long is left where a clock runs | [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md#the-backpack) |
+| Details | Label under the grid | Name and details of the selected item | [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md) |
 | Close | Button | Back to the game | — |
 
 ## States
@@ -32,14 +31,21 @@ Shows everything a player carries and lets them put items in and take them out. 
 
 ## Input & Navigation
 
-The backpack key opens and closes it, as do Close, Escape and the gamepad's Start button. Choosing a slot swaps the hands with it; a weapon slot ignores what it does not take. Pointing at or selecting a slot shows its item under the grid.
+The backpack key opens and closes it, as do Close, Escape and the gamepad's Start button. Pointing at or selecting a slot shows its item under the grid.
+
+- **Choosing a weapon in the grid** puts it into its weapon slot. A weapon that was there takes its place in the grid.
+- **Choosing a filled weapon slot** puts its weapon into a free backpack slot.
+- **The drop action on a backpack slot** drops its item onto the floor in front of the player.
+
+Rules: [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md).
 
 ## Used By
 
-- [M_Carry_Model](../../02_Systems/Inventory/M_Carry_Model.md)
+- [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md)
 
 ## Open Questions
 
 - Item icons: wait for the UI style.
 - Dragging items between slots, and splitting stacks once items stack.
-- A sign on the slots that cannot take what the hands hold, and a flash when an item goes in or out.
+- A flash when an item goes in or out.
+- Which key and which gamepad button drop an item?

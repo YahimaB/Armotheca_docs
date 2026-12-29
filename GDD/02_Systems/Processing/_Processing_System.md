@@ -22,10 +22,11 @@ In the order to read them.
 | --- | --- | --- |
 | [M_Resource_Processing](M_Resource_Processing.md) | What a station does with what lies on it, and what it needs to run: kinds, stands, works, buffers, outputs, fires, helpers and components | Draft |
 | [M_Station_Building](M_Station_Building.md) | How the team builds and arranges its floor on a grid | Draft |
-| [M_Material_Transport](M_Material_Transport.md) | How a unit gets from one place to another without hands: pixies with their wisps and nixies with their streams | Draft |
+| [M_Material_Transport](M_Material_Transport.md) | How a unit gets from one place to another without a player: pixies with their wisps and nixies with their streams | Draft |
+| [M_Material_Storage](M_Material_Storage.md) | Where a material waits between two lines: the stores | Draft |
 | [M_Processing_Mini_Game](M_Processing_Mini_Game.md) | Optional timing that sets a component's Quality | Draft |
 
-What a unit of material is, and every place it can be, belong to [_Inventory_System](../Inventory/_Inventory_System.md): states, conditions and clocks in [M_Material_States](../Inventory/M_Material_States.md), the list of inventories in [M_Inventory](../Inventory/M_Inventory.md), the stores in [M_Material_Storage](../Inventory/M_Material_Storage.md).
+What a unit of material is, its state, its conditions and its clock, and what an inventory is are told in [_Inventory_System](../Inventory/_Inventory_System.md). The inventories of a station, a store and a line are described here, each in the mechanic it belongs to.
 
 ### Look It Up
 
@@ -36,11 +37,11 @@ What a unit of material is, and every place it can be, belong to [_Inventory_Sys
 | How long does a station take, who works it, how many slots has it? | [Processing › Stations](../../06_Balancing/Processing.md#stations) |
 | What does a station cost to build? | [Processing › Station Building](../../06_Balancing/Processing.md#station-building) |
 | Which stand lays a condition? | [M_Resource_Processing › Stands That Lay a Condition](M_Resource_Processing.md#stands-that-lay-a-condition) |
-| Which container has a state? | [M_Material_States › Shaped](../Inventory/M_Material_States.md#shaped) |
-| Which store holds it, and how much? | [M_Material_Storage › What a Store Holds](../Inventory/M_Material_Storage.md#what-a-store-holds), [Inventory › Storage](../../06_Balancing/Inventory.md#storage) |
+| Which container has a state? | [M_Item › Shaped](../Inventory/M_Item.md#shaped) |
+| Which store holds it, and how much? | [M_Material_Storage › What a Store Holds](M_Material_Storage.md#what-a-store-holds), [Processing › Storage](../../06_Balancing/Processing.md#storage) |
 | How long does a condition, a paste or a molten metal last? | [Inventory › Clocks](../../06_Balancing/Inventory.md#clocks) |
 | How fast and how far does a line carry? | [Processing › Transport](../../06_Balancing/Processing.md#transport) |
-| How is a material carried by hand? | [M_Carry_Model › Vessels](../Inventory/M_Carry_Model.md#vessels) |
+| What does a player carry a material in? | [M_Item › Containers](../Inventory/M_Item.md#containers) and [Vessels](../Inventory/M_Item.md#vessels) |
 | Which operations does no station do yet? | [Operation_Pool](../../00_Overview/Operation_Pool.md) |
 
 ## Interactions
@@ -49,8 +50,10 @@ What a unit of material is, and every place it can be, belong to [_Inventory_Sys
 flowchart LR
     Research[M_Research] -->|unlocks a station| Building[M_Station_Building]
     Building -->|the station stands| Stations[M_Resource_Processing]
-    States[M_Material_States] -->|what a unit is and how long it lasts| Stations
+    Building -->|the store stands| Storage
+    States[M_Item and M_Item_Conditions] -->|what a unit is and how long it lasts| Stations
     States -->|Shaped or Shapeless| Transport
+    States -->|which store holds it| Storage
     Stations -->|a unit on an output| Transport[M_Material_Transport]
     Transport -->|a unit in an input| Stations
     Transport <-->|a unit that waits| Storage[M_Material_Storage]
@@ -67,14 +70,15 @@ flowchart LR
 | A station stands still with everything on it | Its last product still lies on it ([Product and Tray](M_Resource_Processing.md#product-and-tray)), it wants hands ([Hands and Helpers](M_Resource_Processing.md#hands-and-helpers)), its fire is out ([A Hearth That Runs Empty](M_Resource_Processing.md#a-hearth-that-runs-empty)), or its leftover tray is full ([Leftovers](M_Resource_Processing.md#leftovers)) |
 | A line has turned to the colour for "danger" | [A Line That Stops](M_Material_Transport.md#a-line-that-stops) |
 | A pixie or a nixie sends nothing, though a unit lies on its output | Its target is full ([Wisps](M_Material_Transport.md#wisps), [The Stream](M_Material_Transport.md#the-stream)), or the unit can set or fade and its job cannot start yet ([Units That Can Set or Fade](M_Resource_Processing.md#units-that-can-set-or-fade)) |
-| A unit lies beside a station | It set or faded while it waited ([Units That Can Set or Fade](M_Resource_Processing.md#units-that-can-set-or-fade)), or the station was set to another work ([A Change of Work](M_Resource_Processing.md#a-change-of-work)) |
-| A lump, a pile, a material that lost its condition | [Mishaps](../Inventory/M_Material_States.md#mishaps) |
-| A unit of Blasting Powder shows that it is about to burst | [Neighbours](../Inventory/M_Material_States.md#neighbours) |
+| A unit lies beside a station | It set or faded while it waited ([Units That Can Set or Fade](M_Resource_Processing.md#units-that-can-set-or-fade)), the station was set to another work ([A Change of Work](M_Resource_Processing.md#a-change-of-work)), or the target of a wisp or a stream was gone ([M_Material_Transport › Edge Cases](M_Material_Transport.md#edge-cases)) |
+| A lump, a pile, a material that lost its condition | [Mishaps](../Inventory/M_Item_Conditions.md#mishaps) |
+| A unit of Blasting Powder shows that it is about to burst | [Blasting Powder Beside a Fire](M_Resource_Processing.md#blasting-powder-beside-a-fire) |
 
 ## Shared State
 
 - **Component Quality** (set by M_Processing_Mini_Game, read by [M_Quality](../Crafting/M_Quality.md)).
-- **State, conditions and clock of every unit, and where every item is** (owned by [_Inventory_System](../Inventory/_Inventory_System.md)), read by the stations and the lines.
+- **State, conditions and clock of every unit** (owned by [_Inventory_System](../Inventory/_Inventory_System.md)), read by the stations, the stores and the lines.
+- **What lies on a station and in a store** (owned by [M_Resource_Processing](M_Resource_Processing.md) and [M_Material_Storage](M_Material_Storage.md)), read by the lines, which need a unit to send and room at the target.
 - **The work a station is set to** (owned by [M_Resource_Processing](M_Resource_Processing.md)), read by wisps and streams, which bring only what that work takes.
 - **Whether a station's fire burns** (owned by [M_Resource_Processing › Fires](M_Resource_Processing.md#fires)), read by the station and by its neighbours.
 - **What stands where on the grid** (owned by [M_Station_Building](M_Station_Building.md)), read by lines and by neighbours.

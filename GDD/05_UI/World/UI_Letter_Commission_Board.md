@@ -64,7 +64,7 @@ Each ticket's faction trim colour is set in its client's entity doc ([_Client_Ro
 ## Input & Navigation
 
 - **Pin to HUD:** Space / controller A — pins or unpins the focused letter ([UI_Pinned_Letter](../Hud/UI_Pinned_Letter.md)).
-- **Dispatch:** E / controller X — validates and delivers the weapon in the player's hands.
+- **Dispatch:** E / controller X — validates and delivers a weapon from the player's backpack ([M_Letter_Flow](../../02_Systems/Orders/M_Letter_Flow.md)).
 - Gamepad navigation across tickets.
 
 ## Feedback

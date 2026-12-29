@@ -19,13 +19,13 @@ pillars: [Cooperative Synergy]
 ## Player Experience
 
 - **Teamwork through shared objects:** some stations and nodes go faster with helpers, rewarding coordination.
-- **Hand-offs:** items move between players by hand, by the drop-chute and through the workshop.
+- **Hand-offs:** items pass between players by the floor, the stations, the stores, the racks and the drop-chute.
 - **Nobody waits:** any player can work any bench or open another door, so roles stay flexible (see [Core_Loop › Pacing](../00_Overview/Core_Loop.md#pacing--anti-downtime)).
 
 ## Mechanics
 
 - [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md): cooperative and exclusive stations.
-- [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md): hand-over between players.
+- [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md): dropping, placing and taking, which is how items pass between players.
 - [M_Health_And_Downed](../02_Systems/Combat/M_Health_And_Downed.md): revives.
 - [M_Door_Lifecycle](../02_Systems/Exploration/M_Door_Lifecycle.md): expedition membership and re-entry.
 - [M_Forging_Ritual](../02_Systems/Endgame/M_Forging_Ritual.md): scales to the number of players.

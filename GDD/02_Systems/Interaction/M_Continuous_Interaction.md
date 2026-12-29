@@ -11,7 +11,7 @@ status: Draft
 
 ## Summary
 
-Triggered by holding the button. A progress indicator fills over time; releasing the button pauses progress.
+Triggered by holding the button. A progress indicator fills over time; releasing the button pauses progress. A hold of interact does the target's own job, and an option that takes time is held on the options button ([M_Targeting › A Hold](M_Targeting.md#a-hold), [Options](M_Targeting.md#options)).
 
 ## Rules
 
@@ -20,9 +20,9 @@ Triggered by holding the button. A progress indicator fills over time; releasing
 | Harvest | Resource node | Each strike is one hit on the node ([M_Harvesting](../Exploration/M_Harvesting.md)). |
 | Work station | Every station that wants hands | May include an optional timing mini-game ([M_Processing_Mini_Game](../Processing/M_Processing_Mini_Game.md)). |
 | Revive | Downed teammate | [M_Health_And_Downed](../Combat/M_Health_And_Downed.md) |
-| Empty backpack | Chute or crate | An instant per-item alternative exists. |
-| Plant a rig | Resource node, with the rig in the hands | [M_Harvest_Rigs](../Exploration/M_Harvest_Rigs.md) |
-| Sweep up a pile | Spilled powder | [M_Material_States › Mishaps](../Inventory/M_Material_States.md#mishaps) |
+| Empty the backpack | Chute, shelves, supply hatch or store | Gives as many items as the target has room for. One item for a press is the instant alternative ([M_Inventory_Player › Taking and Putting](../Inventory/M_Inventory_Player.md#taking-and-putting)). |
+| Plant a rig | Resource node, with a rig in the backpack | An option of the node, held on the options button; harvesting keeps the hold of interact ([M_Harvest_Rigs](../Exploration/M_Harvest_Rigs.md)) |
+| Sweep up a pile | Spilled powder | [M_Item_Conditions › Mishaps](../Inventory/M_Item_Conditions.md#mishaps) |
 
 1. **Interruptible:** moving away, rolling, taking a hit or releasing the button stops the interaction. Progress is **kept** on the object for a short time before decaying, so an interrupted player can resume.
 2. **Cooperative stations:** objects can declare a maximum number of simultaneous helpers; each extra helper adds progress speed.
@@ -31,7 +31,7 @@ Triggered by holding the button. A progress indicator fills over time; releasing
 
 ## Player Input
 
-Hold interact.
+Hold interact, or hold the options button for an option that takes time ([M_Targeting › Player Input](M_Targeting.md#player-input)).
 
 ## Tunable Parameters
 

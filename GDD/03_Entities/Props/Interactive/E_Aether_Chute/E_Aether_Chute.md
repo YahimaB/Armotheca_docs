@@ -15,7 +15,7 @@ A chute near the realm entry point that sends deposited items to a receiving bas
 
 ## Behaviour & States
 
-- Players send what they hold, or empty their backpack one item per press or all at once with a hold ([M_Carry_Model](../../../../02_Systems/Inventory/M_Carry_Model.md)).
+- Players empty their backpack into it, one item per press or all at once with a hold ([M_Inventory_Player › Taking and Putting](../../../../02_Systems/Inventory/M_Inventory_Player.md#taking-and-putting)).
 
 ## Mechanics
 

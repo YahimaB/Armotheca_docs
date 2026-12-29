@@ -23,7 +23,7 @@ Every Magic Door shows what the horde behind it is hardened against and what it 
 6. **It turns at the pace treatments fade:** a treatment on the second timber is used up at about the time the forecast has changed.
 7. **A new forecast is never the old one:** neither of its two weak treatments was weak before.
 8. **Only treatments are forecast.** Basic and Shape modifiers stay for good and are never hardened against.
-9. **A player carries two weapons** ([M_Carry_Model](../Inventory/M_Carry_Model.md)), so one player cannot cover every forecast: the team spreads its treatments across its members.
+9. **A player carries two weapons** ([M_Inventory_Player](../Inventory/M_Inventory_Player.md)), so one player cannot cover every forecast: the team spreads its treatments across its members.
 10. **In Prestige** the forecast stays as it is, beside the chaos modifier ([M_Prestige](../Endgame/M_Prestige.md)).
 
 ## Tunable Parameters

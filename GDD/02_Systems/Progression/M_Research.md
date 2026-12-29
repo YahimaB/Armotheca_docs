@@ -30,7 +30,7 @@ The team unlocks stations and weapon modifiers one by one in a technology tree o
    | **VII · Ice** | — | Cold, Sealed | Glacial Ice-Ore, Wraith Essence Core, Willow | Frost Stand, Ward Stand, Mirror Circle, Thaw Font | Whirling Cauldron: Frost Draught | Broad, ★ Echo, Chill |
    | **VIII · Rot and Renewal** | — | — | Void Essence Core, Sap, Rejected Weapon | Slime Vat, Twining Forge, Hourglass Stand | Transmutation Circle: Reborn Ingot. Shadow Stand: Spent Shard | Layered, ★ Hunger, Sunder |
 
-2. **One research, one unlock.** A research unlocks one station with the works of its own tier, one new work for a station, or one weapon modifier. A new work is one more material that a station of an earlier tier can make; it cannot be researched before its station. A modifier group never unlocks as a whole. The vessels and stores of a state come with the first station that makes it ([M_Material_Storage](../Inventory/M_Material_Storage.md#stores)).
+2. **One research, one unlock.** A research unlocks one station with the works of its own tier, one new work for a station, or one weapon modifier. A new work is one more material that a station of an earlier tier can make; it cannot be researched before its station. A modifier group never unlocks as a whole. The vessels and stores of a state come with the first station that makes it ([M_Material_Storage](../Processing/M_Material_Storage.md#stores)).
 3. **Paid in weapons.** A research is paid with pattern weapons delivered to the Armoury ([below](#the-armoury)). Gold buys no research and no tier.
 4. **A pattern weapon proves the tier before.** For a research of Tier I or II it is any sword. From Tier III on it is any weapon that carries at least one modifier of the tier before the research's tier: a Tier III research takes weapons with Swift, Impact or Forked. So a tier cannot be paid without having made something of the last one.
 5. **What a tier is to the team:**
@@ -67,7 +67,7 @@ The three workshop tiers ([M_Workshop_Tiers](M_Workshop_Tiers.md)) are cut. What
 
 1. **The Armoury is a wall.** Eight racks, one for each tier, line the north-east wall of the Workshop Hall. A lectern before them holds the technology tree.
 2. **Choosing.** At the lectern a player chooses what the team researches next, among all researches of the open tiers. Any player may change the choice at any time. Points already paid stay with a research and wait for it.
-3. **Delivering.** A player brings a finished weapon to the racks (instant interaction). If it is a pattern weapon for the chosen research, it is hung up and pays its points; if not, the player learns why and keeps it.
+3. **Delivering.** A player brings a finished weapon to the racks in the backpack (instant interaction). The racks take the first weapon in the backpack that is a pattern weapon for the chosen research: it is hung up and pays its points. If the backpack holds none, the player learns why and keeps what they have.
 4. **Quality counts.** The better a pattern weapon is made, the more points it is worth; a Crude one is worth nothing and is refused. One Flawless weapon does the work of four from the factory, so hands and factories compete for the same goal.
 5. **Points beyond the cost are lost.** The last weapon of a research may as well be a plain one.
 6. **What is delivered hangs there for good.** Every weapon stays on the rack of the tier it paid for, with its name and the name of the player who delivered it, and cannot be taken back. A rack has exactly as many places as its tier costs points, so it is only ever full when every weapon on it was a Standard one. The collection is the Armotheca.
@@ -108,3 +108,4 @@ Values: [Progression › Research](../../06_Balancing/Progression.md#research)
 
 - Tier VI brings no raw of its own: its Smoke is left by the fires of Tier I. Is that enough to make the tier feel new?
 - The Uber-Weapon stands outside the tree. Should the tree end in it, as a ninth tier?
+- The racks take the first pattern weapon in the backpack, and what hangs there cannot be taken back. Should the player confirm which weapon is given, so that a weapon meant for an order is not lost?

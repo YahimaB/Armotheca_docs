@@ -34,7 +34,7 @@ A Stand changes a material that is put on it, by itself. It does one of two thin
 
 ### Stands That Lay a Condition
 
-Four stands lay a condition. The material stays the same material, and the condition can be lost again ([M_Material_States › Conditions](../Inventory/M_Material_States.md#conditions)).
+Four stands lay a condition. The material stays the same material, and the condition can be lost again ([M_Item_Conditions › Material Conditions](../Inventory/M_Item_Conditions.md#material-conditions)).
 
 | Stand | Lays |
 | --- | --- |
@@ -68,12 +68,12 @@ A chain is the way of a material through several stations, from a raw to a part 
 
 ### Recipes
 
-A recipe names what goes in, what comes out and what is left over, in whole units ([M_Material_States › Units](../Inventory/M_Material_States.md#units)). A job takes one to three units, gives one unit and leaves at most one leftover. Every recipe: [_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials).
+A recipe names what goes in, what comes out and what is left over, in whole units ([M_Item › Units](../Inventory/M_Item.md#units)). A job takes one to three units, gives one unit and leaves at most one leftover. Every recipe: [_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials).
 
 ### One Work at a Time
 
 - A station is set to one work. Where a station can make several things, a player chooses which, and the station keeps the choice. A team that wants two of them at once builds the station twice.
-- A station takes only what its work needs, from hands, from a [pixie's](M_Material_Transport.md#pixies) wisps and from a [nixie's](M_Material_Transport.md#nixies) stream alike.
+- A station takes only what its work needs, from a player, from a [pixie's](M_Material_Transport.md#pixies) wisps and from a [nixie's](M_Material_Transport.md#nixies) stream alike.
 - If a player puts something on an empty station that only another of its works needs, the station switches to that work by itself. A wisp or a stream never switches it.
 
 ### Where a Chain Starts
@@ -82,11 +82,15 @@ Every chain starts with a raw. All but one come from the realms ([_Item_List ›
 
 ## Buffers
 
-A buffer is where units wait at a station for its next jobs. It is one of the station's inventories ([M_Inventory](../Inventory/M_Inventory.md#the-inventories)).
+A buffer is where units wait at a station for its next jobs. It is one of the station's inventories, beside the running job, the outputs and the hearth. What is told of each: [M_Inventory › Inventories](../Inventory/M_Inventory.md#inventories).
 
 ### The Input Buffer
 
-Every input of a station has a buffer. It holds a few waiting units of each ingredient, beyond what the running job took. Hands, wisps and streams fill the same buffer.
+Every input of a station has a buffer. It holds a few waiting units of each ingredient, beyond what the running job took. Players, wisps and streams fill the same buffer, and a job that starts takes its units out of it.
+
+### The Running Job
+
+A job holds the units it took from the buffer until it has used them up. Their clocks have stopped for good: once a job has begun, nothing in it sets or fades, however long the job takes.
 
 ### A Change of Work
 
@@ -95,9 +99,10 @@ A station that is set to another work empties its buffers. What the new work doe
 ### Units That Can Set or Fade
 
 - **A wisp or a stream does not send a unit that can set or fade into a buffer.** It takes the unit only when its job can start: as the last unit of that job, and only if nothing holds the job up.
-- **A player may.** A unit put into a buffer by hand waits there, and its clock runs on.
-- **Until then it waits on its output.** Where its clock runs meanwhile: [M_Material_States › Clocks](../Inventory/M_Material_States.md#clocks).
+- **A player may.** A unit that a player puts into a buffer waits there, and its clock runs on.
+- **Until then it waits where it is.** On the output of the station that made it, its clock does not run ([Product and Tray](#product-and-tray)). What a store holds up: [M_Material_Storage › What a Store Holds](M_Material_Storage.md#what-a-store-holds).
 - **A unit that set or faded while it waited at a station,** so that the station does not take it any more, slides off and lies beside the station.
+- **A lump goes back to the station that made the paste or the metal.** That station takes it and softens or melts it again ([M_Item_Conditions › Mishaps](../Inventory/M_Item_Conditions.md#mishaps)).
 
 ## Outputs
 
@@ -105,16 +110,18 @@ An output is where a station puts what it has made.
 
 ### Product and Tray
 
-A station has up to two outputs. The product lies on one, and a station that leaves Slag or Taint has a leftover tray for it, a small tray beside the station. The next job starts only when the product of the last one has been taken.
+A station has up to two outputs. The product of the last job lies on one, and a station that leaves Slag or Taint has a leftover tray for it, a small tray beside the station. The next job starts only when that product has been taken, by a player, a pixie or a nixie.
+
+No clock runs on the output of the station that made the material so. The clock of a Hot ingot, a paste or a molten metal starts when it is taken away from there.
 
 ### Slots
 
-Each output has slots. A slot is a place for one pixie or nixie, so the slots of an output limit how many lines start there. Hands take from an output without a slot. How many slots: [Processing › Stations](../../06_Balancing/Processing.md#stations).
+Each output has slots. A slot is a place for one pixie or nixie, so the slots of an output limit how many lines start there. A player takes from an output without a slot. How many slots: [Processing › Stations](../../06_Balancing/Processing.md#stations).
 
 ### Leftovers
 
 - **Leftovers are not waste.** Some stations leave something over besides their product, and another station takes it ([_Item_List › Leftovers](../../03_Entities/Items/_Item_List.md#leftovers)).
-- **Slag and Taint pile up on the leftover tray.** A full tray stops the station until somebody takes something off it. So a leftover is a line of its own to build, or a walk to the Void Bin.
+- **Slag and Taint pile up on the leftover tray,** a few units of them. They have no clock, and a player or a pixie takes them away. A full tray stops the station until somebody takes something off it. So a leftover is a line of its own to build, or a walk to the Void Bin.
 
 ### Smoke
 
@@ -133,8 +140,8 @@ Which stations have a fire: [Processing › Stations](../../06_Balancing/Process
 
 ### Feeding a Hearth
 
-- **A hearth is fed like any station.** A player or a wisp brings Charcoal; one piece lasts for several jobs, and a hearth holds more than one. A new station comes with a lit hearth and its first piece.
-- **Where Charcoal is also an ingredient,** as in the Mingling Crucible, the two are separate pieces. From a player's hands it goes into the recipe first, and into the fire when the recipe has its piece. A wisp feeds the fire first, so one line of Charcoal keeps both going.
+- **A hearth is fed like any station.** A player or a wisp brings Charcoal; one piece lasts for several jobs, and a hearth holds more than one. Charcoal has no clock, and only the fire uses it up. A new station comes with a lit hearth and its first piece.
+- **Where Charcoal is also an ingredient,** as in the Mingling Crucible, the two are separate pieces. From a player it goes into the recipe first, and into the fire when the recipe has its piece. A wisp feeds the fire first, so one line of Charcoal keeps both going.
 
 ### A Hearth That Runs Empty
 
@@ -142,12 +149,19 @@ A hearth that runs empty glows on for a while, and Charcoal that arrives in time
 
 ### Embers
 
-- An ember is carried in an Ember Pot, by hand. It dies if the way is too long.
+- An ember is carried by a player, in an Ember Pot. It dies if the way is too long.
 - The living coal of the Emberheart Forge never goes out, so there is always one place to take an ember from. Any other burning fire gives one as well.
+
+### Blasting Powder Beside a Fire
+
+One material must not stand beside a fire: Blasting Powder. This is about stations and stores; which of them are neighbours: [M_Station_Building › Neighbours](M_Station_Building.md#neighbours).
+
+- **Blasting Powder beside a lit fire bursts.** It does not happen at once: it takes a few seconds, and moving either of the two away, or taking the unit away, saves it.
+- **What a burst does:** [M_Item_Conditions › Mishaps](../Inventory/M_Item_Conditions.md#mishaps).
 
 ## Hands and Helpers
 
-A station is worked by a player, by an imp, or by nobody. A second player at a station speeds it up where the station allows it.
+A station is worked by a player, by an imp, or by nobody. A second player at a station speeds it up where the station allows it. The helpers, an imp as well as a pixie and a nixie, are items without a clock.
 
 ### Stations That Work Alone
 
@@ -155,7 +169,7 @@ Some stations start by themselves once everything lies on them and need nobody: 
 
 ### Imps
 
-- **An imp works a station that wants hands.** It is a spirit bound into a Forged Head at the Spirit Stand. A player puts it onto a station, where it stays and works until somebody takes it off. A player can take the work over at any time.
+- **An imp works a station that wants hands.** It is a spirit bound into a Forged Head at the Spirit Stand. A player puts it onto a station, which has one place for an imp, and there it stays and works until a player takes it off. A player can take the work over at any time.
 - **An imp has one of three tiers,** written 1 to 3, as a pixie has. Imps of the same tier are merged into one imp of the next, at the Spirit Stand, and merging is not undone.
 - **A higher tier works faster.** The first is clearly slower than a player, the third about as fast as one.
 - **What an imp makes is always Standard,** whatever its tier. Only hands make a part better ([M_Processing_Mini_Game](M_Processing_Mini_Game.md)).
@@ -181,11 +195,19 @@ A modifier's materials are worked into a component at the station that makes it 
 
 ## Player Input
 
-Load and unload: [M_Instant_Interaction](../Interaction/M_Instant_Interaction.md). Work: [M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md).
+What each input does at a station, by the rule for every target ([M_Targeting › The Three Inputs](../Interaction/M_Targeting.md#the-three-inputs)):
+
+| Input | At a station |
+| --- | --- |
+| Press interact | Takes the product into the backpack. Where no product lies, it loads the first unit from the backpack that the station takes: an ingredient, Charcoal or an ember for its hearth, an imp ([M_Inventory_Player › Taking and Putting](../Inventory/M_Inventory_Player.md#taking-and-putting)) |
+| Hold interact | Works the station, where it wants hands ([M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)) |
+| Options button | Chooses what the station makes; takes its imp off; takes an ember from its burning fire |
+
+The leftover tray is a target of its own beside the station: a press there takes one unit of the leftover.
 
 ## Tunable Parameters
 
-Values: [Processing › Stations](../../06_Balancing/Processing.md#stations) for durations, helpers, the input buffer, the output slots and the fuel, [Inventory › Clocks](../../06_Balancing/Inventory.md#clocks) for the ember.
+Values: [Processing › Stations](../../06_Balancing/Processing.md#stations) for durations, helpers, the input buffer, the output slots, the fuel and the neighbour time, [Inventory › Clocks](../../06_Balancing/Inventory.md#clocks) for the ember.
 
 | Parameter | Meaning |
 | --- | --- |
@@ -195,7 +217,7 @@ Values: [Processing › Stations](../../06_Balancing/Processing.md#stations) for
 | Leftover tray | How many leftovers fit beside a station |
 | Output slots | How many pixies or nixies sit on a station's product, and how many on its leftover tray |
 | Fuel | How many jobs a hearth does on one piece of Charcoal, and how long it glows on without one |
-| Ember life | How long an ember lasts in an Ember Pot |
+| Neighbour time | How long Blasting Powder holds out beside a lit fire |
 | Pace of an imp | How fast an imp of each tier works, compared with a player |
 | Merging imps | How many imps of one tier make one of the next |
 
@@ -211,9 +233,13 @@ Each tier of an imp looks different. A stand shows the sign of its condition flo
 ## Dependencies
 
 - Inputs from [M_Harvesting](../Exploration/M_Harvesting.md), mob drops ([_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md)) and [M_Harvest_Rigs](../Exploration/M_Harvest_Rigs.md).
-- [M_Material_States](../Inventory/M_Material_States.md): what a state and a condition ask of a chain.
+- [M_Item](../Inventory/M_Item.md): the units a recipe counts in, and the state of each.
+- [M_Item_Conditions](../Inventory/M_Item_Conditions.md): what a condition and a clock ask of a chain, and what a burst does.
+- [M_Inventory](../Inventory/M_Inventory.md): the rules every inventory of a station follows.
+- [M_Inventory_Player](../Inventory/M_Inventory_Player.md): the backpack a player loads from and unloads into.
+- [M_Station_Building](M_Station_Building.md): the grid that decides which stations and stores are neighbours.
 - [M_Material_Transport](M_Material_Transport.md): how a material gets from one station to the next.
-- [M_Material_Storage](../Inventory/M_Material_Storage.md): where a material waits between two stations.
+- [M_Material_Storage](M_Material_Storage.md): where a material waits between two stations.
 - [M_Research](../Progression/M_Research.md): which stations and works the team has.
 - [M_Processing_Mini_Game](M_Processing_Mini_Game.md): how hands make a part better than Standard.
 
@@ -224,3 +250,4 @@ Each tier of an imp looks different. A stand shows the sign of its condition flo
 ## Open Questions
 
 - Keen, Slayer and Layered are made from metals that also make Blades. Cast Steel worked into a Cast Steel Blade is allowed for now; if it confuses, those three modifiers need other materials.
+- Play decides whether Blasting Powder beside a fire is a puzzle or a nuisance; the few seconds a unit holds out are a first guess.
