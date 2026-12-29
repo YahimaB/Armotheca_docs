@@ -9,7 +9,7 @@ status: Draft
 
 > **Module:** [_Inventory_Module](_Inventory_Module.md) · **Design:** [M_Item](../../GDD/02_Systems/Inventory/M_Item.md) · [M_Item_Conditions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md)
 
-> **Designed on 2026-12-29 for review.** The build has most of these types already, under older names and with more conditions; what differs is listed in [Implementation_Status](../../Development_Phases/Implementation_Status.md).
+> **Designed on 2026-12-29.** Built on 2026-12-30: the kinds, `MaterialState`, `MaterialShape`, `MaterialContainer`, `ClockKind` and the renamed clock rules; their tests are written but not run. Still as in the build: fourteen conditions, units of helpers and catalysts made as materials, and `MaterialRules` in Core ([Implementation_Status](../../Development_Phases/Implementation_Status.md)).
 
 **Contents:** [Problem](#problem) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Items and Units](#items-and-units) · [Material States](#material-states) · [Material Containers](#material-containers) · [Material Conditions](#material-conditions) · [Clocks](#clocks) · [Mishaps](#mishaps) · [Data](#data) · [Networking](#networking) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Open Technical Questions](#open-technical-questions)
 
@@ -86,7 +86,7 @@ It has to honour:
 - **`MaterialContainer`** names what a unit is kept or carried in: `None`, `Pot`, `Sack`, `Jar`, `Ladle`, `Phial`, `EmberPot`.
 - **`MaterialRules.ContainerOf(unit, loose)`** gives it. A container of its own follows from the state alone. A vessel is given only when `loose` is true: the unit is in a backpack or lies loose in a scene.
 - **Nothing stores a container.** A view asks for it when it shows a unit, and no code creates, moves or removes one.
-- **A powder that lies loose** is asked for as a pile, not as a Sack: `ContainerOf` gives `None`, and the view of a loose unit shows the pile.
+- **A powder that lies loose in a scene** is shown as a pile. `ContainerOf` still gives `Sack`, which is right in a backpack; the view of a `WorldItem` knows that its unit lies in a scene and shows the pile.
 
 ---
 
@@ -102,7 +102,7 @@ It has to honour:
 ## Clocks
 
 - **One clock:** `ItemValue.ClockEndsAt` is an absolute host tick, and 0 means that no clock runs.
-- **Which clock a unit has** follows from the unit: a fading condition if it has one, else the clock of its state. `MaterialRules.ClockOf(unit)` gives it as a `MaterialClock`: `None`, `Fading`, `Setting`, `Thinning` or `Dying`.
+- **Which clock a unit has** follows from the unit: a fading condition if it has one, else the clock of its state. `MaterialRules.ClockOf(unit)` gives it as a `ClockKind`: `None`, `Fading`, `Setting`, `Thinning` or `Dying`.
 - **Sealed:** a Sealed unit has no clock, whatever else lies on it.
 - **`MaterialRules.StartClock(unit, tick)`** gives a unit its clock at full length, from `MaterialSettings`. A unit without a clock of its own comes back with none.
 - **`MaterialRules.ClearClock(unit)`** stops it. Who starts and who clears is not this topic's: [_Inventory_Module › Conditions and Clocks](_Inventory_Module.md#conditions-and-clocks).
@@ -217,7 +217,7 @@ namespace Armotheca.Core
     }
 
     /// <summary>The one clock a unit can have.</summary>
-    public enum MaterialClock : byte
+    public enum ClockKind : byte
     {
         None,
         Fading,
