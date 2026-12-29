@@ -191,8 +191,8 @@ Start with [_Combat_Module](../Technical_Design/Combat/_Combat_Module.md), then 
 
 ## Left for Later
 
-- **The merged stations** of 2026-12-29 are built: 31 stations, eight new works as researches, a recipe's own time, the Crucible's fed fire, and the labs planned from the works of a tier ([Tech_Tree_Data](../Technical_Design/Processing/Tech_Tree_Data.md)). The models of the merged stations are still those of one of the stations they took over, or a white block.
-- Final models and looks: stations are being made beside this plan; the new mobs have no look yet ([_Mob_Roster › Gaps](../GDD/03_Entities/Mobs/_Mob_Roster.md#gaps)).
+- **The merged stations** of 2026-12-29 are built: 31 stations, eight new works as researches, a recipe's own time, the Crucible's fed fire, and the labs planned from the works of a tier ([Tech_Tree_Data](../Technical_Design/Processing/Tech_Tree_Data.md)). All 31 stations have their models of the second pass, with textures, levels of detail and collision ([L00_Props › Built Models](../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#built-models)); vessels, links and stores are still the first pass.
+- Final looks: the stations are modelled, not yet seen close up in the game; the new mobs have no look yet ([_Mob_Roster › Gaps](../GDD/03_Entities/Mobs/_Mob_Roster.md#gaps)).
 - The Rune Lift, the drifting tip of the horn, alternate recipes, blueprints.
 - Sound for the stations and the 24 modifiers beyond placeholders.
 - A playtest by people. Every number in these systems is a first guess.
