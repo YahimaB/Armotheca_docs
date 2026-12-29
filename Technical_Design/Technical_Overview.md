@@ -47,7 +47,7 @@
 ## 3. Architecture Principles
 
 - **Data / Runtime split:** ScriptableObjects (`*Definition`) hold static design data. Runtime state lives in plain C# classes or structs that can be sent over the network as IDs + small values.
-- **Host authority for game state:** The host (PurrNet server side) owns orders, station state, node/mob health, door state and progression. Clients send intents via `[ServerRpc]` and receive results via `SyncVar<T>` / `SyncList<T>` / `[ObserversRpc]`.
+- **Host authority for game state:** The host (PurrNet server side) owns every inventory, orders, station state, node/mob health, door state and progression. Clients send intents via `[ServerRpc]` and receive results via `SyncVar<T>` / `SyncList<T>` / `[ObserversRpc]`.
 - **Owner authority for movement:** Each client simulates its own character for responsiveness (PurrNet `NetworkTransform` with owner authority); the host validates and relays (see [_Movement_Module](Movement/_Movement_Module.md)).
 - **Content from one table:** Stations, materials, recipes, modifiers and researches are rows of one C# table, expanded into assets, prefabs and test scenes by the greybox generator ([Tech_Tree_Data](Processing/Tech_Tree_Data.md)).
 - **Events over polling:** Systems expose C# events (`OnX`) consumed by UI, audio and VFX, keeping presentation decoupled.

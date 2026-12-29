@@ -22,7 +22,7 @@ A basin that locks a blade in.
 
 ## Mechanics
 
-- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md): quenching.
+- [M_Material_Processing](../../../../02_Systems/Processing/M_Material_Processing.md): quenching.
 - [M_Instant_Interaction](../../../../02_Systems/Interaction/M_Instant_Interaction.md): plunging the blade.
 
 ## UI

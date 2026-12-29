@@ -27,6 +27,7 @@ status: Draft
 
 - **Rules:** Phase order, scaling with the number of players and what a failure costs are in [M_Forging_Ritual](../../GDD/02_Systems/Endgame/M_Forging_Ritual.md#rules).
 - **Catalysts:** The acquired catalyst IDs are Endgame's own save section ([Data_Architecture §6](../Architectures/Data_Architecture.md#6-persistence)).
+- **Bringing one home:** A catalyst is a unit in a player's backpack until it stands on the display pedestal. The pedestal has a `StorageInventory` of the [Inventory module](../Inventory/_Inventory_Module.md#inventories) with one slot for each catalyst, and its filter takes a required one that is not there yet. A press gives the first such unit from the backpack, and its ID is registered.
 - **Start:** The Great Crucible starts the ritual; `CheckBegin` returns why it cannot. The four catalysts are its only condition. That the Crucible can be reached at all is a gate of the workshop ([_Progression_Module › Gates](../Progression/_Progression_Module.md#gates)), not of the ritual.
 
 ---
@@ -76,7 +77,7 @@ status: Draft
 
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
-| `OnCatalystAcquired` | A catalyst is brought home | Pedestal, audio |
+| `OnCatalystAcquired` | A catalyst is put on the pedestal | Pedestal, audio |
 | `OnPhaseStarted` | A ritual phase begins | UI, music, VFX |
 | `OnPhaseFailed` | A ritual phase fails | UI, music |
 | `OnUberWeaponForged` | The ritual completes | Victory screen, save |
@@ -84,6 +85,9 @@ status: Draft
 ---
 
 ## Unity C# Reference Code
+
+**Status**
+- The pedestal is not in the code here: `RegisterCatalyst` gets only an ID. In the design that is the ID of the unit its `StorageInventory` has taken.
 
 ```csharp
 using System;

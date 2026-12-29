@@ -43,12 +43,12 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 
 ## Mechanics
 
-- [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md): the four kinds of station, their recipes and leftovers.
+- [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md): the four kinds of station, their recipes and leftovers.
 - [M_Item](../02_Systems/Inventory/M_Item.md): the units and states a chain has to handle.
 - [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md): the conditions and clocks a chain has to keep alive.
 - [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md): how a material is carried between stations without a player: by pixie or by nixie.
 - [M_Material_Storage](../02_Systems/Processing/M_Material_Storage.md): the stores a material waits in.
-- [M_Inventory](../02_Systems/Inventory/M_Inventory.md): every place an item can be, the floor among them.
+- [M_Inventory](../02_Systems/Inventory/M_Inventory.md): every place an item can be, the scene inventory of the workshop floor among them.
 - [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md): the four groups, what each modifier is made from, and fading treatments.
 - [M_Research](../02_Systems/Progression/M_Research.md): the technology tree that unlocks stations, new works for them and modifiers.
 - [M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.md): optional timing that sets Quality.

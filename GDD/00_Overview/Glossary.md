@@ -32,10 +32,10 @@ What everything else is made of and kept in. These terms need no other term of t
 | --- | --- | --- |
 | Item | Anything an inventory can hold: a material, a component, a weapon, a helper, a letter or a catalyst. | [M_Item](../02_Systems/Inventory/M_Item.md#items) |
 | Unit | One piece of an item, whatever the item is: one ingot, one Blade, one pixie. Recipes, slots and inventories count in units. | [M_Item](../02_Systems/Inventory/M_Item.md#units) |
-| Inventory | A place that holds items: a number of slots with an item filter. A backpack, a station's buffer or output, a store, a wisp, a stream and the floor are inventories. Every item is in exactly one. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#inventories) |
-| Slot | The place of one unit in an inventory. The slot count is how many units an inventory holds. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#slots) |
-| Item filter | Which items an inventory takes: by kind, by state or by the very material. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#item-filter) |
-| Floor | The inventory of a room: every item that lies loose in it. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#the-floor) |
+| Inventory | A place that holds units and belongs to one owner: one or more groups of slots, each with a slot count and an item filter. The game has seven: scene, player, mob, node, workstation, storage and transport inventory. Every unit is in exactly one. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#inventories) |
+| Slot | The place of one unit in an inventory. Slots come in groups, such as the backpack of a player or the input slots of a station; the slot count is how many units a group holds. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#slots) |
+| Item filter | Which items a group of slots takes: by kind, by material state or by the very material. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#item-filter) |
+| Scene inventory | The inventory of a scene, which is the hall, a void room or a realm: every unit that lies loose in it. It has no slots. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#the-scene-inventory) |
 | Backpack | The inventory of a player for everything but the two weapons they fight with. Whatever a player takes goes into it; nothing is carried in the hands. | [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#the-backpack) |
 | Weapon slot | One of the two slots for the weapons a player fights with: one for a sword, one for a wand or a staff. | [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#weapon-slots) |
 | Vessel | A material container that is only for carrying: what a player carries a unit in that has no container of its own, and what such a unit lies in on the floor. A Ladle, a Phial or an Ember Pot. | [M_Item › Vessels](../02_Systems/Inventory/M_Item.md#vessels) |
@@ -65,17 +65,17 @@ What works materials. Built on materials and inventories.
 
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
-| Station | A prop that works materials. One of four kinds: Maker, Mixer, Stand or Circle. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#station-kinds) |
+| Station | A prop that works materials. One of four kinds: Maker, Mixer, Stand or Circle. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#station-kinds) |
 | Work (of a station) | One thing a station can make. A station with several works is set to one. A new work is one that a station learns in a later tier, by a research of its own. | [M_Research](../02_Systems/Progression/M_Research.md#rules) |
 | Operation | One thing a station can do to a material, e.g. Smelt or Distil. | [Operation_Pool](Operation_Pool.md) |
-| Input buffer | The few units of each ingredient that wait at a station for its next jobs. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#buffers) |
-| Output slot | A place on an output where one pixie or nixie can sit. A station and a store each have their own number. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#outputs) |
-| Leftover | What a station leaves over besides its product, and another station takes: Smoke, Slag, Taint. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#leftovers) |
-| Leftover tray | The small tray beside a station where Slag or Taint piles up. Full, it stops the station. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#leftovers) |
-| Hearth | The fire of a station that burns Charcoal on the side. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#fires) |
+| Input slots | The slots of a workstation inventory where units of each ingredient wait for the station's next jobs; also called the input buffer. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#buffers) |
+| Perch | A place on the output of a station or a store where one pixie or nixie sits. A station and a store each have their own number. Until 2026-12-29 this was called an output slot. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#perches) |
+| Leftover | What a station leaves over besides its product, and another station takes: Smoke, Slag, Taint. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#leftovers) |
+| Leftover tray | The output slots of a station that hold its Slag or Taint: a small tray beside it. Full, it stops the station. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#leftovers) |
+| Hearth | The fire of a station that burns Charcoal on the side. Its pieces lie in the fuel slots of the workstation inventory. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#fires) |
 | Store | Where units of one material wait: Raw Shelf, Rack, Lidded Pot, Bin or Tank. | [M_Material_Storage](../02_Systems/Processing/M_Material_Storage.md#stores) |
-| Stock | What a component is made from, where there is a choice: a blade metal, an essence or a timber. It sets one constant of the weapon. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#components) |
-| Component | One of the two parts of a weapon: a Blade, Hilt, Short Shaft, Long Shaft or Core. Made at a station; a modifier's materials are worked into it there. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#components) |
+| Stock | What a component is made from, where there is a choice: a blade metal, an essence or a timber. It sets one constant of the weapon. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#components) |
+| Component | One of the two parts of a weapon: a Blade, Hilt, Short Shaft, Long Shaft or Core. Made at a station; a modifier's materials are worked into it there. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#components) |
 
 ## Helpers and Lines
 
@@ -83,14 +83,14 @@ What works a station or moves a material without a player. Built on stations.
 
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
-| Imp | A helper that works a station that wants hands: a spirit bound into a Forged Head. It has three tiers that differ in speed, and what it makes is Standard. Until 2026-12-29 the word meant a walking carrier. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#hands-and-helpers) |
+| Imp | A helper that works a station that wants hands: a spirit bound into a Forged Head. It has three tiers that differ in speed, and what it makes is Standard. Until 2026-12-29 the word meant a walking carrier. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#hands-and-helpers) |
 | Pixie | A helper that sits on an output and sends what lies there along its line to one target, as wisps. It carries what is Shaped. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#pixies) |
 | Nixie | A helper that sits on an output and sends what lies there along its line to one target, as a stream. It carries what is Shapeless, and is made from a pixie. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#nixies) |
 | Line | The straight way from the output a pixie or a nixie sits on to its one target. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#lines) |
 | Wisp | What a pixie sends: it takes one unit along the line, puts it into the target and vanishes. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#wisps) |
 | Stream | What a nixie sends: a flow of something Shapeless along the line into the target. It pours without a pause between units. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#the-stream) |
 | Pixie tier | How good a pixie or a nixie is, 1 to 3: a higher tier sends more in a minute, reaches farther and flies higher. Not a tier of the technology tree. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#lines) |
-| Bound Tool | Cut: the helper that worked a station. The imp took its place. | [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md#hands-and-helpers) |
+| Bound Tool | Cut: the helper that worked a station. The imp took its place. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#hands-and-helpers) |
 | Channel | Set aside: a link that poured molten metal into the station next door. A nixie carries molten metal now. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#open-questions) |
 
 ## Weapons

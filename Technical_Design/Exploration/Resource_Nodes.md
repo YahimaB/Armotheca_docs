@@ -15,7 +15,10 @@ status: Draft
 
 ## Technical Specifications
 
-- **Drops:** Rolled with `DropRoller` ([_Core_Module](../Core/_Core_Module.md#shared-types)) from the realm's drop stream and spawned as `WorldItem` pickups with a small scatter.
+- **What a node holds:** each node has a `NodeInventory` ([_Inventory_Module › Inventories](../Inventory/_Inventory_Module.md#inventories)). Its `YieldSlots` are filled once, when the realm opens: `DropRoller` ([_Core_Module](../Core/_Core_Module.md#shared-types)) rolls the drop table from the realm's drop stream, and `Fill` puts the units in. The design: [M_Harvesting › The Node Inventory](../../GDD/02_Systems/Exploration/M_Harvesting.md#the-node-inventory).
+- **Drops:** a strike that yields calls `NodeInventory.DropYield(count)`. The units go into the realm's `SceneInventory` with a small scatter, each a `WorldItem` marked `AutoCollect` ([_Inventory_Module › The Scene Inventory](../Inventory/_Inventory_Module.md#the-scene-inventory)).
+- **Used up:** a node whose inventory is empty is used up and despawns. One that is left half harvested keeps the rest, and what is still in a node that goes with an overrun rig or with the realm is gone.
+- **Picking up:** a drop goes into the backpack of a player who walks over it: `LootCollector` in Interaction calls `PlayerInventory.Take`. With a full backpack it stays where it lies.
 - **Performance:** ≤ 40 nodes per realm; nodes are static colliders, no per-frame update unless being harvested.
 
 ---
@@ -27,9 +30,10 @@ status: Draft
 **Key statements**
 - Harvesting is a hold interaction that lands discrete strikes; it reuses prompts, interruption and helper limits of [_Interaction_Module](../Interaction/_Interaction_Module.md).
 - The node uses `HoldProgress` for its helpers: one completed cycle is one strike.
+- `ResourceNode` spreads the units of its inventory over its hits, so the last hit brings out the last unit.
 - `NodePlacementPlanner` is a pure function: spawn table, spawn points by band, required materials and the node RNG stream in; a list of (point, node definition, rare flag) out.
 - A host-side spawner turns the plan into network spawns, a bounded number per frame.
-- Drops use the realm's drop stream; there is no static state, so two realms never share or disturb each other's randomness.
+- What each node will give is rolled when the realm opens, from the realm's drop stream; there is no static state, so two realms never share or disturb each other's randomness.
 
 **Key decisions**
 - Harvest input must match every other world object.
@@ -47,7 +51,8 @@ status: Draft
 ## Networking
 
 - Host owns node hit counts and spawning; clients receive `OnStruck(hitIndex)` events for VFX/SFX and a `Harvested` event.
-- Drops are host-spawned network objects; backpack additions are host-validated.
+- The host alone fills a `NodeInventory` and drops from it. Its slots replicate as those of every inventory ([_Inventory_Module › Networking](../Inventory/_Inventory_Module.md#networking)).
+- Drops are host-spawned `WorldItem`s; the host checks each `PlayerInventory.Take` and moves the unit.
 
 ---
 
@@ -64,9 +69,10 @@ status: Draft
 
 ## Harvest Rigs
 
-- **Planting** is a second hold option of `ResourceNode`, offered to a player with a `HarvestRig` item in the hands; `RigPlanting`, an `AbstractConfirmHold` beside the node, runs it. Blocked with `Occupied` while a rig stands there, with `Busy` while somebody harvests, with `NoRoom` when the realm has its most. On completion the host takes the item, spawns `PF_Realm_HarvestRig` at the node and marks the node as taken; a taken node offers nothing. Ambushers beside the node wake up as from a strike.
+- **The rig is a unit in the backpack** until it is planted.
+- **Planting** is an option of `ResourceNode`, held on the options button and offered to a player with a `HarvestRig` in the backpack ([M_Targeting › Options](../../GDD/02_Systems/Interaction/M_Targeting.md#options)). Holding interact still harvests the node. `RigPlanting`, an `AbstractConfirmHold` beside the node, runs it. Blocked with `Occupied` while a rig stands there, with `Busy` while somebody harvests, with `NoRoom` when the realm has its most. On completion the host takes the first rig out of the backpack, spawns `PF_Realm_HarvestRig` at the node and marks the node as taken; a taken node offers nothing. Ambushers beside the node wake up as from a strike.
 - **`HarvestRig`** (networked, spawned into the realm scene) has a `Health` on the players' team and is an `IPrey` ([_Combat_Module › Targets](../Combat/_Combat_Module.md#targets)) that adds itself to the realm's `TargetField`: the flow field leads to it, touches and the shots of spitters hurt it. After a hit it cannot be hurt for as long as a player cannot: without that, a crowd would break it within a second.
-- **Work:** a deadline tick; when it comes, one unit of the node's main material goes to the basket of the realm's door through `Expedition` ([Door_Instances › Baskets and Hatches](Door_Instances.md#baskets-and-hatches)) after the chute's delay, and a counter goes up. The unit is a number in the basket's storage, never an object, so a rig costs no traffic but its counter.
+- **Work:** a deadline tick; when it comes, one unit of the node's main material goes to the basket of the realm's door through `Expedition` ([Door_Instances › Baskets and Hatches](Door_Instances.md#baskets-and-hatches)) after the chute's delay, and a counter goes up. The unit is a number in the basket's storage, never an object, so a rig costs no traffic but its counter. It is not taken from the `NodeInventory`: a rig does not use its node up.
 - **Overrun:** at zero health the rig leaves the `TargetField` at once, and a second later the host despawns rig and node. Every peer in the realm hears of it from the replicated health.
 - **`RigRegister`**, plain, in `RealmScope` on every peer: the rigs that stand, for the limit and the HUD arrow; the units they send, for `Expedition`; and the news of an overrun one, for the messages. `MobDirector.Rigs` leads to it from outside the realm's container. The door counts the rigs on its basket, because a player at home has not loaded the realm.
 - **Replicated:** health, material, rare or not, units sent, tick of the next unit; `UI_Rig_State` reads them.
@@ -75,6 +81,11 @@ status: Draft
 ---
 
 ## Unity C# Reference Code
+
+**Status**
+- `ResourceNode` still blocks harvesting with `HandsFull` unless `HandsFree` is true. In the design nothing in the backpack blocks harvesting, and both checks go.
+- `ResourceNode` still offers harvesting alone. In the design it also offers planting, on the options button.
+- `ResourceNode` still rolls its drops at the last strike and hands item IDs to a spawner with `OnHarvested`. In the design they are rolled when the realm opens, lie in the `NodeInventory`, and come out strike by strike with `DropYield`.
 
 ### Data and Placement Plan
 
@@ -342,7 +353,7 @@ namespace Armotheca.Exploration
             _dropBuffer.Clear();
             DropRoller.Roll(_definition.Drops, _dropRng, _dropBuffer);
             if (_isRare) DropRoller.Roll(_definition.RareVariantDrops, _dropRng, _dropBuffer);
-            OnHarvested?.Invoke(transform.position, _dropBuffer); // the spawner creates WorldItem pickups
+            OnHarvested?.Invoke(transform.position, _dropBuffer); // they are dropped into the realm's SceneInventory
 
             Destroy(gameObject);             // a host-side Destroy of a networked object is a despawn
         }
@@ -354,6 +365,7 @@ namespace Armotheca.Exploration
 
 ## Testing Notes
 
+- EditMode: a node gives exactly the units its inventory was filled with, the last one with the last hit; a node left half harvested keeps the rest; a rig takes nothing from it.
 - **Seen in Play on 2026-12-28:** a rig on an Iron Vein stood after a hold of 2 s, sent its first ore after 8 s, which lay in the basket 1.5 s later, and was overrun by twelve mites after 25 to 50 s while its player stood far away; the node was gone with it, and the ore stayed.
 - EditMode: every raw of [_Item_List](../../GDD/03_Entities/Items/_Item_List.md#raw-materials) that names a node is in the drops of one; each realm has its timber.
 - PlayMode, two peers: a rig sends the same number both see; the node cannot be harvested beside it; it breaks under a horde, and what it sent is still in the basket after the realm has closed.

@@ -16,65 +16,88 @@ status: Draft
 
 | GDD doc | Implemented in |
 | --- | --- |
-| [M_Inventory_Player](../../GDD/02_Systems/Inventory/M_Inventory_Player.md) | [Player Components](#player-components) — `PlayerCarrier`; [Vessels](#vessels) |
-| [M_Item › Vessels](../../GDD/02_Systems/Inventory/M_Item.md#vessels), [M_Inventory_Player › Vessels](../../GDD/02_Systems/Inventory/M_Inventory_Player.md#vessels) | [Vessels](#vessels) |
-| [M_Item_Conditions › Clocks](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#clocks) | [The Material Clock](#the-material-clock) |
 | [M_Material_Storage › Stores](../../GDD/02_Systems/Processing/M_Material_Storage.md#stores) | [Stores](#stores) |
-| [M_Instant_Interaction](../../GDD/02_Systems/Interaction/M_Instant_Interaction.md) | [Architecture](#architecture--implementation-approaches) — `IInstantInteractable` |
-| [M_Continuous_Interaction](../../GDD/02_Systems/Interaction/M_Continuous_Interaction.md) | [Architecture](#architecture--implementation-approaches) — `IContinuousInteractable`; [Networking](#networking) |
-| [M_Targeting](../../GDD/02_Systems/Interaction/M_Targeting.md) | [Technical Specifications](#technical-specifications) — `PlayerInteractor` targeting |
+| [M_Instant_Interaction](../../GDD/02_Systems/Interaction/M_Instant_Interaction.md) | [Architecture](#architecture--implementation-approaches) — `IInstantInteractable`, `InventoryPress` |
+| [M_Continuous_Interaction](../../GDD/02_Systems/Interaction/M_Continuous_Interaction.md) | [Architecture](#architecture--implementation-approaches) — `IContinuousInteractable`; [Networking](#networking); sweeping up a pile: [Vessels](#vessels) |
+| [M_Targeting](../../GDD/02_Systems/Interaction/M_Targeting.md) | [Technical Specifications](#technical-specifications) — `PlayerInteractor` targeting; [Architecture](#architecture--implementation-approaches) — the three inputs |
 | [UI_Interaction_Prompt](../../GDD/05_UI/Hud/UI_Interaction_Prompt.md) | `InteractionPrompt` here; view in [_UI_Module](../UI/_UI_Module.md) |
+
+Where items are held is the Inventory module's ([_Inventory_Module](../Inventory/_Inventory_Module.md)); this module turns a player's input into its calls.
 
 ---
 
 ## Technical Specifications
 
-- **Contracts:** One object may offer press and hold options at once (a forge: press to load ore, hold to pump the bellows).
+- **Contracts:** One object may offer options for all three inputs at once (a station: a press takes its product or loads a unit, a hold works it, the options button chooses its work).
 - **Targeting:** Candidates come from a sphere in front of the player on an `Interactable` layer, scored by distance and facing angle. Runs at 10 Hz on the local client for prompts; validated by the host on use.
 - **Performance budget:** Targeting query < 0.02 ms per local player; no per-frame allocations.
+- **Dependencies:** `Armotheca.Interaction` references Core, Inventory and Movement. Inventory knows nothing of targets, prompts or buttons.
 
 ---
 
 ## Architecture & Implementation Approaches
 
-### Selected: Approach C — Contracts with options, a context interface and shared sockets
+### Selected: Approach C — Contracts with options, a context interface and shared building blocks
 
 **Key statements**
-- `PlayerInteractor` finds the best target, shows its options and forwards press or hold input to one of them. Workstations, nodes, doors, sockets and downed players all use this flow.
+
+The three inputs ([M_Targeting › The Three Inputs](../../GDD/02_Systems/Interaction/M_Targeting.md#the-three-inputs)):
+- `PlayerInteractor` finds the best target, shows its options and forwards one of the three inputs to it. Workstations, nodes, doors, stores, loose items and downed players all use this flow.
+- A press moves one unit between the target and the backpack, and it takes before it gives. At a target that holds no items it is the target's one use.
+- A hold does the target's own job. Which job that is never depends on what the backpack holds.
+- The options button does everything else the target can do.
+- An option of the options button is offered only while it can be done, so it never carries a blocked reason.
+- With one such option the button does it. With several, the button opens them as a short list at the prompt, and the player chooses one.
+- The list is local to the player who opened it. The host hears only of the option that was chosen.
+- An option of the options button that takes time is held, and runs as a hold does, on `IContinuousInteractable`.
+
+The contracts:
 - `IInteractable.GetOptions` fills a caller-provided buffer with what the object offers this player now, so prompt and host validation read the same list and cannot disagree.
-- `IInstantInteractable` executes a press option; `IContinuousInteractable` begins, ticks and ends a hold option.
-- Contracts receive an `IInteractor` context instead of `PlayerCarrier`, so they can be tested with a fake.
-- `ItemSocket` implements place and take once for a place with one item; the output of a station, the assembly bench, the chute and the mailbox compose it. `ItemTray` does the same for a row of items: the inputs and leftovers of a station, stores and racks.
+- `IInstantInteractable` executes an option at once; `IContinuousInteractable` begins, ticks and ends one that takes time.
+- Contracts receive an `IInteractor` context, so they can be tested with a fake.
+- `IInteractor` is what an interactable needs from the player: the player's ID, and the `Backpack` as a `SlotGroup` to read when it works out its options.
+- An interactable never changes a slot through `IInteractor`. Taking and giving go through `PlayerInventory` and `InventoryTransfer` ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)).
+- `PlayerInteractor` implements `IInteractor`, because `PlayerInventory` lies in a module below this one.
+
+The shared building blocks:
+- `InventoryPress` works out the press of every target that holds items. It offers take and give at the slot groups its owner names: the one to take from and those to give to. For a store and a socket they are one and the same.
+- Where one group serves two targets, as the output slots serve a station and its leftover tray, the owner also names which of the slots belong to the target.
+- `InventoryPress` offers "take" when there is a unit to take and the backpack has room for it. Otherwise it offers "give", for the first unit in the backpack that one of the target's slot groups takes.
+- The output and the inputs of a station, the assembly bench, the chute, the mailbox, stores and racks compose `InventoryPress`. What fits is decided by the filter of the slot group, never by the interactable.
+- A helper that a player sets on a station goes into no slot group. The station takes it out of the backpack itself ([_Processing_Module › Inventories of a Station](../Processing/_Processing_Module.md#inventories-of-a-station)).
+- Where being filled is the target's own job, its hold ends with `InventoryTransfer.TryMoveFirstAccepted` from the backpack, repeated on the host until nothing more moves.
 - Helper counting, progress and retention are a plain `HoldProgress`, used by composition.
+
+Rules for all of them:
 - Option IDs travel in RPCs and must stay stable per object type.
 - The option list is rebuilt at the targeting rate and must stay allocation-free.
 - Blocked reasons are codes; the UI turns them into text.
 
 **Key decisions**
-- Stations need more than one press action (place, strike, take).
-- Place and take is the most repeated interaction in the game and must be implemented once.
+- A player must never have to guess what a button does, so the trigger says which kind of thing happens and the backpack only says which unit moves.
+- Stations need more than one action besides their own job (choose a work, take a helper off), and those must not compete with a press or a hold.
+- Take and give is the most repeated interaction in the game and must be implemented once.
 - Interactables must be testable without a player prefab.
 - Station-specific logic stays in code.
 - The contract names of the first version are kept so other modules and docs stay stable.
 
 ### Rejected
 
-- **Approach A — Interface contracts and a central interactor:** an object can offer only one press and one hold action, and place, take and helper logic is rewritten in every station.
+- **Approach A — Interface contracts and a central interactor:** an object can offer only one press and one hold action, and take, give and helper logic is rewritten in every station.
 - **Approach B — Data-driven interaction table:** it cannot express station-specific logic, grows with items × targets, and the actions still need code.
 
 ---
 
 ## Networking
 
-- Clients send intents: `RequestPress` and `RequestHold` carry the target and the option ID; `RequestStopHold` ends the hold.
-- The **host** checks the option again (distance, line of sight, busy state) and executes it; item ownership changes are host-authoritative.
-- When two players grab the same item, the first request the host processes wins; the other player gets a reason.
-- The hands and the drawn slot replicate as `SyncVar`s, the weapon slots and the backpack as `SyncList`s that hold every slot, an empty one as `ItemValue.None`, so a slot keeps its place. The host fills them to their size on spawn.
-- `CarrierControls` sends the owner's wishes by RPC: drop the hands, draw the next weapon, swap the hands with a weapon or backpack slot. Keys 1–2 and the backpack screen use the same RPCs.
-- A weapon drawn from a slot does not fill the hands for interactables: `IInteractor.HandsFree` is true, and `TryTakeIntoHands` puts the weapon back into its slot first. `PlayerCarrier.HandsEmpty` means nothing at all in the hands (drop, combat).
+- **One way in:** `RequestPress` and `RequestHold` carry the target and the option ID; `RequestStopHold` ends the hold. An option of the options button uses the same two: the option ID tells it apart.
+- **A press that moves a unit** is such an option. Its ID says whether the prompt showed "take" or "give", so a press that comes too late to take never gives instead. After its checks the host calls `PlayerInventory.Take` or `PlayerInventory.Give`, which are host methods, not RPCs.
+- The **host** checks the option again (distance, line of sight, busy state) and executes it. Which unit moves, and whether it may, is decided by the host in `InventoryTransfer`.
+- When two players reach for the same unit, the first request the host processes wins; the other player gets a reason ([_Inventory_Module › Networking](../Inventory/_Inventory_Module.md#networking)).
+- This module replicates nothing of what a player has: backpack and weapon slots are the slot groups of `PlayerInventory`, which replicates them itself.
 - Continuous progress is **ticked on the host** and replicated as a normalized value (≤ 10 Hz) for progress bars, which read `Progress01` of the current target. Clients predict the bar locally and correct on update.
 - Busy/exclusive locks (one player per anvil) live on the host to prevent double use.
-- **Clocks cost nothing on the wire:** an item carries the tick at which its clock ends, and every peer counts down from it. Only the change at the end is sent.
+- **A player who leaves** is taken out of the helpers of the hold. What that player had is dropped by the Inventory module.
 
 ---
 
@@ -82,10 +105,9 @@ status: Draft
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `InteractionSettings` | backpack slots; two weapon slots, each with the foundation part kinds it takes (Hilt; Short Shaft and Long Shaft) | [Inventory › Player Inventory](../../GDD/06_Balancing/Inventory.md#player-inventory) |
-| Owners of a `HoldProgress` | `ProgressRetentionSeconds`, helper bonus; duration and max helpers come from the sheet of the owner's system | [Interaction › Continuous Interaction](../../GDD/06_Balancing/Interaction.md#continuous-interaction) |
-| `StoreDefinition` (five assets) | state, raws only, capacity, whether it stops the clock | [Processing › Storage](../../GDD/06_Balancing/Processing.md#storage) |
-| `InteractionSettings` | seconds to sweep a pile, radius and push of a burst | [Inventory › Mishaps](../../GDD/06_Balancing/Inventory.md#mishaps) |
+| Owners of a `HoldProgress` | `ProgressRetentionSeconds`, helper bonus; duration of the hold that fills a target from the backpack; every other duration and max helpers come from the sheet of the owner's system | [Interaction › Continuous Interaction](../../GDD/06_Balancing/Interaction.md#continuous-interaction) |
+| `StoreDefinition` (five assets) | the `SlotGroupDefinition` of the storage slots: slot count, item filter, clock policy | [Processing › Storage](../../GDD/06_Balancing/Processing.md#storage); filter and clocks: [M_Material_Storage › What a Store Holds](../../GDD/02_Systems/Processing/M_Material_Storage.md#what-a-store-holds) |
+| `MaterialSettings` (a Core type), read here | what sweeping up a pile and the push of a burst need | [_Inventory_Module › Data](../Inventory/_Inventory_Module.md#data) |
 | `PlayerInteractor` | reach | [Interaction › Targeting](../../GDD/06_Balancing/Interaction.md#targeting) |
 
 ---
@@ -94,83 +116,106 @@ status: Draft
 
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
-| `OnCarryChanged` | Hands, drawn slot, weapon slots or backpack change | Movement (`IsCarrying`, false for a weapon in the hands), Combat (the weapon to attack with), HUD |
-| `OnContinuousStateChanged` | A hold interaction starts / stops | Movement (`SetLock`), animation |
+| `OnContinuousStateChanged` | A held option starts / stops | Movement (`SetLock`), animation |
 | `OnPromptChanged` | The target or its options change | Interaction prompt |
-| `MaterialClock.OnEnded` (host) | A clock ran out: what the item was and what is left | Feedback, messages |
-| `BurstService.OnBurst` (every peer) | A Volatile powder burst | VFX, audio, camera |
+| `BurstService.OnBurst` (every peer) | A unit burst | VFX, audio, camera |
+
+What happens to units is told by the events of the Inventory module ([_Inventory_Module › Events](../Inventory/_Inventory_Module.md#events)): `SlotGroup.OnSlotChanged` for a changed slot, `InventoryTransfer.OnRefused` for the reason on the prompt, `InventoryClock.OnSettled` for a clock that ended. This module listens to one of them, `InventoryClock.OnBurst`.
 
 ---
 
 ## Vessels
 
-- **No vessel is an item.** Which one is drawn follows from `MaterialRules.StateOf`: Pot for Paste, Ladle for Molten, Sack for Powder, Phial for Liquid, Jar for Vapour, Ember Pot for Flame. `IItemPresenter.CreateVisual` puts the content's colour into the vessel's body; hands, imps, trays and world items all use it.
-- **Hands only:** `PlayerCarrier.TryAddToBackpack`, `SwapWithBackpackSlot` and the loot collector refuse a material for which `MaterialRules.FitsBackpack` is false, with the reason `WrongPlace`.
-- **Spilling:** `PowderCarrier`, a small owner-side component beside `PlayerCarrier`, asks every frame whether the hands hold Powder while the player sprints, is airborne or rolls, and then sends `RequestSpill` once. The host drops the unit. Sprinting is owner knowledge (`PlayerMovementController`), so the host does not guess it from the speed.
-- **A pile** is a `WorldItem` whose content is Powder. Instead of the press option "pick up" it offers a hold, "sweep up", with a `HoldProgress`, and needs free hands. All other vessels are picked up with a press.
-- **Dropped Volatile powder** never becomes a `WorldItem`: `WorldItemSpawner.Spawn` hands it to `BurstService` instead. That covers dropping, spilling, a disconnect and an imp in one place.
-- **`BurstService`** (session, networked object in the scene): the host moves every `WorldItem` within the radius outwards and tells all peers; each peer pushes its own player with `PlayerMovementController.Push(velocity)`, a new method that adds a decaying velocity, because movement is owner-authoritative.
+Which material container a unit is in follows from its material state and from where it is, and is never stored ([_Inventory_Module › Items and Units](../Inventory/_Inventory_Module.md#items-and-units)). Interaction does three things around them: it triggers the spill, offers the sweep and pushes on a burst.
+
+- **Spilling:** `PowderCarrier`, a small owner-side component on the player prefab, asks every frame whether the backpack holds a powder while the player sprints, jumps or rolls, and then calls `PlayerInventory.SpillPowder` once. Which units fall, and where, is decided by the Inventory module on the host.
+- **Why the owner triggers it:** sprinting is owner knowledge (`PlayerMovementController`), so the host does not guess it from the speed.
+- **Sweeping up:** a pile is a `WorldItem` whose unit is a powder. It offers no press. Its hold, "sweep up", has a `HoldProgress`, and when that completes the unit goes into the backpack through `PlayerInventory.Take`. With a full backpack the hold is blocked.
+- **Every other `WorldItem`** is picked up with a press, through `PlayerInventory.Take`.
+- **A drop of a node or a mob** needs no press: `LootCollector` takes a `WorldItem` that is marked `AutoCollect` when the player walks over it ([_Inventory_Module › The Scene Inventory](../Inventory/_Inventory_Module.md#the-scene-inventory)).
+- **The push of a burst:** `BurstService` (session, networked object in the scene) listens to `InventoryClock.OnBurst` on the host. The host moves every `WorldItem` within the radius outwards and tells all peers.
+- **Each peer pushes its own player** with `PlayerMovementController.Push(velocity)`, which adds a decaying velocity, because movement is owner-authoritative ([_Movement_Module › Pushes](../Movement/_Movement_Module.md#pushes)).
+- **Interaction does not decide what bursts.** A clock that ran out, a drop and a spill reach `BurstService` in the same way.
 
 ---
 
 ## The Material Clock
 
-`MaterialClock`, a plain host-side service in `SessionScope`, ends the clocks of all items in the session.
+The clocks of all units are ended by `InventoryClock`, a host service of the Inventory module ([_Inventory_Module › Conditions and Clocks](../Inventory/_Inventory_Module.md#conditions-and-clocks)). Interaction ends no clock and starts none.
 
-- Whatever can hold an item with a clock is an `IMaterialHolder`: the hands (`PlayerCarrier`), the backpack (`PlayerBackpack`), `ItemSocket`, `ItemTray`, `WorldItem`, and `Imp` in Automation. It calls `Watch(this)` when it spawns on the host and `Forget(this)` when it despawns.
-- Ten times a second it goes through them. For each item whose tick has come it calls `MaterialRules.Settle` and acts:
-
-  | Outcome | In a tray, socket, hand or imp | On the floor |
-  | --- | --- | --- |
-  | `Changed` | The holder's item is replaced | The same; a block that thawed is despawned |
-  | `Gone` | The place is empty | Despawned |
-  | `Burst` | The place is empty, `BurstService.Burst` at the holder's position | — |
-
-- What a holder does with the rest of an item is its own business: `Replace` of a `WorldItem` despawns it when nothing is left or a block has thawed, `Replace` of a backpack throws out what does not belong there any more. The service knows no kinds of holders.
-- Typical load: under 200 holders. The check is a comparison of ticks and allocates nothing.
-- **Why a service:** an item that settles only when somebody looks at it would look different on a client that shows it than on the host that owns it, and a burst would wait for a witness.
+- **What is left to do here** is the push when a settled unit bursts: `BurstService` ([Vessels](#vessels)).
+- **A unit that settles while a player targets it** needs no message of its own: the options are rebuilt at the targeting rate, and the host checks them again on use.
 
 ---
 
 ## Stores
 
-- `MaterialStore` is an `ItemTray` with a `StoreDefinition` that players use like a shelf (press: put in, or take the unit whose clock ends first) and that imps and links use as an `IItemStop` ([_Automation_Module › Stops](../Automation/_Automation_Module.md#stops)).
-- **What it holds** is decided by its first unit: the same substance and stock in the same form. A unit that fades inside stays and is handed out like the others; whoever wants only hot ingots finds them with `TryFindFor`. An empty store takes anything of its state again.
-- **`StopsClock`** (Lidded Pot): a unit goes in with its clock cleared and gets a full one when it is taken.
-- **Every unit that is taken** from a store or a station goes through `MaterialRules.Start`, which also clears a clock that only a dangerous neighbour had started.
-- **`LinkDefinition`** is declared beside `StoreDefinition`, because the station catalog lists both and lies below Automation:
+A store is a prop that owns a `StorageInventory` with one slot group, `StorageSlots` ([_Inventory_Module › Inventories](../Inventory/_Inventory_Module.md#inventories)). Players use it through `InventoryPress`; imps and links use it as an `IItemStop` ([_Automation_Module › Stops](../Automation/_Automation_Module.md#stops)).
 
-  ```csharp
-  namespace Armotheca.Interaction
-  {
-      public enum LinkKind : byte { Channel, Hopper, Pipe }
-
-      [CreateAssetMenu(menuName = "Armotheca/Interaction/Link")]
-      public class LinkDefinition : ScriptableObject
-      {
-          [field: SerializeField] public LinkKind Kind { get; private set; }
-          [field: SerializeField] public MatterState State { get; private set; }
-          [field: SerializeField] public float SecondsPerUnit { get; private set; }
-          [field: SerializeField] public float MetresPerSecond { get; private set; }   // 0: arrives at once, across a shared edge
-          public bool IsPipe => MetresPerSecond > 0f;
-      }
-  }
-  ```
+- **`MaterialStore`** is the component on the prop. It owns the inventory, the interactable and the stop, and it moves no unit itself.
+- **`StoreDefinition`** is the kind of store that the station catalog lists. It names the `SlotGroupDefinition` of the storage slots and repeats nothing of it.
+- **The filter** takes the states of the store and keeps to the material put in first (`KeepToFirst`). An empty store takes anything of its states again.
+- **The same material** means the same substance and stock in the same form; conditions do not count. A unit that fades inside stays and is handed out like the others. Whoever wants only hot ingots finds them with `TryFindFor`.
+- **The clock policy** holds up what the store holds up: setting in a Lidded Pot, nothing in the others. `InventoryTransfer` clears the clock on the way in and starts it anew on the way out.
+- **A press takes** the unit whose clock ends first. It gives one only where there is nothing to take, or with a full backpack.
+- **A hold fills the store** from the backpack: being filled is its own job.
 - **View:** at most twelve units are drawn; the label names the kind and the number.
-- `StorageShelf` and `WorkshopStorage` stay as they are for the raws of the hall: counted, unlimited, saved as numbers.
-- **`StoreDirectory`**, a session service, lists the stores that have spawned on the host. The supply hatch ([Door_Instances › Baskets and Hatches](../Exploration/Door_Instances.md#baskets-and-hatches)) asks it for a store in the scene of the room, so Exploration does not need to know Automation.
 
-| Asset | State | Note |
+| Asset | Filter takes | Clock policy |
 | --- | --- | --- |
-| `Store_RawShelf` | Solid | Raws only |
-| `Store_Rack` | Solid | Lumps and frozen blocks too |
-| `Store_LiddedPot` | Paste | Stops the clock |
-| `Store_Bin` | Powder |  |
-| `Store_Tank` | Liquid |  |
+| `Store_RawShelf` | Raws, by their item IDs | `RunAll` |
+| `Store_Rack` | Solid, lumps and frozen blocks too; Vapour in its Jar | `RunAll` |
+| `Store_LiddedPot` | Paste | `HoldSetting` |
+| `Store_Bin` | Powder | `RunAll` |
+| `Store_Tank` | Liquid, Essence | `RunAll` |
+
+**Shelves of the hall**
+- `WorkshopStorage` is a `StorageInventory` for the hall's raws, and its filter takes raws and nothing else. Unlike a store it does not keep to one material.
+- `StorageShelf` is the interactable in front of it: a press takes or gives one unit, a hold empties the raws of the backpack into it.
+- What is built is paid from it.
+- Whether it holds its raws as units or as numbers is open ([_Inventory_Module › Open Technical Questions](../Inventory/_Inventory_Module.md#open-technical-questions)).
+
+**`StoreDirectory`**, a session service, lists the stores that have spawned on the host. The supply hatch ([Door_Instances › Baskets and Hatches](../Exploration/Door_Instances.md#baskets-and-hatches)) asks it for a store in the scene of the room, so Exploration does not need to know Automation.
+
+**`LinkDefinition`** is declared beside `StoreDefinition`, because the station catalog lists both and lies below Automation:
+
+```csharp
+namespace Armotheca.Interaction
+{
+    public enum LinkKind : byte { Channel, Hopper, Pipe }
+
+    [CreateAssetMenu(menuName = "Armotheca/Interaction/Link")]
+    public class LinkDefinition : ScriptableObject
+    {
+        [field: SerializeField] public LinkKind Kind { get; private set; }
+        [field: SerializeField] public MatterState State { get; private set; }
+        [field: SerializeField] public float SecondsPerUnit { get; private set; }
+        [field: SerializeField] public float MetresPerSecond { get; private set; }   // 0: arrives at once, across a shared edge
+        public bool IsPipe => MetresPerSecond > 0f;
+    }
+}
+```
 
 ---
 
 ## Unity C# Reference Code
+
+**Status**
+
+The code below still shows the build's shape. What the design has instead:
+- `InteractionTrigger` has only `Press` and `Hold`; the design has a third trigger for the options button, and an option of it says whether it is held.
+- `InteractionPrompt` has one press and one hold option; the design adds the options of the third trigger, one or a list.
+- `BlockedReason.HandsFull` and `HandsEmpty`: a full backpack, and nothing in the backpack that the target takes.
+- `IInteractor` with `Hands`, `HandsFree`, `TryTakeIntoHands`, `ReleaseHands` and `TryAddToBackpack`: the player's ID and the `Backpack` as a `SlotGroup` to read, implemented by `PlayerInteractor`.
+- `ItemSocket` and `ItemTray`: slot groups of the owner's inventory, each with a `SlotGroupDefinition`, and `InventoryPress` for take and give. `SetFilter` becomes the owner's own `IItemFilter`.
+- `ItemTray.StopClocks`: Processing clears the clocks of the units a job takes.
+- `IMaterialHolder` and `MaterialClock`: `SlotGroup` and `InventoryClock` in the Inventory module. `MaterialRules`, which the clock calls, moves there from Core.
+- `MaterialClock` calls `BurstService` itself; in the design `BurstService` listens to `InventoryClock.OnBurst`.
+- `PlayerCarrier` with hands, a drawn slot and lists of its own: `PlayerInventory` in the Inventory module with two slot groups, `WeaponSlots` and `Backpack`. Nothing is drawn, and nothing is refused for its state.
+- `PlayerCarrier.OnCarryChanged`: `SlotGroup.OnSlotChanged`.
+- `PlayerInteractor` requires a `PlayerCarrier` and passes it on as the context: it is the context itself, and it sends a press that moves a unit through `PlayerInventory`.
+- `PlayerInteractor.RefreshTarget` keeps the first press and the first hold option: it also collects every option of the third trigger.
+- `InventoryPress` is not written.
 
 ### Contracts
 
@@ -524,12 +569,15 @@ namespace Armotheca.Interaction
 }
 ```
 
-- A `WorldItem` despawns itself when its item is replaced by none, or when a Cold block on the floor has become a liquid.
-
 ### Player Components
 
-**Status**
-- `PlayerCarrier` is shortened to what other modules use; the build has the whole class, with the backpack as a component of its own, `PlayerBackpack`. It changes in three places: two weapon slots from settings instead of four, the backpack rule of [Vessels](#vessels), and `IMaterialHolder`. `DrawForAttack` goes with the attack button.
+What a player has belongs to `PlayerInventory` ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)). Three components beside it on the player prefab belong here:
+
+- **`PlayerInteractor`** finds the target, builds the prompt and routes the three inputs. It is the `IInteractor` that interactables see.
+- **`LootCollector`** calls `PlayerInventory.Take` when the player walks over a `WorldItem` marked `AutoCollect`, a drop of a node or a mob. With a full backpack the drop stays where it is.
+- **`PowderCarrier`** triggers the spill ([Vessels](#vessels)).
+
+No key belongs to an item: dropping a unit and moving a weapon are calls of the backpack screen to `PlayerInventory`. What a player carries neither slows movement nor blocks a roll.
 
 ```csharp
 using System;
@@ -731,22 +779,25 @@ namespace Armotheca.Interaction
 }
 ```
 
-- `OnContinuousStateChanged` sets and clears `LockReason.Interaction` through `PlayerMovementController.SetLock`, `OnCarryChanged` updates `IsCarrying`, and `OnRollStarted` calls `CancelHold()` ([_Movement_Module](../Movement/_Movement_Module.md#events)).
+- `OnContinuousStateChanged` sets and clears `LockReason.Interaction` through `PlayerMovementController.SetLock`, and `OnRollStarted` calls `CancelHold()` ([_Movement_Module](../Movement/_Movement_Module.md#events)).
 - Distance is measured to the collider (`Collider.ClosestPoint`), by the player and by the host. Its bounds reach metres too far for something long that stands at an angle, like the Armoury. Interactables use box and sphere colliders; `ClosestPoint` takes no concave mesh.
-- Options are listed in order of importance: the first press and the first hold option are the ones input reaches. A forge offers "place ore" while the player carries ore, and "pump" when it is loaded and the player's hands are empty.
-- An object that offers a hold option owns a `HoldProgress`, advances it in its own `HostTick`, and clears the helpers when the hold completes; that is what ends the hold for every helper.
+- Options are listed in order of importance: the first press and the first hold option are the ones input reaches. Those of the options button are all reached, in the order of the list.
+- An object that offers a held option owns a `HoldProgress`, advances it in its own `HostTick`, and clears the helpers when the hold completes; that is what ends the hold for every helper.
 
 ---
 
 ## Testing Notes
 
-- EditMode: a paste taken from its station sets in the hands, in a tray and on the floor after the same time; not in a Lidded Pot. A frozen block that thaws in the backpack leaves its slot and lies in a Phial at the player's feet.
-- EditMode: a wisp vanishes from any holder; a Volatile unit beside a fire bursts and leaves its place empty.
+- EditMode, `InventoryPress` with a fake `IInteractor`: it takes before it gives; it gives the first unit in the backpack that fits when there is nothing to take, or when the backpack is full; with neither it is blocked with a reason.
+- EditMode: the hold a target offers is the same with an empty backpack and with a full one. An option of the options button is missing from the list while it cannot be done.
+- EditMode, a store: it keeps to the first material until it is empty; a unit that faded inside still counts as that material; a paste taken from a Lidded Pot has its full clock, and one that lies in it has none.
+- EditMode: a hold at a store moves as many units as it has room for and leaves the rest in the backpack.
 - PlayMode, two peers: spilling by sprint, jump and roll; two players sweep the same pile and one gets it; the burst pushes both.
+- PlayMode, two peers: two players press at an output with one unit in the same moment. One gets it, and the other's press does not turn into giving.
 
 ---
 
 ## Open Technical Questions
 
-- `WorldItem` is built but has no reference code here: a networked object with a `SyncVar<ItemValue>`, `AutoCollect` for raw drops, and the pile rule of [Vessels](#vessels).
+- **A held option in a list.** Whether the player holds the button on the chosen entry, or chooses first and holds then, is not decided.
 - Text keys (`verb.place`, `station.assembly_bench`) need a naming rule once localisation is decided ([Presentation_Architecture](../Architectures/Presentation_Architecture.md#open-technical-questions)).

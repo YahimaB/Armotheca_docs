@@ -139,7 +139,7 @@ namespace Armotheca.Processing
         }
 
         // State, CurrentStep, CanWork, CompleteStep, the options and the hold path: as in _Processing_Module.
-        // TryGetInteractor resolves the sender's PlayerCarrier and checks reach.
+        // TryGetInteractor resolves the sender's IInteractor and checks reach.
     }
 }
 ```
@@ -163,7 +163,8 @@ The structural pattern each module uses. Why it was selected is in the Key decis
 | Module | Central pattern |
 | --- | --- |
 | [Movement](../Movement/_Movement_Module.md) | **State** pattern behind a context interface: one class per movement state, plain motor, lock set |
-| [Interaction](../Interaction/_Interaction_Module.md) | **Interface contracts** with options, an `IInteractor` context and one **central interactor**; shared `ItemSocket` |
+| [Inventory](../Inventory/_Inventory_Module.md) (designed, not built) | **Named inventories made of slot groups**, one class for each kind of owner, with the item filter as a **Strategy**; one **transfer service** that alone moves a unit |
+| [Interaction](../Interaction/_Interaction_Module.md) | **Interface contracts** with options, an `IInteractor` context and one **central interactor** with three inputs: press, hold, options button |
 | [Combat](../Combat/_Combat_Module.md) | **Compiler**: weapon, modifiers and forecast become one flat `AttackSpec`; **Strategy** for attacks and Actions; one **hit resolver** and one orb system; `ITarget` as the contract for enemies, `Health` with gates for players |
 | [Crafting](../Crafting/_Crafting_Module.md) | **Pure functions over value objects** (`WeaponAssembler`, `ModifierRules`, `TreatmentRules`, `QualityRules`), categories, stocks and modifiers as data |
 | [Processing](../Processing/_Processing_Module.md) | **Template shell + Strategy**: one `Workstation` state machine over pure `RecipeRules`, with composed `IProcessStep`s; all content from one table |
@@ -187,7 +188,7 @@ flowchart TB
         NT["NetworkTransform<br/>owner authority"]
         MOVE["PlayerMovementController<br/>Movement"]
         INTER["PlayerInteractor<br/>Interaction"]
-        CARRY["PlayerCarrier<br/>Interaction"]
+        INV["PlayerInventory<br/>weapon slots, backpack<br/>Inventory"]
         HP["Health : IDamageable<br/>Combat"]
         ATK["PlayerCombatController, IAttack<br/>Combat"]
         TRAV["NetworkPlayer<br/>travel"]
@@ -195,7 +196,8 @@ flowchart TB
     end
     INTER -->|"adds and removes a movement lock"| MOVE
     INTER -. "subscribes to OnRollStarted" .-> MOVE
-    ATK -->|"reads the weapon in the hands"| CARRY
+    INTER -->|"takes and gives units"| INV
+    ATK -->|"reads the weapon slots"| INV
     HP -->|"RollGate asks if the roll makes it invulnerable"| MOVE
     VIEWS -. subscribes .-> MOVE
     VIEWS -. subscribes .-> HP
@@ -210,25 +212,25 @@ Composition rules:
 - **Variation is prefab variants and data**, not subclasses: an elite mob is a variant with another `MobDefinition`.
 - **Input is read only on the owner** (`isOwner`), authority code runs only on the host (`isServer`), views run everywhere. One prefab serves all three roles.
 
-The same composition applies to mobs (`Health`, `MobBrain`, `NavMeshAgent`, views) and workstations (`Workstation`, two `ItemSocket`s, views).
+The same composition applies to mobs (`Health`, `MobBrain`, `NavMeshAgent`, `MobInventory`, views) and workstations (`Workstation`, `WorkstationInventory`, views).
 
 ---
 
 ## 4. Items Are Data
 
-An item is a value, not an object. This is the Flyweight pattern: all shared data lives in the definition, and an item instance carries only what differs.
+An item is a value, not an object. This is the Flyweight pattern: all shared data lives in the definition, and a unit, one piece of an item, carries only what differs. Where a unit is, is an inventory, one of its slot groups and a slot in that, or the scene inventory ([_Inventory_Module](../Inventory/_Inventory_Module.md)).
 
-| Where the item is | Representation | Networked as |
+| Where the unit is | Representation | Networked as |
 | --- | --- | --- |
-| In a backpack, socket, station or mailbox | An [`ItemValue`](../Core/_Core_Module.md#shared-types): category; for a material its substance, stock, conditions and one clock; up to two `ItemPart`s with their modifiers (a component has one, a weapon has two) | An element of the container's `SyncList` / `SyncVar` |
-| In a player's hands, or lying in the world | One `WorldItem` networked object holding that same value | A spawned object with the value in a `SyncVar` |
+| In a slot of an inventory: a player's, a station's, a store's or a line's | One [`ItemValue`](../Core/_Core_Module.md#shared-types): category; for a material its substance, stock, conditions and one clock; up to two `ItemPart`s with their modifiers (a component has one, a weapon has two) | A slot of its slot group, replicated by the inventory |
+| Loose in a scene | One `WorldItem` networked object holding that same value; it belongs to the `SceneInventory` of the scene | A spawned object with the value in a `SyncVar` |
 | Its look | A visual instantiated locally from the definition | Not networked |
 
-- `ItemValue` lives in Core so every module can carry an item without referencing Crafting; [`WeaponComponentData`](../Crafting/_Crafting_Module.md#unity-c-reference-code) is Crafting's typed view of an `ItemPart`.
-- Moving an item between containers is a host-side move of a value; nothing spawns or despawns. Place and take are implemented once, in [`ItemSocket`](../Interaction/_Interaction_Module.md#unity-c-reference-code).
-- An item becomes a networked object only when it needs a transform of its own in the world. Picking it up despawns the object and keeps the value.
+- `ItemValue` lives in Core so every module can read a unit without referencing Inventory or Crafting; [`WeaponComponentData`](../Crafting/_Crafting_Module.md#unity-c-reference-code) is Crafting's typed view of an `ItemPart`.
+- Moving a unit between two slots is one transfer of a value on the host; nothing spawns or despawns. It is implemented once, in `InventoryTransfer`, which asks the filter, finds the free slot and starts or clears the clock ([_Inventory_Module › Inventories](../Inventory/_Inventory_Module.md#inventories)).
+- A unit becomes a networked object only in a scene inventory, where it needs a transform of its own. Picking it up despawns the object and puts the value into a backpack slot. Nothing is carried in the hands.
 - Item values are immutable. Processing produces a new value from an old one; it never edits in place, so a value that was replicated is never silently different on the host.
-- Conservation is a host invariant: every transfer is "remove from A, add to B" in one synchronous handler, so a disconnect cannot duplicate or destroy an item.
+- Conservation is a host invariant: every transfer is "take from slot A, put into slot B" in one synchronous call, so a disconnect cannot duplicate or destroy a unit.
 
 ---
 
@@ -256,7 +258,7 @@ Behaviour trees were considered for mobs and rejected for now ([Mob_AI](../Explo
 
 ## 6. Cross-Module Collaboration
 
-The core loop crosses six modules. No module orchestrates the others; each reacts to events or calls downward, as the dependency rules require.
+The core loop crosses seven modules. No module orchestrates the others; each reacts to events or calls downward, as the dependency rules require.
 
 ```mermaid
 sequenceDiagram
@@ -264,6 +266,7 @@ sequenceDiagram
     participant OR as Orders
     participant EX as Exploration
     participant IN as Interaction
+    participant IV as Inventory
     participant PC as Processing
     participant CR as Crafting
     participant PG as Progression
@@ -272,11 +275,14 @@ sequenceDiagram
     OR->>OR: Generate letter (obtainable materials are passed in)
     Note over OR,EX: Exploration reads required materials<br/>through IRequiredMaterialsSource (port)
     EX->>EX: Open door, populate realm with guarantees
-    EX->>IN: Harvest and drops become carried item values
-    IN->>PC: Item placed into a station
+    EX->>IN: Harvest and drops lie on the floor
+    IN->>IV: Walking over them takes them into the backpack
+    IN->>IV: A press gives a unit to a station
+    IV->>PC: A unit has arrived (event)
     PC->>CR: QualityRules, WeaponComponentData.Create
-    PC->>IN: Component taken from station output
-    IN->>CR: Components placed into bench sockets
+    IN->>IV: A press takes the component from the station's output
+    IN->>IV: A press gives each component to the bench
+    IV->>CR: Both components have arrived (event)
     CR->>CR: WeaponAssembler builds AssembledWeapon
     IN->>OR: Weapon submitted to the outgoing tube
     OR->>CR: Read type, tier, element, materials
@@ -343,5 +349,4 @@ What a typical content or feature addition touches. Anything larger than this ta
 
 ## Open Technical Questions
 
-- The item value is `ItemValue` in [Core](../Core/_Core_Module.md#shared-types). `WorldItem`, its networked-object form, is not specified yet and belongs to Interaction.
 - Who supplies obtainable materials to `OrderManager.TryAddOrder` (§6): the proposed `IObtainableMaterialsSource` port.

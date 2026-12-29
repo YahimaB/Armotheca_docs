@@ -63,8 +63,8 @@ status: Draft
 
 - `ShopProgressionManager` and `ResearchManager` are host-only authorities. Values replicate as absolute state: gold, reputation, tokens as `SyncVar`s; finished researches and owned doors as `SyncList`s of IDs; the chosen research as a `SyncVar`; points as a `SyncList` of `{id, points}`; the collection as a `SyncList<PatternWeapon>` on `Armoury`.
 - **Traffic of the collection:** PurrNet sends a whole `SyncList` again after each change, about 30 KB per client with a full wall. Deliveries are minutes apart, so this is accepted.
-- **Intents:** `RequestChoose(researchId)` from the lectern's screen. Delivering is an interaction option of the Armoury, so it runs through the interaction pipeline and takes the weapon from the hands on the host.
-- **Two deliveries in one tick:** each is judged against the state after the one before. The second is refused if the first finished the research, and the player keeps the weapon.
+- **Intents:** `RequestChoose(researchId)` from the lectern's screen. Delivering is an interaction option of the Armoury, so it runs through the interaction pipeline, and the host moves the weapon out of the backpack.
+- **Two deliveries in one tick:** each is judged against the state after the one before. The second is refused if the first finished the research, and the weapon stays in the player's backpack.
 - Door purchase is a host RPC from the door's price plaque (hold time: [Exploration › Doors](../../GDD/06_Balancing/Exploration.md#doors)).
 
 ---
@@ -139,7 +139,9 @@ An `IDoorOffer` carries a `Requirement`. `DoorPurchase` claims an offer that cos
 
 ## The Armoury
 
-- **`Armoury`**, one networked object on the north-east wall, offers "deliver" to a player with a weapon in the hands, with the `BlockedReason` that `Judge` returns: `NothingChosen`, `NotAPattern` or `TooCrude`. Its text shows the chosen research and its points. With anything else in the hands or nothing it offers nothing.
+- **`Armoury`**, one networked object on the north-east wall, offers "deliver" to a player with a weapon in the backpack. Its text shows the chosen research and its points. Without a weapon in the backpack it offers nothing.
+- **What it takes:** the first weapon in the backpack that is a pattern weapon for the chosen research (`InventoryTransfer.TryMoveFirstAccepted`). Its `IItemFilter` asks `Judge`. If `Judge` refuses every weapon there, the option is blocked with the `BlockedReason` of the first one: `NothingChosen`, `NotAPattern` or `TooCrude`.
+- **What hangs there** is held in a `StorageInventory` of the Armoury that nobody takes from ([_Inventory_Module › Inventories](../Inventory/_Inventory_Module.md#inventories)). The weapon slots of a player are never asked: only the backpack is.
 - **`ArmouryLectern`** before it is an `ILocalInteractable` like the merchant's stall: it raises `OnOpened` for the acting player, and `GameScreens` opens `TechnologyTreeScreen`.
 - **`ArmouryRackView`**, one per tier, shows the weapons of the collection that paid for its tier, in the order of delivery. Its number of pegs is the sum of the costs of the tier's researches that are not known at the start. Columns stand 0.38 m apart, rows 0.32 m, ten rows at most, so a rack is as wide as its tier is dear and all eight take about 14 m of the wall. The generator checks that this fits between the corner and the tower.
 - **Drawing up to 300 weapons** (planned; the build draws the blocks of each weapon without shadows and particles): the visual that `IItemPresenter` makes is baked into one mesh with vertex colours when a weapon is hung up, all with one material, and never moves again. Beyond 20 m a rack is not drawn. A name label shows for the weapon the player looks at from less than 3 m.
@@ -406,11 +408,13 @@ The assets of the cut workshop tiers (`Data/Progression/Tier_01` to `Tier_03`), 
 
 ## Testing Notes
 
-- EditMode, `ResearchTree`: at the start tiers I and II are open, III is not; Swift opens III and not IV; any sword pays for a Tier II research, a staff does not; a sword with Forked pays for Tier III, one with Heavy does not; a spent Burst does not; a Crude weapon is refused; points stay when the choice changes; the surplus of a Flawless weapon is lost.
+- EditMode, `ResearchTree`: at the start tiers I and II are open, III is not; Swift opens III and not IV; any sword pays for a Tier II research, a staff does not; a sword with Forked pays for Tier III, one with Heavy does not; a spent Burst does not; a Crude weapon is refused; of several weapons in the backpack the first pattern weapon is taken; points stay when the choice changes; the surplus of a Flawless weapon is lost.
 - EditMode, content: the costs of each tier add up to the places in [Progression › Research](../../GDD/06_Balancing/Progression.md#research); every requirement in scenes and definitions names something that exists.
 - Host and client: two players deliver the last weapon in the same tick; a client that joins sees every weapon on its rack.
 - Save and load in the middle of a research, with a full collection.
 
 ## Open Technical Questions
 
+- How the `StorageInventory` of the Armoury and the `SyncList<PatternWeapon>` go together: the list also holds points and names, and the wall should not send each weapon twice.
+- Whether the player confirms which weapon is given is open in the design ([M_Research › Open Questions](../../GDD/02_Systems/Progression/M_Research.md#open-questions)). Here the first pattern weapon is taken without asking.
 - Whether blueprints and emergency tokens (fields of `ProgressionSaveData`) are offers from the start or added when their GDD rules exist.

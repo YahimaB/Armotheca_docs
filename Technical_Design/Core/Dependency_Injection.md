@@ -45,9 +45,9 @@ flowchart TB
 | --- | --- | --- | --- | --- | --- |
 | `RootScope` | Core | Prefab set as **Root Lifetime Scope** in `VContainerSettings`; VContainer creates it before the first scene | Application | Network manager, session and lobby services, `AppFlow`, settings, input, camera, playback of sounds and music, `SaveStore` (the save file) | `<Module>Installer` of Core, Networking, Movement, Progression, Feedback |
 | `UiScope` | UI | On the UI root prefab, inside the root prefab | Application | `UiNavigator`, `NoticeService`, hosting and joining, the lobby search; injects the menu screens | `UiInstaller` |
-| `SessionScope` | Core | Root object of the `Workshop` scene, and of each lab scene ([Test_Labs](../Automation/Test_Labs.md)) | The session: the scene is loaded on entering the workshop and unloaded on leaving | Host clock, leases, game data, the workshop's managers (orders, progression, research, pedestal, ritual, orbs), `RecipeBook`, `MaterialClock`, `BurstService`, `ExpeditionCounter`, player, door, realm, floor and place lists, realm loading, `SessionSave` | `<Module>SessionInstaller` of Core, Networking, Interaction, Crafting, Combat, Progression, Processing, Orders, Automation, Market, Exploration, Endgame |
-| `RealmScope` | Exploration | Root object of every realm scene | One realm instance: up to four on the host, one on a client | `RealmLayout`, `MobDirector`, `HordeSystem`, `TargetField`, `HitResolver`, `RigRegister`, `RealmState` (seed, random streams, challenge, expedition number, players inside) | Itself |
-| `LocalPlayerScope` | Core | Child of the character prefab; opened for the local player's own character only | That character | Its `NetworkPlayer`, `PlayerCarrier`, `PlayerInteractor`, `PlayerVitals`; the place they stand in, the music for it, announcement sounds, `ViewSwitch`, `BuildPlan` | `<Module>PlayerInstaller` of Movement, Interaction, Combat, Exploration, Feedback |
+| `SessionScope` | Core | Root object of the `Workshop` scene, and of each lab scene ([Test_Labs](../Automation/Test_Labs.md)) | The session: the scene is loaded on entering the workshop and unloaded on leaving | Host clock, leases, game data, the workshop's managers (orders, progression, research, pedestal, ritual, orbs), `RecipeBook`, `InventoryTransfer`, `InventoryClock`, `SceneInventoryDirectory`, the hall's `SceneInventory`, `BurstService`, `ExpeditionCounter`, player, door, realm, floor and place lists, realm loading, `SessionSave` | `<Module>SessionInstaller` of Core, Networking, Inventory, Interaction, Crafting, Combat, Progression, Processing, Orders, Automation, Market, Exploration, Endgame |
+| `RealmScope` | Exploration | Root object of every realm scene | One realm instance: up to four on the host, one on a client | `RealmLayout`, the realm's `SceneInventory`, `MobDirector`, `HordeSystem`, `TargetField`, `HitResolver`, `RigRegister`, `RealmState` (seed, random streams, challenge, expedition number, players inside) | Itself |
+| `LocalPlayerScope` | Core | Child of the character prefab; opened for the local player's own character only | That character | Its `NetworkPlayer`, `PlayerInventory` (weapon slots and backpack), `PlayerInteractor`, `PlayerVitals`; the place they stand in, the music for it, announcement sounds, `ViewSwitch`, `BuildPlan` | `<Module>PlayerInstaller` of Inventory, Movement, Interaction, Combat, Exploration, Feedback |
 | `GameUiScope` | UI | On the in-game UI prefab, created by `GameUiOpener` in `UiScope` when `LocalPlayerScope` opens | Same as its parent | `LetterSelection`, `PlayerSurroundings`, `GameScreens`, the announcers and the `MessageFeed` they fill, so waiting messages end with the game; injects the HUD, the message toast and the in-game screens | `GameUiOpener`, which creates it |
 
 **Visibility follows the tree.** A container resolves from itself and its ancestors. It never sees its children or siblings. So the interface may ask for anything in the game, and the game cannot ask for the interface. When something below has to reach up:
@@ -60,6 +60,16 @@ flowchart TB
 **There is no scope for** the lobby (it decides whether a session exists, so it lives in root), for teammates' characters (a character is one prefab whose parts reference each other), or per module (assemblies already separate modules; scopes separate lifetimes).
 
 A new scope needs the same review as a new module.
+
+**Where the types of the [Inventory module](../Inventory/_Inventory_Module.md) go:**
+
+- **`InventoryTransfer` and `InventoryClock`** are in `SessionScope`: every inventory of the session uses the same two, in the workshop as well as in a realm.
+- **`SceneInventoryDirectory`** is in `SessionScope`. It gives the scene inventory a position lies in, whether that is the hall, a void room or a realm.
+- **`SceneInventory`** is registered twice, for the hall in `SessionScope` and for a realm in `RealmScope`. The nearest scope answers first, so an object in a realm gets the scene inventory of its realm.
+- **A void room has a `SceneInventory` but no scope,** so injection there gives the hall's. Whatever can stand in a void room, such as a station or a store, asks `SceneInventoryDirectory` instead.
+- **Every other inventory** (of a mob, a node, a station, a store, a pixie or a nixie) is never registered. It is a part of its owner's prefab, and whoever wants it asks the owner.
+- **`PlayerInventory`** is registered for the own character only, so the interface below `LocalPlayerScope` reads the own backpack. On the host, a teammate's is reached through the character.
+- **`PlayerInventory` does not inject a `SceneInventory`.** A character is injected once and then travels between scenes, so it asks `SceneInventoryDirectory` at the moment it drops something ([_Inventory_Module › The Scene Inventory](../Inventory/_Inventory_Module.md#the-scene-inventory)).
 
 ### Rules
 
@@ -84,7 +94,7 @@ How the consumer of a [port](../Architectures/Module_Architecture.md#5-ports), o
 | Networked object **placed in the scene of a scope** | `RegisterInstance(component).AsSelf().As<IPort>()` in that scope; consumers in the scope or below it inject it | Realm population injects `IRequiredMaterialsSource` and gets the workshop's `OrderManager` |
 | Networked object in the **same scene**, lower layer, needed before the consumer has spawned | `[SerializeField]` reference to the concrete component | `DimensionalDoor` → `ShopProgressionManager`: the door's marker asks for the price from the first frame |
 | Something with a **shorter lifetime** than the consumer | `Anchor<T>`: an injected, late-bound reference (below) | `GameUiOpener` in `UiScope` waits for the `LocalPlayerScope` |
-| Networked object **spawned at runtime** | Never registered. Ask its owner: a director, a directory, a door | Mobs through `HordeSystem` and `MobDirector.Alive`, stations and stores through their `BuildFloor`, characters through `PlayerDirectory` |
+| Networked object **spawned at runtime** | Never registered. Ask its owner: a director, a directory, a door | Mobs through `HordeSystem` and `MobDirector.Alive`, stations and stores through their `BuildFloor`, an inventory through its owner, a `WorldItem` through the `SceneInventory` of its scene, characters through `PlayerDirectory` |
 
 **`Anchor<T>` (Runtime Anchor pattern).** A small holder registered in an ancestor scope. The shorter-lived object binds itself when it appears and unbinds when it goes. Consumers inject the anchor, not the object. There are two, both in `RootScope`: `Anchor<SessionScope>` (finds the parent of realm and player scopes, and the container of pooled objects) and `Anchor<LocalPlayerScope>` (opens the in-game interface). A new one is a sign that the consumer may sit in too long-lived a scope; check that first.
 
@@ -133,6 +143,9 @@ PurrNet instantiates every networked object itself on clients, and on every peer
 ---
 
 ## Unity C# Reference Code
+
+**Status**
+- The scopes and installers here are as built. The types of the Inventory module in [Scopes](#scopes) are the design: the build registers `MaterialClock` in `SessionScope` and `PlayerCarrier` in `LocalPlayerScope`, and has no `InventoryTransfer`, `SceneInventory` or `SceneInventoryDirectory`.
 
 ```csharp
 namespace Armotheca.Core
@@ -292,7 +305,7 @@ namespace Armotheca.UI
     public class LetterDossierPanel : MonoBehaviour   // on the in-game UI prefab, filled by GameUiScope
     {
         [Inject] private OrderManager _orders;         // SessionScope
-        [Inject] private PlayerCarrier _carrier;       // LocalPlayerScope
+        [Inject] private PlayerInventory _inventory;   // LocalPlayerScope
         [Inject] private LetterSelection _selection;   // GameUiScope
     }
 }

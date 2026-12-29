@@ -18,7 +18,7 @@ Lets a player choose what a station makes. Opens at a station that can make more
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
 | Station | Title | Its name | [_Prop_List](../../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree) |
-| Products | List of Rows; at a component station in two groups, "Makes" and "Works into a component" | Name and what goes in, with the number of units | [M_Resource_Processing](../../02_Systems/Processing/M_Resource_Processing.md), [M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md) |
+| Products | List of Rows; at a component station in two groups, "Makes" and "Works into a component" | Name and what goes in, with the number of units | [M_Material_Processing](../../02_Systems/Processing/M_Material_Processing.md), [M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md) |
 | Close | Button | Back to the game | — |
 
 ## States
@@ -27,7 +27,8 @@ Lets a player choose what a station makes. Opens at a station that can make more
 | --- | --- |
 | Set | The row of the current product has a gold frame |
 | Not researched | The row is missing |
-| Something lies on the station | Only the rows that take it can be chosen; the others are dark: "Clear the station first" |
+| The station works | No row can be chosen until the job is done |
+| Something lies on the station | Every row can be chosen. A row whose work does not take what lies there says that those units will come out beside the station ([M_Material_Processing › A Change of Work](../../02_Systems/Processing/M_Material_Processing.md#a-change-of-work)) |
 
 ## Input & Navigation
 
@@ -35,4 +36,4 @@ The options button at a station that can make more than one thing opens it, what
 
 ## Used By
 
-- [M_Resource_Processing](../../02_Systems/Processing/M_Resource_Processing.md), [M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md)
+- [M_Material_Processing](../../02_Systems/Processing/M_Material_Processing.md), [M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md)

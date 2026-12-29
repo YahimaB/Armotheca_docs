@@ -7,7 +7,7 @@ status: Draft
 
 # Item Conditions (Material Conditions, Clocks and Mishaps)
 
-> **System:** [_Inventory_System](_Inventory_System.md) · **Technical:** [_Processing_Module › Material Rules](../../../Technical_Design/Processing/_Processing_Module.md#material-rules)
+> **System:** [_Inventory_System](_Inventory_System.md) · **Technical:** [Items › Material Conditions](../../../Technical_Design/Inventory/Items.md#material-conditions)
 
 ## Summary
 
@@ -63,9 +63,11 @@ A material has one clock, and it runs out in one of four ways. No material of th
 - Bound smoke thins out.
 - An ember dies.
 
+Blasting Powder is the one exception: what sets it off gives it a short clock of its own, and that one ends in a burst ([A Burst](#a-burst)).
+
 ### When the Clock Runs
 
-The clock starts when the material leaves the place that made it so: for as long as it lies there, nothing runs. From then on it runs in every inventory, a backpack and the floor among them, with three exceptions:
+The clock starts when the material leaves the place that made it so: for as long as it lies there, nothing runs. A Glowing Ingot stays Hot where it was heated; it starts to cool when a player takes it, goes on cooling in the backpack and loose in the scene, and is a plain Iron Ingot when its time is up. From then on it runs in every inventory, a backpack and the floor among them, with three exceptions:
 
 - **An inventory that holds it up.** The owner of the inventory says which clock it holds up ([_Inventory_System › Every Inventory](_Inventory_System.md#every-inventory)). A clock that was held up starts anew when the material is taken out.
 - **Anything Sealed.**
@@ -73,27 +75,27 @@ The clock starts when the material leaves the place that made it so: for as long
 
 ## Mishaps
 
-A mishap costs time, not rare things. Only what the workshop can always make again is truly lost: smoke, bound smoke that faded, an ember that died, a burst unit of powder, a thawed block left on the floor.
+A mishap costs time, not rare things. Only what the workshop can always make again is truly lost.
 
 | What happened | What is left | How it is put right |
 | --- | --- | --- |
 | A paste or a molten metal set | A hard lump, carried like a solid | It is softened or melted again where it was made |
 | A powder was spilled or dropped | A pile on the floor | It is swept back into a Sack |
 | A condition faded | The plain material | It gets the condition again |
-| Bound smoke faded | Nothing | Not at all: smoke is free |
+| Bound smoke thinned out | Nothing | Not at all: smoke is free |
 | Blasting Powder burst | Nothing | A new unit is made |
 | An ember died | Nothing | A new one is taken from a fire that burns |
 | A frozen block thawed | Its liquid, in a Phial where a player carried it; nothing if it lay on the floor | The liquid is frozen again |
 
-What spills a powder: [M_Inventory_Player › Vessels](M_Inventory_Player.md#vessels).
+What spills a powder: [M_Inventory_Player › Materials in the Backpack](M_Inventory_Player.md#materials-in-the-backpack).
 
 ### A Burst
 
 Blasting Powder is the one material that bursts.
 
 - It bursts when it is spilled or dropped.
-- It bursts when it is left beside a lit fire.
-- A burst throws back players and loose items around it. It hurts nobody, and the unit is gone.
+- It bursts when something beside it sets it off, as a lit fire does.
+- A burst throws back players and loose units around it, and it hurts nobody.
 
 ## Tunable Parameters
 
@@ -122,7 +124,7 @@ A material that is about to set, fade or thaw shows it before it happens: a past
 ## Used By
 
 - [M_Inventory_Player](M_Inventory_Player.md): every clock runs in the backpack, and a carrier can spill a powder.
-- [M_Resource_Processing](../Processing/M_Resource_Processing.md): the stations that lay each condition and take it in their recipes; the fires that Blasting Powder must not stand beside.
+- [M_Material_Processing](../Processing/M_Material_Processing.md): the stations that lay each condition and take it in their recipes; the fires that Blasting Powder must not stand beside.
 - [M_Material_Storage](../Processing/M_Material_Storage.md): the clocks a store holds up.
 - [M_Research](../Progression/M_Research.md): when the team gets each condition.
 - [M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md): the modifiers made from a material with a condition.

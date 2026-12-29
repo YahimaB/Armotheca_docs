@@ -93,11 +93,12 @@ All three follow the same listener shape: a view component on the prefab subscri
 
 | Trigger | Source | Example |
 | --- | --- | --- |
-| **State** (continuous, late-join safe) | Replicated state → `OnStateChanged` | Movement state drives the Animator; door state drives the portal surface; quality glow on a weapon |
+| **State** (continuous, late-join safe) | Replicated state → `OnStateChanged` | Movement state drives the Animator; door state drives the portal surface; quality glow on a weapon; the units in a station's slots |
 | **Event** (momentary) | Cosmetic `ObserversRpc` → `OnX` | Strike spark, telegraph wind-up, node hit, pressure level-up cue |
 | **Local prediction** (owner only) | Input, before the host answers | Swing animation start ([Combat](../Combat/_Combat_Module.md#networking)) |
 
 - **State-driven visuals read state on enable**, so an object that streams in, respawns from a pool or is seen by a late joiner looks right without replaying history.
+- **What lies in an inventory is state.** A view shows it by reading the slots on enable and listening to `SlotGroup.OnSlotChanged` ([_Inventory_Module › Events](../Inventory/_Inventory_Module.md#events)): the backpack, the weapon slots, what lies on a station or in a store. A unit on the floor is shown by its `WorldItem`. No view shows an item in a player's hands.
 - **Animation events are cosmetic only** (footstep sound, trail on / off). Logic in them would make presentation authoritative. Hit windows and gameplay timing come from tick-based profile data on the host ([Combat](../Combat/_Combat_Module.md#architecture--implementation-approaches)); an Animator is never the clock for a rule.
 - **Animator parameters are set from one view component per prefab**, using cached hashes. Gameplay components do not touch the Animator.
 - **One-shot VFX and audio go through pooled services**: `Play(cue, position)` returns immediately, the service recycles the instance. Views do not `Instantiate` or `Destroy` effects.

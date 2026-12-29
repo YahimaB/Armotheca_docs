@@ -9,7 +9,7 @@
 
 ---
 
-> **Behind the design since 2026-12-27.** The weeks below plan the three processing pipelines, payload Elements, four weapon slots and workshop tiers. The design replaced them with the technology tree ([M_Research](../GDD/02_Systems/Progression/M_Research.md)), its stations ([M_Resource_Processing](../GDD/02_Systems/Processing/M_Resource_Processing.md)), weapon modifiers ([M_Weapon_Modifiers](../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md)) and two weapon slots ([M_Inventory_Player](../GDD/02_Systems/Inventory/M_Inventory_Player.md)). The plan is not reworked; the work goes on in [Build Plan: Factory, Then Combat](Build_Plan_Factory_And_Combat.md).
+> **Behind the design since 2026-12-27.** The weeks below plan the three processing pipelines, payload Elements, four weapon slots and workshop tiers. The design replaced them with the technology tree ([M_Research](../GDD/02_Systems/Progression/M_Research.md)), its stations ([M_Material_Processing](../GDD/02_Systems/Processing/M_Material_Processing.md)), weapon modifiers ([M_Weapon_Modifiers](../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md)) and two weapon slots ([M_Inventory_Player](../GDD/02_Systems/Inventory/M_Inventory_Player.md)). The plan is not reworked; the work goes on in [Build Plan: Factory, Then Combat](Build_Plan_Factory_And_Combat.md).
 
 ## Phase Goal
 
@@ -209,7 +209,7 @@ Specs: [M_Continuous_Interaction](../GDD/02_Systems/Interaction/M_Continuous_Int
 
 ### Required sources
 
-Specs: [M_Resource_Processing](../GDD/02_Systems/Processing/M_Resource_Processing.md) (blades) · [M_Processing_Mini_Game](../GDD/02_Systems/Processing/M_Processing_Mini_Game.md) · [M_Quality](../GDD/02_Systems/Crafting/M_Quality.md) · [Processing balancing](../GDD/06_Balancing/Processing.md) · [Crafting › Payload Damage](../GDD/06_Balancing/Crafting.md#payload-damage)
+Specs: [M_Material_Processing](../GDD/02_Systems/Processing/M_Material_Processing.md) (blades) · [M_Processing_Mini_Game](../GDD/02_Systems/Processing/M_Processing_Mini_Game.md) · [M_Quality](../GDD/02_Systems/Crafting/M_Quality.md) · [Processing balancing](../GDD/06_Balancing/Processing.md) · [Crafting › Payload Damage](../GDD/06_Balancing/Crafting.md#payload-damage)
 
 | Source | Type | Notes |
 |---|---|---|
@@ -243,7 +243,7 @@ Specs: [M_Resource_Processing](../GDD/02_Systems/Processing/M_Resource_Processin
 
 ### Required sources
 
-Specs: [M_Resource_Processing](../GDD/02_Systems/Processing/M_Resource_Processing.md) (foundations, cores) · [M_Processing_Mini_Game](../GDD/02_Systems/Processing/M_Processing_Mini_Game.md) · [Processing balancing](../GDD/06_Balancing/Processing.md) · [Crafting › Payload Damage](../GDD/06_Balancing/Crafting.md#payload-damage)
+Specs: [M_Material_Processing](../GDD/02_Systems/Processing/M_Material_Processing.md) (foundations, cores) · [M_Processing_Mini_Game](../GDD/02_Systems/Processing/M_Processing_Mini_Game.md) · [Processing balancing](../GDD/06_Balancing/Processing.md) · [Crafting › Payload Damage](../GDD/06_Balancing/Crafting.md#payload-damage)
 
 | Source | Type | Notes |
 |---|---|---|

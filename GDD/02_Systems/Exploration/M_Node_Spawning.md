@@ -18,8 +18,9 @@ Each realm layout has hand-made node spawn points grouped by band; which ones ar
 1. Each band (Outer / Deep) rolls how many of its spawn points are active.
 2. Each active point picks a node type from the band's weighted table. Which nodes a band has is in each location doc ([_World_Map](../../04_Locations/_World_Map.md)).
 3. A small chance turns a node into its rare variant.
-4. **Letter guarantee:** if an active letter requires a node material that this realm can provide, at least one node of that type spawns.
-5. Harvested nodes stay gone during an expedition ([M_Harvesting](M_Harvesting.md)).
+4. **What a node holds** is rolled with it, from the drop table of its type, and lies in its node inventory from then on ([M_Harvesting › The Node Inventory](M_Harvesting.md#the-node-inventory)).
+5. **Letter guarantee:** if an active letter requires a node material that this realm can provide, at least one node of that type spawns.
+6. Harvested nodes stay gone during an expedition ([M_Harvesting](M_Harvesting.md)).
 
 ## Tunable Parameters
 

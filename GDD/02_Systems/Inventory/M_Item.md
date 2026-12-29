@@ -7,7 +7,7 @@ status: Draft
 
 # Items
 
-> **System:** [_Inventory_System](_Inventory_System.md) · **Technical:** [_Core_Module › Items and Materials](../../../Technical_Design/Core/_Core_Module.md#items-and-materials)
+> **System:** [_Inventory_System](_Inventory_System.md) · **Technical:** [Items](../../../Technical_Design/Inventory/Items.md)
 
 ## Summary
 
@@ -21,12 +21,12 @@ An item is anything an inventory can hold ([_Item_List](../../03_Entities/Items/
 
 ### Kinds of Items
 
-- a material: a raw, a made material or a leftover;
+- a material: a raw, a made material or a leftover. Only a material has a state, conditions and a clock ([Material States](#material-states), [M_Item_Conditions](M_Item_Conditions.md));
 - a component or a weapon;
 - a helper: an imp, a pixie or a nixie;
 - a letter or a catalyst.
 
-What is built is not an item: a station or a store stands in the world, and no inventory holds it.
+What is built is not an item: a station or a store stands in the world, and no inventory holds it. A helper that is set on a station or a perch is part of it while it sits there, and an item again when a player takes it off.
 
 ## Units
 
@@ -34,11 +34,9 @@ A unit is one piece of an item, whatever the item is: one ingot, one Pot of resi
 
 ### Rules for Every Unit
 
-- **One place at a time.** Every unit is in exactly one inventory at any moment: never in two, and never nowhere ([M_Inventory](M_Inventory.md)).
-- **One unit, one slot.** A unit takes one slot of the inventory it is in, whatever item it is.
+- **A unit is always in an inventory,** in exactly one, and it takes one slot there ([M_Inventory](M_Inventory.md#inventories)).
 - **A unit is whole.** There is no half of a unit, in a slot or on the way.
-- **Only a unit of a material has a state, a condition and a clock.** A component, a weapon, a helper, a letter and a catalyst have none ([M_Item_Conditions](M_Item_Conditions.md)).
-- **A unit ends in one of four ways:** it is used up to make something, it is delivered or destroyed on purpose, a mishap takes it ([M_Item_Conditions › Mishaps](M_Item_Conditions.md#mishaps)), or the room it lies in is gone.
+- **A unit ends in one of four ways:** it is used up to make something, it is delivered or destroyed on purpose, a mishap takes it ([M_Item_Conditions › Mishaps](M_Item_Conditions.md#mishaps)), or the scene it lies loose in is gone.
 
 ## Material States
 
@@ -79,24 +77,23 @@ Flame is fire, embers, arc and cold fire. It is neither Shaped nor Shapeless: a 
 
 ## Material Containers
 
-A material container is what a unit of a material that is not a solid is kept in and carried in. There are two kinds: a container of its own, which the unit keeps wherever it is, and a vessel, which it has only while a player carries it or it lies on the floor. Either is part of the unit, never an item of its own.
+A material container is what a unit of a material that is not a solid is kept in and carried in. There are two kinds: a container of its own, which the unit keeps wherever it is, and a vessel, which it has only while a player carries it or it lies loose in a scene. Either is part of the unit, never an item of its own, and it is always there: nobody looks for an empty one, builds it or puts it away.
 
 ### Containers
 
 A paste, a powder and bound smoke have a container of their own: a Pot, a Sack or a Jar. From the moment a unit is made it sits in its container, wherever it lies.
 
 - **A container gives its material a shape.** A unit in its container is Shaped, so it is moved as a solid is.
-- **A container belongs to its unit.** It is there from the moment the unit is made and gone when the unit is used.
 - **A container holds one unit.**
 - **A container stops nothing that runs in the material.** A paste in its Pot still sets, and bound smoke in its Jar still thins out ([M_Item_Conditions › Clocks](M_Item_Conditions.md#clocks)).
 - **Only a powder gets out of its container.** Spilled or dropped, it lies on the floor as a pile ([M_Item_Conditions › Mishaps](M_Item_Conditions.md#mishaps)).
 
 ### Vessels
 
-A vessel is a container too, but only for carrying. It is what a player carries a unit in that has no container of its own, and what such a unit lies in on the floor: a Ladle for a molten metal, a Phial for a liquid or an essence, an Ember Pot for an ember.
+A vessel is what a player carries a unit in that has no container of its own, and what such a unit lies in on the floor: a Ladle for a molten metal, a Phial for a liquid or an essence, an Ember Pot for an ember.
 
 - **Nothing else needs a vessel.** What is Shapeless stands open where it is made and kept, and it flows bare when it is moved.
-- **A material container is always there.** A player who takes a molten metal takes it in a Ladle, and giving the metal away leaves no Ladle behind. Nobody looks for an empty one, builds it or puts it away: it is a limit on how something is carried, never a thing to manage.
+- **A vessel comes and goes with its unit.** A player who takes a molten metal takes it in a Ladle, and giving the metal away leaves no Ladle behind: a vessel is a limit on how something is carried, never a thing to manage.
 
 ## Feedback
 
@@ -110,7 +107,7 @@ What a material container holds is seen from outside, on the floor and in the pi
 
 - [M_Item_Conditions](M_Item_Conditions.md): the conditions that lie on a unit, its clock and its mishaps.
 - [M_Inventory_Player](M_Inventory_Player.md): a slot of the backpack holds a unit in its material container.
-- [M_Resource_Processing](../Processing/M_Resource_Processing.md): the stations that make each state and take units in their recipes.
+- [M_Material_Processing](../Processing/M_Material_Processing.md): the stations that make each state and take units in their recipes.
 - [M_Material_Transport](../Processing/M_Material_Transport.md): a pixie carries what is Shaped, and a nixie what is Shapeless.
 - [M_Material_Storage](../Processing/M_Material_Storage.md): the stores each state waits in.
 - [M_Research](../Progression/M_Research.md): when the team gets each state.
@@ -118,4 +115,4 @@ What a material container holds is seen from outside, on the floor and in the pi
 
 ## Open Questions
 
-- An essence is neither quite a liquid nor a gas, but no rule tells it from a liquid yet: it has no clock and no mishap of its own, and it is carried and kept as a liquid is.
+- An essence is neither quite a liquid nor a gas, but it is carried and kept as a liquid is. Should it get a clock or a mishap of its own?

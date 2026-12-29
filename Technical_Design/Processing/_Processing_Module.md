@@ -12,14 +12,13 @@ status: Draft
 
 **Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Material Rules](#material-rules) · [Stations](#stations) · [Work Steps](#work-steps) · [Fires](#fires) · [Station Catalog](#station-catalog) · [Station Visuals](#station-visuals) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes)
 
-What one station does with what lies on it. How units get to it and where it stands is [_Automation_Module](../Automation/_Automation_Module.md).
+What one station does with the units in its inventory. How units get to it and where it stands is [_Automation_Module](../Automation/_Automation_Module.md).
 
 ## Scope
 
 | GDD doc | Implemented in |
 | --- | --- |
-| [M_Resource_Processing](../../GDD/02_Systems/Processing/M_Resource_Processing.md) | [Stations](#stations): `Workstation`, `StationDefinition`, `ProcessingRecipe`, `RecipeRules`; [Fires](#fires) |
-| [M_Item](../../GDD/02_Systems/Inventory/M_Item.md), [M_Item_Conditions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md) | [Material Rules](#material-rules), over the types of [_Core_Module](../Core/_Core_Module.md#items-and-materials) |
+| [M_Material_Processing](../../GDD/02_Systems/Processing/M_Material_Processing.md) | [Stations](#stations): `Workstation`, `StationDefinition`, `ProcessingRecipe`, `RecipeRules`; [Fires](#fires) |
 | [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mini_Game.md) | [Work Steps](#work-steps) |
 | [M_Material_Transport](../../GDD/02_Systems/Processing/M_Material_Transport.md) | [_Automation_Module](../Automation/_Automation_Module.md) |
 | [M_Station_Building](../../GDD/02_Systems/Processing/M_Station_Building.md) | [Station Catalog](#station-catalog) here; placing in [_Automation_Module › Building](../Automation/_Automation_Module.md#building) |
@@ -34,7 +33,7 @@ What one station does with what lies on it. How units get to it and where it sta
 ## Technical Specifications
 
 - **Stations:** all are the one `Workstation` component with their own `StationDefinition` asset and prefab. No station has a class.
-- **Units:** at most three on a station's input tray, one on its output socket, four on its leftover tray.
+- **Units:** every unit at a station is in its [workstation inventory](#inventories-of-a-station). It has few slots ([Processing › Stations](../../GDD/06_Balancing/Processing.md#stations)), and they replicate only when a unit moves.
 - **Clocks:** station logic runs on the host tick, and only while something works or a hearth is about to go out. Mini-game cursors run on the client, which sends the timing with the strike request.
 - **Performance:** 60 stations working at once in one session cost less than 0.2 ms per tick on the host; an idle station costs nothing.
 
@@ -46,10 +45,13 @@ What one station does with what lies on it. How units get to it and where it sta
 
 **Key statements**
 - **Kept from the build:** the shell with composed steps. `StationWork` runs the steps of a job, knows who works and what the mini-game shows; `AbstractWorkplace` offers the work; the ritual shares both ([_Endgame_Module](../Endgame/_Endgame_Module.md#architecture--implementation-approaches)).
-- **Replaced:** `ProcessingRecipe` (one input, one output) and the inside of `Workstation`. An `ItemTray` of three units takes the place of the input socket.
-- **New:** `Hearth`, `ToolSlot` and `LeftoverTray` beside the `Workstation`, each only on the prefabs that need it; `RecipeBook`, the service that knows which recipes are researched.
-- A station is **set** to one recipe of its definition, an index that replicates. Everything a peer has to know (what is accepted, which steps run, what the prompt says) follows from the definition, that index and the trays.
-- `RecipeRules` is pure: may this unit join the ones that lie there, are they complete, what comes out.
+- **Replaced:** `ProcessingRecipe` (one input, one output) and the inside of `Workstation`.
+- **Every place for units is a slot group of one `WorkstationInventory`** of the [Inventory module](../Inventory/_Inventory_Module.md#inventories) on the station's prefab: `InputSlots`, `OutputSlots` and `FuelSlots`. No station has a holder class.
+- **The station supplies the item filters of its input and output slots,** because what they take follows the work it is set to.
+- **New:** `Hearth` and `ToolSlot` beside the `Workstation`, each only on the prefabs that need it. They are not inventories: `Hearth` burns what lies in the fuel slots, and `ToolSlot` makes the tool work that is set on the station.
+- **New:** `RecipeBook`, the service that knows which recipes are researched.
+- A station is **set** to one recipe of its definition, an index that replicates. Everything a peer has to know (what is accepted, which steps run, what the prompt says) follows from the definition, that index and the inventory.
+- `RecipeRules` is pure: may this unit join the others of a job, are they complete, what comes out.
 - **Behaviour follows the product, not the kind.** A job ends in one of five ways: a material, a component, a condition laid, a taint removed, a modifier worked in. The four kinds of the design (Maker, Mixer, Stand, Circle) decide what a station's recipes may look like, its base shape and its default work. They are a field of the definition, checked by a content test.
 - **Fitting a modifier is a recipe like any other:** its first unit is the workpiece, a component of the station's kinds or a weapon that has one, the others are the modifier's materials. The three component stations list all 24.
 
@@ -58,6 +60,7 @@ What one station does with what lies on it. How units get to it and where it sta
 - The Spirit Stand is a Stand that makes tools and Cores and fits modifiers. A behaviour class per kind would need an exception for the busiest station of the tree.
 - Imps, links, Bound Tools and players all have to agree on what a station takes next. That needs a setting made ahead, not a guess from the first unit that arrives.
 - The quality calculation stays a pure rule fed by balancing data.
+- Saving, replicating, filtering and ending clocks are the same for every place that holds units, so a station leaves them to the Inventory module and keeps only its filters.
 
 ### Rejected
 
@@ -80,7 +83,8 @@ What one station does with what lies on it. How units get to it and where it sta
 | `TimingStrikeSettings` (Blade) | strikes, zones, cursor, quality steps, starting quality | [Processing › Anvil Strike](../../GDD/06_Balancing/Processing.md#anvil-strike) |
 | `HoldToWorkSettings` + `TimingStrikeSettings` (Hilt, shafts) | polishing, cuts, starting quality | [Processing › Carving](../../GDD/06_Balancing/Processing.md#carving) |
 | `TemperatureHoldSettings` (Core) | hold, zone, tightening, loosening, quality | [Processing › Holding the Spirit](../../GDD/06_Balancing/Processing.md#holding-the-spirit) |
-| `ProcessingSettings` | seconds to fit a modifier, share for softening a lump, pace of a Bound Tool and what it needs for timed work, size of the leftover tray, jobs per Charcoal, pieces a hearth holds, seconds a hearth glows on | [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations), [Transport](../../GDD/06_Balancing/Processing.md#transport) |
+| `SlotGroupDefinition` of the input, output and fuel slots | slot count (for each ingredient, for the input slots), clock policy | [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations); [Inventories of a Station](#inventories-of-a-station) |
+| `ProcessingSettings` | seconds to fit a modifier, share for softening a lump, pace of a Bound Tool and what it needs for timed work, jobs per Charcoal, seconds a hearth glows on | [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations), [Transport](../../GDD/06_Balancing/Processing.md#transport) |
 | `StationCatalog` | materials to build a station, by tier | [Processing › Station Building](../../GDD/06_Balancing/Processing.md#station-building) |
 
 `StartingQuality` moves from the station to the step settings that judge it, because a Rune Anvil makes Blades with a quality and Forged Heads without.
@@ -89,20 +93,20 @@ What one station does with what lies on it. How units get to it and where it sta
 
 ## Networking
 
-- **Host decides everything.** Clients press or hold options ([_Interaction_Module › Networking](../Interaction/_Interaction_Module.md#networking)); choosing a recipe is `RequestSetRecipe(byte)`, refused while the station is `Loaded` or `Working`, for a recipe that is not researched, and for one that does not take every unit on the tray.
+- **Host decides everything.** Clients send a press, a hold or an option ([_Interaction_Module › Networking](../Interaction/_Interaction_Module.md#networking)). Choosing a recipe is `RequestSetRecipe(byte)`, refused while the station is `Working` and for a recipe that is not researched.
 - **Replicated per station**, on change only:
 
   | Component | State |
   | --- | --- |
   | `Workstation` | `SyncVar<byte>` recipe, `SyncVar<StationState>`, `SyncVar<StationStall>` |
-  | `ItemTray` (input), `ItemSocket` (output), `LeftoverTray` | the units |
+  | `WorkstationInventory` | the units of its slot groups, by the Inventory module |
   | `StationWork` | step index, helper count, worker, progress of work by hand (at most 10 Hz), gauge; for a step that runs alone its first and last tick, from which every peer counts |
-  | `Hearth` | jobs left, whether it is alight |
-  | `ToolSlot` | its socket: whether a tool sits there |
+  | `Hearth` | jobs left of the piece that burns, whether it is alight |
+  | `ToolSlot` | the tool that is set, if any |
 
 - **Late joiners** get all of it with the object's spawn; nothing is announced by RPC except the strike feedback.
-- **Two players place the last unit at once:** the first request fills the tray, the second is refused with `Occupied` and keeps its unit.
-- **A player leaves in the middle of the work:** `StationWork` releases the lease through `PlayerBindings`; the units stay.
+- **Two players load the last free slot at once:** the first request fills it. For the second `InventoryTransfer` finds no free slot, and the unit stays in that player's backpack.
+- **A player leaves in the middle of the work:** `StationWork` releases the lease through `PlayerBindings`; the units stay in the station's inventory.
 - Accessibility "skip mini-games" is a per-player setting sent with the interaction request; it gives `CraftingSettings.Baseline`.
 
 ---
@@ -122,41 +126,82 @@ What one station does with what lies on it. How units get to it and where it sta
 
 ## Material Rules
 
-The types and the pure rules are in [_Core_Module › Items and Materials](../Core/_Core_Module.md#items-and-materials). What Processing adds:
+The value of a unit is in [_Core_Module › Items and Materials](../Core/_Core_Module.md#items-and-materials). The rules of conditions and clocks are in [_Inventory_Module › Conditions and Clocks](../Inventory/_Inventory_Module.md#conditions-and-clocks). What Processing does with a unit at a station:
 
-- **A product lies on its station without a clock.** `Workstation` starts the clock in the moment a player, an imp or a link takes it (`MaterialRules.Start`).
-- **While units wait on the tray** `MaterialClock` watches them like any other holder. After each change the station checks what lies there: a unit the set recipe does not take any more is put down beside the station as a `WorldItem`, so it never blocks a line.
-- **When a job begins** (a station that runs alone goes to `Working`, or the first press, hold or tool tick of the first step), all clocks on the tray are cleared (`ItemTray.StopClocks`). From then on nothing on it fades, sets or bursts, and the neighbour rules skip the tray of a station that works. So `Make` always finds the units `IsComplete` found.
-- **Units with a running clock come last:** from an imp or a link a station takes one only if it completes the recipe and nothing stalls. Hands may place it at any time.
+- **A station makes units through `MaterialRules`:** it creates a product, lays a condition or takes one away, and the rules drop what the new condition excludes.
+- **A product lies on its station without a clock.** The `ItemClockPolicy` of the output slots holds up every clock a unit has by itself (the clock of a neighbour rule still runs), and `InventoryTransfer` starts the clock when a player, an imp or a link takes the unit.
+- **While units wait in the input buffer** their clocks run, and `InventoryClock` watches them as in any other inventory. On `OnSlotChanged` of the input slots the station checks what lies there: a unit the set recipe does not take any more goes into the `SceneInventory` of the room with `InventoryTransfer.TryDrop`, beside the station, so it never blocks a line.
+- **When a job begins** (a station that runs alone goes to `Working`, or the first hold or tool tick of the first step), its units move from the waiting slots into the slots of the running job, and the station clears their clocks. From then on nothing in the job fades, sets or bursts, and the neighbour rules skip it. So `Make` always finds the units `IsComplete` found.
+- **Units with a running clock come last:** from an imp or a link a station takes one only if it completes the recipe and nothing stalls. A player may load it at any time, and its clock runs on in the buffer.
 - **Exact conditions:** a recipe takes a unit only with the conditions it names, ignoring Sealed (`MaterialRules.Matches`). Blessed Steel is therefore never mistaken for Cast Steel.
-- **A lump** is taken by the station that has a recipe with that substance as its product, whatever it is set to, while its tray is empty. The job is that recipe's step at half its duration, and gives the unit back soft.
+- **A lump** is taken by the station that has a recipe with that substance as its product, whatever it is set to, while its input buffer is empty. The job is that recipe's step at half its duration, and gives the unit back soft.
 
 ---
 
 ## Stations
 
+### Inventories of a Station
+
+A station has one `WorkstationInventory` ([_Inventory_Module › Inventories](../Inventory/_Inventory_Module.md#inventories)) with up to three slot groups. The design of each: [M_Material_Processing › The Workstation Inventory](../../GDD/02_Systems/Processing/M_Material_Processing.md#the-workstation-inventory). Slot counts: [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations).
+
+| Slot group | Part | Takes | Clocks | Who puts in, who takes out |
+| --- | --- | --- | --- | --- |
+| `InputSlots` | Input buffer: the waiting units of each ingredient | What the set recipe takes ([What a station accepts](#what-a-station-accepts)) | Run | Players, imps and links put in; the station takes out when a job begins |
+| `InputSlots` | Running job: the units of one job | Units of the input buffer only | Cleared for good by the job | The station; a job uses its units up |
+| `OutputSlots` | Output: the product of the last job | The product of the set recipe | Held up | The station puts in; players, imps and links take out |
+| `OutputSlots` | Leftover tray | The leftover of the station's recipes | None to run | The station puts in; players and imps take out |
+| `FuelSlots`, only with a hearth | Hearth: the Charcoal, and the ember that lights a dark one | Charcoal, and an ember while it can use one | None to run: an ember is used up on arrival | Players, imps and links put in; the fire uses it up |
+
+- **The station's own filters.** `Workstation` supplies the `IItemFilter` of the input and the output slots, and `Hearth` that of the fuel slots, because each follows a state: the work, or the fire.
+- **The filter answers for each slot.** It keeps each ingredient to its share of the input slots, so one ingredient never fills the buffer. It refuses everybody at the slots of the running job. In the output slots it keeps product and leftover apart.
+- **The number of input slots follows the work.** The station calls `SlotGroup.Resize` when the recipe changes.
+- **The buffer goes on filling while a job runs.** The next job takes its units from it.
+- **A change of work** first puts every waiting unit the new recipe does not take into the `SceneInventory` of the room, beside the station. Then the input slots get their new size.
+- **A station that is taken down** calls `InventoryTransfer.DropAll`, which puts what lies on its leftover tray and in its hearth into the `SceneInventory` beside it. The input slots and the product's slot are empty by then: only an empty station can be lifted ([M_Station_Building](../../GDD/02_Systems/Processing/M_Station_Building.md#what-can-be-lifted)).
+
+**A helper that is set is in no inventory** ([_Inventory_Module › Items and Units](../Inventory/_Inventory_Module.md#items-and-units)). That holds for the Bound Tool, which the design calls an imp, and for a pixie or a nixie on a perch.
+
+- **Setting it:** the station takes the unit out of the backpack with `SlotGroup.Take` and keeps what it needs of it. For a Bound Tool `ToolSlot` does.
+- **Taking it off:** the station creates the unit again with `InventoryTransfer.TryCreate`, in the backpack of the player who takes it off.
+- **When the station is taken down,** each helper is created in the `SceneInventory` beside it.
+- **A perch** is a place for one pixie or nixie, on the output or on the leftover tray. It holds no units. How many there are: [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations). Perches are not built yet.
+
 ### State
 
-| State | Means | A player with free hands | A player with a unit |
-| --- | --- | --- | --- |
-| `Empty` | Nothing on the tray | Press: choose the product, if there is more than one. Hold: take the Bound Tool off, or an ember from a burning fire | Press: place |
-| `Filling` | Units are missing | Press: take the last unit back. Hold: choose the product, among those that take what lies there | Press: place, if it is missing |
-| `Loaded` | Complete, waits for hands | The work option, press or hold as its step says; the other trigger takes the last unit back | — |
-| `Working` | Somebody, a tool or the station itself works | The work option | — |
+| State | Means | A hold of interact |
+| --- | --- | --- |
+| `Empty` | Nothing in the input buffer | Nothing |
+| `Filling` | Units are missing | Nothing |
+| `Loaded` | Complete, waits for hands or for a stall to end | Begins the job, if the station wants hands and nothing stalls |
+| `Working` | Somebody, a tool or the station itself works | Works, or helps where the station allows it |
 
-- **A finished product** is not a state. It lies on the output socket, and *Take* comes before every other press option while it is there. The tray can be filled for the next job meanwhile; that job starts when the socket is free. While a job runs the tray takes nothing.
+- **A finished product** is not a state. It lies in the output, and the next job starts when somebody has taken it. The input buffer can be filled meanwhile.
 - **`StationStall`** says why a complete station does not start: `None`, `OutputFull`, `TrayFull` (leftovers), `NoFire`. The prompt and the marker show it.
 - **Alone:** if the first step runs unattended and nothing stalls, the station goes from `Filling` to `Working` by itself.
 
+### What a player does at a station
+
+By the three inputs of every target ([M_Material_Processing › Player Input](../../GDD/02_Systems/Processing/M_Material_Processing.md#player-input)). What the backpack holds decides which unit a press moves, never what a button does.
+
+| Input | At the station |
+| --- | --- |
+| Press interact | Takes the product into the backpack. Where no product lies, it loads the first unit from the backpack that the station takes, into the input buffer or the hearth, or sets it as a Bound Tool |
+| Hold interact | Works the station, where it wants hands |
+| Options button | Chooses the work, if there is more than one; takes the Bound Tool off; takes an ember from a burning fire |
+
+- **The leftover tray** is a target of its own: a press takes one unit.
+- **A full backpack** takes nothing: the product stays in the output, the tool in its place, and no ember is given.
+- **A unit in the input buffer** is not taken back with a press. It comes out with a change of work.
+
 ### What a station accepts
 
-`Workstation` implements `IItemStop`. `Accepts(item)` answers for the set recipe, whatever lies there now; `TryReceive(item)` also needs a free place for that unit. In this order:
+`Workstation` implements `IItemStop`. `Accepts(item)` answers for the set recipe, whatever lies there now; `TryReceive(item)` also needs a free slot for that unit. The filters of the station's slot groups ask the same questions. In this order:
 
 1. A unit the set recipe takes.
 2. Charcoal, or an ember, if it has a hearth that can use it.
-3. **Hands only:** a Bound Tool, if the station has a `ToolSlot` that is empty. This comes before the next point, or a tool at the Rivet Stamp would always start a rig.
-4. **Hands only:** a unit that a researched recipe of this station takes together with what lies there. The station is set to the first such recipe, then takes the unit; a player who wants another one of those that fit changes it afterwards. So a Blade and then a Forged Head on the Rune Anvil are Pierce without a menu.
-5. **Hands only:** a lump of one of its products, while the tray is empty.
+3. **From a player only:** a Bound Tool, if the station has a place for one and it is empty. This comes before the next point, or a tool at the Rivet Stamp would always start a rig.
+4. **From a player only:** a unit that a researched recipe of this station takes together with what lies there. The station is set to the first such recipe, then takes the unit; a player who wants another one of those that fit changes it afterwards. So a Blade and then a Forged Head on the Rune Anvil are Pierce without a menu.
+5. **From a player only:** a lump of one of its products, while the input buffer is empty.
 
 ### Which recipes are offered
 
@@ -164,8 +209,8 @@ The types and the pure rules are in [_Core_Module › Items and Materials](../Co
 
 ### Finishing a job
 
-1. `RecipeRules.Make` builds the product from the units, the recipe and the collected quality.
-2. The tray is cleared, the product goes onto the output socket, the leftover onto its tray.
+1. `RecipeRules.Make` builds the product from the units of the running job, the recipe and the collected quality.
+2. The slots of the running job are emptied. `InventoryTransfer.TryCreate` puts the product and the leftover into the output slots.
 3. A leftover in the state Vapour is not put anywhere: `OnFinished` reports it, and a Wisp Snare beside the station may take it.
 4. The hearth, if any, burns one job.
 
@@ -179,10 +224,10 @@ A recipe names its steps; without any it uses the station's default step. `Stati
 | --- | --- | --- |
 | `UnattendedStepSettings` (new) | None: runs alone for its duration | The stations marked "Alone" in the balancing sheet |
 | `HoldToWorkSettings` | Hold | Every other plain job; fitting a modifier |
-| `TimingStrikeSettings` | Press | A Blade; the cuts of a Hilt or a shaft, after a `HoldToWorkSettings` for polishing |
+| `TimingStrikeSettings` | Hold, with timed presses during it | A Blade; the cuts of a Hilt or a shaft, after a `HoldToWorkSettings` for polishing |
 | `TemperatureHoldSettings` | Hold, with a gauge | A Core |
 
-- **A Bound Tool** is `ToolSlot`: a socket for the tool, a host-side worker, and the rule that it only works while nobody attends (`StationWork.IsAttended`). It advances a hold step by its pace; timed steps and gauges take it the seconds of `ProcessingSettings`, count as skipped and give the baseline. It is put on like any unit and taken off with a short hold while the station is empty.
+- **A Bound Tool** that is set is in no inventory ([Inventories of a Station](#inventories-of-a-station)). `ToolSlot` keeps it and is the host-side worker, with the rule that it only works while nobody attends (`StationWork.IsAttended`). It advances a hold step by its pace; timed steps and gauges take it the seconds of `ProcessingSettings`, count as skipped and give the baseline. It is set with a press and taken off with the options button.
 - A station has a `ToolSlot` if any of its recipes wants hands: the Spirit Stand does for a Core and for modifiers, although it binds a tool alone.
 - **`StartingQuality`** is a field of the timed step settings; the highest of a job's steps counts, and work without a quality has none.
 - **Quality** is collected only by recipes whose product is a component. Fitting keeps the workpiece's quality.
@@ -191,10 +236,13 @@ A recipe names its steps; without any it uses the station's default step. `Stati
 
 ## Fires
 
-- `Hearth` sits on the prefab of every station whose definition says `Charcoal`. It holds jobs, not pieces: a piece of Charcoal adds the jobs of `ProcessingSettings`, up to two pieces.
-- **Three conditions**, from two replicated values: *Lit* (jobs > 0), *Glowing* (no jobs, tick < glow end), *Dark*. Charcoal lights a glowing hearth; a dark one takes Charcoal but stays dark until an `Ember` is brought. An ember is taken only by a hearth that is dark or glowing.
+- `Hearth` sits on the prefab of every station whose definition says `Charcoal`, beside the station's inventory.
+- **The fuel slots hold the pieces, `Hearth` counts the jobs.** When the piece that burns is used up, `Hearth` takes the next one out of the fuel slots, and that piece adds the jobs of `ProcessingSettings`.
+- **Three conditions**, from two replicated values: *Lit* (jobs > 0), *Glowing* (no jobs, tick < glow end), *Dark*. Charcoal lights a glowing hearth. A dark one takes Charcoal but stays dark until an `Ember` arrives.
+- **An ember** is taken only by a hearth that is dark or glowing, and it is used up at once. The filter of the fuel slots keeps one slot for it beside those for Charcoal, so a dark hearth full of Charcoal can still be lit.
+- **Taking an ember** from a burning fire makes a new unit in the player's backpack. Its clock starts there.
 - The last job of a hearth starts the glow. A deadline tick is compared by the hearth itself, which ticks only while it glows.
-- A new station is spawned with one piece in a lit hearth.
+- A new station is spawned with a lit hearth and its first piece.
 - Stations whose fire is their `Own` count as lit fires for embers and for the neighbour rules while they work; the Emberheart Forge always does (`StationDefinition.NeverGoesOut`).
 
 ---
@@ -222,7 +270,7 @@ Another session makes the models while the code is written, so a prefab must wor
    | Stand | A square plinth of 0.8 m with the first letter of its condition floating above it, in the condition's colour |
    | Circle | A flat ring on the floor, without a solid collider: players walk over it |
 
-3. **Always, by the builder:** trigger volume over the footprint, `Workstation`, `StationWork`, `ItemTray` at `Socket_Input` (its units lie side by side), `ItemSocket` at `Socket_Output`, `GridPiece` with the footprint, `RouteStop` on the standing cell, marker, effects, feedback. `ToolSlot`, `Hearth` and `LeftoverTray` where the definition asks for them; their anchors are `Socket_Tool`, `Socket_Hearth` and `Socket_Leftover` if the model has them, else fixed points at the back, the front and the right side.
+3. **Always, by the builder:** trigger volume over the footprint, `Workstation`, `StationWork`, the `WorkstationInventory`, `GridPiece` with the footprint, `RouteStop` on the standing cell, marker, effects, feedback. The input buffer is shown at `Socket_Input`, its units side by side, and the output at `Socket_Output`. The place of a Bound Tool with `ToolSlot`, the fuel slots with `Hearth`, and the leftover tray come where the definition asks for them; their anchors are `Socket_Tool`, `Socket_Hearth` and `Socket_Leftover` if the model has them, else fixed points at the back, the front and the right side.
 4. **Missing sockets** fall back to those of the white block, with a warning that names the model. A model that is larger than its footprint by more than 0.3 m is reported the same way. Neither stops the build.
 5. The front of model and prefab is +Z, the pivot the middle of the footprint on the floor.
 6. **One model, several works.** A stand that lays several conditions is one model with a part for each: `Part_Sign_Moon`, `Part_Sign_Storm`, `Part_Sign_Dawn` on the Sky Stand, and `Part_Slit_<Sign>` where the slit changes too. A recipe row names its sign, and `StationSigns` shows the parts of the work the station is set to. A model without such parts keeps all it has. A `Part_` object moves while the station works; a `Part_Slit_` stays still.
@@ -233,6 +281,13 @@ Another session makes the models while the code is written, so a prefab must wor
 ## Unity C# Reference Code
 
 **Status**
+- `ItemTray`, `ItemSocket` and `LeftoverTray` are still in the code here. In the design they are the input and output slots of one `WorkstationInventory`.
+- The code has one input tray that also holds the running job (`_inputs`, `StopClocks`). In the design both have slots of their own among the `InputSlots`, and the buffer takes units while a job runs.
+- `CanJoin` and `IsComplete` compare all units on the tray with one job. In the design the station picks the units of one job out of the buffer first.
+- `Workstation.TryGive` starts the clock with `MaterialRules.Start`. In the design `InventoryTransfer` does it, and the `ItemClockPolicy` of the output slots holds the clock up until then.
+- `PutDownWhatDoesNotFit` makes `WorldItem`s. In the design `InventoryTransfer.TryDrop` moves the units into the `SceneInventory` of the room.
+- `Hearth` counts jobs and holds no pieces, and `ToolSlot` holds its tool in a socket. In the design `Hearth` reads the `FuelSlots`, and `ToolSlot` keeps the tool without an inventory.
+- `StationHands` splits its options by free hands and by the unit in the hands, and `StationGrip` puts a second action on a short hold. In the design the options follow the three inputs, and the options button takes the place of `StationGrip`.
 - **In the build** the class is split: `StationHands` holds the options and what a player's press or hold does, `StationStop` is the `IItemStop`, `StationIntake` answers what fits, `StationJobs` starts and ends jobs on the host (a `StationJob` is the recipe, or softening a lump), and `StationGrip` is the short hold for a second thing at the same button (take back, take an ember). `StationChoice`, a session service, carries the wish to choose a product to the interface.
 - `StationWork`, `AbstractWorkplace`, `HoldToWorkStep`, `TimingStrikeStep` and `TemperatureHoldStep` are not repeated here: the build's versions stay, apart from what [Work Steps](#work-steps) says.
 
@@ -525,7 +580,8 @@ namespace Armotheca.Processing
 ## Testing Notes
 
 - EditMode, `RecipeRules`: units join in any order; a third Iron Ingot is refused by the Mingling Crucible; Blessed Steel is refused where Cast Steel is asked for, sealed hot steel is taken where hot steel is; the stock of a Hilt is the timber of its shaft, that of a Core its essence.
-- EditMode, whole stations without a network, as `ProcessingTests` does today: a job alone, by hold, by strikes and by a tool; a full tray, a full socket and a dark hearth stall and start again by themselves; molten metal does not set during the long job of a Casting Bed; a hot ingot that cools on the tray lies beside the station; a lump comes back soft.
+- EditMode, whole stations without a network, as `ProcessingTests` does today: a job alone, by hold, by strikes and by a tool; a full leftover tray, a full output and a dark hearth stall and start again by themselves; molten metal does not set during the long job of a Casting Bed; a hot ingot that cools in the input buffer lies beside the station; a lump comes back soft.
 - EditMode, content: [Tech_Tree_Data › Testing Notes](Tech_Tree_Data.md#testing-notes).
 - Quality: all strikes perfect gives Flawless, all off-beat Crude, skipped or done by a tool the baseline. Fitting a modifier changes no quality.
+- EditMode, inventory of a station: one ingredient cannot fill the slots of another in the buffer; the buffer takes units while a job runs; a change of work leaves only what the new recipe takes; a dark hearth full of Charcoal takes an ember; a Bound Tool that is taken off is a unit in the backpack again, and drops beside a station that is taken down.
 - Host and client: both see the same setting, units and stall after a late join in the middle of a job.

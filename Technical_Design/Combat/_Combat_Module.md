@@ -153,9 +153,9 @@ namespace Armotheca.Combat
 
 ## Automatic Attacks
 
-`PlayerCombat` owns two `SlotAttack`s, one per weapon slot, and runs them on the host tick.
+`PlayerCombat` owns two `SlotAttack`s, one for each slot of the `WeaponSlots` of `PlayerInventory` ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)), and runs them on the host tick. It reads no other slot group: a weapon in the backpack does not attack.
 
-1. **Compile:** on `OnCarryChanged` and on entering a field, each slot whose weapon is another one gets a new `AttackSpec` and a new attack, and waits one interval before the first attack.
+1. **Compile:** on `SlotGroup.OnSlotChanged` of the weapon slots and on entering a field, each slot whose weapon is another one gets a new `AttackSpec` and a new attack, and waits one interval before the first attack.
 2. **Ready:** when the tick has come, the attack looks for the nearest target within reach (sword) or range (wand, staff). Without one it stays ready and asks again every third tick.
 3. **Attack:** the attack runs; the next one is due an interval after its start.
 4. **Not while downed.** Nothing else holds a weapon back.
@@ -530,7 +530,7 @@ Rules: [M_Health_And_Downed](../../GDD/02_Systems/Combat/M_Health_And_Downed.md)
 1. `Health.OnDepleted` on a player → `PlayerMovementController.SetLock(LockReason.Downed, true)`, add a downed gate to `Health`, start the bleed-out timer, enable a `ReviveInteractable` (an `IContinuousInteractable` whose `HoldProgress` lasts the revive duration).
 2. Revive completed → `Health.Restore(reviveHealth)`, `SetLock(LockReason.Downed, false)`, remove the downed gate.
 3. Nobody inside the realm can stand → cut the bleed-out timer short.
-4. Timer expired → eject to the workshop ([Door_Instances](../Exploration/Door_Instances.md)): put a drawn weapon back into its slot, drop backpack + hands at the downed position, keep the weapon slots, `Health.Restore(1f)`.
+4. Timer expired → `PlayerInventory.DropAll(withWeapons: false)` at the downed position: the backpack goes into the `SceneInventory` of the realm and the weapon slots stay filled. Then eject to the workshop ([Door_Instances](../Exploration/Door_Instances.md)) and `Health.Restore(1f)`.
 
 ---
 
@@ -540,7 +540,7 @@ Rules: [M_Health_And_Downed](../../GDD/02_Systems/Combat/M_Health_And_Downed.md)
 - EditMode, `HitRules`: the six steps in order; an Iron sword against a Barkback with and without Keen; Sunder below zero; the floor.
 - EditMode, resolver with fake targets: Burst does not hit its target twice; Chain never returns; Echo starts no second Echo; Burst with Burn leaves the burn on all; Hunger stops at its limit; a kill by a burn counts for it.
 - EditMode, flights: `Straight`, `Return` and `Orbit` give the same position for the same tick on every peer.
-- PlayMode: no attack in the workshop; one within an interval after arriving; none while downed; a weapon swapped in the realm waits one interval.
+- PlayMode: no attack in the workshop; one within an interval after arriving; none while downed; a weapon swapped in the realm waits one interval; a weapon in the backpack never attacks; bleeding out empties the backpack and keeps the weapon slots.
 - Arena ([Test_Labs](../Automation/Test_Labs.md#the-combat-arena)): every modifier is told apart from the plain weapon by somebody who does not know which one it is.
 
 ## Open Technical Questions

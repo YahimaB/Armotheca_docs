@@ -28,7 +28,7 @@ Everything a player can hold: weapons, weapon components, raw materials, the mat
 
 ## Materials
 
-Everything the workshop's chains run on. A recipe is one row: what goes in, at which station, and what is left over. One unit of each input goes in unless a number stands before it, and one unit comes out ([M_Resource_Processing](../../02_Systems/Processing/M_Resource_Processing.md)). Tiers are those of the technology tree ([M_Research](../../02_Systems/Progression/M_Research.md)); states are those of [M_Item](../../02_Systems/Inventory/M_Item.md#material-states). A name in bold is a weapon modifier ([M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md)).
+Everything the workshop's chains run on. A recipe is one row: what goes in, at which station, and what is left over. One unit of each input goes in unless a number stands before it, and one unit comes out ([M_Material_Processing](../../02_Systems/Processing/M_Material_Processing.md)). Tiers are those of the technology tree ([M_Research](../../02_Systems/Progression/M_Research.md)); states are those of [M_Item](../../02_Systems/Inventory/M_Item.md#material-states). A name in bold is a weapon modifier ([M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md)).
 
 A material has an identity that letters, names and looks use. It has no Element: a weapon gets its Element from a treatment ([M_Element_Effects](../../02_Systems/Combat/M_Element_Effects.md)). Base Damage of a payload: [Crafting › Payload Damage](../../06_Balancing/Crafting.md#payload-damage).
 
@@ -86,7 +86,7 @@ A material of a later tier may be made at a station of an earlier one: the stati
 | Verdant Essence | II | Essence | Essence Extractor | Verdant Essence Core |  | Core, Essence Concentrate |
 | Wire | II | Solid | Drawing Eye | Glowing Ingot |  | Rivets, Core, Filament, **Impact** |
 | Rivets | II | Solid | Rivet Stamp | Wire |  | Harvest Rig, **Forked** |
-| Imp | II | Solid | Spirit Stand | Forged Head |  | Harvest Rig, or nothing: a helper that works a station ([M_Resource_Processing › Hands and Helpers](../../02_Systems/Processing/M_Resource_Processing.md#hands-and-helpers)) |
+| Imp | II | Solid | Spirit Stand | Forged Head |  | Harvest Rig, or nothing: a helper that works a station ([M_Material_Processing › Hands and Helpers](../../02_Systems/Processing/M_Material_Processing.md#hands-and-helpers)) |
 | Pixie | II | Solid | Spirit Stand | Turned Shaft |  | Nixie, or nothing: a helper that carries what is Shaped ([M_Material_Transport › Pixies](../../02_Systems/Processing/M_Material_Transport.md#pixies)) |
 | Nixie | II | Solid | Spirit Stand | Pixie + one unit of anything Shapeless |  | Nothing: a helper that carries what is Shapeless ([M_Material_Transport › Nixies](../../02_Systems/Processing/M_Material_Transport.md#nixies)) |
 | Harvest Rig | II | Solid | Rivet Stamp | Imp + Turned Shaft + Rivets |  | Nothing: it is planted in a realm ([M_Harvest_Rigs](../../02_Systems/Exploration/M_Harvest_Rigs.md)) |
@@ -130,13 +130,13 @@ A material of a later tier may be made at a station of an earlier one: the stati
 
 Two Shards show what they are: an Attuned Shard turns towards its Element, and a Spent Shard is empty and thirsty.
 
-Two stations also have a recipe that gives a unit back and makes nothing new: the Thaw Font thaws, the Ward Stand seals ([M_Resource_Processing › Stands](../../02_Systems/Processing/M_Resource_Processing.md#stands)).
+Two stations also have a recipe that gives a unit back and makes nothing new: the Thaw Font thaws, the Ward Stand seals ([M_Material_Processing › Stands](../../02_Systems/Processing/M_Material_Processing.md#stands)).
 
-The Spirit Stand also merges two imps, two pixies or two nixies of one tier into a better one ([M_Resource_Processing › Hands and Helpers](../../02_Systems/Processing/M_Resource_Processing.md#hands-and-helpers), [M_Material_Transport › Pixies](../../02_Systems/Processing/M_Material_Transport.md#pixies)).
+The Spirit Stand also merges two imps, two pixies or two nixies of one tier into a better one ([M_Material_Processing › Hands and Helpers](../../02_Systems/Processing/M_Material_Processing.md#hands-and-helpers), [M_Material_Transport › Pixies](../../02_Systems/Processing/M_Material_Transport.md#pixies)).
 
 ### Components
 
-The two parts of a weapon are made at stations like any material, and a modifier's materials are worked into them there ([M_Resource_Processing › Components](../../02_Systems/Processing/M_Resource_Processing.md#components)). Each comes in several stocks. The metal of a Blade and the essence of a Core set Base Damage ([Crafting › Payload Damage](../../06_Balancing/Crafting.md#payload-damage)); the timber of a Hilt or a shaft sets how long treatments last ([Crafting › Foundation Timber](../../06_Balancing/Crafting.md#foundation-timber)).
+The two parts of a weapon are made at stations like any material, and a modifier's materials are worked into them there ([M_Material_Processing › Components](../../02_Systems/Processing/M_Material_Processing.md#components)). Each comes in several stocks. The metal of a Blade and the essence of a Core set Base Damage ([Crafting › Payload Damage](../../06_Balancing/Crafting.md#payload-damage)); the timber of a Hilt or a shaft sets how long treatments last ([Crafting › Foundation Timber](../../06_Balancing/Crafting.md#foundation-timber)).
 
 | Component | Tier | Made at | From | Joined into |
 | --- | --- | --- | --- | --- |

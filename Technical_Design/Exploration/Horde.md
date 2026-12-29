@@ -107,14 +107,16 @@ Each tick every mob moves; its wish (direction and state) is renewed ten times a
 - Every interval it makes one wave **per player** in Outer or Deep Grounds: size by level, each place filled by weight among the entries of the level, spitters and shellbacks up to their limit, beasts from their level on through `MobDirector.Spawn`. What does not fit under the alive cap is left out.
 - **Places:** random points in the ring that are walkable, in the right band and connected (they have a distance in the field). Eight tries per mob, then the wave is one smaller.
 - **Spread:** at most 15 mobs are spawned per tick.
-- **Letter guarantee:** the first kill of a mob that provides a raw an active letter needs drops it for certain ([M_Mob_Spawning](../../GDD/02_Systems/Exploration/M_Mob_Spawning.md#rules)): `RealmDrops` keeps the list. What neither a beast nor an ambusher provides, `WaveDirector` promises: one such mob comes as soon as a player leaves the Entry, whatever its level.
+- **Letter guarantee:** the first kill of a mob that provides a raw an active letter needs drops it for certain ([M_Mob_Spawning](../../GDD/02_Systems/Exploration/M_Mob_Spawning.md#rules)): `RealmDrops` keeps the list. If the raw is not in that mob's loot slots, `RealmDrops` adds it with `InventoryTransfer.TryCreate` when the mob dies, before the loot drops. What neither a beast nor an ambusher provides, `WaveDirector` promises: one such mob comes as soon as a player leaves the Entry, whatever its level.
 - Chaos modifiers act as before: spawn rate, speed.
 
 ## What a Mob Does to Others
 
 - **Touch:** each tick every mob is tested against the up to four players and three rigs by circles. A touch hurts through `IPrey.TakeHit` ([_Combat_Module › Targets](../Combat/_Combat_Module.md#targets)) if this mob's last touch of this prey is old enough. For a player that is `Health.ApplyDamage` with its gates, so the post-hit window protects from the rest of the crowd. Quell lowers the damage.
 - **A touch does not interrupt** a hold: `PlayerVitals` cancels it only for damage flagged as an attack. `DamageInfo` gets that flag.
-- **Death:** the resolver reports the kill; `HordeSimulation` frees the mob and reports it, and `RealmDrops` rolls what it leaves (`DropRoller`, `WorldItemSpawner`).
+- **Loot:** a mob has a `MobInventory` ([_Inventory_Module › Inventories](../Inventory/_Inventory_Module.md#inventories)). Its `LootSlots` are filled when it spawns: `RealmDrops` rolls the drop table with `DropRoller` from the realm's drop stream. For many mobs of the horde they stay empty. The design: [_Mob_Roster › The Mob Inventory](../../GDD/03_Entities/Mobs/_Mob_Roster.md#the-mob-inventory). How a mob that is only data has one: [Open Technical Questions](#open-technical-questions).
+- **Death:** the resolver reports the kill. `MobInventory.DropLoot` puts the units into the realm's `SceneInventory`, each a `WorldItem` marked `AutoCollect`, and `HordeSimulation` frees the mob. A drop goes into the backpack of a player who walks over it ([Resource_Nodes › Technical Specifications](Resource_Nodes.md#technical-specifications)).
+- **A mob that is alive when the realm goes** drops nothing.
 
 ## Forecast
 
@@ -125,6 +127,9 @@ Each tick every mob moves; its wish (direction and state) is renewed ten times a
 - **Told:** every peer sees the replicated state change and raises `OnTurned`; `DoorRegistry` passes it to the `ForecastAnnouncer`, which writes two messages, wherever its player is.
 
 ## Unity C# Reference Code
+
+**Status**
+- The build has no `MobInventory`: `RealmDrops` rolls what a mob leaves when it dies. In the design it is rolled when the mob spawns.
 
 As built, in `Scripts/Exploration/Domain/Horde` and `Runtime`:
 
@@ -169,6 +174,7 @@ namespace Armotheca.Exploration
 - EditMode: waves of every realm and level from 0 to 8 respect size, limits and cap; no place in the Entry, the arena or off the grid.
 - EditMode: `ForecastRules.Roll` over 1,000 rolls keeps the three edge cases; the same treatment is never weak twice in a row while another is known.
 - EditMode: writing and reading a snapshot of 150 mobs gives positions within 3 cm; the packet stays under 1,100 bytes.
+- EditMode: a mob drops exactly what its loot slots were filled with; the first kill for an active letter drops the raw also when the roll did not give it, and only once.
 - PlayMode, two peers: the same number of mobs on both after a minute; a client that enters in the middle of a wave sees all of them; a mob killed by a client's weapon dies on both.
 **Measured on 2026-12-28**, on a development Mac, in the Editor (scripts not optimised), with stalkers, mites, spitters and shellbacks of L01:
 
@@ -194,5 +200,6 @@ The first time all of it was seen, one frame took 152 ms and the next 50 ms; the
 
 ## Open Technical Questions
 
+- How a horde mob has a `MobInventory`. The Inventory module makes every inventory a `NetworkBehaviour` whose slots replicate, but a `HordeMob` is a plain object without a `GameObject`, and the loot of 150 mobs is not in the traffic budget. No client needs to know it before the mob dies.
 - Whether 150 pooled bodies with a simple bob are cheap enough to draw on a Steam Deck, or need GPU instancing.
 - Whether the host's tick has room for four realms at the cap. If not, realms the host player is not in renew their wishes at 5 Hz first.

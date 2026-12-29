@@ -48,7 +48,7 @@ Nobody can judge 31 stations and 24 modifiers by playing a campaign up to them. 
 
 1. Menu **Armotheca › Labs › Tier I · Fire and Iron** to **Tier VIII · Rot and Renewal**. The entry opens the scene.
 2. Look around in the Scene view, or press **Play**: a session starts in that lab at once, like Play in the workshop.
-3. Within about three minutes every sink has something. Everything can be used as in the game: take a unit from a supply or a sample, move a station, change a recipe, lay a link.
+3. Within about three minutes every sink has something. Everything can be used as in the game: take a unit from a supply or a sample into the backpack, give one from the backpack to a station, move a station, change a recipe, lay a link.
 
 - **Nothing is saved:** the session of a lab is temporary (`SessionSave`). It reads no save and writes none, so the campaign is safe.
 - **How it starts:** `AppFlow` asks `NetworkSettings.IsSessionScene(name)` for the open scene, and `ISessionService.StartGame(scene)` loads it. The art scene of the workshop is loaded only for the workshop.
@@ -64,7 +64,7 @@ Nobody can judge 31 stations and 24 modifiers by playing a campaign up to them. 
 | Grey pillar with a violet ring | A supply: hands out the unit on it, always fresh, without end |
 | Basket with a list above it | A sink, the end of a line: what came, how many, and how many per minute |
 | Name over a station | The station; below it what it is set to, and a bar while it works |
-| Green tool on a station | A Bound Tool: this station would want hands |
+| Green tool on a station | A Bound Tool: this station would want a player's work |
 | Red mark on the floor | Where an imp stands to fetch or bring |
 | Imps east of the grid | One for each way that is not a link. None is idle by design |
 | Row of pillars behind the start | Samples: a unit of everything new in the tier, and a sword with each of its three modifiers |
@@ -102,7 +102,7 @@ Nobody can judge 31 stations and 24 modifiers by playing a campaign up to them. 
 ### What the labs have shown
 
 - **Who has waited longest is served first.** With several imps at one station the nearest always came back before the next unit was done, and the others never got one. Imps at the same place queue now ([_Automation_Module › Imps](_Automation_Module.md#imps)).
-- **The Spirit Stand needs a place for a tool.** Its usual work runs alone, but a Core and a modifier want hands. A station has a `ToolSlot` if any of its recipes does.
+- **The Spirit Stand needs a place for a tool.** Its usual work runs alone, but a Core and a modifier want a player's work. A station has a place for a tool if any of its recipes does.
 
 ## The Combat Arena
 
@@ -112,10 +112,10 @@ From the first frame to the arena it takes about two seconds; entering Play itse
 
 **In the Entry strip**
 
-- **Weapon racks:** three rows (sword, wand, staff) of 25: a plain weapon, then one with every modifier in the order of the tree, all of Star-steel or Wraith Essence on Willow so that only the modifier differs. A press wears the weapon at once, in place of the one in the slot; the rack never runs empty (`LabSupply`).
+- **Weapon racks:** three rows (sword, wand, staff) of 25: a plain weapon, then one with every modifier in the order of the tree, all of Star-steel or Wraith Essence on Willow so that only the modifier differs. A press puts the weapon straight into its weapon slot, in place of the one there, so it attacks at once and nothing has to be drawn; the rack never runs empty (`LabSupply`).
 - **A row of twelve full builds** behind them, a table in `ArenaBuilds`: for example Swift + Forked + Burn + Chain on a sword, Heavy + Ring + Chill + Pierce on a staff.
 
-**In the hall**, back through the portal: the three component stations and an endless unit of every material they take, to fit anything onto anything. They stand here because stations need a building floor, and a realm has none.
+**In the hall**, back through the portal: the three component stations and an endless unit of every material they take, to fit anything onto anything. The parts and materials go through the backpack, as in the game. They stand here because stations need a building floor, and a realm has none.
 
 **Consoles**, each a lever with a sign, host authority (`AbstractArenaConsole`):
 

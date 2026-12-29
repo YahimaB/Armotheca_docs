@@ -183,7 +183,11 @@ Views run on every client and only read replicated state; actions go through the
 
 ## Interaction Prompt
 
-- `InteractPrompt` reads the current `InteractionPrompt` (target name, press option, hold option, each with its verb key and blocked-reason code) from `PlayerInteractor` ([_Interaction_Module › Events](../Interaction/_Interaction_Module.md#events)). The progress bar reads `Progress01` of the current target.
+- `InteractPrompt` reads the current `InteractionPrompt` from `PlayerInteractor` ([_Interaction_Module › Events](../Interaction/_Interaction_Module.md#events)): the target's name, the press and the hold, each with its verb key and blocked-reason code, and the options of the options button with their verb keys.
+- **Press line:** its verb says whether the press takes or gives, and which item. The component does not work that out; the verb comes with the press.
+- **Options line:** shown only while the target has an option that can be done now. With one option it names it, and the options button does it.
+- **Options list:** with several options the button opens a short list at the prompt. It belongs to the prompt and is not a screen of `GameScreens`. Choosing a row passes the option's ID to `PlayerInteractor`; the list closes when the target changes.
+- **Progress:** the bar reads `Progress01` of the current target, for a hold of interact and for an option that is held.
 
 ## Realm Pressure
 
@@ -191,9 +195,9 @@ Views run on every client and only read replicated state; actions go through the
 
 ## Weapon Slots
 
-- `PF_UI_WeaponSlots_Panel` holds two `PF_UI_Weapon_Slot` instances side by side; `WeaponSlotsPanel` fills them from `PlayerCarrier` (`WeaponAt`, `DrawnSlot`, `WeaponSlotSettings`) on `OnCarryChanged`, and their keys from `GameplayInput.WeaponSlots` on `InputBindings.OnChanged`.
-- The HUD and the backpack screen use the same panel. Its `_clickable` field is off on the HUD: the slot buttons are disabled, so gamepad navigation never reaches the HUD. In the backpack a click calls `CarrierControls.SwapWithWeaponSlot`.
-- Each slot is a diamond: the frame and fill are turned 45°, the name and key badge are not. Over it stand its treatments in short (`TreatmentsText`: name and pips of Element and Action).
+- `PF_UI_WeaponSlots_Panel` holds two `PF_UI_Weapon_Slot` instances side by side; `WeaponSlotsPanel` fills them from the `WeaponSlots` of the local `PlayerInventory` ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)) on `SlotGroup.OnSlotChanged`. An empty slot names the kind it takes.
+- The HUD and the backpack screen use the same panel. Its `_clickable` field is off on the HUD: the slot buttons are disabled, so gamepad navigation never reaches the HUD. In the backpack a click on a filled slot calls `PlayerInventory.StowWeapon`, which puts the weapon into the backpack.
+- Each slot is a diamond: the frame and fill are turned 45°, the name is not. Over it stand its treatments in short (`TreatmentsText`: name and pips of Element and Action).
 - **Interval:** in a realm the fill runs from the last attack to the next one: `PlayerCombat.ChargeOf(slot)` is 0 to 1, or null outside of a realm. `OnAttackShown` flashes the slot.
 
 ## Weapon Modifiers
@@ -209,7 +213,10 @@ Views run on every client and only read replicated state; actions go through the
 ## Backpack
 
 - `BackpackScreen` opens through `GameScreens`: the `Backpack` action toggles it when no other screen is open. `GameplayInput` keeps `Backpack` and `Build` enabled while a screen has the pointer, so the same key closes it.
-- `BackpackGrid` instantiates one `PF_UI_Item_Slot` per backpack slot (`PlayerCarrier.BackpackCapacity`) into a `GridLayoutGroup` of six columns; a click calls `CarrierControls.SwapWithBackpackSlot`. `HandsSlot` shows the hands in a slot whose button is off.
+- The screen shows the two slot groups of the local `PlayerInventory` ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)): `WeaponSlotsPanel` the weapon slots, `BackpackGrid` the backpack.
+- `BackpackGrid` instantiates one `PF_UI_Item_Slot` per slot of the `Backpack` (`SlotCount`) into a `GridLayoutGroup` of six columns and refreshes a slot on `SlotGroup.OnSlotChanged`. Where a clock runs, the slot counts down from `ItemValue.ClockEndsAt` by itself.
+- **Choosing a weapon** in the grid calls `PlayerInventory.EquipWeapon`: it goes into its weapon slot, and a weapon that was there takes its place in the grid.
+- **The drop action** on a filled backpack slot calls `PlayerInventory.Drop` for that slot. Its key and button are open ([UI_Backpack](../../GDD/05_UI/Screens/UI_Backpack.md#open-questions)).
 - `ItemDetails` listens to the grid's and the weapon panel's `OnFocused` (pointer enter or selection) and shows the item's name and details.
 
 ## Building Menu
@@ -220,9 +227,9 @@ Views run on every client and only read replicated state; actions go through the
 
 ## Station Output
 
-- `StationOutputScreen` opens through `GameScreens` when a station calls `StationChoice.Ask` for the acting player. The screen keeps that station and closes if it is taken down or the player walks off.
+- `StationOutputScreen` opens through `GameScreens` from the options button: the station's option to choose its work calls `StationChoice.Ask` for the acting player, whatever lies on the station and whatever the backpack holds. The screen keeps that station and closes if it is taken down or the player walks off.
 - `OutputList` shows one `PF_UI_Output_Row` per recipe that `RecipeBook` lists for the station, in two groups: `Makes` for materials and components, `Works into a component` for modifiers. A row names the product and its units; pressing it calls `Workstation.RequestSetRecipe`.
-- A row is dark when its recipe does not take what lies on the tray, and all are while the station is loaded or works.
+- Every row can be chosen while the station does not work. A row whose recipe does not take what waits in the station's input slots is marked: choosing it puts those units out beside the station ([_Processing_Module](../Processing/_Processing_Module.md)). While a job runs, all rows are dark.
 
 ## Technology Tree
 

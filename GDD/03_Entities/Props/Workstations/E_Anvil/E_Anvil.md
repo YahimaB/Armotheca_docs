@@ -22,7 +22,7 @@ Shapes hot metal into a blade. One player at a time.
 
 ## Mechanics
 
-- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md): hammering.
+- [M_Material_Processing](../../../../02_Systems/Processing/M_Material_Processing.md): hammering.
 - [M_Processing_Mini_Game](../../../../02_Systems/Processing/M_Processing_Mini_Game.md): the anvil strikes.
 
 ## UI

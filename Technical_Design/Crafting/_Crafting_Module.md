@@ -53,7 +53,7 @@ The valid pairs are in [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#
 - **Fitting** (`ModifierRules.Fit`): the workpiece is a component, or a weapon whose component of the station's kind is meant. The new mark replaces the one of its group wherever that sits; then it goes into the meant component. If that one holds two others, fitting is refused beforehand (`CanFit`).
 - **At the Carving Spindle** the station's kinds are Hilt, Short Shaft and Long Shaft, at the Rune Anvil Blade, at the Spirit Stand Core, so a weapon always has exactly one component that is meant.
 - **Treatment life.** A mark counts expeditions **used**. Its life is the `TreatmentLife` of the foundation's stock, so it is known only on a weapon; on a loose component a treatment is always new.
-- **Counting** (`TreatmentRules.Enter`, called by Exploration when a weapon comes into a slot in a realm, [Door_Instances › Counting Treatments](../Exploration/Door_Instances.md#counting-treatments)):
+- **Counting** (`TreatmentRules.Enter`, called by Exploration when a weapon comes into a weapon slot in a realm, [Door_Instances › Counting Treatments](../Exploration/Door_Instances.md#counting-treatments)):
   1. A treatment whose last expedition is over (`Used >= life`, and another expedition number) is removed.
   2. Every other treatment whose `Expedition` is not the current number gets `Used + 1` and that number.
 - **In a realm every mark on the weapon works.** In the workshop a treatment with `Used >= life` is spent: the UI strikes it through, letters and the Armoury do not count it, a new one replaces it. `AssembledWeapon.Has(id)` and `Element` answer for the workshop.
@@ -71,13 +71,20 @@ The valid pairs are in [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#
 - `WeaponTypeDefinition` (SO) declares one weapon category, so a new category is data.
 - `WeaponAssembler` is pure: it finds the weapon type for the two kinds and builds an immutable `AssembledWeapon`, or returns a reason code that the UI turns into text.
 - Tier bands and the skipped-mini-game baseline are fields of `CraftingSettings`, filled from the balancing sheets.
-- `AssemblyBench` composes sockets of [_Interaction_Module](../Interaction/_Interaction_Module.md) and only decides where a part goes and when to assemble.
+- **The bench owns a `WorkstationInventory`** of the [Inventory module](../Inventory/_Inventory_Module.md#inventories), without fuel slots: `InputSlots` with one slot for each part, and `OutputSlots` with one slot for the finished weapon.
+- **Each socket is a slot.** The filter of the input slots takes a foundation in one slot and a payload in the other, by component kind.
+- **Each socket is a target of its own.** A press at an empty one gives the first fitting part from the backpack; a press at a filled one takes the part into the backpack.
+- **The output takes nothing from a player.** Only the bench puts a weapon there, and a press takes it into the backpack.
+- **The mallet is a target without items,** so a press strikes it. The strike is refused while the parts make no weapon or a weapon still lies in the output.
+- **Two parts that make no weapon are rejected by the bench,** not by the filter. When the second part arrives, `AssemblyBench` asks `WeaponAssembler` and sends that part back through `InventoryTransfer`: into the backpack of the player who gave it, or into the `SceneInventory` of the room if the backpack is full.
+- `AssemblyBench` itself only decides whether two parts fit and when to assemble.
 
 **Key decisions**
 - Static data must stay separate from runtime values, and assembly rules must be testable without a scene.
 - Design values must come from balancing sheets, not from constants in code.
 - A replicated component must be as small as possible and can never disagree with its definition.
 - Player-facing text must not be produced by rules.
+- A filter answers for one unit and one slot. Whether two parts belong together is a rule of weapons, and the player has to see the pair being rejected, so the bench checks it after the move.
 
 ### Rejected
 
@@ -88,7 +95,7 @@ The valid pairs are in [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#
 
 ## Networking
 
-- Socket contents and assembly are host-authoritative. Clients place, strike and take through the bench's interaction options ([_Interaction_Module › Networking](../Interaction/_Interaction_Module.md#networking)).
+- The bench's inventory and assembly are host-authoritative, and the slots replicate with the Inventory module. Clients give, take and strike with a press at a socket, the output or the mallet ([_Interaction_Module › Networking](../Interaction/_Interaction_Module.md#networking)).
 - A weapon is replicated as its two parts with their marks (`ItemValue`); type, quality, base damage, Element and life are recomputed on each client.
 - A treatment that is counted or removed is a new `ItemValue` in the weapon slot, written by the host.
 
@@ -104,6 +111,7 @@ The valid pairs are in [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#
 | `CraftingSettings` | tier bands | [Crafting › Quality Tiers](../../GDD/06_Balancing/Crafting.md#quality-tiers) |
 | `CraftingSettings` | `Baseline` | [Processing › Accessibility](../../GDD/06_Balancing/Processing.md#accessibility) |
 | `WeaponTypeDefinition` | foundation kind, payload kind → weapon type | [Category Resolution](#category-resolution) |
+| `SlotGroupDefinition` of the bench's input slots and of its output slots | slot count, filter by component kind | [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#rules) |
 | `AssemblyBench` | locking animation | [Crafting › Assembly](../../GDD/06_Balancing/Crafting.md#assembly) |
 
 ---
@@ -118,6 +126,12 @@ The valid pairs are in [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md#
 ---
 
 ## Unity C# Reference Code
+
+**Status**
+- `AssemblyBench` still composes three `ItemSocket`s. In the design it has one `WorkstationInventory`, with input slots for the parts and an output slot for the finished weapon.
+- `GetOptions` asks for the hands (`HandsFree`, `Hands`) and offers place, strike and take at one target. In the design each socket, the output and the mallet are targets of their own, and the unit comes from the backpack.
+- `CheckPlace` refuses a part that makes no weapon with the other one before it is placed. In the design the part goes in and the bench sends it back.
+- `TakeBack` takes the payload first, then the foundation. In the design a press at a socket takes the part in that socket.
 
 ### Data and Rules
 
@@ -586,5 +600,6 @@ namespace Armotheca.Crafting
 - Unit-test every `(foundation, payload)` pair for correct resolution / rejection, and a pair with two modifiers of one group.
 - Fitting: a third modifier into one component is refused; one of a group that is already there replaces it, also when the old one sits on the other half; permanent modifiers never count expeditions.
 - Treatments: with life 2 a treatment works on the first and the second expedition, is spent in the workshop after the second and gone on entering the third; leaving and coming back within one expedition counts once; swapping in the realm counts once.
+- Assembly Bench: a press at an empty socket gives the first fitting part of the backpack; a part that makes no weapon with the other one is back in the backpack afterwards, or on the floor if the backpack is full.
 - Quality averaging rounds half up and stays within 1–100 for all input pairs.
 - `BaseDamage` of an assembled weapon always equals its payload's base damage, regardless of quality.

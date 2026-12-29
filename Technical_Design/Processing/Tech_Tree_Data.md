@@ -149,7 +149,7 @@ namespace Armotheca.Editor
             new("SkyStand_Moonwater", "Moonwater", new[] { "Essence" }, "Taint", Sign: "Moon"),
             new("SkyStand_Clean", "-Tainted", new[] { "*Tainted" }, "Taint", Name: "Clean what is tainted", Sign: "Moon"),
             new("SkyStand_ChargedShard", "ChargedShard", new[] { "Shard" }, Seconds: 6f, Sign: "Storm"),
-            new("WispSnare_SmokeWisp", "SmokeWisp", new[] { "Smoke" }),                          // smoke comes from a neighbour, never from hands
+            new("WispSnare_SmokeWisp", "SmokeWisp", new[] { "Smoke" }),                          // smoke comes from a neighbour, never from a player
             new("FrostStand_FreezeLiquid", "+Cold", new[] { "*Liquid" }, Name: "Frozen liquid"),
             new("ThawFont_Thaw", "-Cold-Sealed", new[] { "*Frozen" }, Name: "Thawed liquid"),
             new("WardStand_Seal", "+Sealed", new[] { "*Fading" }, Name: "Sealed, so that it lasts"),

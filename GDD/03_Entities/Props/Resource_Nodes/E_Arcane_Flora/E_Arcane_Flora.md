@@ -15,7 +15,7 @@ Arcane trees. Harvested with an axe. Each node type has a distinct silhouette an
 
 ## Behaviour & States
 
-Intact → struck (visible damage per hit) → broken (drops its yield). Rules: [M_Harvesting](../../../../02_Systems/Exploration/M_Harvesting.md).
+Intact → struck (visible damage per hit, and part of its yield drops with the hits) → used up when its node inventory is empty. Rules: [M_Harvesting](../../../../02_Systems/Exploration/M_Harvesting.md).
 
 ## Stats
 

@@ -40,11 +40,11 @@ World objects players interact with. Props are reused across locations, so behav
 
 ## Stations of the Technology Tree
 
-The stations the team researches ([M_Research](../../02_Systems/Progression/M_Research.md)), in the order of the tree. What the four kinds are: [M_Resource_Processing › Station Kinds](../../02_Systems/Processing/M_Resource_Processing.md#station-kinds). What each product is made from: [_Item_List › Materials](../Items/_Item_List.md#materials). The Rune Anvil, the Carving Spindle and the Spirit Stand also make the weapon's components and work modifiers into them ([M_Resource_Processing › Components](../../02_Systems/Processing/M_Resource_Processing.md#components)). None has a doc of its own yet. Duration, work and fire of each: [Processing › Stations](../../06_Balancing/Processing.md#stations).
+The stations the team researches ([M_Research](../../02_Systems/Progression/M_Research.md)), in the order of the tree. What the four kinds are: [M_Material_Processing › Station Kinds](../../02_Systems/Processing/M_Material_Processing.md#station-kinds). What each product is made from: [_Item_List › Materials](../Items/_Item_List.md#materials). The Rune Anvil, the Carving Spindle and the Spirit Stand also make the weapon's components and work modifiers into them ([M_Material_Processing › Components](../../02_Systems/Processing/M_Material_Processing.md#components)). None has a doc of its own yet. Duration, work and fire of each: [Processing › Stations](../../06_Balancing/Processing.md#stations).
 
 A station's ID in code and in asset names is its name in PascalCase without spaces: `CinderKiln`, `EmberheartForge`. The same rule gives a material its ID: `CastSteel`, `StarSteel`, `GlacialIceOre`.
 
-A product with a tier in brackets is a new work: the station learns it in that tier, by a research of its own ([M_Research](../../02_Systems/Progression/M_Research.md#rules)). A station with several works is set to one of them ([M_Resource_Processing › Chains](../../02_Systems/Processing/M_Resource_Processing.md#chains)).
+A product with a tier in brackets is a new work: the station learns it in that tier, by a research of its own ([M_Research](../../02_Systems/Progression/M_Research.md#rules)). A station with several works is set to one of them ([M_Material_Processing › Chains](../../02_Systems/Processing/M_Material_Processing.md#chains)).
 
 | Station | Kind | Tier | What it does | Makes |
 | --- | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ Mentioned in the design or in the build, but without a doc yet:
 - The Armoury: eight racks on the north-east wall of the Workshop Hall, one for each tier, and the lectern with the technology tree before them ([M_Research](../../02_Systems/Progression/M_Research.md#the-armoury)).
 - Harvest Rig ([M_Harvest_Rigs](../../02_Systems/Exploration/M_Harvest_Rigs.md)).
 - What holds and keeps the states of matter. Vessels, seen only while they are full, on the floor and as the picture of a backpack slot ([M_Item › Containers](../../02_Systems/Inventory/M_Item.md#containers), [Vessels](../../02_Systems/Inventory/M_Item.md#vessels)): Ember Pot, Pot, Ladle, Sack, Phial, Jar. Stores, all two cells wide and one deep ([M_Material_Storage](../../02_Systems/Processing/M_Material_Storage.md#stores)): Raw Shelf, Rack, Lidded Pot, Bin, Tank.
-- Pixie and nixie: sit on an output and carry from it to one target, a pixie what is Shaped, a nixie what is Shapeless. Their rules are in [M_Material_Transport › Pixies](../../02_Systems/Processing/M_Material_Transport.md#pixies) and [Nixies](../../02_Systems/Processing/M_Material_Transport.md#nixies).
+- Pixie and nixie: sit on a perch of an output ([M_Material_Processing › Perches](../../02_Systems/Processing/M_Material_Processing.md#perches)) and carry from it to one target, a pixie what is Shaped, a nixie what is Shapeless. Their rules are in [M_Material_Transport › Pixies](../../02_Systems/Processing/M_Material_Transport.md#pixies) and [Nixies](../../02_Systems/Processing/M_Material_Transport.md#nixies).
 - Essence Extractor: it has no model and no look yet.
 - Grand Assembly Bench and high-speed lathe used by the ritual ([M_Forging_Ritual](../../02_Systems/Endgame/M_Forging_Ritual.md)).
 - Runed Mallet and tongs (tools used at stations).

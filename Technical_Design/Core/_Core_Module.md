@@ -21,7 +21,7 @@ Types and helpers referenced by several modules, defined once. Every other modul
 | [_Crafting_Module](../Crafting/_Crafting_Module.md), [_Orders_Module](../Orders/_Orders_Module.md) | `ElementType` |
 | [Resource_Nodes](../Exploration/Resource_Nodes.md), [Mob_AI](../Exploration/Mob_AI.md) | `DropEntry`, `DropRoller` |
 | Every module with host-side timers or tick-driven rules | `IHostClock` |
-| [_Interaction_Module](../Interaction/_Interaction_Module.md), [_Crafting_Module](../Crafting/_Crafting_Module.md), [_Processing_Module](../Processing/_Processing_Module.md), [_Automation_Module](../Automation/_Automation_Module.md), [Door_Instances](../Exploration/Door_Instances.md) | `ItemValue`, `ItemPart`, `ModifierMark`; `ItemDefinition`, `ItemCatalog`, `MaterialRules` ([Items and Materials](#items-and-materials)) |
+| [_Inventory_Module](../Inventory/_Inventory_Module.md), [_Interaction_Module](../Interaction/_Interaction_Module.md), [_Crafting_Module](../Crafting/_Crafting_Module.md), [_Processing_Module](../Processing/_Processing_Module.md), [_Automation_Module](../Automation/_Automation_Module.md), [Door_Instances](../Exploration/Door_Instances.md) | `ItemValue`, `ItemPart`, `ModifierMark`; `ItemDefinition`, `ItemCatalog` ([Items and Materials](#items-and-materials)) |
 | [_Progression_Module](../Progression/_Progression_Module.md) ↔ [Door_Instances](../Exploration/Door_Instances.md); [_Orders_Module](../Orders/_Orders_Module.md) ↔ [Realm_Loading](../Exploration/Realm_Loading.md); player prefab ↔ [Door_Instances](../Exploration/Door_Instances.md) | Ports: `IDoorOffer`, `IRequiredMaterialsSource`, `IRealmTraveler` |
 | [_Processing_Module](../Processing/_Processing_Module.md), [Door_Instances](../Exploration/Door_Instances.md), [Resource_Nodes](../Exploration/Resource_Nodes.md), [_Networking_Module](../Networking/_Networking_Module.md) | `IPlayerBound`, `PlayerBindings` (leases) |
 | Every module with networked components that need services | `AbstractInjectedNetworkBehaviour`: see [Dependency_Injection](Dependency_Injection.md) |
@@ -147,18 +147,19 @@ namespace Armotheca.Core
 
 ## Items and Materials
 
-Design: [M_Item](../../GDD/02_Systems/Inventory/M_Item.md) and [M_Item_Conditions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md). The rules live in Core because hands, stores, stations, imps and pipes all need them and none of those modules may depend on the others.
+Design: [M_Item](../../GDD/02_Systems/Inventory/M_Item.md) and [M_Item_Conditions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md). Core keeps what an item is as data: the value of a unit, the enums it is made of, and the definitions and the catalog that say what an ID means. They live in Core because modules without an inventory read them too. What happens to a unit is the [_Inventory_Module](../Inventory/_Inventory_Module.md): the rules of conditions and clocks, the inventories a unit is in, and the service that ends its clock.
 
 **Key statements**
-- An item is one immutable value, `ItemValue`. A material instance is a **substance ID** plus a **set of conditions** plus **one clock**; everything else is looked up.
-- **Forms.** Glowing Ingot, Blessed Steel or Moonwater are not substances of their own. They are named pairs of a substance and its conditions (Iron Ingot + Hot). Each has an `ItemDefinition` that names its `SubstanceId` and `Conditions`, and `ItemCatalog.FormOf` finds it for an instance. A pair without a form of its own (hot Star-steel) is shown as condition + substance.
-- **One clock.** `ClockEndsAt` is an absolute host tick, 0 for "does not run". Which of the item's properties it ends follows from the item itself ([table](#what-a-clock-ends)), so no second field is needed. This works because the design allows only one timed thing per material.
-- `MaterialRules` is pure: it creates, matches, conditions and settles values. When a clock runs out is noticed by `MaterialClock` in [_Interaction_Module](../Interaction/_Interaction_Module.md#the-material-clock).
+- A unit is one immutable value, `ItemValue`. A unit of a material is a **substance ID** plus a **set of conditions** plus **one clock**; everything else is looked up.
+- **Forms.** Glowing Ingot, Blessed Steel or Moonwater are not substances of their own. They are named pairs of a substance and its conditions (Iron Ingot + Hot). Each has an `ItemDefinition` that names its `SubstanceId` and `Conditions`, and `ItemCatalog.FormOf` finds it for a unit. A pair without a form of its own (hot Star-steel) is shown as condition + substance.
+- **One clock.** `ClockEndsAt` is an absolute host tick, 0 for "does not run". Which of the unit's properties it ends follows from the unit itself ([table](#what-a-clock-ends)), so no second field is needed. This works because the design allows only one timed thing per material.
+- **The rules are not Core's.** `MaterialRules`, which creates, matches, conditions and settles units, belongs to the Inventory module ([Conditions and Clocks](../Inventory/_Inventory_Module.md#conditions-and-clocks)). So does `InventoryClock`, which notices that a clock has run out.
+- **Core does not know where a unit is.** Which inventory, slot group and slot it is in is known by the Inventory module alone ([Inventories](../Inventory/_Inventory_Module.md#inventories)).
 - **The stock** of a Turned Shaft is `StockId` on the value. A component carries its stock as `ItemPart.StockId`.
 - `ModifierMark` counts the expeditions a treatment has **used**, not those it has left: the timber that sets its life is known only once the component is part of a weapon.
 
 **Key decisions**
-- A stand lays a condition on any substance that can hold it and the ember stand heats four metals, so conditions have to be data on the instance and not part of an ID.
+- A stand lays a condition on any substance that can hold it and the ember stand heats four metals, so conditions have to be data on the unit and not part of an ID.
 - Values are compared, replicated and stored everywhere, so they stay flat and small. IDs are strings as in the rest of the build; the 16-bit wire ID of [Data_Architecture §3](../Architectures/Data_Architecture.md#3-identity-and-the-definition-catalog) can replace them later in one place.
 
 **Rejected**
@@ -167,7 +168,7 @@ Design: [M_Item](../../GDD/02_Systems/Inventory/M_Item.md) and [M_Item_Condition
 
 ### What a clock ends
 
-| The item | When its clock ends |
+| The unit | When its clock ends |
 | --- | --- |
 | Volatile, beside a lit fire | It bursts |
 | Hot, Cold or Charged, not sealed | Loses that condition. A frozen liquid is a liquid again; if it lies on the floor, it is gone |
@@ -176,6 +177,14 @@ Design: [M_Item](../../GDD/02_Systems/Inventory/M_Item.md) and [M_Item_Condition
 | A wisp or an ember | Gone |
 
 ### Code
+
+**Status**
+- `MaterialRules` and `ClockOutcome` are still shown here. In the design they are in `Armotheca.Inventory`.
+- `MaterialRules.Start` here is `StartClock` in the design, and `ClearClock` stops a clock where the code here calls `WithClock(0)`.
+- `MaterialRules.FitsBackpack` is gone from the design: a backpack takes any unit.
+- `ItemCategory` lacks three kinds of the design: helper, letter and catalyst ([Items and Units](../Inventory/_Inventory_Module.md#items-and-units)).
+- The comment on `ItemValue` names hands, trays and stores. In the design a unit is always in one inventory, and a `WorldItem` holds a unit of a `SceneInventory`.
+- The comment on `MaterialSettings` names the wrong sheet: its values come from [Inventory › Clocks](../../GDD/06_Balancing/Inventory.md#clocks). The sweep time and the burst values, which the design adds to it, are missing.
 
 ```csharp
 using System;
@@ -435,8 +444,8 @@ namespace Armotheca.Core
 - `ItemCatalog.IsRawResource(item)` asks the form, not the ID: Aged Vitriol has the ID of the raw Sap and is no raw. A shelf counts by ID and would turn it back into Sap.
 - In the build all value types implement PurrNet's `IPackedAuto`. `ItemPart.StockId` is the field `MaterialId` of the build, renamed; both hold strings, but the values change (`Iron` becomes `IronIngot`), see [Tech_Tree_Data › IDs](../Processing/Tech_Tree_Data.md#ids).
 - `ItemRecord` is the serializable mirror of `ItemValue` for save files, because `JsonUtility` skips readonly fields: `ItemRecord.From(item)` and `ToItem()`. It writes no clock, and modifiers by name; for those names it lies in Crafting, beside `ModifierId`.
-- A neighbour rule ([_Automation_Module](../Automation/_Automation_Module.md#neighbours)) sets and clears the clock of a Pure or Volatile unit with `WithClock`; `Settle` then does the right thing without knowing why. `Start`, called whenever a unit is taken off a piece, clears such a clock.
+- A neighbour rule ([_Automation_Module](../Automation/_Automation_Module.md#neighbours)) sets and clears the clock of a Pure or Volatile unit with `WithClock`; `Settle` then does the right thing without knowing why. `InventoryTransfer` starts the clock anew when the unit is taken from there, and that clears such a clock.
 
 ### Testing Notes
 
-- EditMode: every pair of [M_Item_Conditions › Exclusions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#exclusions) excludes both ways; a sealed item never gets a clock; `Settle` of every fading form gives the substance; a lump and a frozen liquid are solids; `FormOf` finds every form of the tree from an instance made by `Create`.
+- EditMode: every pair of [M_Item_Conditions › Exclusions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#exclusions) excludes both ways; a sealed item never gets a clock; `Settle` of every fading form gives the substance; a lump and a frozen liquid are solids; `FormOf` finds every form of the tree from a unit made by `Create`.

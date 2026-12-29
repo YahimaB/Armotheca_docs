@@ -15,7 +15,7 @@ Ore veins and crystal clusters. Harvested with a pickaxe. Each node type has a d
 
 ## Behaviour & States
 
-Intact → struck (visible damage per hit) → broken (drops its yield). Rules: [M_Harvesting](../../../../02_Systems/Exploration/M_Harvesting.md).
+Intact → struck (visible damage per hit, and part of its yield drops with the hits) → used up when its node inventory is empty. Rules: [M_Harvesting](../../../../02_Systems/Exploration/M_Harvesting.md).
 
 ## Stats
 

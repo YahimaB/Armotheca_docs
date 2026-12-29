@@ -40,7 +40,7 @@ Modules are grouped into five layers. A layer is a ranking for dependencies, not
 | Layer | Modules | Role |
 | --- | --- | --- |
 | L0 Foundation | Core, Networking | Shared value types, contracts (ports), dependency-injection base, rule-free local services; session, lobby and transport |
-| L1 Mechanics | Movement, Interaction, Combat, Crafting | What a player character and an item can do, independent of the workshop loop |
+| L1 Mechanics | Inventory (designed, not built), Movement, Interaction, Combat, Crafting | What a player character and an item can do, independent of the workshop loop. Inventory references Core only and lies below the others |
 | L2 Team state | Progression | The team's persistent state: research, currencies, owned doors, save |
 | L3 Features | Processing, Orders, Automation, Exploration, Endgame, Market | The game loop built from mechanics and team state. Within the layer Automation references Processing and Orders, Endgame Processing, Market Automation |
 | L4 Presentation | UI, Feedback | Views, sounds, music and particles of every module; nothing depends on them |
@@ -156,7 +156,7 @@ Known crossings and their ports. All are declared in [Core › Shared Types](../
 | Materials required by active letters | `IRequiredMaterialsSource` | Orders | Exploration (population guarantees) |
 | Materials obtainable through owned doors | `IObtainableMaterialsSource` | Exploration | Orders (letter generation) |
 | Strength of a treatment in this realm | `ITreatmentForecast` (declared in Combat, since Exploration references it) | Exploration (`DoorForecast`) | Combat (`AttackCompiler`) |
-| Releasing what a leaving player held | `IPlayerBound`, collected by `PlayerBindings` | Every host-side lock or membership (stations, nodes, doors) | Networking (player left) |
+| Releasing the locks and memberships of a leaving player | `IPlayerBound`, collected by `PlayerBindings` | Every host-side lock or membership (stations, nodes, doors) | Networking (player left) |
 
 Port rules:
 

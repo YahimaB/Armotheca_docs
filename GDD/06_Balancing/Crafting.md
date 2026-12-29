@@ -34,7 +34,7 @@ Owner: [M_Assembly](../02_Systems/Crafting/M_Assembly.md)
 
 Owner: [M_Assembly](../02_Systems/Crafting/M_Assembly.md)
 
-How each payload is made: [M_Resource_Processing › Components](../02_Systems/Processing/M_Resource_Processing.md#components). A payload has no Element: that comes from a treatment ([M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md)).
+How each payload is made: [M_Material_Processing › Components](../02_Systems/Processing/M_Material_Processing.md#components). A payload has no Element: that comes from a treatment ([M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md)).
 
 | Payload | Stock | Tier | Base damage | Notes |
 | --- | --- | --- | --- | --- |

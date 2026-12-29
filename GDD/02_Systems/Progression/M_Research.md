@@ -42,8 +42,8 @@ The team unlocks stations and weapon modifiers one by one in a technology tree o
 6. **The start of a campaign.** The five stations of Tier I and the Assembly Bench are researched and stand in the hall. No modifier is researched, so the first thing a team can do with a spare sword is to choose between Heavy, Pierce and Long.
 7. **Nothing comes from a later tier.** A material is made only from raws, leftovers and materials of its own tier or an earlier one. A modifier takes at least one material of its own tier, so it cannot be had earlier.
 8. **Old materials stay in use.** Every material goes into a later material or into a modifier ([_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials)). Old stations stay in use as well: five of them learn eight new works in Tiers IV to VIII, so the Whirling Cauldron of Tier II is still being taught in Tier VII.
-9. **Swords first, then wands and staves.** Tier I makes the Blade and the Hilt, so the team can make swords from the start. The Core comes with the Essence Extractor and the Spirit Stand of Tier II, and with it wands and staves ([M_Resource_Processing › Components](../Processing/M_Resource_Processing.md#components)).
-10. **Better stock for the same parts.** Later tiers bring new metals for Blades, new essences for Cores and new timbers for Hilts and shafts ([M_Resource_Processing › Components](../Processing/M_Resource_Processing.md#components)). None is a research of its own: a new stock can be worked as soon as the team can make or gather it, and the Essence Extractor takes every essence core from the start. So a tier is also a reason to rebuild the first lines, not only to add to them.
+9. **Swords first, then wands and staves.** Tier I makes the Blade and the Hilt, so the team can make swords from the start. The Core comes with the Essence Extractor and the Spirit Stand of Tier II, and with it wands and staves ([M_Material_Processing › Components](../Processing/M_Material_Processing.md#components)).
+10. **Better stock for the same parts.** Later tiers bring new metals for Blades, new essences for Cores and new timbers for Hilts and shafts ([M_Material_Processing › Components](../Processing/M_Material_Processing.md#components)). None is a research of its own: a new stock can be worked as soon as the team can make or gather it, and the Essence Extractor takes every essence core from the start. So a tier is also a reason to rebuild the first lines, not only to add to them.
 11. **Every tier is worth unlocking.** A tier unlocks three modifiers, each from a different group, so each of the four groups has six. One of the three, marked ★, changes how the weapon plays and not only its numbers. No tier unlocks two modifiers that multiply each other's targets.
 
 What each station does: [_Prop_List › Stations of the Technology Tree](../../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree). What each modifier is made from: [M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md).
@@ -96,7 +96,7 @@ Values: [Progression › Research](../../06_Balancing/Progression.md#research)
 
 ## Dependencies
 
-- [M_Resource_Processing](../Processing/M_Resource_Processing.md): the stations and what they make.
+- [M_Material_Processing](../Processing/M_Material_Processing.md): the stations and what they make.
 - [M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md): the modifiers a research unlocks.
 - [M_Assembly](../Crafting/M_Assembly.md): pattern weapons are made like any weapon.
 

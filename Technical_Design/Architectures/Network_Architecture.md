@@ -38,10 +38,10 @@ One owner per piece of state. If two peers can write the same value, they diverg
 | Health, downed state | Host | [Combat](../Combat/_Combat_Module.md#networking) |
 | Attack resolution | Host | [Combat](../Combat/_Combat_Module.md#networking) |
 | Orb projectiles | Host resolves hits | [Combat](../Combat/_Combat_Module.md#networking) |
-| Hands, weapon slots, backpack | Host | [Interaction](../Interaction/_Interaction_Module.md#networking) |
+| Weapon slots, backpack, every other inventory, loose units on the floor | Host | [Inventory](../Inventory/_Inventory_Module.md#networking) |
 | Continuous interaction progress | Host | [Interaction](../Interaction/_Interaction_Module.md#networking) |
-| Station contents and quality | Host | [Processing](../Processing/_Processing_Module.md#networking) |
-| Socket contents, assembled weapon | Host | [Crafting](../Crafting/_Crafting_Module.md#networking) |
+| Station state, job and quality | Host | [Processing](../Processing/_Processing_Module.md#networking) |
+| Assembled weapon | Host | [Crafting](../Crafting/_Crafting_Module.md#networking) |
 | Letters | Host | [Orders](../Orders/_Orders_Module.md#networking) |
 | Research, currencies, owned doors | Host | [Progression](../Progression/_Progression_Module.md#networking) |
 | Door state, timestamps, members | Host | [Door_Instances](../Exploration/Door_Instances.md#networking) |
@@ -60,6 +60,7 @@ Every state-changing feature follows this one path. A feature that needs a diffe
 
 - **Command / query separation.** Intents (commands) travel up and return nothing but a possible denial; state (queries) travels down as replication. A client never computes authoritative state for itself.
 - **The host player takes the same path.** In host mode the RPC is a local call, but validation, mutation and replication still run, so single-player exercises the multiplayer code.
+- **Items follow the same path.** Taking, giving, dropping and moving a weapon are intents. The host checks them and calls `PlayerInventory`, which moves the unit through `InventoryTransfer`, the only code that does. Which RPC carries each: [_Inventory_Module › Networking](../Inventory/_Inventory_Module.md#networking).
 - **Movement is the documented exception:** the owner simulates, the host validates plausibility ([_Movement_Module › Networking](../Movement/_Movement_Module.md#networking)).
 
 ```mermaid
@@ -95,7 +96,7 @@ Rules for intents:
 3. **Payloads are IDs and small values**: a network object reference, a definition ID, a quantized float. No client-computed results, no collections of state.
 4. **Guards run in a fixed order**: sender is allowed to act on this object → object is in a state that accepts the intent → spatial check (range, line of sight) → rate limit. The first failure ends the call.
 5. **The handler is synchronous** between guard and mutation ([Application_Architecture §5](Application_Architecture.md#5-async-model)).
-6. **Idempotence where cheap.** A repeated `RequestStopHold` or a second place into an occupied socket is a no-op, not an error; reliable channels still deliver duplicates of player impatience.
+6. **Idempotence where cheap.** A repeated `RequestStopHold` or a second `Give` to a full inventory changes nothing and is not an error; reliable channels still deliver duplicates of player impatience.
 7. **Cosmetic prediction is limited to things that cost nothing to undo**: a swing animation, a button press sound, a progress bar that is corrected by the next update. Predicted item transfers and predicted damage are not done.
 
 ---
@@ -135,6 +136,7 @@ flowchart TD
 - **Change detection belongs to the model.** A `SyncVar` is written only when the value changes; periodic values (progress) are quantized and rate-limited at the source.
 - **No networked object per visual effect or projectile.** Spawning costs time and bandwidth; send an event and show a local pooled visual ([Combat](../Combat/_Combat_Module.md#networking)).
 - **Collections replicate as deltas** (`SyncList` operations), never by re-sending the list.
+- **Items replicate as slots.** An inventory replicates the slots of its slot groups, and only the slots that change; a loose unit is a `WorldItem`, a spawned object with its value in a `SyncVar`. A player has no other state for what they carry.
 
 ---
 
@@ -200,7 +202,7 @@ stateDiagram-v2
 | **Version check** | Peers must run the same build and the same definition catalog. The lobby advertises build version and catalog hash so mismatched players are stopped before connecting; the host verifies again on connect. |
 | **Late join** | Correct by construction when §4 is followed: the joiner receives scene membership, spawned objects and `SyncVar` / `SyncList` contents. A feature that needs a "send state to new player" RPC is using the wrong primitive. |
 | **Disconnect mid-action** | Every host-side claim on a shared resource is a **lease** tied to a player: a station's worker lock, a helper slot in a hold (`HoldProgress`), a door's record of who is inside, a ritual role. The owner of the claim implements `IPlayerBound`; its base class `AbstractInjectedNetworkBehaviour` registers it with `PlayerBindings` ([Core](../Core/_Core_Module.md#shared-types)) while it is spawned. When a player leaves, the session service raises `OnPlayerLeaving`, on which the session's `LeaseReleaser` calls `PlayerBindings.ReleaseAll(playerId)` once. A lock that is not a lease is a stuck-state bug. |
-| **Rejoin** | PurrNet cookies give a returning player the same ID, so they are still a member of a running expedition ([_Networking_Module](../Networking/_Networking_Module.md#setup)). The character and the items they held do not stay with them. |
+| **Rejoin** | PurrNet cookies give a returning player the same ID, so they are still a member of a running expedition ([_Networking_Module](../Networking/_Networking_Module.md#setup)). The character and its items do not stay with them: the host drops the backpack and the weapon slots before the character despawns. |
 | **Host lost** | The session ends for everyone; clients go to the main menu with a reason ([Overview §5](../Technical_Overview.md#5-open-technical-decisions)). Progression since the last save on the host is lost, which is why saves follow every milestone ([Data_Architecture §6](Data_Architecture.md#6-persistence)). |
 
 ---

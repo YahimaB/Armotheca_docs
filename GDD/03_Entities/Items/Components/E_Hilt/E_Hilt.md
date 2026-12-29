@@ -15,7 +15,7 @@ Foundation for swords ([M_Assembly](../../../../02_Systems/Crafting/M_Assembly.m
 
 ## Mechanics
 
-- Production: at the Carving Spindle, from a Turned Shaft of Ironwood, Ash Wood, Ebony or Willow. The timber sets how long the weapon's treatments last ([M_Resource_Processing › Components](../../../../02_Systems/Processing/M_Resource_Processing.md#components)).
+- Production: at the Carving Spindle, from a Turned Shaft of Ironwood, Ash Wood, Ebony or Willow. The timber sets how long the weapon's treatments last ([M_Material_Processing › Components](../../../../02_Systems/Processing/M_Material_Processing.md#components)).
 - Modifiers are worked into it at the same station ([M_Weapon_Modifiers](../../../../02_Systems/Crafting/M_Weapon_Modifiers.md)).
 - Materials: [_Item_List › Materials](../../_Item_List.md#materials).
 - Snapped into the [E_Assembly_Bench](../../../Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md).

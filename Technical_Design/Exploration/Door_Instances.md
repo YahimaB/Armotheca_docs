@@ -18,8 +18,9 @@ status: Draft
 - **Rules:** The states and who may enter are in [M_Door_Lifecycle](../../GDD/02_Systems/Exploration/M_Door_Lifecycle.md#rules); buying a door is in [_Progression_Module](../Progression/_Progression_Module.md#technical-specifications).
 - **Deadlines:** `EntryClosesAt` and `ReadyAt` are absolute host ticks. Clients compute countdowns from them; no "seconds remaining" value is sent.
 - **Leaving:** The `ExitPortal` in the realm and the ejection after bleeding out both go through `DimensionalDoor`.
+- **What a player loses:** a player who bleeds out drops the backpack into the realm's `SceneInventory` and keeps the weapon slots (`PlayerInventory.DropAll(withWeapons: false)`). A player who leaves the session drops both ([_Inventory_Module › Networking](../Inventory/_Inventory_Module.md#networking)).
 - **Realm:** The door owns its `RealmInstance`, one at a time, and unloads it when the expedition ends.
-- **Aether Drop-Chute:** Deposited items appear in the workshop's receiving basket of the same door ([Baskets and Hatches](#baskets-and-hatches)).
+- **Aether Drop-Chute:** Deposited units arrive in the workshop's receiving basket of the same door ([Baskets and Hatches](#baskets-and-hatches)).
 - **Forecast:** a `DoorForecast` beside the door ([Horde › Forecast](Horde.md#forecast)).
 
 ---
@@ -53,7 +54,7 @@ status: Draft
 - Door state, `entryClosesAt` and the member list replicate on change as `SyncVar` / `SyncList` (members are shown on the sealed door surface).
 - Entering and leaving are `[ServerRpc]` requests; the steps of entering are shown below. Leaving runs them in reverse and ends with `RemovePlayerFromScene`.
 - The teleport is sent only after the host knows the client has loaded the scene; otherwise the character would arrive in an unloaded world. The owner moves itself because movement is client-authoritative ([_Movement_Module](../Movement/_Movement_Module.md)).
-- Drop-chute deposits are host RPCs; spawned workshop items are host-spawned network objects.
+- Drop-chute deposits are host RPCs that move units out of the backpack. What arrives and is not a raw is a `WorldItem` in the hall's `SceneInventory`.
 
 ```mermaid
 sequenceDiagram
@@ -98,19 +99,22 @@ sequenceDiagram
 Design: [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md#rules), rule 13. The rule itself is `TreatmentRules.Enter` ([_Crafting_Module › Modifiers](../Crafting/_Crafting_Module.md#modifiers)).
 
 - `ExpeditionCounter`, a host-side session service, gives each opened realm a number from 1 to 255 and saves the last one. `RealmState` carries it.
-- `TreatmentWear`, a host-side service in `RealmScope`, calls `Enter` for the weapons in a player's two slots when `RealmInstance.Admit` brings the player in, and again on `PlayerCarrier.OnCarryChanged` while they are in the realm. The result goes back with `ReplaceWeapon`. The number inside the mark makes repeated calls harmless.
+- `TreatmentWear`, a host-side service in `RealmScope`, calls `Enter` for the units in `PlayerInventory.WeaponSlots` when `RealmInstance.Admit` brings the player in, and again on `SlotGroup.OnSlotChanged` of that group while they are in the realm. The result goes back into the same slot with `Replace`. The number inside the mark makes repeated calls harmless.
 - It runs before `PlayerCombat.EnterField`, so the attack is compiled without the treatments that have just ended.
-- A weapon in the hands or the backpack is not counted.
+- A weapon in the backpack is not counted.
 
 ## Baskets and Hatches
 
-- **`ReceivingBasket`**, one beside each Magic Door, has a `WorkshopStorage` of its own for raws (section `basket.<DoorId>` of the save, written by `BasketSave`). A press takes one unit of what there is most of into the hands, a hold fills the backpack in the same order. The chute and the rigs of the door's realm add to it.
+- **`ReceivingBasket`**, one beside each Magic Door, has a `StorageInventory` ([_Inventory_Module › Inventories](../Inventory/_Inventory_Module.md#inventories)) whose filter takes raws. For now it keeps them as numbers in a `WorkshopStorage` of its own (section `basket.<DoorId>` of the save, written by `BasketSave`); whether they become units is open ([_Inventory_Module › Open Technical Questions](../Inventory/_Inventory_Module.md#open-technical-questions)). The chute and the rigs of the door's realm add to it.
+- **Taking from it:** a press takes one unit of what there is most of into the backpack, a hold fills the backpack in the same order.
 - `BasketSave` asks for a save within 45 s and not within 5 s like other sections: a rig changes it every few seconds, and a save writes everything. The end of an expedition saves at once with the forecast. `SessionSave` reports two sections with the same key.
-- Materials, components and weapons from the chute are not raws: they appear as `WorldItem`s in the basket, as in the build.
-- **`SupplyHatch`** of a void room takes raws and materials, from the hands also in vessels. `StoreDirectory` offers each unit to the stores of the room ([_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores)): first those that hold the same kind, then empty Raw Shelves for a raw. What finds no place appears as a `WorldItem` inside the room behind its door, not in the workshop.
+- Materials, components and weapons from the chute are not raws: they are dropped into the hall's `SceneInventory` where the basket stands, so each is a `WorldItem` in it.
+- **`SupplyHatch`** of a void room takes raws and materials out of the backpack, whatever vessel they are in: a press one unit, a hold as many as there is room for. `StoreDirectory` offers each unit to the stores of the room ([_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores)): first those that hold the same kind, then empty Raw Shelves for a raw. What finds no place is dropped into the `SceneInventory` of the void room, behind its door, not into that of the hall.
+- **The way back** from a void room is through its door, in a backpack.
 
 ## Void Rooms
 
+- Each void room has a `SceneInventory` of its own. `SceneInventoryDirectory` finds it by position, because a void room has no scope ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)).
 - Scene, window and travel are as built ([Prototype › How It Is Built](../../Development_Phases/Prototype_Void_Factory.md#how-it-is-built)). `VoidRoomDefinition` is an `IDoorOffer` with a `RequiredId`: the Spirit Stand for the first room, the room before for each other ([_Progression_Module › Gates](../Progression/_Progression_Module.md#gates)).
 - The first room costs nothing, so it is owned the moment its research is done, and its door opens by itself.
 - Four definitions and scenes, `VoidRoom_01` to `VoidRoom_04`, come from one method of the generator. A new room is an empty floor: exit, hatch and contract crate stand, everything else is built by the team ([_Automation_Module › Building](../Automation/_Automation_Module.md#building)).
@@ -118,6 +122,9 @@ Design: [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md
 ---
 
 ## Unity C# Reference Code
+
+**Status**
+- `AetherDropChute` still takes a list of values and raises an event for each. In the design `InventoryTransfer` moves each unit out of the backpack, and the host puts it into the basket or the hall's `SceneInventory`.
 
 ### Expedition Model
 
@@ -360,9 +367,9 @@ namespace Armotheca.Exploration
         }
 
         /// <summary>Downed bleed-out (see Combat): cargo stays in the realm, the player can re-enter as a member.</summary>
-        public void Eject(IRealmTraveler traveler, Action dropCarriedCargo)
+        public void Eject(IRealmTraveler traveler, Action dropBackpack)
         {
-            dropCarriedCargo();   // backpack + hands, supplied by the caller from the player's carrier
+            dropBackpack();   // PlayerInventory.DropAll(withWeapons: false), supplied by the caller
             Exit(traveler);
         }
 
@@ -414,7 +421,7 @@ namespace Armotheca.Exploration
     /// <summary>Realm-side chute that ships deposited items to the workshop basket.</summary>
     public class AetherDropChute : MonoBehaviour
     {
-        public event Action<ItemValue> OnItemShipped; // workshop basket listens and spawns the item
+        public event Action<ItemValue> OnItemShipped; // the workshop's basket listens
 
         public void Deposit(IReadOnlyList<ItemValue> items)
         {

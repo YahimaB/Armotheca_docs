@@ -21,6 +21,9 @@ This topic covers Elemental Beasts and Apex Guardians, and the director that own
 - **Statuses:** `CreatureTarget` turns Chill into the agent's speed, Shock into a halt, and lowers the damage of `MobStrike` and `GuardianStrike` by Quell.
 - **Numbers:** at most eight beasts and one guardian per realm; helpers a guardian calls are horde mobs or beasts, by their definition.
 - **Movement:** `NavMeshAgent` on a NavMesh baked per realm scene.
+- **Loot:** each creature has a `MobInventory` on its prefab ([_Inventory_Module › Inventories](../Inventory/_Inventory_Module.md#inventories)). `MobDirector` fills its `LootSlots` when the creature spawns, with what `DropRoller` rolls from the drop table and the realm's drop stream. A guardian holds its catalyst ([_Mob_Roster › The Mob Inventory](../../GDD/03_Entities/Mobs/_Mob_Roster.md#the-mob-inventory)).
+- **Letter guarantee:** if the first kill for an active letter does not hold the ingredient, it is added to the loot slots at death, as in the [Horde](Horde.md#waves).
+- **Death:** `MobInventory.DropLoot` puts the units into the realm's `SceneInventory`, marked `AutoCollect` as those of a node ([Resource_Nodes › Technical Specifications](Resource_Nodes.md#technical-specifications)).
 - **Performance:** Decisions run at 10 Hz, staggered across mobs; ≤ 0.3 ms AI cost per realm.
 
 ---
@@ -73,6 +76,7 @@ This topic covers Elemental Beasts and Apex Guardians, and the director that own
 ## Unity C# Reference Code
 
 **Status**
+- `MobDirector` still rolls the drops when a mob dies. In the design they are rolled when it spawns and lie in its `MobInventory` until it dies.
 - The sample predates the horde. Superseded in it: the archetypes `Swarm` and `Ambusher` and the wandering spawns with their fields in `MobSpawnTable` (now `WaveDirector`, `PressureSettings` and `IHordeBehaviour` in [Horde](Horde.md)); `MobDefinition` gains `Armour`, `IsBig` and `Behaviour`.
 - The guardian classes (`GuardianBrain`, `GuardianDefinition`, `GuardianAttackDefinition`) are not in the sample yet. Its comment that guardian phases share `AttackPatternDefinition` is superseded.
 
@@ -443,7 +447,7 @@ namespace Armotheca.Exploration
 
         public int PressureLevel => _pressure?.Level ?? 0;
         public event Action<int> OnPressureLevelChanged;              // HUD distortion + audio cue
-        public event Action<Vector3, List<string>> OnDropsRolled;     // the spawner creates WorldItem pickups
+        public event Action<Vector3, List<string>> OnDropsRolled;     // they are dropped into the realm's SceneInventory
 
         public void Begin(MobSpawnTable spawnTable, IReadOnlyList<MobSpawnZone> spawnZones, System.Random mobRng,
                           System.Random dropStream, ISet<string> requiredMaterials)

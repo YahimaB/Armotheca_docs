@@ -47,7 +47,8 @@ status: Draft
 - `Tick` receives the frame's input and time and returns the next `MovementStateId`; only the controller changes state.
 - A state that must keep simulating in the frame it leaves does so before returning the next state.
 - Locks are a set of `LockReason`s, added and removed by their owners; the character is locked while the set is not empty.
-- Other systems never read state internals: they listen to `OnStateChanged` and `OnRollStarted`, and set locks and `IsCarrying`.
+- Other systems never read state internals: they listen to `OnStateChanged` and `OnRollStarted`, set locks, and ask the controller `IsHasty`: whether the player sprints, is in the air or rolls.
+- Nothing a player carries reaches this module: the backpack changes no speed and blocks no move.
 
 **Key decisions**
 - The move set is expected to grow.
@@ -115,7 +116,7 @@ One camera object in `RootScope`, as in the build, with a rig that is either of 
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `MovementSettings` | walk speed, carrying multiplier, acceleration, turn speed | [Movement › Walk](../../GDD/06_Balancing/Movement.md#walk) |
+| `MovementSettings` | walk speed, acceleration, turn speed | [Movement › Walk](../../GDD/06_Balancing/Movement.md#walk) |
 | `MovementSettings` | sprint speed | [Movement › Sprint](../../GDD/06_Balancing/Movement.md#sprint) |
 | `MovementSettings` | jump height, gravity, air control, coyote time, jump buffer | [Movement › Jump](../../GDD/06_Balancing/Movement.md#jump) |
 | `MovementSettings` | roll distance, duration, invulnerability, cooldown | [Movement › Roll](../../GDD/06_Balancing/Movement.md#roll) |
@@ -129,6 +130,8 @@ One camera object in `RootScope`, as in the build, with a rig that is either of 
 | `OnStateChanged` | Movement state changes | Animation, network state replication |
 | `OnRollStarted` | A roll starts | Interaction (cancels continuous), audio, VFX |
 
+Read without an event: Interaction asks `IsHasty` on the owner for the powder spill and then calls `PlayerInventory.SpillPowder` ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)).
+
 ---
 
 ## Unity C# Reference Code
@@ -138,6 +141,9 @@ States receive frame time (`now`, `deltaTime`) as parameters instead of reading 
 **Status**
 - `AddLock` and `RemoveLock` are superseded by one method, `SetLock(LockReason, bool)`; the other module docs use that name.
 - `IsInvulnerable` is superseded for damage: `PlayerVitals` decides roll invulnerability (see Networking).
+- `MovementSettings.CarryingSpeedMultiplier` is gone from the design, and with it the `carrying` parameter of `CharacterMotor.TopSpeed`.
+- `IsCarrying` on `IMovementContext` and `PlayerMovementController` is gone from the design. `WantsRoll` and `CanRoll` no longer ask for it.
+- `IsHasty` is not in the code here.
 
 ### Settings, IDs and Contracts
 
@@ -566,6 +572,6 @@ namespace Armotheca.Movement
 
 - Edit-mode tests per state: each state's capability flags and transitions can be tested with a stub context.
 - Play-mode tests: jump height within ±5% of `JumpHeight`; roll covers `RollDistance` ±10% on flat ground.
-- Roll is blocked while `IsCarrying` and while the `Downed` lock is held; allowed while only the `Interaction` lock is held (and cancels the interaction).
+- Roll is blocked while the `Downed` lock is held; allowed while only the `Interaction` lock is held (and cancels the interaction).
 - Removing the `Interaction` lock while `Downed` is also held leaves the character locked.
 - Network soak test with 4 players at 150 ms simulated latency: no visible rubber-banding during sprint/roll; remote animation follows replicated `MovementStateId`.

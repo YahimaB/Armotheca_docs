@@ -44,7 +44,7 @@ A botched timing never destroys materials. It gives a Crude or a Standard compon
 
 ### Imps
 
-Only hands play the timing. A station worked by an imp gives the same Standard component as a player who skips the timing ([M_Resource_Processing › Hands and Helpers](M_Resource_Processing.md#hands-and-helpers)).
+Only hands play the timing. A station worked by an imp gives the same Standard component as a player who skips the timing ([M_Material_Processing › Hands and Helpers](M_Material_Processing.md#hands-and-helpers)).
 
 ## Player Input
 
@@ -61,7 +61,7 @@ Values: [Processing › Anvil Strike](../../06_Balancing/Processing.md#anvil-str
 ## Dependencies
 
 - [M_Quality](../Crafting/M_Quality.md): tiers.
-- [M_Resource_Processing](M_Resource_Processing.md): the three stations that make components, and the imp that works them without timing.
+- [M_Material_Processing](M_Material_Processing.md): the three stations that make components, and the imp that works them without timing.
 
 ## Used By
 

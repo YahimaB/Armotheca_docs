@@ -17,6 +17,7 @@ status: Draft
 
 - **One scene per realm layout** (`Realm_VerdantCorruption`, ...), authored by hand with tagged anchors: Entry anchor, Exit Portal, Aether Chute, node spawn points, mob spawn zones, Apex Arena gate.
 - **Population:** The host fills the realm after loading, from its spawn tables and the seed of this opening ([Data_Architecture §7](../Architectures/Data_Architecture.md#7-randomness)). The materials of active letters are passed in for the guarantees of [M_Node_Spawning](../../GDD/02_Systems/Exploration/M_Node_Spawning.md#rules) and [M_Mob_Spawning](../../GDD/02_Systems/Exploration/M_Mob_Spawning.md#rules).
+- **Scene inventory:** Each realm has a `SceneInventory` of its own, which holds every unit that lies loose in it as a `WorldItem` ([_Inventory_Module › The Scene Inventory](../Inventory/_Inventory_Module.md#the-scene-inventory)). A discarded realm takes them with it.
 - **Isolation:** Realms are placed far from the workshop origin, so physics queries and audio never leak between spaces.
 - **Performance:** ≤ 150 MB per loaded realm, up to 4 at once (one per owned door).
 
@@ -32,7 +33,7 @@ stateDiagram-v2
     Unloading --> [*]: objects despawned, RealmScope disposed, scene unloaded
 ```
 
-- Ownership is hierarchical: the door owns the `RealmInstance`, the instance owns its director and spawned objects, the scope owns its disposables. Unloading walks that tree in reverse; nothing registers itself globally, so nothing is forgotten.
+- Ownership is hierarchical: the door owns the `RealmInstance`, the instance owns its director, its `SceneInventory` and spawned objects, the scope owns its disposables. Unloading walks that tree in reverse; nothing registers itself globally, so nothing is forgotten.
 - Anything created for a realm (pools, lookups, subscriptions to root services) is registered with the `RealmScope` as a disposable, or it will outlive the realm.
 
 ---
@@ -65,7 +66,7 @@ stateDiagram-v2
 ## Networking
 
 - Each realm instance is loaded additively by the host as a **private** PurrNet scene (`networkManager.sceneModule.LoadSceneAsync(name, new PurrSceneSettings { mode = LoadSceneMode.Additive, isPublic = false })`). The host adds entering players with `AddPlayerToScene` and removes them with `RemovePlayerFromScene`; only added players load the scene. Clients that never enter a realm do not load it, saving memory on non-hosts; a client that leaves unloads it when the host removes it from the scene.
-- Realm objects (nodes, mobs, drops) are spawned in the realm scene; runtime spawns land in it on every client too. Who receives them: [Network_Architecture §5](../Architectures/Network_Architecture.md#5-interest-management).
+- Realm objects (nodes, mobs, the `WorldItem`s of its scene inventory) are spawned in the realm scene; runtime spawns land in it on every client too. Who receives them: [Network_Architecture §5](../Architectures/Network_Architecture.md#5-interest-management).
 - Populated nodes and mobs are host-spawned network objects; only the seed and the guarantee list need to be logged for debugging.
 
 ---
@@ -73,6 +74,9 @@ stateDiagram-v2
 ## Unity C# Reference Code
 
 > The sample uses Unity's `SceneManager` for brevity. In production, the host loads realms through PurrNet's `ScenesModule` as private scenes (`AddPlayerToScene` for players entering the realm, `UnloadSceneAsync(sceneId)` when the expedition ends), and population runs only on the host.
+
+**Status**
+- `RealmLayout` does not show a `SceneInventory`. In the design it is part of the realm scene, as the `MobDirector` is.
 
 ```csharp
 using System;
@@ -201,7 +205,7 @@ namespace Armotheca.Exploration
         public void Unload(RealmInstance instance)
         {
             if (instance == null) return;
-            SceneManager.UnloadSceneAsync(instance.Scene).ToUniTask().Forget();   // spawned nodes and mobs live in the scene
+            SceneManager.UnloadSceneAsync(instance.Scene).ToUniTask().Forget();   // spawned nodes, mobs and WorldItems live in the scene
         }
 
         private static RealmLayout FindLayout(Scene scene)

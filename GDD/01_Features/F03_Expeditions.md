@@ -49,7 +49,7 @@ Magic Doors are the resource lifeline of *Armotheca*. Each door opens onto a com
 - [M_Horde_Forecast](../02_Systems/Exploration/M_Horde_Forecast.md): what a door says about its horde.
 - [M_Harvest_Rigs](../02_Systems/Exploration/M_Harvest_Rigs.md): rigs that send raws home.
 - [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md): backpack capacity.
-- [M_Inventory](../02_Systems/Inventory/M_Inventory.md): drops lie on the floor of a realm until somebody takes them.
+- [M_Inventory](../02_Systems/Inventory/M_Inventory.md): drops lie on the floor of a realm, in its scene inventory, until somebody takes them.
 - [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md): harvesting. [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md): doors and portals.
 - Traversal: [M_Walk](../02_Systems/Movement/M_Walk.md), [M_Sprint](../02_Systems/Movement/M_Sprint.md), [M_Jump](../02_Systems/Movement/M_Jump.md).
 - [M_Targeting](../02_Systems/Interaction/M_Targeting.md): harvest, door and portal prompts.

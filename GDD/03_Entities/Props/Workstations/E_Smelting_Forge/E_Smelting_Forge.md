@@ -22,7 +22,7 @@ A forge with bellows that heats raw ore.
 
 ## Mechanics
 
-- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md): heating.
+- [M_Material_Processing](../../../../02_Systems/Processing/M_Material_Processing.md): heating.
 - [M_Continuous_Interaction](../../../../02_Systems/Interaction/M_Continuous_Interaction.md): pumping the bellows, alone or with a helper.
 
 ## UI

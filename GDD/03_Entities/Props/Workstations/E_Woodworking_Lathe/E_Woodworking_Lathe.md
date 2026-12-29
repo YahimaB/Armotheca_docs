@@ -22,7 +22,7 @@ Turns arcane lumber into the rough shape of a foundation.
 
 ## Mechanics
 
-- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md): selection and rough cut.
+- [M_Material_Processing](../../../../02_Systems/Processing/M_Material_Processing.md): selection and rough cut.
 - [M_Continuous_Interaction](../../../../02_Systems/Interaction/M_Continuous_Interaction.md): holding the chisel.
 
 ## UI

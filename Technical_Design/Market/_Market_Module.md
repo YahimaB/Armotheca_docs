@@ -31,12 +31,13 @@ It also sells helpers for the void rooms.
 | `MarketStall` | Opens the screen for the acting player |
 
 - **Order of a sale:** check, take one from the stock, hand it over, pay. Paying comes last because it saves, so the file never holds only half of a sale.
+- **The counter has a `StorageInventory`** ([_Inventory_Module › Inventories](../Inventory/_Inventory_Module.md#inventories)): only a sale puts units in. A player takes a part from it into the backpack with a press. A part that is dropped again lies in the hall's `SceneInventory` and is not saved.
 - **Parts on the counter** appear on the host's next tick, whether bought or restored: the save is read while the workshop still spawns, too early for new networked objects.
 - **First delivery:** once the workshop's progress has been loaded, unless the save already holds a stall.
 
 - **What can come:** `AbstractGoodsDefinition.Requirement` is a `Requirement` ([_Progression_Module › Gates](../Progression/_Progression_Module.md#gates)): `ReachedTier` of the raw's tier for ingredients, for parts of the first tier in which a weapon can be made of them (shafts wait for the Core of Tier II); an imp additionally asks `IGoodsReceiver` whether a room has a place.
 - **Goods are generated** from [Tech_Tree_Data](../Processing/Tech_Tree_Data.md): one `Goods_<Raw>` per raw with a price in the balancing sheet, the five plain parts of the first stocks, the imp.
-- **Where they go:** ingredients onto the workshop's shelves; a part onto the counter, as a component of Standard quality without modifiers; an imp to the first open void room that has room for one (`ImpCrewDirectory`).
+- **Where they go:** ingredients onto the workshop's shelves; a part into the counter's inventory, as a component of Standard quality without modifiers; an imp to the first open void room that has room for one (`ImpCrewDirectory`).
 
 ## Architecture & Implementation Approaches
 

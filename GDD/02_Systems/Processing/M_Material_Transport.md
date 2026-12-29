@@ -13,7 +13,7 @@ status: Draft
 
 How a material gets from one station to the next without a player: a pixie sends what is Shaped through the air as wisps, and a nixie sends what is Shapeless as a stream. Where a material waits in between: [M_Material_Storage](M_Material_Storage.md). How a player carries a material: [M_Inventory_Player](../Inventory/M_Inventory_Player.md).
 
-**Contents:** [Basics](#basics) · [Lines](#lines) · [Pixies](#pixies) · [Nixies](#nixies)
+**Contents:** [Basics](#basics) · [The Transport Inventory](#the-transport-inventory) · [Lines](#lines) · [Pixies](#pixies) · [Nixies](#nixies)
 
 ## Basics
 
@@ -29,6 +29,19 @@ Which helper moves a material depends on whether it is Shaped or Shapeless ([M_I
 | A [nixie](#nixies) | What is Shapeless: molten metal, a liquid, an essence | A stream |
 
 Loose smoke and fire are moved by neither ([M_Item › Material States](../Inventory/M_Item.md#material-states)).
+
+## The Transport Inventory
+
+A unit on its way along a line is in a transport inventory: the **pixie inventory** of a pixie or the **nixie inventory** of a nixie ([M_Inventory › Inventories](../Inventory/M_Inventory.md#inventories)). Each has one group with one slot, the cargo slot.
+
+| | Pixie inventory | Nixie inventory |
+| --- | --- | --- |
+| The unit in the cargo slot | The unit in a [wisp](#wisps) | The unit that is pouring in the [stream](#the-stream) |
+| Item filter | What is Shaped ([What a Pixie Carries](#what-a-pixie-carries)) | What is Shapeless ([What a Nixie Carries](#what-a-nixie-carries)) |
+| Clock | Runs on in the air | Does not run while the unit pours |
+
+- **Who puts in and takes out:** the pixie or nixie alone. It takes the unit from the output it sits on and gives it to its target. Nobody takes the unit out on the way.
+- **When the line stops, or the pixie or nixie is taken off:** a unit that is already on its way still arrives, or it is put down on the floor beside the target ([Edge Cases](#edge-cases)).
 
 ## Lines
 
@@ -86,7 +99,7 @@ It carries nothing Shapeless: no molten metal, no liquid and no essence. It carr
 
 ### Making and Merging
 
-- A pixie is made at the Spirit Stand from one Turned Shaft, which becomes the perch it sits on ([_Item_List › Made Materials](../../03_Entities/Items/_Item_List.md#made-materials)).
+- A pixie is made at the Spirit Stand from one Turned Shaft, which becomes the rod it holds on to ([_Item_List › Made Materials](../../03_Entities/Items/_Item_List.md#made-materials)).
 - Pixies of the same tier are merged into one pixie of the next tier, at the Spirit Stand. Merging is not undone.
 - Some pixies are not made: void rooms bring some ([Progression › Void Rooms](../../06_Balancing/Progression.md#void-rooms)), a finished batch contract brings one, and the [Void Merchant](../Progression/M_Void_Merchant.md) sells one now and then. These are of Tier 1.
 
@@ -96,21 +109,22 @@ A pixie has one of three tiers, written 1 to 3. A higher tier sends wisps more o
 
 ### Placing a Pixie
 
-- A pixie is an item. A player carries it in the backpack, like a solid, and sets it onto an output: the product of a station, its leftover tray, a Rack, a Bin, a Lidded Pot or a Raw Shelf.
+- A pixie is an item. A player carries it in the backpack, like a solid, and sets it onto a perch of an output: the product of a station, its leftover tray, a Rack, a Bin, a Lidded Pot or a Raw Shelf.
 - The player then shows the pixie its target: a station that takes what the output gives, or a store. That lays its one [line](#lines).
-- A pixie is taken off again by a player and keeps its tier.
+- While it sits there it is part of the station or the store, not a unit in an inventory ([M_Material_Processing › Hands and Helpers](M_Material_Processing.md#hands-and-helpers)).
+- A pixie is taken off again by a player, goes into the backpack and keeps its tier.
 
 ### Wisps
 
 - A pixie sends each unit with a wisp. Whenever a unit lies on the output and the target has room, the pixie makes a wisp. The wisp takes the unit, rises to the height of the line, flies along it, puts the unit into the target and is gone.
-- A wisp is an inventory for as long as it flies ([M_Inventory › Inventories](../Inventory/M_Inventory.md#inventories)). It holds one unit, whose clock runs on in the air, and nobody takes the unit out on the way.
+- A wisp carries one unit, the one in the cargo slot of the [pixie inventory](#the-transport-inventory). Its clock runs on in the air.
 - A wisp reserves its place as it starts, so none arrives at a full target. Until there is room, the unit waits on the output.
 - Transfer speed is the time between two wisps. It depends on the tier of the pixie alone, not on the length of the line, and several wisps of one line may be in the air at once.
-- A unit that can set or fade is never sent to wait. The wisp takes it only when the target takes it straight away ([M_Resource_Processing › Units That Can Set or Fade](M_Resource_Processing.md#units-that-can-set-or-fade)).
+- A unit that can set or fade is never sent to wait. The wisp takes it only when the target takes it straight away ([M_Material_Processing › Units That Can Set or Fade](M_Material_Processing.md#units-that-can-set-or-fade)).
 
 ### Sharing an Output
 
-- A pixie takes one slot of the output it sits on. How many slots an output has is a matter of the station ([M_Resource_Processing › Slots](M_Resource_Processing.md#slots)) or of the store ([M_Material_Storage › Taking From a Store](M_Material_Storage.md#taking-from-a-store)).
+- A pixie takes one perch of the output it sits on. How many perches an output has is a matter of the station ([M_Material_Processing › Perches](M_Material_Processing.md#perches)) or of the store ([M_Material_Storage › Taking From a Store](M_Material_Storage.md#taking-from-a-store)).
 - Pixies that share an output take turns, unit by unit. A pixie whose target is full is passed over.
 
 ## Nixies
@@ -140,27 +154,28 @@ A nixie has one of three tiers, written 1 to 3. A higher tier lets more through 
 
 ### Placing a Nixie
 
-- A nixie is an item. A player carries it in the backpack, like a solid, and sets it onto the output of a station that gives something Shapeless, or onto a Tank.
+- A nixie is an item. A player carries it in the backpack, like a solid, and sets it onto a perch: on the output of a station that gives something Shapeless, or on a Tank.
 - The player then shows the nixie its target: a station that takes what the output gives, or a Tank. That lays its one [line](#lines).
-- A nixie is taken off again by a player and keeps its tier.
+- While it sits there it is part of the station or the store, not a unit in an inventory ([M_Material_Processing › Hands and Helpers](M_Material_Processing.md#hands-and-helpers)).
+- A nixie is taken off again by a player, goes into the backpack and keeps its tier.
 
 ### The Stream
 
 - A nixie sends no wisps. It draws what lies on its output into a stream that rises to the height of the line, runs along it and pours into the target. The material flows bare, without a Ladle or a Phial.
 - **A stream pours without a pause.** For as long as the output has something to give and the target has room, one unit follows the other without a gap, and the target fills evenly. Then the stream stops, and it runs again by itself.
-- A stream is still counted in units, and it holds one at a time: the one that is pouring. A unit has arrived when all of it has poured in; until then the target shows how much of it has come. The stream begins a unit only when the target has room for it, and holds that room until the unit is in, so nothing pours into a full target.
+- A stream is still counted in units, and it holds one at a time: the one that is pouring, in the cargo slot of the [nixie inventory](#the-transport-inventory). A unit has arrived when all of it has poured in; until then the target shows how much of it has come. The stream begins a unit only when the target has room for it, and holds that room until the unit is in, so nothing pours into a full target.
 - Transfer speed is how many units the stream lets through in a minute. It depends on the tier of the nixie alone, not on the length of the line.
 - Nothing sets or fades in a stream: the clock of a unit does not run while it pours.
-- A unit that can set or fade, as molten metal can, is never sent to wait. The stream takes it only when the target takes it straight away ([M_Resource_Processing › Units That Can Set or Fade](M_Resource_Processing.md#units-that-can-set-or-fade)).
+- A unit that can set or fade, as molten metal can, is never sent to wait. The stream takes it only when the target takes it straight away ([M_Material_Processing › Units That Can Set or Fade](M_Material_Processing.md#units-that-can-set-or-fade)).
 
 ### Sharing an Output
 
-- A nixie takes one slot of the output it sits on. How many slots an output has is a matter of the station ([M_Resource_Processing › Slots](M_Resource_Processing.md#slots)) or of the store ([M_Material_Storage › Taking From a Store](M_Material_Storage.md#taking-from-a-store)).
+- A nixie takes one perch of the output it sits on. How many perches an output has is a matter of the station ([M_Material_Processing › Perches](M_Material_Processing.md#perches)) or of the store ([M_Material_Storage › Taking From a Store](M_Material_Storage.md#taking-from-a-store)).
 - Nixies that share an output take turns, unit by unit. A nixie whose target is full is passed over.
 
 ## Player Input
 
-A pixie or a nixie is set from the backpack onto an output with a press of interact, as an item is put into a station. Its line is laid by pressing interact at the pixie or nixie and then at the target. It is taken off with the options button at the pixie or nixie, and goes back into the backpack ([M_Targeting › Options](../Interaction/M_Targeting.md#options)).
+A pixie or a nixie is set from the backpack onto a perch with a press of interact, as an item is put into a station. Its line is laid by pressing interact at the pixie or nixie and then at the target. It is taken off with the options button at the pixie or nixie, and goes back into the backpack ([M_Targeting › Options](../Interaction/M_Targeting.md#options)).
 
 ## Tunable Parameters
 
@@ -175,8 +190,8 @@ Values: [Processing › Transport](../../06_Balancing/Processing.md#transport). 
 
 ## Edge Cases
 
-- A wisp that is in the air finishes its flight, also when its line stops or its pixie is taken off meanwhile. If its target is gone or does not take the unit any more, for example because the unit set or faded on the way, it puts the unit down beside the place it flew to, and the line goes on with the next one.
-- A stream that is cut off, because its line stops or its nixie is taken off, still delivers the unit it had begun. If its target is gone or does not take the unit any more, the unit is left beside the place it ran to, in its vessel ([M_Item › Vessels](../Inventory/M_Item.md#vessels)).
+- A wisp that is in the air finishes its flight, also when its line stops or its pixie is taken off meanwhile. If its target is gone or does not take the unit any more, for example because the unit set or faded on the way, it puts the unit down beside the place it flew to ([M_Inventory › The Scene Inventory](../Inventory/M_Inventory.md#the-scene-inventory)), and the line goes on with the next one.
+- A stream that is cut off, because its line stops or its nixie is taken off, still delivers the unit it had begun. If its target is gone or does not take the unit any more, the unit is left beside the place it ran to, in its vessel ([M_Item › Vessels](../Inventory/M_Item.md#vessels), [M_Inventory › The Scene Inventory](../Inventory/M_Inventory.md#the-scene-inventory)).
 - Two players lay lines that would cross at the same moment: the first one stands, the second is refused.
 - What drops when a station is taken down, and when one can be lifted: [M_Station_Building › Moving and Taking Down](M_Station_Building.md#moving-and-taking-down).
 
@@ -193,8 +208,8 @@ A line is seen as a faint thread in the air, from the pixie or nixie to its targ
 
 - [M_Item](../Inventory/M_Item.md): the material states, Shaped and Shapeless, and their material containers.
 - [M_Item_Conditions](../Inventory/M_Item_Conditions.md): the clocks, and what goes wrong with a material.
-- [M_Inventory](../Inventory/M_Inventory.md): the rules a wisp and a stream follow while they hold a unit.
-- [M_Resource_Processing](M_Resource_Processing.md): the stations a material travels between, their input buffers and the slots of their outputs.
+- [M_Inventory](../Inventory/M_Inventory.md): the rules a transport inventory follows, and the scene inventory that takes a unit that could not arrive.
+- [M_Material_Processing](M_Material_Processing.md): the stations a material travels between, their input slots and the perches of their outputs.
 - [M_Material_Storage](M_Material_Storage.md): the stores a line starts or ends at.
 - [M_Inventory_Player](../Inventory/M_Inventory_Player.md): the backpack that a pixie or a nixie is carried in, the ways between rooms, and the vessel of each state.
 - [M_Station_Building](M_Station_Building.md): the grid that lines lie on.
@@ -206,5 +221,6 @@ A line is seen as a faint thread in the air, from the pixie or nixie to its targ
 ## Open Questions
 
 - Which stations and stores are tall? It is decided with the review of the stations.
+- A pixie inventory has one cargo slot, but several wisps of one line may be in the air at once, each with a unit. Does every wisp bring a cargo slot of its own, or does a pixie send the next wisp only when the last one has arrived? The second would make a long line slower.
 - A long line is as fast as a short one, so reach, flight height and crossing are all that make the layout matter. Play decides whether that is enough.
 - The Channel, which poured molten metal into the station next door, is set aside for now: a nixie carries molten metal. Whether molten metal gets a mover of its own again is open.

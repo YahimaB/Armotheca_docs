@@ -17,12 +17,12 @@ Where a material waits when no station works on it: a store holds units of one m
 
 ## Stores
 
-A store is where units of one material wait between two lines. It is an inventory the team builds ([M_Inventory › Inventories](../Inventory/M_Inventory.md#inventories)): it stands on the grid like a station, but it does no work.
+A store is where units of one material wait between two lines. It stands on the grid like a station, but it does no work. What lies in it is in its storage inventory ([What a Store Holds](#what-a-store-holds)).
 
 ### Why Stores Matter
 
 - **A store evens a chain out.** A fast station fills it, a slow one empties it, and neither has to wait for the other.
-- **A store spreads one product.** It has more places for pixies and nixies than a station, so many lines can start at it.
+- **A store spreads one product.** It has more perches for pixies and nixies than a station, so many lines can start at it.
 - **A store keeps what would spoil while it lies about** ([What a Store Holds](#what-a-store-holds)).
 
 ### Where Stores Come From
@@ -31,7 +31,11 @@ Stores come with their state. They need no research of their own: the first stat
 
 ## What a Store Holds
 
-A store holds one material, the one put into it first, until it is empty again. How many units: [Processing › Storage](../../06_Balancing/Processing.md#storage).
+A store has a storage inventory with one group of slots, the storage slots ([M_Inventory › Inventories](../Inventory/M_Inventory.md#inventories)). Its slot count is the size of the store: [Processing › Storage](../../06_Balancing/Processing.md#storage).
+
+### What a Store Takes
+
+The item filter of a store takes what the table names, and keeps to one material: the one that was put in first, until the store is empty again. Units are the same material when they are the same substance, whatever their conditions.
 
 | Store | Holds |
 | --- | --- |
@@ -41,13 +45,20 @@ A store holds one material, the one put into it first, until it is empty again. 
 | Bin | Powders |
 | Tank | Liquids and essences |
 
-- **Nothing stores molten metal.** It goes straight into its next job, or it sets.
+**Nothing stores molten metal.** It goes straight into its next job, or it sets.
+
+### Clocks in a Store
+
 - **Nothing sets or spills in a store.** A paste does not set in a Lidded Pot, and its clock starts anew when it is taken out.
 - **Fading goes on.** No store holds up a condition that fades ([M_Item_Conditions › Clocks](../Inventory/M_Item_Conditions.md#clocks)).
 
+### When a Store Is Moved
+
+A store that is moved keeps its units ([M_Station_Building › What Can Be Lifted](M_Station_Building.md#what-can-be-lifted)). What becomes of them when it is taken down is still open ([Open Questions](#open-questions)).
+
 ## Taking From a Store
 
-Players, wisps and streams put units into a store, and players, pixies and nixies take them out, as at a station. A store has one output, with slots like a station's: one for each pixie or nixie that sits on it ([M_Resource_Processing › Slots](M_Resource_Processing.md#slots)). A player takes from it without a slot.
+Players, wisps and streams put units into a store, and players, pixies and nixies take them out, as at a station. A store has one output, with perches for the pixies and nixies that sit on it ([M_Material_Processing › Perches](M_Material_Processing.md#perches)). A player takes from it without a perch.
 
 ## Player Input
 
@@ -59,8 +70,8 @@ Values: [Processing › Storage](../../06_Balancing/Processing.md#storage)
 
 | Parameter | Meaning |
 | --- | --- |
-| Store size | How many units a Raw Shelf, Rack, Lidded Pot, Bin and Tank hold |
-| Output slots of a store | How many pixies or nixies sit on a store |
+| Store size | The slot count of the storage slots: how many units a Raw Shelf, Rack, Lidded Pot, Bin and Tank hold |
+| Perches of a store | How many pixies or nixies sit on a store |
 
 ## UI
 
@@ -70,7 +81,7 @@ Values: [Processing › Storage](../../06_Balancing/Processing.md#storage)
 
 - [M_Item](../Inventory/M_Item.md): the states and their containers.
 - [M_Item_Conditions](../Inventory/M_Item_Conditions.md): the clocks a store does or does not hold up.
-- [M_Inventory](../Inventory/M_Inventory.md): the rules a store follows as an inventory.
+- [M_Inventory](../Inventory/M_Inventory.md): the rules a storage inventory follows.
 - [M_Material_Transport](M_Material_Transport.md): the pixies and nixies that sit on a store and fill it.
 - [M_Station_Building](M_Station_Building.md): the grid that stores stand on.
 

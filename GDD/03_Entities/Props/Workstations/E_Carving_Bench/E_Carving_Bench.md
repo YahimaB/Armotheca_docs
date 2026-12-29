@@ -22,7 +22,7 @@ Finishes a rough foundation and gives it its Quality.
 
 ## Mechanics
 
-- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md): polishing and cutting.
+- [M_Material_Processing](../../../../02_Systems/Processing/M_Material_Processing.md): polishing and cutting.
 - [M_Continuous_Interaction](../../../../02_Systems/Interaction/M_Continuous_Interaction.md): polishing.
 - [M_Processing_Mini_Game](../../../../02_Systems/Processing/M_Processing_Mini_Game.md): the timed cuts.
 

@@ -22,7 +22,7 @@ Distils an extract with flame valves until it crystallises.
 
 ## Mechanics
 
-- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md): heat regulation and crystallisation.
+- [M_Material_Processing](../../../../02_Systems/Processing/M_Material_Processing.md): heat regulation and crystallisation.
 - [M_Processing_Mini_Game](../../../../02_Systems/Processing/M_Processing_Mini_Game.md): keeping the temperature in its zone.
 
 ## UI

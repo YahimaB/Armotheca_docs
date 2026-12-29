@@ -27,9 +27,11 @@ status: Draft
 ## Technical Specifications
 
 - **Evaluation:** A weapon is validated the moment it is submitted to the Outgoing Tube. Criteria are checked in order: weapon type → minimum quality tier → element → Shape or Action → specific component stock, so the first failure is the most useful reason.
+- **Dispatch:** The Outgoing Tube has a `StorageInventory` with one slot ([_Inventory_Module › Inventories](../Inventory/_Inventory_Module.md#inventories)). It supplies its own `IItemFilter`, which takes a weapon of the chosen letter's weapon type. `InventoryTransfer.TryMoveFirstAccepted` moves the first weapon in the backpack that fits into it.
+- **Rejection:** The host moves a rejected weapon from the tube back into the backpack, or into the hall's `SceneInventory` if the backpack is full.
 - **Stat model:** `BaseDamage` is not used by orders at this stage.
 - **Element:** `AssembledWeapon.Element`, which is the weapon's treatment while it has life left, never a property of its payload.
-- **Generation:** An archetype is picked by weight among those whose reputation threshold is met. A letter starts from a weapon the team can make: a type with two stocks, and modifiers for the criteria that name one. `CanMake` is one rule for stocks and modifiers alike: every raw of its chain is obtainable through owned doors, and every station of its chain (and the modifier itself) is researched. The generator of the project works both lists out from the recipes ([_Crafting_Module](../Crafting/_Crafting_Module.md#data-and-rules)).
+- **Generation:** An archetype is picked by weight among those whose reputation threshold is met. A letter starts from a weapon the team can make: a type with two stocks, and modifiers for the criteria that name one. `CanMake` is one rule for stocks and modifiers alike: every raw of its chain is obtainable through owned doors (the port `IObtainableMaterialsSource`, [Module_Architecture §5](../Architectures/Module_Architecture.md#5-ports)), and every station of its chain (and the modifier itself) is researched. The generator of the project works both lists out from the recipes ([_Crafting_Module](../Crafting/_Crafting_Module.md#data-and-rules)).
 - **Guarantees:** an active letter names the raws of its stocks and modifiers to the realms, not only those of a named stock.
 - **Penalties:** For a missed letter, and for a rejected weapon if the archetype says so, `OrderManager` takes the reputation with `AddRewards` and a negative amount.
 
@@ -65,7 +67,7 @@ status: Draft
 ## Networking
 
 - `OrderManager` runs on the host only. Letters replicate as `{ id, archetype ID, criteria, deadline tick, rewards }` on creation; clients compute the countdown locally from the deadline tick, so no timer corrections are sent.
-- A submission is a host RPC with the letter's ID only. The host takes the weapon from the sender's hands; a rejected weapon stays there.
+- A submission is a host RPC with the letter's ID only. The host picks the weapon from the sender's backpack, validates it and moves a rejected one back, all in one call. Without a weapon of the letter's type in the backpack the submission is refused with a reason, and nothing is judged.
 
 ---
 
@@ -95,6 +97,7 @@ status: Draft
 **Status**
 - The sample only raises a rejected or missed letter as an event. `OrderManager` also takes the reputation (see Technical Specifications).
 - The generator of the build picks a whole weapon first and then asks for its properties (`TryGenerate`, `Blueprint`); the sample now shows that form, shortened. `Letter` is the build's struct for `CommissionOrder`.
+- `TrySubmitWeapon` still gets a weapon that its caller has taken from the player. In the design the weapon comes out of the backpack through `InventoryTransfer`, and a rejected one goes back the same way.
 
 ### Data and Rules
 
@@ -369,7 +372,7 @@ namespace Armotheca.Orders
             if (code != RejectionCode.None)
             {
                 OnOrderRejected?.Invoke(order, code, RewardRules.RejectionPenalty(FindArchetype(order.ArchetypeId)));
-                return false; // the weapon returns to the player's hands
+                return false; // the caller moves the weapon back into the backpack, or onto the floor
             }
 
             order.RegisterDelivery();
@@ -409,6 +412,7 @@ namespace Armotheca.Orders
 
 ## Testing Notes
 
+- With two weapons in the backpack the tube takes the first of the letter's type and leaves the other; a rejected weapon is back in the backpack, or on the floor beside a player whose backpack is full.
 - Validation order produces the most useful rejection message (type before quality before element).
 - Batch orders complete only on the last unit; expiry mid-batch forfeits the whole order.
 - Generator never asks for a stock or a modifier whose raws lie behind a door the team does not own, or whose chain has a station that is not researched; at the start of a campaign it asks for Iron swords and nothing else.
@@ -418,4 +422,4 @@ namespace Armotheca.Orders
 
 ## Open Technical Questions
 
-- None at the moment. The port `IObtainableMaterialsSource` ([Module_Architecture §5](../Architectures/Module_Architecture.md#5-ports)) is built and `OrderManager` uses it.
+- Which weapon the tube takes when several in the backpack are of the letter's type is open in the design ([M_Letter_Flow › Open Questions](../../GDD/02_Systems/Orders/M_Letter_Flow.md#open-questions)): the first may fail the criteria while another would pass. Here it takes the first. A tube that prefers one that passes needs only another filter; a player who chooses needs the slot in the RPC.

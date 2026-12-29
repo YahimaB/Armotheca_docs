@@ -51,7 +51,7 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | **Definitions** | Never at runtime | Designers, through assets | Build | `MobDefinition`, `ProcessingRecipe`, `ResearchDefinition` |
 | **Runtime models** | By host rules only | The module's authority component | Session, realm or interaction | Order book, `QualityAccumulator`, `ExpeditionModel`, the progression `Wallet` |
-| **Replicated state** | Written by host (owner for movement) | Same component | Same as its model | `SyncVar<DoorState>`, health, letters list |
+| **Replicated state** | Written by host (owner for movement) | Same component | Same as its model | `SyncVar<DoorState>`, health, letters list, the units in the slot groups of an inventory |
 | **Derived view state** | Recomputed locally | Presentation | Until the source changes | Countdown text, weapon preview stats, progress bar |
 | **Persistent state** | On save | Save service (Progression) | Across sessions | Research, currencies, owned doors, factories, catalysts |
 | **Local settings** | By the local player | Settings service (Core), in `PlayerPrefs` | Across sessions, per machine | Key bindings, volume, accessibility options |
@@ -101,10 +101,10 @@ The module docs currently pass string IDs everywhere (`DropEntry.ItemId`, `Owned
 ## 4. Runtime Models
 
 - **Plain C#.** No `MonoBehaviour`, no PurrNet type, no reference to a scene object. A model can be constructed, mutated and compared in an EditMode test.
-- **Value objects are `readonly struct`** with value equality (`WeaponComponentData`, results of rules). They are copied freely and never aliased.
+- **Value objects are `readonly struct`** with value equality (`ItemValue`, `WeaponComponentData`, results of rules). They are copied freely and never aliased.
 - **Entities with identity are classes** owned by exactly one component (the order book owns its orders). Other code receives read-only views or copies.
 - **Models hold definition references or IDs, never copies of definition values**, so a value has one source.
-- **Invariants live in the model**, not in its callers: a station model refuses a second workpiece; a wallet refuses to go negative. The authority component guards the intent, the model guards itself.
+- **Invariants live in the model**, not in its callers: a slot group finds no slot for a unit its filter refuses; a wallet refuses to go negative. The authority component guards the intent, the model guards itself.
 - **Derived values are not stored** when they are cheap to compute (`Tier` from `Quality`). Stored derived values go stale.
 
 ---
@@ -192,7 +192,9 @@ sequenceDiagram
 - **Triggers** are the milestones and the end of the session, as listed in _Progression_Module. There is no timer-based autosave while state can only change at those points.
 - **Location:** `Application.persistentDataPath`. Steam Cloud can sync that folder without code changes.
 
-**Not saved:** anything inside a realm, carried items, station contents, active letters. Whether an interrupted session restores any of these is a design question for [F07_Co_Op](../../GDD/01_Features/F07_Co_Op.md); the architecture supports it by adding sections.
+**Inventories** are saved by their owner's section, as the list of `ItemValue`s of each slot group; the owner decides whether its inventory is saved ([_Inventory_Module › Data](../Inventory/_Inventory_Module.md#data)).
+
+**Not saved:** anything inside a realm, the backpacks and weapon slots of players, station contents, active letters. Whether an interrupted session restores any of these is a design question for [F07_Co_Op](../../GDD/01_Features/F07_Co_Op.md); the architecture supports it by adding sections.
 
 ---
 

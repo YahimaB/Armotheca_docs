@@ -43,6 +43,7 @@ Topics:
 
 - **Door membership and timestamps** (`DimensionalDoor`, host): who may enter, when entry closes, when the door is ready again.
 - **Realm instance** (`RealmInstance`, owned by its door): loaded scene, `RealmSeed`, occupancy flag, populated nodes and mobs.
+- **Loose units and what will drop** (types of the [Inventory module](../Inventory/_Inventory_Module.md#inventories)): the `SceneInventory` of a realm, the `NodeInventory` of a node, the `MobInventory` of a mob.
 - **Pressure level** (`WaveDirector`, host; replicated by `MobDirector`): advances only while the realm is occupied.
 - **Targets of a realm** (`TargetField`, in `RealmScope`): filled by horde and creatures, read by Combat.
 - **Forecast** (`DoorForecast`, host; replicated): read by Combat through `ITreatmentForecast`.

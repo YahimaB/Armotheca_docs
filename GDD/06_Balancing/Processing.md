@@ -19,7 +19,7 @@ Values of the cut stations live on in the stations that took their jobs: the Anv
 
 ## Stations
 
-Owner: [M_Resource_Processing](../02_Systems/Processing/M_Resource_Processing.md)
+Owner: [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md)
 
 One job of each station; a station with several works may take a different time for each. "Alone" starts by itself and needs nobody; every other kind of work is a hold by a player or an imp. Timed work has its own tables below. What a job takes and gives: [_Item_List › Materials](../03_Entities/Items/_Item_List.md#materials).
 
@@ -65,11 +65,13 @@ One job of each station; a station with several works may take a different time 
 | Softening a set lump | Half the station's duration* | At the station that made it |
 | Pace of an imp, Tier 1 / 2 / 3 | 0.5 / 0.75 / 1 of a player* | Timed work counts as 4 s of a player's work* |
 | Merging imps | 2 into 1* | Same tier; gives the next tier |
-| Leftover tray | 4 units* | Slag and Taint |
-| Input buffer of a station | 5 units per ingredient* | Beyond what the running job took |
-| Output slots, station product | 2* | Pixies and nixies on the product of one station |
-| Output slots, leftover tray | 1* |  |
-| Jobs per piece of Charcoal | 4* | A hearth holds two pieces |
+| Input slots | 5 units per ingredient* | The input buffer, beyond what the running job took |
+| Output slots, product | 1 unit | The next job starts only when it has been taken |
+| Output slots, leftover tray | 4 units* | Slag and Taint |
+| Fuel slots | 2 pieces of Charcoal*, 1 ember | Only stations whose fire burns Charcoal |
+| Perches, station product | 2* | Pixies and nixies on the product of one station |
+| Perches, leftover tray | 1* |  |
+| Jobs per piece of Charcoal | 4* |  |
 | A hearth glows on | 60 s* | Then it needs an ember |
 | Blasting Powder beside a lit fire | 8 s* | Then it bursts |
 | Essence from one essence core | 1 unit* |  |
@@ -119,6 +121,8 @@ Owner: [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md)
 
 Owner: [M_Material_Storage](../02_Systems/Processing/M_Material_Storage.md)
 
+The size of a store is the slot count of its storage slots.
+
 | Parameter | Value | Notes |
 | --- | --- | --- |
 | Raw Shelf | 60 units* | One raw |
@@ -126,7 +130,7 @@ Owner: [M_Material_Storage](../02_Systems/Processing/M_Material_Storage.md)
 | Lidded Pot | 4 units* | Pastes; the clock starts anew when a unit is taken out |
 | Bin | 8 units* | Powders |
 | Tank | 8 units* | A liquid or an essence* |
-| Output slots of a store | 4* | Pixies and nixies on one store; the Raw Shelf too |
+| Perches of a store | 4* | Pixies and nixies on one store; the Raw Shelf too |
 
 ## Anvil Strike
 

@@ -27,7 +27,7 @@ Building is how a researched station gets onto the floor. The team decides how m
 
 ### What Is Not Built
 
-Imps, pixies and nixies are not built. They are made at the Spirit Stand ([M_Resource_Processing › Hands and Helpers](M_Resource_Processing.md#hands-and-helpers), [M_Material_Transport › Pixies](M_Material_Transport.md#pixies)).
+Imps, pixies and nixies are not built. They are made at the Spirit Stand ([M_Material_Processing › Hands and Helpers](M_Material_Processing.md#hands-and-helpers), [M_Material_Transport › Pixies](M_Material_Transport.md#pixies)).
 
 ### What Building Costs
 
@@ -62,7 +62,7 @@ A place is allowed only if all of this is true:
 
 ### Neighbours
 
-Neighbours are objects whose cells share an edge. What a fire does to a neighbour: [M_Resource_Processing › Blasting Powder Beside a Fire](M_Resource_Processing.md#blasting-powder-beside-a-fire).
+Neighbours are objects whose cells share an edge. What a fire does to a neighbour: [M_Material_Processing › Blasting Powder Beside a Fire](M_Material_Processing.md#blasting-powder-beside-a-fire).
 
 ## Moving and Taking Down
 
@@ -75,9 +75,9 @@ Trying a layout never costs anything but time.
 
 ### What Can Be Lifted
 
-- **Only an empty station can be lifted.** It cannot be lifted while something lies on it, waits in its buffers or is in the air on its way to it.
-- **Its leftover tray and its helpers do not hold it.** What lies on the tray is carried along, and so is an imp, a pixie or a nixie that sits on the station. A line that no longer fits where the station is set down stops ([M_Material_Transport › A Line That Stops](M_Material_Transport.md#a-line-that-stops)).
-- **A store is lifted with everything in it.**
+- **Only an empty station can be lifted.** It cannot be lifted while a product lies on it, while a unit is in its input slots ([M_Material_Processing › Buffers](M_Material_Processing.md#buffers)) or while something is in the air on its way to it.
+- **Its leftover tray, its hearth and its helpers do not hold it.** What lies on the tray is carried along, and so is the Charcoal in the hearth, and an imp, a pixie or a nixie that sits on the station. A line that no longer fits where the station is set down stops ([M_Material_Transport › A Line That Stops](M_Material_Transport.md#a-line-that-stops)).
+- **A store is lifted with everything in it,** and keeps the units of its storage inventory ([M_Material_Storage › What a Store Holds](M_Material_Storage.md#what-a-store-holds)).
 - **The Assembly Bench of the hall cannot be moved.**
 
 ## Player Input
@@ -107,7 +107,7 @@ Values: [Processing › Station Building](../../06_Balancing/Processing.md#stati
 ## Edge Cases
 
 - **The last materials are used by somebody else while a player looks for a place:** nothing is built, and the player sees what is missing.
-- **A station with an imp, a pixie or a nixie on it is taken down:** they drop beside it, and so does whatever lies on its leftover tray.
+- **A station is taken down:** an imp, a pixie or a nixie that sat on it is a unit again and drops beside it, and so does whatever lies on its leftover tray and in its hearth ([M_Inventory › The Scene Inventory](../Inventory/M_Inventory.md#the-scene-inventory)).
 - **Something is moved or built so that a line loses a place it needs:** [M_Material_Transport › A Line That Stops](M_Material_Transport.md#a-line-that-stops).
 
 ## Feedback
@@ -121,7 +121,8 @@ The player sees beforehand whether a place is allowed. The two colours for it fo
 
 ## Dependencies
 
-- [M_Resource_Processing](M_Resource_Processing.md): the stations and their recipes, and what a fire does to a neighbour.
+- [M_Material_Processing](M_Material_Processing.md): the stations and their recipes, and what a fire does to a neighbour.
+- [M_Inventory](../Inventory/M_Inventory.md): the scene inventory that takes what a station drops.
 - [M_Research](../Progression/M_Research.md): which stations the team may build.
 - [M_Material_Storage](M_Material_Storage.md): the stores that are built beside the stations.
 - [M_Material_Transport](M_Material_Transport.md): the lines that lie on the grid.

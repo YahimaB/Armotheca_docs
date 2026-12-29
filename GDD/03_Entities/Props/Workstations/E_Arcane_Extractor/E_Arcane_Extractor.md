@@ -22,7 +22,7 @@ A mortar that macerates monster essence.
 
 ## Mechanics
 
-- [M_Resource_Processing](../../../../02_Systems/Processing/M_Resource_Processing.md): maceration.
+- [M_Material_Processing](../../../../02_Systems/Processing/M_Material_Processing.md): maceration.
 - [M_Continuous_Interaction](../../../../02_Systems/Interaction/M_Continuous_Interaction.md): grinding, alone or with a helper.
 
 ## UI

@@ -40,7 +40,7 @@ Read letters at the board → process and assemble at stations → dispatch at t
 | Entity | Where | Notes |
 | --- | --- | --- |
 | [E_Assembly_Bench](../../03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md) | Hall centre, in the rune ring | Under the opening of the dome |
-| [Stations of the technology tree](../../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree) | The hall's building floor and void rooms | The team decides which stands where ([M_Station_Building](../../02_Systems/Processing/M_Station_Building.md)). The ring of the hall's dome is open, so stands that need the sky work there too ([M_Resource_Processing › The Open Sky](../../02_Systems/Processing/M_Resource_Processing.md#the-open-sky)) |
+| [Stations of the technology tree](../../03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree) | The hall's building floor and void rooms | The team decides which stands where ([M_Station_Building](../../02_Systems/Processing/M_Station_Building.md)). The ring of the hall's dome is open, so stands that need the sky work there too ([M_Material_Processing › The Open Sky](../../02_Systems/Processing/M_Material_Processing.md#the-open-sky)) |
 | The Armoury's racks and lectern | North-east wall | Where pattern weapons are delivered and research is chosen ([M_Research](../../02_Systems/Progression/M_Research.md#the-armoury)) |
 | [E_Magic_Door](../../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md) | North wall | One per realm |
 | [E_Mailbox_Nexus](../../03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) | Open south side | On a free-standing post |

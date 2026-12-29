@@ -22,9 +22,10 @@ Hordes of Minor Fauna arrive in waves around the players for as long as a realm 
 5. **The horde keeps up:** a horde mob left far behind every player is moved into the ring around the nearest one.
 6. **Elemental Beasts** have hand-placed spawn zones in the Deep Grounds of each realm layout. On door open each zone rolls whether it is active and which group it spawns. From a set pressure level, beasts also arrive with the waves in every band ([M_Realm_Pressure](M_Realm_Pressure.md)).
 7. **Ambushers** spawn hidden next to some nodes and wake when harvesting starts ([M_Harvesting](M_Harvesting.md)).
-8. **Letter guarantee:** if an active letter needs a mob drop available in this realm, that mob is part of the waves or of an active zone from the start, and the first kill of it drops the ingredient for certain.
+8. **Letter guarantee:** if an active letter needs a mob drop available in this realm, that mob is part of the waves or of an active zone from the start, and the first kill of it drops the ingredient for certain. If the ingredient is not in that mob's inventory, it is added when the mob dies.
 9. **Size, interval and the number alive at once** are set by the pressure level ([M_Realm_Pressure](M_Realm_Pressure.md)). A wave that would pass the alive cap spawns only as many mobs as still fit.
 10. Mobs do not leave the realm and never follow players through the Exit Portal or the door.
+11. **What a mob will drop** is rolled when it spawns ([_Mob_Roster › The Mob Inventory](../../03_Entities/Mobs/_Mob_Roster.md#the-mob-inventory)).
 
 ## Tunable Parameters
 
