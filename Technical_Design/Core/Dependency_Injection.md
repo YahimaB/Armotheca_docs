@@ -23,24 +23,24 @@ Behaviours need services that live outside their own scene, and a networked obje
 
 ### Scopes
 
-A container per lifetime. Each has one job. Two are in use; the third is built and waits for the player character.
+A container per lifetime. Each has one job.
 
 ```mermaid
 flowchart TB
     ROOT["RootScope<br/>the application"]
     SES["SessionScope<br/>the team's shared game"]
-    ME["LocalPlayerScope<br/>what only this player perceives<br/>built, nothing opens it yet"]
+    ME["LocalPlayerScope<br/>what only this player perceives"]
     ROOT --> SES
-    SES -.-> ME
+    SES --> ME
 ```
 
 | Scope | Where it lives | Lifetime | Holds | Filled by |
 | --- | --- | --- | --- | --- |
-| `RootScope` | The prefab `PF_RootScope`, set as **Root Lifetime Scope** in `VContainerSettings`; created before the first scene ([Application_Architecture §2](../Architectures/Application_Architecture.md#2-boot-sequence)) | Application | The network, local settings, what decides whether a session exists, and the [anchors](#binding-a-port-to-its-implementer) of the shorter scopes | `CoreInstaller`, `NetworkingInstaller` |
+| `RootScope` | The prefab `PF_RootScope`, set as **Root Lifetime Scope** in `VContainerSettings`; created before the first scene ([Application_Architecture §2](../Architectures/Application_Architecture.md#2-boot-sequence)) | Application | The network, local settings, input, the camera, what decides whether a session exists, and the [anchors](#binding-a-port-to-its-implementer) of the shorter scopes | `CoreInstaller`, `NetworkingInstaller`, `MovementInstaller` |
 | `SessionScope` | Root object of the `Workshop` scene | The session: the scene is loaded when the game starts and unloaded on leaving | Services that must start anew with every game | `CoreSessionInstaller`, `NetworkingSessionInstaller` |
-| `LocalPlayerScope` | A child of the character prefab; opened for the local player's own character only | That character | Nothing yet | The `<Module>PlayerInstaller`s of the modules that return |
+| `LocalPlayerScope` | The child `Local_Player_Scope` of the character prefab `PF_Player`; opened for the local player's own character only | That character | The own character's `NetworkPlayer` | `MovementPlayerInstaller`, and the `<Module>PlayerInstaller`s of the modules that return |
 
-**`LocalPlayerScope` opens by hand,** because whose character it sits on is known only after the character has appeared:
+**`LocalPlayerScope` opens by hand,** because whose character it sits on is known only after the character has appeared. `NetworkPlayer` opens it when its character becomes the local player's and closes it when it ceases to be ([_Movement_Module › The Player Character](../Movement/_Movement_Module.md#the-player-character)):
 
 - `Open()` builds it as a child of the scope of the character's scene and binds its anchor.
 - `Close()` unbinds the anchor first, so that whatever follows the anchor closes before it, and then disposes the container without destroying the character. Destroying the character closes it too.
@@ -78,9 +78,9 @@ How the consumer of a [port](../Architectures/Module_Architecture.md#5-ports), o
 | Implementer | Binding | Built example |
 | --- | --- | --- |
 | Local service (plain C#) | VContainer registration `.As<IPort>()` in the module installer; consumer uses `[Inject]` | `IHostClock`, `ISessionService`, `ILobbyProvider` |
-| Object **placed on the prefab or in the scene of a scope** | `RegisterInstance(component)` in that scope, or `RegisterComponent(component)` when the object has injected fields itself; consumers in the scope or below it inject it | The `NetworkManager` and `JoinHandshake` on `PF_RootScope` |
+| Object **placed on the prefab or in the scene of a scope** | `RegisterInstance(component)` in that scope, or `RegisterComponent(component)` when the object has injected fields itself; consumers in the scope or below it inject it | The `NetworkManager`, `JoinHandshake` and `ThirdPersonCamera` on `PF_RootScope`; the `NetworkPlayer` on the prefab of `LocalPlayerScope` |
 | Something with a **shorter lifetime** than the consumer | `Anchor<T>`: an injected, late-bound reference (below) | `Scopes.Session` reads `Anchor<SessionScope>` |
-| Networked object **spawned at runtime** | Never registered. Ask its owner | None yet |
+| Networked object **spawned at runtime** | Never registered. Ask its owner | A teammate's character: nothing asks for one yet |
 
 **`Anchor<T>` (Runtime Anchor pattern).** A small holder registered in an ancestor scope. The shorter-lived object binds itself when it appears and unbinds when it goes. Consumers inject the anchor, not the object. There are two, both in `RootScope`: `Anchor<SessionScope>` (finds the parent of a player scope, and the container of pooled objects) and `Anchor<LocalPlayerScope>` (for whoever needs the own character). A new one is a sign that the consumer may sit in too long-lived a scope; check that first.
 
@@ -130,7 +130,7 @@ PurrNet instantiates every networked object itself on clients, and on every peer
 
 ## Unity C# Reference Code
 
-The bases other modules derive from, the anchor and one installer, as they are built. No networked component derives from `AbstractInjectedNetworkBehaviour` yet, and no view from `AbstractInjectedView`.
+The bases other modules derive from, the anchor and one installer, as they are built. `NetworkPlayer` in Movement is the first networked component derived from `AbstractInjectedNetworkBehaviour`; no view derives from `AbstractInjectedView` yet.
 
 The bases of installers and containers:
 
@@ -410,11 +410,12 @@ The other files of this topic, with their path from `Assets/_Project/Scripts`. T
 ## Testing Notes
 
 - **EditMode (`AnchorTests`):** an anchor holds what is bound, tells its listeners, and is unbound only by its owner.
-- **EditMode (`RegistrationTests`):** the installers of `PF_RootScope` and of the session scene together register everything that a registered class or a component of those two places injects, and no two services need each other. Every installer component is in the `_installers` list of its scope.
+- **EditMode (`RegistrationTests`):** the installers of `PF_RootScope`, of the session scene and of `PF_Player` together register everything that a registered class or a component of those three places injects, and no two services need each other. Every installer component is in the `_installers` list of its scope.
 - **EditMode (`ContentTests`):** game code contains no scene searches.
 - **PlayMode (`ContainerTests`):** in a hosted session every registration of both scopes resolves; the session sees the application and the application does not see the session; leaving closes the session's scope and unbinds the anchors, and the next session gets new services.
 - **PlayMode, how a test runs (`HostedGame`):** a test is a `Task`, not a coroutine: the test runner abandons a coroutine at the first error in the log and starts the next test beside a session that still runs. `HostedGame.Play` hosts, runs the test and always tears the session down.
-- **Not tested:** `AbstractInjectedNetworkBehaviour`, `AbstractInjectedView` and `LocalPlayerScope`, since nothing uses them yet; the double-bind assertion of `Anchor<T>`.
+- **PlayMode (`PlayerTests`, `TwoPlayerTests`):** a spawned character is injected, the local player's scope opens on its own character and on no teammate's, and it closes when the session is left ([_Movement_Module › Testing Notes](../Movement/_Movement_Module.md#testing-notes)).
+- **Not tested:** `AbstractInjectedView`, since nothing uses it yet; the host hooks and the host tick of `AbstractInjectedNetworkBehaviour`, since the one component derived from it has no work for the host; the double-bind assertion of `Anchor<T>`.
 
 ---
 
@@ -422,7 +423,6 @@ The other files of this topic, with their path from `Assets/_Project/Scripts`. T
 
 - **`UiScope` and `GameUiScope`:** with the UI base and the first screen.
 - **`RealmScope`:** with Exploration.
-- **What `LocalPlayerScope` holds, and who opens it** (on `master` the character's `NetworkPlayer`): with Movement, which brings the player character.
 - **Everything else `SessionScope` holds on `master`** (the workshop's managers, the inventory services, the save): with its system.
 
 ---

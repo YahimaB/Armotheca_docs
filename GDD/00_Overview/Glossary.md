@@ -10,7 +10,7 @@ status: Draft
 
 The sections go from the terms that need no other term to the terms built on them. Inside a section the order is the same.
 
-**Contents:** [Document Types](#document-types) · [Items and Inventories](#items-and-inventories) · [Materials](#materials) · [Stations](#stations) · [Helpers and Lines](#helpers-and-lines) · [Weapons](#weapons) · [Combat](#combat) · [The Workshop](#the-workshop) · [Expeditions](#expeditions) · [Orders](#orders) · [Progression](#progression) · [Endgame](#endgame) · [Production](#production) · [Art Terms](#art-terms)
+**Contents:** [Document Types](#document-types) · [Items and Inventories](#items-and-inventories) · [Movement](#movement) · [Materials](#materials) · [Stations](#stations) · [Helpers and Lines](#helpers-and-lines) · [Weapons](#weapons) · [Combat](#combat) · [The Workshop](#the-workshop) · [Expeditions](#expeditions) · [Orders](#orders) · [Progression](#progression) · [Endgame](#endgame) · [Production](#production) · [Art Terms](#art-terms)
 
 ## Document Types
 
@@ -39,6 +39,21 @@ What everything else is made of and kept in. These terms need no other term of t
 | Backpack | The inventory of a player for everything but the two weapons they fight with. Whatever a player takes goes into it; nothing is carried in the hands. | [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#the-backpack) |
 | Weapon slot | One of the two slots for the weapons a player fights with: one for a sword, one for a wand or a staff. | [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#weapon-slots) |
 | Vessel | A material container that is only for carrying: what a player carries a unit in that has no container of its own, and what such a unit lies in on the floor. A Ladle, a Phial or an Ember Pot. | [M_Item › Vessels](../02_Systems/Inventory/M_Item.md#vessels) |
+
+## Movement
+
+How a player's character moves. These terms need no other term of the game.
+
+| Term | Definition | Canonical doc |
+| --- | --- | --- |
+| Walk | The default way of moving: the character goes where the stick or the keys point, as the camera sees it. | [M_Walk](../02_Systems/Movement/M_Walk.md) |
+| Sprint | Moving at a higher top speed for as long as a button is held. | [M_Sprint](../02_Systems/Movement/M_Sprint.md) |
+| Jump | Leaving the ground once, to a fixed height. | [M_Jump](../02_Systems/Movement/M_Jump.md) |
+| Roll | A quick burst in one direction, followed by a cooldown. | [M_Roll](../02_Systems/Movement/M_Roll.md) |
+| Movement state | What a character is doing, as movement sees it: grounded, airborne or rolling. It decides which moves are open. | [_Movement_System › Interactions](../02_Systems/Movement/_Movement_System.md#interactions) |
+| Air control | How much of its steering on the ground a character keeps in the air. | [M_Jump](../02_Systems/Movement/M_Jump.md#rules) |
+| Coyote time | The short time after walking off an edge in which a press still jumps. | [M_Jump](../02_Systems/Movement/M_Jump.md#rules) |
+| Jump buffer | The short time before landing in which a press is kept and jumps on landing. | [M_Jump](../02_Systems/Movement/M_Jump.md#rules) |
 
 ## Materials
 

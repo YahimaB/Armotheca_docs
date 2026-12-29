@@ -21,10 +21,11 @@ Each module is one assembly ([_Module_Map](../_Module_Map.md)). The assembly gra
 
 | Assembly | Location | References | Notes |
 | --- | --- | --- | --- |
-| `Armotheca.<Module>` | `Scripts/<Module>/` | Only the modules allowed by §3, plus the packages it uses | `autoReferenced: false`; references are listed explicitly. Built: `Armotheca.Core`, `Armotheca.Networking` |
+| `Armotheca.<Module>` | `Scripts/<Module>/` | Only the modules allowed by §3, plus the packages it uses | `autoReferenced: false`; references are listed explicitly |
 | `Armotheca.Tests.EditMode` | `Tests/EditMode/` | The modules it tests, PurrNet, VContainer, NUnit | Rules, the registrations of the installers and the checks of §6; no session |
 | `Armotheca.Tests.PlayMode` | `Tests/PlayMode/` | The modules it tests, PurrNet, VContainer, UniTask | A hosted session, alone and with a second process |
 | `Armotheca.Editor` | `Scripts/Editor/` | Any module | Editor-only tooling; never referenced by runtime assemblies. Built: `Build/TestClientBuilder.cs` |
+| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game; compiled in the Editor and in development builds only, and referenced by the PlayMode tests alone. Built: the game driver and the client bot ([_Movement_Module](../Movement/_Movement_Module.md#unity-c-reference-code)) |
 
 - No code lives in `Assembly-CSharp`. A script outside an `.asmdef` folder has no boundaries and slows compilation; it fails review.
 - Third-party code keeps its own assemblies (`Assets/ThirdParty`) and is referenced only by the modules that need it.
@@ -38,7 +39,7 @@ Modules are grouped into five layers. A layer is a ranking for dependencies, not
 | Layer | Modules that are back | Role |
 | --- | --- | --- |
 | L0 Foundation | Core, Networking | Dependency-injection base, contracts (ports), rule-free local services; session, lobby and transport |
-| L1 Mechanics | — | What a player character and an item can do, independent of the workshop loop |
+| L1 Mechanics | Movement | What a player character and an item can do, independent of the workshop loop |
 | L2 Team state | — | The team's persistent state |
 | L3 Features | — | The game loop built from mechanics and team state |
 | L4 Presentation | — | Views, sounds, music and particles of every module; nothing depends on them |
@@ -52,7 +53,7 @@ Every module may reference Core, and L4 may reference every module below it. Whi
 1. **Acyclic.** The assembly graph has no cycles; Unity refuses cyclic `.asmdef` references, so this rule is enforced by the compiler.
 2. **Downward only.** A module references modules in lower layers, or in its own layer when no cycle results. Never upward.
 3. **Nothing references UI.** A module that needs to show something raises an event ([Presentation_Architecture](Presentation_Architecture.md)).
-4. **Core references no module.** It may depend on PurrNet, VContainer and UniTask only.
+4. **Core references no module.** It may depend on PurrNet, VContainer, UniTask and Unity's Input System only.
 5. **Upward and sideways communication is inverted.** A lower module that needs something from a higher one declares a port (interface) in Core, or raises an event the higher module subscribes to (§5).
 6. **Data follows the same graph.** A `*Definition` may reference definitions of lower modules only. A cross-reference upward is stored as an ID.
 7. **Adding a dependency is a design change.** It is made in the `.asmdef` and in _Module_Map in the same commit. A new module takes more: [Adding a Module](#adding-a-module).
@@ -112,7 +113,7 @@ In this order, and in one change:
 4. **Its row** in [_Module_Map](../_Module_Map.md#modules), with what it depends on, and its module doc. Unless it is technical-only it has a GDD system of the same name. Its folder is in [Assets Naming §3](../../Guidelines/Assets_Naming.md#3-assets-folder-structure).
 5. **Its entry in the layer list of `ContentTests`** ([§6](#6-enforcement)). The test assemblies reference the module once they test it.
 6. **One installer per scope** it registers something in: `<Module>Installer` for the application, `<Module>SessionInstaller` for the session, `<Module>PlayerInstaller` for the local player ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)).
-7. **Each installer in the `_installers` list of its scope,** ordered by layer: a component on `PF_RootScope` for the application, on the root object of the `Workshop` scene for the session. An installer that is missing from the list registers nothing; `RegistrationTests` fail on it.
+7. **Each installer in the `_installers` list of its scope,** ordered by layer: a component on `PF_RootScope` for the application, on the root object of the `Workshop` scene for the session, on `Local_Player_Scope` of `PF_Player` for the local player. An installer that is missing from the list registers nothing; `RegistrationTests` fail on it.
 
 ---
 

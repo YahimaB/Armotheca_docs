@@ -11,7 +11,7 @@ status: Draft
 
 The mechanics-level view: the one shape every mechanic is built in, how entities are composed, and how modules cooperate. Rules and tuning stay in the GDD and balancing sheets; each mechanic's implementation stays in its module doc.
 
-No mechanic is back yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)). This document holds the rules the first one will be built by; its examples come from Core and Networking.
+Movement is the only mechanic module that is back ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)), and the host does not decide it ([Network_Architecture §3](Network_Architecture.md#3-command-pipeline)). So this document still holds the rules the first host-decided mechanic will be built by, with examples from Core, Networking and Movement.
 
 **Contents:** [1. The Mechanic Slice](#1-the-mechanic-slice) · [2. Pattern per Module](#2-pattern-per-module) · [3. Entity Composition](#3-entity-composition) · [4. Items Are Data](#4-items-are-data) · [5. State Machines](#5-state-machines) · [6. Cross-Module Collaboration](#6-cross-module-collaboration) · [7. Inputs to Rules](#7-inputs-to-rules) · [8. Extension Recipes](#8-extension-recipes) · [Testing Notes](#testing-notes)
 
@@ -45,7 +45,11 @@ What the shell of every mechanic does:
 
 ## 2. Pattern per Module
 
-Not back: the central pattern of each gameplay module returns with the module.
+| Module | Central pattern |
+| --- | --- |
+| [Movement](../Movement/_Movement_Module.md#architecture--implementation-approaches) | **State** pattern: one class per movement state over a plain motor, and a plain machine that alone changes the state |
+
+The pattern of every other gameplay module returns with the module.
 
 ---
 
@@ -61,7 +65,7 @@ Composition rules:
 - **Variation is prefab variants and data**, not subclasses.
 - **Input is read only on the owner** (`isOwner`), authority code runs only on the host (`isServer`), views run everywhere. One prefab serves all three roles.
 
-No entity is back: the first is the player character, with Movement.
+The one entity that is back is the player character ([_Movement_Module › The Player Character](../Movement/_Movement_Module.md#the-player-character)). What the later modules add to it comes back with them.
 
 ---
 
@@ -78,7 +82,7 @@ State machines are the main tool for time-dependent behaviour. The form is chose
 | Form | Use when | Built example |
 | --- | --- | --- |
 | `enum` + the transitions in one class | Few states, transitions are the whole behaviour | `SessionState` in `SessionService` |
-| **State pattern** (class per state) | States have substantial enter / update / exit logic and private data | None yet |
+| **State pattern** (class per state) | States have substantial enter / update / exit logic and private data | The movement states ([_Movement_Module](../Movement/_Movement_Module.md#states)) |
 | **Data-driven FSM** (shared states, behaviour selected by data) | Many entities share a graph but differ in parameters or strategy | None yet |
 
 These rules apply to the machines of game state:
@@ -90,6 +94,8 @@ These rules apply to the machines of game state:
 5. **One machine per concern.**
 
 `SessionState` is not game state: every peer has its own, and it follows what the connection does ([Application_Architecture §4](Application_Architecture.md#4-application-flow)).
+
+The movement machine is the exception to the first rule: its owner runs it, and the state ID alone is replicated ([_Movement_Module › Networking](../Movement/_Movement_Module.md#networking)).
 
 ---
 

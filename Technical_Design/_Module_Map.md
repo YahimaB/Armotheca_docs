@@ -10,7 +10,7 @@ status: Draft
 
 Each module is one `Armotheca.<Module>` namespace, one assembly (`Scripts/<Module>/Armotheca.<Module>.asmdef`) and one folder here, named like its GDD system.
 
-On the `rebuild` branch a module is listed here when it is back ([Rebuild_Plan](../Development_Phases/Rebuild_Plan.md#the-order)). Two are.
+On the `rebuild` branch a module is listed here when it is back ([Rebuild_Plan](../Development_Phases/Rebuild_Plan.md#the-order)).
 
 ## Modules
 
@@ -18,10 +18,18 @@ On the `rebuild` branch a module is listed here when it is back ([Rebuild_Plan](
 | --- | --- | --- | --- | --- |
 | Core | `Armotheca.Core` | — | [_Core_Module](Core/_Core_Module.md) | — |
 | Networking | `Armotheca.Networking` | — | [_Networking_Module](Networking/_Networking_Module.md) | Core |
+| Movement | `Armotheca.Movement` | [Movement](../GDD/02_Systems/Movement/_Movement_System.md) | [_Movement_Module](Movement/_Movement_Module.md) | Core |
 
 `Depends on` lists the modules each assembly references. Layers, ports and the rules for adding a dependency: [Module_Architecture](Architectures/Module_Architecture.md#2-module-layers). The steps for a new module: [Adding a Module](Architectures/Module_Architecture.md#adding-a-module).
 
-Not back:
+Not back: Interaction, Inventory, Crafting, Combat, Progression, Processing, Automation, Orders, Market, Exploration, Endgame, Feedback, UI. A row returns with its module.
 
-- **Every other module:** Movement, Interaction, Inventory, Crafting, Combat, Progression, Processing, Automation, Orders, Market, Exploration, Endgame, Feedback, UI. A row returns with its module.
-- **Where each GDD entity, location and screen is implemented, and which modules build a feature:** none of these docs is back. The tables return with the first doc they name.
+## Entities and UI
+
+Where each GDD entity, location and screen is implemented.
+
+| GDD doc | Module | Section |
+| --- | --- | --- |
+| [E_Player](../GDD/03_Entities/Player/E_Player/E_Player.md) | Movement | [_Movement_Module › The Player Character](Movement/_Movement_Module.md#the-player-character) |
+
+Not back: every other entity, every location and every screen. A row returns with its doc. Which modules build a feature returns as a table with the first feature doc.

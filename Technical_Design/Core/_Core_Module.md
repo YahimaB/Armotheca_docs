@@ -10,17 +10,18 @@ status: Draft
 
 > **Design:** technical-only (no GDD system) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [The Host Clock](#the-host-clock) · [Leases](#leases) · [User Settings](#user-settings) · [Texts](#texts) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [The Host Clock](#the-host-clock) · [Leases](#leases) · [Input](#input) · [User Settings](#user-settings) · [Texts](#texts) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
-What every other module builds on, defined once. Every module may depend on Core; Core depends on no module, only on PurrNet, VContainer and UniTask.
+What every other module builds on, defined once. Every module may depend on Core; Core depends on no module, only on PurrNet, VContainer, UniTask and Unity's Input System.
 
 | Part | For | Where |
 | --- | --- | --- |
 | Containers, installers, injection of networked objects | Every module that registers or needs a service | [Dependency_Injection](Dependency_Injection.md) |
 | `IHostClock`, `HostClock` | Every rule and timer that runs on host time | [The Host Clock](#the-host-clock) |
 | `IPlayerBound`, `PlayerBindings` | Whatever the host holds for a player, and Networking, which says when a player leaves | [Leases](#leases) |
+| `InputService`, `InputContext` | Everything that reads the player's input, and whatever decides what the input is for at the moment | [Input](#input) |
 | `UserSettings`, `UserSettingsService` | The preferences of one machine | [User Settings](#user-settings) |
 | `PlayerName` | The settings and the lobby's roster, which both take names from outside | [User Settings](#user-settings) |
 | `GameTexts` | Every text a rule names by key | [Texts](#texts) |
@@ -71,14 +72,33 @@ No module has a lease yet: the first comes with the first thing only one player 
 
 ---
 
+## Input
+
+**Key statements**
+- `InputService` is a root service. It owns a copy of the input actions asset `IA_Player`, so nothing done at run time, such as turning a map on, touches the project's asset.
+- An `InputContext` says what the input is for at a moment: the one action map that is on, and whether the pointer is locked and hidden. An action of a map that is off reads zero, so a reader does not ask whether its context is on.
+- The service holds a stack of contexts and the top decides. `Push(context)` puts one on top. `Pop(context)` takes the topmost entry of that context away, wherever it lies, so two users can leave in any order.
+- With an empty stack no action map is on and the pointer is free: the state of the menus.
+- `Find(context, action)` gives an action of the context's map by its name. A reader calls it once and keeps the action; the name of the map stands in `InputContext` alone.
+- One context exists: `Gameplay`, with the map `Player` and a locked pointer. The local player's character pushes it while it exists ([_Movement_Module › The Player Character](../Movement/_Movement_Module.md#the-player-character)).
+- In batch mode the pointer is left alone.
+
+**Key decisions**
+- Several things will want the input at once: the character, a screen over it, a list over the screen. A stack answers who has it without any of them knowing the others ([Presentation_Architecture §3](../Architectures/Presentation_Architecture.md#3-input)).
+- A context is data, not an enum with a switch, so a new one changes no code of the service.
+- It lives in Core because what decides the context later, the navigation of the interface and the application flow, lies in other layers than what reads the input.
+
+---
+
 ## User Settings
 
 **Key statements**
-- `UserSettings` is the data: the player's name, the master volume, fullscreen, VSync, the quality level and the last address joined.
+- `UserSettings` is the data: the player's name, the master volume, the look sensitivity and whether looking up and down is inverted, fullscreen, VSync, the quality level and the last address joined.
 - `UserSettingsService` loads it when it is created, applies it and saves it. It is a root service; `Current` holds the values to read.
 - `Change(edit)` is the one way to change a value and keep it: it runs the edit, cleans the name, applies everything, saves and raises `OnChanged`.
 - The one exception is `-name` on the command line of a build: it sets the player's name for one run without saving it ([_Networking_Module › Application Flow](../Networking/_Networking_Module.md#application-flow)). A `Change` in the same run saves all values, this name included.
 - `Apply` sets the listener volume, the quality level and VSync, and fullscreen outside of the Editor and of batch mode. `AppFlow` calls it once at start.
+- A build in batch mode is held to 60 frames per second, with VSync off, since the limit counts only without it: without a screen nothing else limits it, and a headless test client would use a whole core.
 - A machine without a name gets the default name of `GameTexts` and three random digits. A quality level of -1 means the project's default.
 - Settings are local and never replicated. The name reaches other players through the lobby's hello ([_Networking_Module](../Networking/_Networking_Module.md#the-lobby)).
 
@@ -105,7 +125,7 @@ The third-party `StatesController` answers its localisation calls from `GameText
 
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
-| `UserSettingsService.OnChanged` | `Change` has applied and saved | Nothing yet; the settings screen and whatever follows a setting |
+| `UserSettingsService.OnChanged` | `Change` has applied and saved | Nothing yet; the settings screen and whatever follows a setting. The camera reads the look settings every frame |
 | `Anchor<T>.OnBound`, `OnUnbound` | A shorter-lived container appears or goes ([Dependency_Injection](Dependency_Injection.md#binding-a-port-to-its-implementer)) | Nothing yet |
 
 ---
@@ -150,6 +170,31 @@ namespace Armotheca.Core
 }
 ```
 
+```csharp
+// Core/Domain/InputContext.cs
+namespace Armotheca.Core
+{
+    /// <summary>What the player's input is for at a moment. InputService holds a stack of them; compared by identity, so each is one shared instance.</summary>
+    public sealed class InputContext
+    {
+        /// <summary>The character is steered.</summary>
+        public static readonly InputContext Gameplay = new("Player", true);
+
+        /// <summary>The one action map that is on.</summary>
+        public string ActionMap { get; }
+
+        /// <summary>The pointer is locked and hidden.</summary>
+        public bool LocksPointer { get; }
+
+        public InputContext(string actionMap, bool locksPointer)
+        {
+            ActionMap = actionMap;
+            LocksPointer = locksPointer;
+        }
+    }
+}
+```
+
 The other files, with their path from `Assets/_Project/Scripts`:
 
 | File | What it holds |
@@ -158,20 +203,23 @@ The other files, with their path from `Assets/_Project/Scripts`:
 | `Core/Domain/PlayerName.cs` | `PlayerName.Clean`, the rule for a player's name |
 | `Core/Domain/GameTexts.cs` | The player-facing texts and their keys |
 | `Core/Runtime/HostClock.cs` | `IHostClock` over PurrNet's tick module |
+| `Core/Runtime/InputService.cs` | The copy of the input actions, the stack of contexts, and the pointer |
 | `Core/Runtime/UserSettings.cs` | The preferences of one machine, as data with their defaults |
 | `Core/Runtime/UserSettingsService.cs` | Loads, applies, changes and saves the `UserSettings` |
-| `Core/CoreInstaller.cs` | Registers in the root scope: the `NetworkManager`, `UserSettingsService` and the two anchors |
+| `Core/CoreInstaller.cs` | Registers in the root scope: the `NetworkManager`, `UserSettingsService`, `InputService` over the asset `IA_Player`, and the two anchors |
 | `Core/CoreSessionInstaller.cs` | Registers in the session scope: `HostClock` as `IHostClock`, and `PlayerBindings` |
-| `Core/Armotheca.Core.asmdef` | The assembly of the module; references PurrNet, VContainer and UniTask |
+| `Core/Armotheca.Core.asmdef` | The assembly of the module; references PurrNet, VContainer, UniTask and the Input System |
 
 ---
 
 ## Testing Notes
 
 - **EditMode (`CoreTests`):** every registered lease is released once, also one that registered twice; names are cleaned.
+- **EditMode (`InputTests`):** with nothing pushed no action map is on; a pushed context turns its map on and the others off; the top of the stack decides, and popping in any order leaves the right one on top.
+- **EditMode (`ContentTests`):** the asset `IA_Player` holds the map `Player` with its five actions, each bound for keyboard and mouse and for a gamepad.
 - **PlayMode (`HostClockTests`):** in a hosted session the clock converts at the tick rate of the [Technical Overview](../Technical_Overview.md#2-target-specifications), a duration never rounds down to nothing, the tick advances, and seconds until a past tick are 0.
 - **With a second process:** the release of a lease when a client's process is killed is part of `TwoPlayerTests` ([_Networking_Module › Testing Notes](../Networking/_Networking_Module.md#testing-notes)).
-- **Not tested:** loading, applying and saving the settings; a lease of a real networked component, since none exists.
+- **Not tested:** loading, applying and saving the settings; a lease of a real networked component, since none exists; the pointer, which a test must not lock in the Editor.
 
 ---
 
@@ -185,5 +233,6 @@ What `Scripts/Core` holds on `master` and does not hold here. Each comes back wi
 - **The port for sounds and effects:** with Feedback.
 - **Helpers** for lists of live objects and for distances on the floor: with their first user.
 - **Colours that carry meaning:** with the first interface that warns or rates by colour.
-- **Further user settings** (music volume, look, key bindings, skipping mini-games, colour vision): each with the system it sets.
+- **Further user settings** (music volume, skipping mini-games, colour vision): each with the system it sets.
+- **The rest of input:** the contexts of interfaces, which the navigation service will push; the event for a change between keyboard and gamepad and the names of buttons, which prompts follow; saved key bindings and the rules for changing them. All with Interaction, which brings the first interface, the prompt and the settings screen. On `master` the bindings were in Movement.
 - **Further texts:** with the system that shows them.

@@ -22,7 +22,7 @@ Scenes are composition units with a lifetime, not levels in a sequence. Names fo
 ```mermaid
 flowchart TB
     subgraph PERSIST["Persistent object (DontDestroyOnLoad)"]
-        ROOT["PF_RootScope<br/>RootScope, NetworkManager, installers"]
+        ROOT["PF_RootScope<br/>RootScope, NetworkManager, camera, installers"]
     end
     BOOT["Boot<br/>entry point only"]
     MENU["MainMenu<br/>empty"]
@@ -41,7 +41,7 @@ flowchart TB
 | --- | --- | --- | --- | --- |
 | `Boot` | Unity (build index 0) | Single | Until `MainMenu` is loaded | Nothing; kept empty so startup cost is the root scope |
 | `MainMenu` | `AppFlow` | Single | Until a session's scene is loaded | Nothing. Its screens are not back ([_Networking_Module › Not Built](../Networking/_Networking_Module.md#not-built)) |
-| `Workshop` | PurrNet `ScenesModule`, **public** | Single | The session | `SessionScope` with the session installers of Core and Networking; a floor, a light and a camera, so that there is something to look at |
+| `Workshop` | PurrNet `ScenesModule`, **public** | Single | The session | `SessionScope` with the session installers of Core and Networking; a floor and a light; the spawn points of the players with PurrNet's `PlayerSpawner` ([_Movement_Module › The Player Character](../Movement/_Movement_Module.md#the-player-character)) |
 
 Rules:
 

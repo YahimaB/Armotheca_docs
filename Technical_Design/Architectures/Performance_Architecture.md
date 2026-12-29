@@ -11,7 +11,7 @@ status: Draft
 
 The cross-cutting view of performance and scalability: where the frame time goes, what limits the session, and the structural rules that keep cost bounded as content grows. Targets are set in the Technical Overview.
 
-Nothing in the build costs frame time worth measuring yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)). The budgets and the rules below are what every system that returns is held to; the sections about realms, mobs and loading wait.
+Little in the build costs frame time yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)). The budgets and the rules below are what every system that returns is held to; the sections about realms, mobs and loading wait.
 
 **Contents:** [1. Budgets](#1-budgets) · [2. The Host Is the Bottleneck](#2-the-host-is-the-bottleneck) · [3. Update and Scheduling Rules](#3-update-and-scheduling-rules) · [4. Memory and Allocation](#4-memory-and-allocation) · [5. Loading and Rendering Structure](#5-loading-and-rendering-structure) · [6. Jobs and Burst](#6-jobs-and-burst) · [7. Process](#7-process) · [8. Scalability Matrix](#8-scalability-matrix) · [Open Technical Questions](#open-technical-questions)
 
@@ -73,7 +73,7 @@ How that cost is bounded per realm, and how the host avoids presenting what its 
 | Delegates | Subscribed once and cached; no lambda allocation per call |
 | Async | UniTask (struct-based); no `Task` |
 
-What runs per frame today is outside play and small: `LanLobbyProvider.Tick` reads a socket while a lobby is published, and a lobby change sends the member list as a new array.
+What runs per frame today is small. In play: the local character and the camera, which allocate nothing ([_Movement_Module › Technical Specifications](../Movement/_Movement_Module.md#technical-specifications)). Outside play: `LanLobbyProvider.Tick` reads a socket while a lobby is published, and a lobby change sends the member list as a new array.
 
 Pooling of networked objects and of local visuals is not back: it returns with the first object that spawns in numbers. A pooled networked object is injected anew on every spawn ([Dependency_Injection](../Core/Dependency_Injection.md#networking)).
 

@@ -4,7 +4,7 @@
 
 **Focus:** Bring the game and its docs back one system at a time, simple systems first, so that every system that is back has a design doc, a technical doc and code that agree.
 
-**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
+**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
 
 ---
 
@@ -22,7 +22,7 @@ By 2026-12-30 the design had moved away from the build at its foundation: what a
 
 `master` stays as it is while the rebuild goes on. Nothing is merged into it until the owner of the game says so.
 
-**Builds of both branches on one machine share the user settings.** A build of this branch that saves the settings writes them without the fields that are not back, such as the key bindings, so a `master` build on the same machine then reads their defaults.
+**Builds of both branches on one machine share the user settings.** A build of this branch that saves the settings writes them without the fields that are not back, such as the key bindings, so a `master` build on the same machine then reads their defaults. Nothing on this branch saves them before the settings screen is back.
 
 ## What Was Emptied
 
@@ -63,7 +63,7 @@ A system depends only on systems that are back. Where its docs or its code on `m
 | Step | System | What comes back | Status |
 | --- | --- | --- | --- |
 | 1 | Core and Networking | The technical overview, the architecture docs, the Core and Networking modules: scopes, the host clock, session and lobby. No design doc of its own | Back, 2026-12-30. Left out: item types and the ports of later systems in Core, every screen, the greybox generator ([below](#step-1-what-was-left-out)) |
-| 2 | Movement | Walk, sprint, jump, roll; the player character; input: the action maps, the input service and its contexts | Not started |
+| 2 | Movement | Walk, sprint, jump, roll; the player character; input: the action maps, the input service and its contexts | Back, 2026-12-30. What was left out: [below](#step-2-what-was-left-out) |
 | 3 | Interaction | Targeting, the three inputs, prompts, and targets that are used and hold no items: a gate that opens, a screen that opens. With it the UI base and navigation, and the first screens: main menu, lobby, join and settings. Moving items comes with step 5 | Not started |
 | 4 | Items | What an item and a unit are; material states, containers and conditions; the item list | Not started |
 | 5 | Inventory | The inventory model, the scene inventory and the player inventory; the presses that take and give | Not started |
@@ -84,8 +84,8 @@ What stayed on `master`, and what it waits for. A technical doc says itself what
 | In Networking: every screen, and what needs a player character or definitions | [_Networking_Module › Not Built](../Technical_Design/Networking/_Networking_Module.md#not-built) |
 | Containers of later systems; realm, lab and art scenes | [Dependency_Injection › Waits](../Technical_Design/Core/Dependency_Injection.md#waits-for-later-steps), [Application_Architecture › Waits](../Technical_Design/Architectures/Application_Architecture.md#waits-for-later-steps) |
 | Rules and sections of the other architecture docs | Said in each doc, in a closing section or in place |
-| The greybox generator. `PF_RootScope`, the settings assets, the scenes `Boot`, `MainMenu` and `Workshop` and the installer lists of the scopes are made by hand until it is back; `Workshop` holds the session scope, a floor, a light and a camera | The first step whose content it writes |
-| `Armotheca.DevTools`: the game driver, the client bot that plays a scenario in the second process, and the labs. Until then the test client only joins | Step 2 or 3 |
+| The greybox generator. `PF_RootScope`, the settings assets, the scenes `Boot`, `MainMenu` and `Workshop` and the installer lists of the scopes are made by hand until it is back | The first step whose content it writes |
+| `Armotheca.DevTools`: the game driver, the client bot that plays a scenario in the second process, and the labs | Step 2 brought the driver's key presses and one scenario of the bot; the rest with the systems it drives |
 | Tests of absent systems. Kept and adapted: `SessionTests`, `RegistrationTests`, two checks of `ContentTests`, `ContainerTests`, `TwoPlayerTests`. New: `AnchorTests`, `CoreTests`, `HostClockTests`, `LobbyTests`, `JoinHandshakeTests`. `MenuTests` waits for the screens | With their systems |
 
 Two things were changed that are not Core or Networking:
@@ -93,9 +93,35 @@ Two things were changed that are not Core or Networking:
 - **`Assets/ThirdParty/ItemCells` is not compiled.** It needs `ItemCategory` from Core. Its assembly has the define constraint `ARMOTHECA_ITEMS`, which nothing sets; step 4 takes the constraint out. Recorded in `Assets/ThirdParty/README.md`.
 - **The build list** of the project holds the three scenes that exist.
 
+### Step 2: What Was Left Out
+
+Step 2 brought back the design of [Movement](../GDD/02_Systems/Movement/_Movement_System.md) with its four mechanics, [E_Player](../GDD/03_Entities/Player/E_Player/E_Player.md) and the [balancing sheet](../GDD/06_Balancing/Movement.md); the [Movement module](../Technical_Design/Movement/_Movement_Module.md); and in Core the input service with its contexts ([_Core_Module › Input](../Technical_Design/Core/_Core_Module.md#input)). In the game every player of a session gets a character of white blocks in `Workshop`, a camera follows the local one, and it walks, sprints, jumps and rolls with keyboard and mouse and with a gamepad.
+
+What stayed on `master`, and what it waits for. Each doc says itself what it waits for; this table links it, and holds what no doc owns:
+
+| Left out | Waits for |
+| --- | --- |
+| In the design of movement and of the player | [_Movement_System › Waits](../GDD/02_Systems/Movement/_Movement_System.md#waits-for-later-steps), [M_Roll › Waits](../GDD/02_Systems/Movement/M_Roll.md#waits-for-later-steps), [E_Player › Waits](../GDD/03_Entities/Player/E_Player/E_Player.md#waits-for-later-steps) |
+| In Movement | [_Movement_Module › Waits for Later Steps](../Technical_Design/Movement/_Movement_Module.md#waits-for-later-steps) |
+| The rest of input, the saved key bindings among it. They return in step 3, because nothing can change or show a binding before | [_Core_Module › Waits for Later Steps](../Technical_Design/Core/_Core_Module.md#waits-for-later-steps) |
+| Input actions that nothing reads: interact, options, the menus. The asset `IA_Player` holds the five actions of Movement; the others come back from `master` with their IDs | The system that reads each |
+| The greybox generator. `PF_Player`, the camera and the Movement installer on `PF_RootScope`, the spawn points in `Workshop` and the asset `Settings_Movement` were made once by an editor script that is not kept | The first step whose content it writes |
+| The rest of `Armotheca.DevTools`: every bot scenario but `move`, the driver's warps and actions, the labs | The systems they drive |
+
+What the build on `master` did differently, each told where it is built:
+
+- **Input** was `GameplayInput` in Movement, which counted open interfaces ([_Core_Module › Input](../Technical_Design/Core/_Core_Module.md#input)).
+- **The loop that changes the movement state** sat in a component, and the states and the motor had no test ([_Movement_Module › Architecture](../Technical_Design/Movement/_Movement_Module.md#architecture--implementation-approaches)).
+- **The movement state** was a variable the owner wrote ([_Movement_Module › Networking](../Technical_Design/Movement/_Movement_Module.md#networking)).
+- **Carrying** slowed a player and blocked the roll. Nothing a player carries touches movement now.
+
+One thing was changed that is not Movement: a build in batch mode is held to 60 frames per second ([_Core_Module › User Settings](../Technical_Design/Core/_Core_Module.md#user-settings)).
+
 ## Open Points for Later Steps
 
 - **Two lobby rules need a home in the design.** The game may start when everybody is ready, and a host alone may always start; and every player in a session has a colour of their own. A player sees both, and they stand only in [_Networking_Module › The Lobby](../Technical_Design/Networking/_Networking_Module.md#the-lobby). They belong in the co-op feature doc, [F07_Co_Op](../GDD/01_Features/F07_Co_Op.md), when it returns.
+- **The camera of the workshop needs a mechanic doc,** at the latest when the realm camera returns with Exploration ([_Movement_System › Open Questions](../GDD/02_Systems/Movement/_Movement_System.md#open-questions)).
+- **The test tools have no doc of their own.** `Armotheca.DevTools` is described in the Movement module's doc, the first that needed it ([_Movement_Module](../Technical_Design/Movement/_Movement_Module.md#unity-c-reference-code)). With more scenarios it wants a technical-only doc.
 
 ## Rules for the Work
 

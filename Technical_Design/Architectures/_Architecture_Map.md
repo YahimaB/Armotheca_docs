@@ -12,7 +12,7 @@ The architecture of *Armotheca*, level by level: how the whole is structured and
 
 **Order of authority:** GDD (rules and values) → [Technical Overview](../Technical_Overview.md) (stack and principles) → the architecture documents here (structure and rules across modules) → module docs (implementation). When two disagree, the earlier one wins and the later one is corrected.
 
-**On the `rebuild` branch** each of these documents holds the rules that bind every module, and describes the build only as far as it is back: Core and Networking ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)). A section whose subject is not back keeps its heading and number and says in one line which system it waits for.
+**On the `rebuild` branch** each of these documents holds the rules that bind every module, and describes the build only as far as it is back ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)). A section whose subject is not back keeps its heading and number and says in one line which system it waits for.
 
 ---
 
@@ -76,7 +76,7 @@ The architecture documents stay within the decisions of the Technical Overview. 
 | 1 | Module layers and downward-only dependencies | [Module §2–3](Module_Architecture.md#2-module-layers) | Every module |
 | 2 | Ports in Core for module crossings | [Module §5](Module_Architecture.md#5-ports) | Core |
 | 5 | Folder layout inside a module (`Data`, `Domain`, `Runtime`, `View`) with one namespace | [Module §4](Module_Architecture.md#4-inside-a-module) | [Assets Naming §3](../../Guidelines/Assets_Naming.md#3-assets-folder-structure) |
-| 6 | Rule-free local services live in Core. Built: the settings service | [Module §2](Module_Architecture.md#2-module-layers) | [_Core_Module](../Core/_Core_Module.md) scope |
+| 6 | Rule-free local services live in Core. Built: the settings service and the input service | [Module §2](Module_Architecture.md#2-module-layers) | [_Core_Module](../Core/_Core_Module.md) scope |
 | 7 | `AppFlow` as the one entry point of the application, over the states of the session service; what belongs to a session lives in `SessionScope`, so nothing is reset by hand | [Application §2–4](Application_Architecture.md#2-boot-sequence) | Networking, Core |
 | 8 | Leases for every host-side lock and membership: `IPlayerBound` owners registered with `PlayerBindings` | [Network §7](Network_Architecture.md#7-session-lifecycle) | Core, Networking |
 | 10 | Initial bandwidth and latency targets | [Network §8](Network_Architecture.md#8-wire-format-and-budgets) | Acceptance of every networked feature |
@@ -87,7 +87,7 @@ The architecture documents stay within the decisions of the Technical Overview. 
 ## Waits for Later Steps
 
 - **Proposals 9, 11 and 12** (definition catalog with wire IDs, save sections, random streams): with the first definitions of game content, the first saved state and the first system that rolls.
-- **Proposal 13** (injected components and services for UI, navigation, input contexts), in two parts: input with Movement; UI and navigation with the first screen.
+- **Proposal 13** (injected components and services for UI, navigation, input contexts): the input service and its context stack are built ([Presentation §3](Presentation_Architecture.md#3-input)); UI and navigation come with the first screen.
 - **Proposal 14** (realm scenes split into simulation and presentation): with Exploration.
 
 ---

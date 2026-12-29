@@ -1,0 +1,35 @@
+---
+id: E_Player
+type: entity
+category: Player
+status: Draft
+---
+
+# Player
+
+> **Overview:** [Vision](../../../00_Overview/Vision.md) · **Technical:** [_Movement_Module › The Player Character](../../../../Technical_Design/Movement/_Movement_Module.md#the-player-character)
+
+## Description & Role
+
+An artisan of the Armotheca. Every player has the same abilities: there are no classes, and any player can work any bench, enter any owned door or fight with any weapon. 1–4 players share the workshop ([F07_Co_Op](../../../01_Features/F07_Co_Op.md)).
+
+## Behaviour & States
+
+A player's character is grounded, airborne or rolling. What each state allows: [_Movement_System › Interactions](../../../02_Systems/Movement/_Movement_System.md#interactions).
+
+## Mechanics
+
+- Movement: [M_Walk](../../../02_Systems/Movement/M_Walk.md), [M_Sprint](../../../02_Systems/Movement/M_Sprint.md), [M_Jump](../../../02_Systems/Movement/M_Jump.md), [M_Roll](../../../02_Systems/Movement/M_Roll.md)
+
+## Art & Audio References
+
+- Look and concept art: [Player](../../../../Art_Direction/01_Shared/Player.md).
+
+## Waits for Later Steps
+
+What a player is on `master` beyond a character that moves ([Rebuild_Plan](../../../../Development_Phases/Rebuild_Plan.md#the-order)).
+
+- **Targeting and the three inputs at a target:** with Interaction.
+- **The two weapon slots and the backpack:** with Inventory.
+- **Health, the downed state and the weapons' attacks:** with Combat.
+- **What the player sees of themself on screen** (prompt, health, backpack): with the system each display shows.

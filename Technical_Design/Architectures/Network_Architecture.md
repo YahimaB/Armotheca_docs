@@ -22,7 +22,7 @@ What runs where: [Global_Architecture §2](Global_Architecture.md#2-system-conte
 | Flag (PurrNet) | Means | Use it for |
 | --- | --- | --- |
 | `isServer` | This peer holds authority over game state | Guarding rule execution and mutation |
-| `isOwner` | This peer's player owns the object | Reading input, local camera |
+| `isOwner` | This peer's player owns the object | Reading input, owner movement, local camera |
 | `isHost` | Server and client in one process | Almost never; logic written against `isHost` breaks either the host player or the remote clients |
 
 ---
@@ -37,6 +37,8 @@ One owner per piece of state. If two peers can write the same value, they diverg
 | Which scene the session is in | Host, through PurrNet's `ScenesModule` | [Networking](../Networking/_Networking_Module.md#the-session) |
 | The network tick | Host, synced by PurrNet | [Core](../Core/_Core_Module.md#the-host-clock) |
 | Settings of a machine | Each peer | [Core](../Core/_Core_Module.md#user-settings) |
+| A character's transform | Its owner | [Movement](../Movement/_Movement_Module.md#networking) |
+| A character's movement state | Its owner reports, the host stores | [Movement](../Movement/_Movement_Module.md#networking) |
 
 ---
 
@@ -46,6 +48,7 @@ Every state-changing feature follows this one path. A feature that needs a diffe
 
 - **Command / query separation.** Intents (commands) travel up and return nothing but a possible denial; state (queries) travels down as replication. A client never computes authoritative state for itself.
 - **The host player takes the same path.** In host mode the RPC is a local call, but validation, mutation and replication still run, so single-player exercises the multiplayer code.
+- **Movement is the documented exception:** the owner simulates its character and everyone else follows, so that it answers within a frame. What is traded for it: the host does not check where a character is ([_Movement_Module › Networking](../Movement/_Movement_Module.md#networking)).
 
 ```mermaid
 sequenceDiagram
@@ -83,7 +86,7 @@ Rules for intents:
 6. **Idempotence where cheap.** A repeated intent that changes nothing is not an error: `LobbyRoster.SetReady` returns `false` and nothing is sent.
 7. **Cosmetic prediction is limited to things that cost nothing to undo.**
 
-No networked component exists yet. The lobby follows the path in the small, with broadcasts in place of RPCs: a client sends `LobbyReadyMessage`, the host's `LobbyRoster` decides, and the new member list goes to everyone.
+No networked component sends an intent yet. The lobby follows the path in the small, with broadcasts in place of RPCs: a client sends `LobbyReadyMessage`, the host's `LobbyRoster` decides, and the new member list goes to everyone.
 
 ---
 
@@ -167,7 +170,7 @@ The states of one peer are in [Application_Architecture §4](Application_Archite
 | Budget | Initial target | Status |
 | --- | --- | --- |
 | Tick rate | 30 Hz | Decided ([Overview §2](../Technical_Overview.md#2-target-specifications)) |
-| Host upload, 4 players, worst case | ≤ 256 kbit/s total | Proposed; nothing in the build sends per-tick traffic yet |
+| Host upload, 4 players, worst case | ≤ 256 kbit/s total | Proposed; not measured |
 | Client upload | ≤ 32 kbit/s | Proposed |
 | Playable round-trip time | Up to 150 ms without gameplay-affecting artefacts | Proposed; drives the open decision on prediction and lag compensation ([Overview §5](../Technical_Overview.md#5-open-technical-decisions)) |
 
@@ -200,7 +203,6 @@ Trust model: sessions are private, between invited players, and PvE. Validation 
 ## Waits for Later Steps
 
 - **Authority over every gameplay state** in §2 (character, health, inventories, stations, letters, progression, doors, mobs): with its system.
-- **Owner-authoritative movement** as the exception to §3, and its trade-off: with Movement.
 - **Items as intents and as replicated slots:** with Items and Inventory.
 - **Private scenes per realm** in §5, and what the host then pays: with Exploration.
 - **The horde's share of the upload budget** (on `master` it raised the total to 384 kbit/s): with the horde.
