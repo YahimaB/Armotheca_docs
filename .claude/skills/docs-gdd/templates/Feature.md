@@ -14,7 +14,7 @@ pillars: []             # pillar names from Vision.md
 
 # <Feature Name>
 
-> **Hub:** [_Feature_List](_Feature_List.md) · **Technical:** [_Module_Map › Features](../../Technical_Design/_Module_Map.md#features)
+> **Hub:** [_Feature_List](_Feature_List.md) · **Technical:** [_Module_Map](../../Technical_Design/_Module_Map.md)
 
 ## Purpose
 

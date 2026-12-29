@@ -57,7 +57,7 @@ Each version is a git tag.
 
 | Topic | Docs | Build |
 | --- | --- | --- |
-| Application flow | A state machine with a class per state ([Application_Architecture §4](../Technical_Design/Architectures/Application_Architecture.md#4-application-state-machine)) | `AppFlow` is one short entry point; `ISessionService` holds the session state |
+| Application flow | A state machine with a class per state ([Application_Architecture §4](../Technical_Design/Architectures/Application_Architecture.md#4-application-flow)) | `AppFlow` is one short entry point; `ISessionService` holds the session state |
 | `ISessionService` | Declared in Core, with `OnPlayerJoined` ([_Networking_Module](../Technical_Design/Networking/_Networking_Module.md#architecture--implementation-approaches)) | Declared in Networking, without it |
 | Version check on join | Build version and catalog hash ([Network_Architecture §7](../Technical_Design/Architectures/Network_Architecture.md#7-session-lifecycle)) | Build version only |
 | Definition IDs on the wire | 16-bit index into the definition catalog ([Data_Architecture §3](../Technical_Design/Architectures/Data_Architecture.md#3-identity-and-the-definition-catalog)) | String IDs; no catalog of all definitions |

@@ -21,7 +21,7 @@ The four steps repeat, and a team usually works on several of them at once.
 
 ## Moment-to-Moment Loop
 
-Move ([_Movement_System](../02_Systems/Movement/_Movement_System.md)), pick up, carry and place objects ([_Interaction_System](../02_Systems/Interaction/_Interaction_System.md)), work stations and nodes with hold interactions ([M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md)), and, in a realm, keep clear of the horde while the weapons in the slots attack by themselves ([_Combat_System](../02_Systems/Combat/_Combat_System.md)).
+Move ([_Movement_System](../02_Systems/Movement/_Movement_System.md)), pick up and place objects ([_Interaction_System](../02_Systems/Interaction/_Interaction_System.md)), work stations and nodes with hold interactions ([M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md)), and, in a realm, keep clear of the horde while the weapons in the slots attack by themselves ([_Combat_System](../02_Systems/Combat/_Combat_System.md)).
 
 ## Meta Loop
 

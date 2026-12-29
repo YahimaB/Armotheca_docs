@@ -32,13 +32,16 @@ Entities and UI have no technical docs of their own: the module that owns their 
    - The selected approach keeps its key statements and key decisions, as lists of single statements, never paragraphs.
    - Each rejected or superseded approach is one line: its name and why it lost.
    - A new approach takes the next letter.
-5. **Reference code** is illustrative but consistent: real namespaces, shared types from `Core`, names per [Assets_Naming §6](../../../Guidelines/Assets_Naming.md#6-code).
-   - Each type appears in full in one document; others link it.
+5. **Reference code is the build.** A listing whose first line is `// <path>.cs` is the file of that path under `Assets/_Project/Scripts` of the game repository, whole and unchanged.
+   - A module's docs list only its contracts: interfaces other modules implement or call; base classes other modules derive from; small shared types that are part of those contracts. When in doubt, leave the listing out. The one exception is the installer in [Dependency_Injection](../../../Technical_Design/Core/Dependency_Injection.md#unity-c-reference-code), the example of how a module registers.
+   - Every other file of the module is a row in a table under the same heading: `File | What it holds`, with the path from `Assets/_Project/Scripts` and one line on what it is for. Each file is listed or in a table, in exactly one doc. The full source is in the game repository.
+   - What a reader needs from a file that is not listed (a rule, an order of calls, a limit) stands in a section of the doc.
+   - Compare the listings with the files from `Armotheca_docs/`: `python3 .claude/skills/docs-technical-design/scripts/check_reference_code.py`. With `--write` it rewrites the listings from the files. Never edit a listing by hand.
+   - Each type appears in one document; others link it.
    - Prose doesn't retell the code.
-   - When the selected approach has changed but the code here hasn't been rewritten, say so in a **Status** list under the Reference Code heading.
-   - Where the code here and the build differ is listed in `Development_Phases/Implementation_Status.md`, not in the module doc.
+   - Names follow [Assets_Naming §6](../../../Guidelines/Assets_Naming.md#6-code).
 6. **Stack-wide decisions** (engine, netcode, UI framework, save format) go in the Technical Overview; undecided ones in its Open Technical Decisions table.
-7. **A new module** needs the user's approval. The same change adds it to `_Module_Map.md`, to `GDD/02_Systems/` unless it is technical-only, and to [Assets_Naming §3](../../../Guidelines/Assets_Naming.md#3-assets-folder-structure).
+7. **A new module** needs the user's approval. Every step, in the docs and in the code: [Module_Architecture › Adding a Module](../../../Technical_Design/Architectures/Module_Architecture.md#adding-a-module).
 
 ## Workflow
 

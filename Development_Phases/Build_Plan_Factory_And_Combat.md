@@ -45,7 +45,7 @@ Start with [Tech_Tree_Data](../Technical_Design/Processing/Tech_Tree_Data.md), t
 
 ### F1: Table and Data
 
-**Sources:** [Tech_Tree_Data](../Technical_Design/Processing/Tech_Tree_Data.md) · [_Core_Module › Items and Materials](../Technical_Design/Core/_Core_Module.md#items-and-materials) · [_Item_List](../GDD/03_Entities/Items/_Item_List.md) · [Processing balancing](../GDD/06_Balancing/Processing.md)
+**Sources:** [Tech_Tree_Data](../Technical_Design/Processing/Tech_Tree_Data.md) · [_Core_Module](../Technical_Design/Core/_Core_Module.md) · [_Item_List](../GDD/03_Entities/Items/_Item_List.md) · [Processing balancing](../GDD/06_Balancing/Processing.md)
 
 **Work:** `ItemValue`, `ItemPart`, `ModifierMark`, `MaterialRules`, `MaterialSettings`, `ItemRecord`; new `ItemDefinition` and `ItemCatalog`; `TechTree.cs` with every row; `GreyboxTree` for items, stocks, modifiers, recipes, stations, researches and texts; the new definition classes of Processing, Crafting and Progression; trees, extras and drops of the new raws in the realms' tables. Schema 2 of the save.
 

@@ -59,7 +59,7 @@ Weeks, required sources and acceptance checks: [Phase 1 Weekly Plan](Phase_1_Cor
    - Drop-in / drop-out mid-session with full late-join state for every system (workshop, open realms, letters, treasury).
    - Polished Steam lobby flow: invites, join-in-progress, reconnect after a dropped connection.
    - Several realms open at once with players split between the workshop and different realms.
-   - Latency resilience: playtests under simulated 150 ms / packet loss; decide whether combat needs prediction or lag compensation ([_Networking_Module › Setup](../Technical_Design/Networking/_Networking_Module.md#setup)).
+   - Latency resilience: playtests under simulated 150 ms / packet loss; decide whether combat needs prediction or lag compensation ([Technical Overview §5](../Technical_Design/Technical_Overview.md#5-open-technical-decisions)).
    - Bandwidth and desync audit with 4 players across all Phase 1 and Phase 2 systems.
 2. **Customer Archetype Engine:**
    - All 5 archetypes of [_Client_Roster](../GDD/03_Entities/NPCs/Clients/_Client_Roster.md).

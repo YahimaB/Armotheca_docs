@@ -55,7 +55,7 @@ Final polygon and rig budgets: [Modeling Guidelines §4](../Guidelines/Modeling_
 
 ### Required sources
 
-Specs: [Assets Naming §3](../Guidelines/Assets_Naming.md#3-assets-folder-structure) · [_Networking_Module › Setup](../Technical_Design/Networking/_Networking_Module.md#setup) · [Application_Architecture §1](../Technical_Design/Architectures/Application_Architecture.md#1-scene-topology) · [_Core_Module](../Technical_Design/Core/_Core_Module.md#shared-types)
+Specs: [Assets Naming §3](../Guidelines/Assets_Naming.md#3-assets-folder-structure) · [_Networking_Module › Setup](../Technical_Design/Networking/_Networking_Module.md#setup) · [Application_Architecture §1](../Technical_Design/Architectures/Application_Architecture.md#1-scene-topology) · [_Core_Module](../Technical_Design/Core/_Core_Module.md)
 
 | Source | Type | Notes |
 |---|---|---|

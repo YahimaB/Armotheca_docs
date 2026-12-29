@@ -4,7 +4,7 @@
 
 **Focus:** Bring the game and its docs back one system at a time, simple systems first, so that every system that is back has a design doc, a technical doc and code that agree.
 
-**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Rules for the Work](#rules-for-the-work)
+**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
 
 ---
 
@@ -21,6 +21,8 @@ By 2026-12-30 the design had moved away from the build at its foundation: what a
 | Both | `master` | The playable white-block build and all docs as they stood on 2026-12-30. It is the reference and the source every system is brought back from |
 
 `master` stays as it is while the rebuild goes on. Nothing is merged into it until the owner of the game says so.
+
+**Builds of both branches on one machine share the user settings.** A build of this branch that saves the settings writes them without the fields that are not back, such as the key bindings, so a `master` build on the same machine then reads their defaults.
 
 ## What Was Emptied
 
@@ -47,7 +49,7 @@ A system is back when all of this holds. Each point is checked, not assumed.
 
 1. **Its design docs are back and reviewed.** They are taken from `master`, read with the owner of the game, and corrected. The docs of entities, locations and screens that belong to the system come with it, and so does its balancing sheet.
 2. **Its terms are in the Glossary** as the docs use them, and the Glossary has nothing left of what the system cut.
-3. **Its technical doc is back and matches the design.** Its reference code is the code that is built, not an older shape with a status list.
+3. **Its technical doc is back and matches the design.** The contracts it lists are the built files, not an older shape with a status list, and every other file of the module is named in a table.
 4. **Its code is back and matches the technical doc.** A file is taken from `master` together with its `.meta` file, so that prefabs and scenes find it again, and then changed. Code that the design no longer has does not come back.
 5. **Its generated content is back:** the part of the generator that writes it, and what it writes.
 6. **It compiles, and its tests pass.** The tests are run on this branch.
@@ -60,15 +62,40 @@ A system depends only on systems that are back. Where its docs or its code on `m
 
 | Step | System | What comes back | Status |
 | --- | --- | --- | --- |
-| 1 | Core and Networking | The technical overview, the architecture docs, the Core and Networking modules: scopes, the host clock, session and lobby. No design doc of its own | Not started |
-| 2 | Movement | Walk, sprint, jump, roll; the player character | Not started |
-| 3 | Interaction | Targeting, the three inputs, prompts, and targets that are used and hold no items: a gate that opens, a screen that opens. Moving items comes with step 5 | Not started |
+| 1 | Core and Networking | The technical overview, the architecture docs, the Core and Networking modules: scopes, the host clock, session and lobby. No design doc of its own | Back, 2026-12-30. Left out: item types and the ports of later systems in Core, every screen, the greybox generator ([below](#step-1-what-was-left-out)) |
+| 2 | Movement | Walk, sprint, jump, roll; the player character; input: the action maps, the input service and its contexts | Not started |
+| 3 | Interaction | Targeting, the three inputs, prompts, and targets that are used and hold no items: a gate that opens, a screen that opens. With it the UI base and navigation, and the first screens: main menu, lobby, join and settings. Moving items comes with step 5 | Not started |
 | 4 | Items | What an item and a unit are; material states, containers and conditions; the item list | Not started |
 | 5 | Inventory | The inventory model, the scene inventory and the player inventory; the presses that take and give | Not started |
 | 6 | Storage | The storage inventory and the stores | Not started |
 | 7 | The complex systems | Stations, transport, crafting, orders, exploration, combat, progression, endgame, market. Each is recreated on the systems above; their order is set when step 6 is done | Not started |
 
-UI comes back with the system it shows: the prompt with Interaction, the backpack screen with Inventory.
+UI comes back with the system it shows: the prompt with Interaction, the backpack screen with Inventory. The screens of Networking are the exception: they need the UI base, which comes with Interaction, so they return in step 3.
+
+### Step 1: What Was Left Out
+
+Step 1 brought back the [Technical Overview](../Technical_Design/Technical_Overview.md), the [module map](../Technical_Design/_Module_Map.md), the eight [architecture docs](../Technical_Design/Architectures/_Architecture_Map.md), [Core](../Technical_Design/Core/_Core_Module.md) with [Dependency_Injection](../Technical_Design/Core/Dependency_Injection.md), and [Networking](../Technical_Design/Networking/_Networking_Module.md). Each of these docs says what it waits for, in a closing section or in place. In the game the project compiles, a host starts a session and a second process joins it.
+
+What stayed on `master`, and what it waits for. A technical doc says itself what it waits for; this table links it, and holds what no technical doc owns:
+
+| Left out | Waits for |
+| --- | --- |
+| In Core: item types, ports, helpers, settings fields and texts of systems that are not back | [_Core_Module › Waits for Later Steps](../Technical_Design/Core/_Core_Module.md#waits-for-later-steps) |
+| In Networking: every screen, and what needs a player character or definitions | [_Networking_Module › Not Built](../Technical_Design/Networking/_Networking_Module.md#not-built) |
+| Containers of later systems; realm, lab and art scenes | [Dependency_Injection › Waits](../Technical_Design/Core/Dependency_Injection.md#waits-for-later-steps), [Application_Architecture › Waits](../Technical_Design/Architectures/Application_Architecture.md#waits-for-later-steps) |
+| Rules and sections of the other architecture docs | Said in each doc, in a closing section or in place |
+| The greybox generator. `PF_RootScope`, the settings assets, the scenes `Boot`, `MainMenu` and `Workshop` and the installer lists of the scopes are made by hand until it is back; `Workshop` holds the session scope, a floor, a light and a camera | The first step whose content it writes |
+| `Armotheca.DevTools`: the game driver, the client bot that plays a scenario in the second process, and the labs. Until then the test client only joins | Step 2 or 3 |
+| Tests of absent systems. Kept and adapted: `SessionTests`, `RegistrationTests`, two checks of `ContentTests`, `ContainerTests`, `TwoPlayerTests`. New: `AnchorTests`, `CoreTests`, `HostClockTests`, `LobbyTests`, `JoinHandshakeTests`. `MenuTests` waits for the screens | With their systems |
+
+Two things were changed that are not Core or Networking:
+
+- **`Assets/ThirdParty/ItemCells` is not compiled.** It needs `ItemCategory` from Core. Its assembly has the define constraint `ARMOTHECA_ITEMS`, which nothing sets; step 4 takes the constraint out. Recorded in `Assets/ThirdParty/README.md`.
+- **The build list** of the project holds the three scenes that exist.
+
+## Open Points for Later Steps
+
+- **Two lobby rules need a home in the design.** The game may start when everybody is ready, and a host alone may always start; and every player in a session has a colour of their own. A player sees both, and they stand only in [_Networking_Module › The Lobby](../Technical_Design/Networking/_Networking_Module.md#the-lobby). They belong in the co-op feature doc, [F07_Co_Op](../GDD/01_Features/F07_Co_Op.md), when it returns.
 
 ## Rules for the Work
 
