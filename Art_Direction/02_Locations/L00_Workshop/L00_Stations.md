@@ -7,14 +7,18 @@ Hand tier. Every piece below is the station's look and follows its icon. Sizes a
 
 **One station, several works.** Seven stations do the work of several ([_Prop_List](../../../GDD/03_Entities/Props/_Prop_List.md#stations-of-the-technology-tree)). Each is one model: its body stays, and only its one magical touch changes with the work it is set to. What belongs to one work alone (a paddle, drips of ink, a rim of frost) is not built. The pieces and pictures below were made for 42 stations, so eighteen of them show one station set to one of its works:
 
-| Station | Stays: the body of | Changes with the work |
-| --- | --- | --- |
-| Whirling Cauldron | `STATION_WHIRLING_CAULDRON`: black iron, three short legs, waist-high | The liquid and the swirl above it: amber with a thick amber spiral (Hide Glue, `STATION_BINDING_CAULDRON`), violet with the whirlwind of orange and violet bands (Maelstrom Draught), black with a violet curl of smoke (Wisp Ink, `STATION_INK_CAULDRON`), pale cyan with a cyan swirl and one snowflake (Frost Draught, `STATION_WINTER_CAULDRON`) |
-| Mingling Crucible | `STATION_MINGLING_CRUCIBLE`: dark iron, three thick legs, chest-high, the chevron rune | What twists above it, and the rune in its colour: two ribbons, orange and pale gold (Molten Steel), or a cream-gold swirl that ends in a four-pointed star (Star-steel, `STATION_STAR_CRUCIBLE`) |
-| Grinding Maw | `STATION_GRINDING_MAW`: the boulder with the face | The heap on its tray, in the colour of the powder it grinds. The mortar of `STATION_POWDER_MORTAR` is not built |
-| Sky Stand, Shadow Stand, Hourglass Stand | `STATION_PLINTH` | The sign and the colour of the slit: [Stands](#stands) |
-| Transmutation Circle | `STATION_CIRCLE` | Its colour and what is shown above it: [Circles](#circles), the rows of the Transmutation Circle (Quicksilver) and the Ouroboros Circle (Reborn Ingot) |
+| Station | Stays: the body of | Changes with the work | Works, as the parts are named |
+| --- | --- | --- | --- |
+| Whirling Cauldron | `STATION_WHIRLING_CAULDRON`: black iron, three short legs, waist-high | The liquid and the swirl above it: amber with a thick amber spiral (`STATION_BINDING_CAULDRON`), violet with a whirlwind of orange and violet rings, black with a violet curl of smoke (`STATION_INK_CAULDRON`), pale cyan with a cyan swirl and one snowflake (`STATION_WINTER_CAULDRON`) | `Glue`, `Maelstrom`, `Ink`, `Frost` |
+| Mingling Crucible | `STATION_MINGLING_CRUCIBLE`: dark iron, three thick legs, chest-high, iron straps | The molten metal, the chevron rune on its belly in the same colour, and what twists above it: two ribbons, orange and pale gold, or a cream-gold swirl that ends in a four-pointed star (`STATION_STAR_CRUCIBLE`) | `Steel`, `Star` |
+| Grinding Maw | `STATION_GRINDING_MAW`: the boulder with the face | The heap on its bed: pale grey, yellow or dark grey. The mortar of `STATION_POWDER_MORTAR` is not built | `Flux`, `Brimstone`, `Blasting` |
+| Sky Stand, Shadow Stand, Hourglass Stand | `STATION_PLINTH` | The sign and the colour of the slit: [Stands](#stands) | `Moon`, `Storm`, `Dawn`; `Blight`, `Hex`, `Hollow`; `Hourglass`, `Bloom` |
+| Transmutation Circle | Nothing: the whole circle belongs to the work | Its colour, its outer line and what is shown above it: [Circles](#circles), the rows of the Transmutation Circle and the Ouroboros Circle | `Quicksilver`, `Reborn` |
 
+- **Model must have,** for every station besides the list of [L00_Props › Workstations](L00_Props.md#workstations):
+  - What changes with the work as one object for each work: `Part_Sign_<Work>` for what floats or turns (the game lets it breathe), `Part_Slit_<Work>` for what lies still (a liquid, a heap, a circle on the floor, a slit). The game shows the pair of one work.
+  - Three levels of detail, and `COL_` boxes for everything that cannot be walked through; a circle has none.
+- **Beside a station** stand the same three things everywhere, so each is known at first sight: a stone fire bowl with an iron band where it burns charcoal (`Socket_Hearth`), a short stone post with two brass cradles where its Bound Tool lies (`Socket_Tool`), a round stone dish on a foot for what a work leaves (`Socket_Leftover`).
 - **Footprint:** two cells wide and one deep, the front on the long side. The Emberheart Forge and the Mingling Crucible take three by two; a circle lies inside two by two.
 - **Glow:** the one magical touch of a station is its only light, in its [element colour](../../00_Basics/Colour_and_Light.md#3-element-colours). Two colours stand outside the elements: blight and slime `#A6D94A`, essence `#7BF0C0`.
 
@@ -301,6 +305,6 @@ What the pictures add to or change against the pieces:
 
 ## Open Questions
 
-- Built to the rule of [one station, several works](#the-workshop-stations-of-the-technology-tree) so far: the three stands. The Whirling Cauldron, the Mingling Crucible, the Grinding Maw and the Transmutation Circle are still the first pass, one model for each old station.
-- How do the liquid, the swirl and the heap change in the model: one part for each work, as the signs, or one part the game colours?
 - The glow of each station is modelled as a plain glowing part for now; it becomes VFX work ([Modeling Guidelines §8](../../../Guidelines/Modeling_Guidelines.md#8-parts-states-and-effects)).
+- A furnace with a fire of its own (Cinder Kiln, Twining Forge) and the fire bowl beside it: is one of the two enough?
+- The Emberheart Forge's masonry (302 px/m) and the Mingling Crucible (369 px/m) lie under the texel density of [Modeling Guidelines §6](../../../Guidelines/Modeling_Guidelines.md#6-textures--materials): a third texture set, or leave it?
