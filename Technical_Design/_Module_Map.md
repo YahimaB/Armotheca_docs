@@ -19,9 +19,9 @@ On the `rebuild` branch a module is listed here when it is back ([Rebuild_Plan](
 | Core | `Armotheca.Core` | — | [_Core_Module](Core/_Core_Module.md) | — |
 | Networking | `Armotheca.Networking` | — | [_Networking_Module](Networking/_Networking_Module.md) | Core |
 | Movement | `Armotheca.Movement` | [Movement](../GDD/02_Systems/Movement/_Movement_System.md) | [_Movement_Module](Movement/_Movement_Module.md) | Core |
-| Interaction | `Armotheca.Interaction` | [Interaction](../GDD/02_Systems/Interaction/_Interaction_System.md) | [_Interaction_Module](Interaction/_Interaction_Module.md) | Core, Movement |
-| Inventory | `Armotheca.Inventory` | [Inventory](../GDD/02_Systems/Inventory/_Inventory_System.md) | [_Inventory_Module](Inventory/_Inventory_Module.md), so far its topic [Items](Inventory/Items.md) | Core |
-| UI | `Armotheca.UI` | — ([_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | [_UI_Module](UI/_UI_Module.md) | Core, Networking, Movement, Interaction |
+| Interaction | `Armotheca.Interaction` | [Interaction](../GDD/02_Systems/Interaction/_Interaction_System.md) | [_Interaction_Module](Interaction/_Interaction_Module.md) | Core, Movement, Inventory |
+| Inventory | `Armotheca.Inventory` | [Inventory](../GDD/02_Systems/Inventory/_Inventory_System.md) | [_Inventory_Module](Inventory/_Inventory_Module.md) with its topic [Items](Inventory/Items.md) | Core |
+| UI | `Armotheca.UI` | — ([_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | [_UI_Module](UI/_UI_Module.md) | Core, Networking, Movement, Interaction, Inventory |
 
 `Depends on` lists the modules each assembly references. Layers, ports and the rules for adding a dependency: [Module_Architecture](Architectures/Module_Architecture.md#2-module-layers). The steps for a new module: [Adding a Module](Architectures/Module_Architecture.md#adding-a-module).
 
@@ -33,9 +33,10 @@ Where each GDD entity, location and screen is implemented.
 
 | GDD doc | Module | Section |
 | --- | --- | --- |
-| [E_Player](../GDD/03_Entities/Player/E_Player/E_Player.md) | Movement, Interaction | [_Movement_Module › The Player Character](Movement/_Movement_Module.md#the-player-character); what it reaches for in [_Interaction_Module › Targeting](Interaction/_Interaction_Module.md#targeting) |
+| [E_Player](../GDD/03_Entities/Player/E_Player/E_Player.md) | Movement, Interaction, Inventory | [_Movement_Module › The Player Character](Movement/_Movement_Module.md#the-player-character); what it reaches for in [_Interaction_Module › Targeting](Interaction/_Interaction_Module.md#targeting); what it has in [_Inventory_Module › Player Inventory](Inventory/_Inventory_Module.md#player-inventory) |
 | [_Item_List](../GDD/03_Entities/Items/_Item_List.md) | Core (the definitions and the catalog), Inventory (the rules) | [Items › Data](Inventory/Items.md#data) |
 | [UI_Interaction_Prompt](../GDD/05_UI/Hud/UI_Interaction_Prompt.md) | Interaction (what a target offers), UI (view) | [_Interaction_Module › Events](Interaction/_Interaction_Module.md#events), [_UI_Module › Interaction Prompt](UI/_UI_Module.md#interaction-prompt) |
+| [UI_Backpack](../GDD/05_UI/Screens/UI_Backpack.md), [UI_Weapon_Slots](../GDD/05_UI/Hud/UI_Weapon_Slots.md) | Inventory (the slots), UI (views) | [_Inventory_Module › Events](Inventory/_Inventory_Module.md#events), [_UI_Module › Backpack](UI/_UI_Module.md#backpack), [Weapon Slots](UI/_UI_Module.md#weapon-slots) |
 | All other `UI_` docs ([_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | UI | [_UI_Module](UI/_UI_Module.md) |
 
 Not back: every other entity, every location and the screens of later systems. A row returns with its doc.

@@ -40,6 +40,7 @@ One owner per piece of state. If two peers can write the same value, they diverg
 | A character's transform | Its owner | [Movement](../Movement/_Movement_Module.md#networking) |
 | A character's movement state | Its owner reports, the host stores | [Movement](../Movement/_Movement_Module.md#networking) |
 | What a target is (open, locked, turned), and who holds it | Host | [Interaction](../Interaction/_Interaction_Module.md#networking) |
+| What every slot of an inventory holds, and every loose stack of a scene | Host | [Inventory](../Inventory/_Inventory_Module.md#networking) |
 
 ---
 
@@ -186,7 +187,7 @@ PurrNet is kept behind a boundary so that upgrading or replacing it is a contain
 
 | Zone | PurrNet types allowed | Contents |
 | --- | --- | --- |
-| `Domain/`, `Data/` of every module | None | Rules, models, definitions. Players are identified by a plain `ulong` |
+| `Domain/`, `Data/` of every module | None, but for the packing of `ItemValue` and `ItemStack` in Core | Rules, models, definitions. Players are identified by a plain `ulong` |
 | `Runtime/` of every module | `NetworkBehaviour`, `SyncVar`, `SyncList`, RPC attributes, `PlayerID`, `RPCInfo` | Thin adapters: guard, call rules, replicate |
 | `Armotheca.Networking` | Everything | Session, lobby, transport, version check, the call that releases a leaving player's leases |
 | `Armotheca.Core` | `NetworkBehaviour` (for `AbstractInjectedNetworkBehaviour`), `NetworkManager` (registered by `CoreInstaller`, read by `HostClock`) | Injection hook, host clock |
@@ -204,8 +205,7 @@ Trust model: sessions are private, between invited players, and PvE. Validation 
 
 ## Waits for Later Steps
 
-- **Authority over every gameplay state** in §2 (health, inventories, stations, letters, progression, doors, mobs): with its system.
-- **Items as intents and as replicated slots:** with Items and Inventory.
+- **Authority over every gameplay state** in §2 (health, stations, letters, progression, doors, mobs): with its system.
 - **Private scenes per realm** in §5, and what the host then pays: with Exploration.
 - **The horde's share of the upload budget** (on `master` it raised the total to 384 kbit/s): with the horde.
 

@@ -7,13 +7,13 @@ status: Draft
 
 # Item Conditions (Material Conditions, Clocks and Mishaps)
 
-> **System:** [_Inventory_System](_Inventory_System.md) · **Technical:** [Items › Material Conditions](../../../Technical_Design/Inventory/Items.md#material-conditions)
+> **System:** [_Inventory_System](_Inventory_System.md) · **Technical:** [Items › Material Conditions](../../../Technical_Design/Inventory/Items.md#material-conditions), [Clocks](../../../Technical_Design/Inventory/Items.md#clocks), [Mishaps](../../../Technical_Design/Inventory/Items.md#mishaps), [Stacks](../../../Technical_Design/Inventory/Items.md#stacks); who starts and ends a clock: [_Inventory_Module › Clocks](../../../Technical_Design/Inventory/_Inventory_Module.md#clocks); a pile and a burst: [The Scene Inventory](../../../Technical_Design/Inventory/_Inventory_Module.md#the-scene-inventory)
 
 ## Summary
 
 A unit of a material can carry conditions on top of its state ([M_Item › Material States](M_Item.md#material-states)). Some of what a unit is does not last: a condition fades, a paste sets, a frozen block thaws. This doc says what the conditions are, what time does to a unit, and what is left when it goes wrong.
 
-**Contents:** [Material Conditions](#material-conditions) · [Clocks](#clocks) · [Mishaps](#mishaps)
+**Contents:** [Material Conditions](#material-conditions) · [Clocks](#clocks) · [Mishaps](#mishaps): [A Pile](#a-pile), [A Burst](#a-burst)
 
 ## Material Conditions
 
@@ -64,9 +64,10 @@ A material that bursts is the one exception. It has no clock until something set
 
 ### When the Clock Runs
 
-The clock starts when the material leaves the place that made it so: for as long as it lies there, nothing runs. A Glowing Ingot stays Hot where it was heated; it starts to cool when it is taken away, and it is a plain Iron Ingot when its time is up.
+The clock starts when the material leaves the place that made it so: for as long as it lies there, nothing runs. A Glowing Ingot stays Hot where it was heated; it starts to cool when a player takes it, goes on cooling in the backpack and loose in the scene, and is a plain Iron Ingot when its time is up. From then on it runs in every inventory, a backpack and the floor among them, with two exceptions:
 
-Nothing runs in anything Sealed.
+- **An inventory that holds it up.** The owner of the inventory says which clock it holds up ([M_Inventory › What Its Owner Adds](M_Inventory.md#what-its-owner-adds)). A clock that was held up starts anew when the material is taken out.
+- **Anything Sealed.**
 
 ### The Clock of a Stack
 
@@ -76,6 +77,7 @@ A stack has one clock, whatever number of units it holds ([M_Item › Stacks](M_
 - **Only the units that join are averaged.**
 - **What is taken from a stack has the stack's time left.**
 - **When the clock ends, every unit of the stack changes together.** A stack of a paste sets to a stack of lumps, a stack that fades is a stack of the plain material, and of a stack that thins out, dies or bursts nothing is left.
+- **Units that are set off and units that are not are not equal,** so they never lie in one stack ([A Burst](#a-burst)).
 
 ## Mishaps
 
@@ -83,16 +85,32 @@ A mishap costs time, not rare things. Only what the workshop can always make aga
 
 | What happened | What is left | How it is put right |
 | --- | --- | --- |
+| A powder was dropped | A pile on the floor | It is swept back into its Sacks |
 | A paste or a molten metal set | A hard lump, carried like a solid | It is softened or melted again where it was made |
 | A condition faded | The plain material | It gets the condition again |
 | Bound smoke thinned out | Nothing | Not at all: smoke is free |
 | Blasting Powder burst | Nothing | A new unit is made |
 | An ember died | Nothing | A new one is taken from a fire that burns |
-| A frozen block thawed | Its liquid | The liquid is frozen again |
+| A frozen block thawed | Its liquid, in a Phial where a player carried it; nothing if it lay on the floor | The liquid is frozen again |
+
+### A Pile
+
+A powder that lies loose is a pile: it is out of its Sack. A stack that is dropped is one pile of so many units.
+
+- **A pile is swept up with a hold,** which takes as many of its units as the backpack has room for. No press takes a single unit out of a pile.
+- **A pile is the same powder still:** its units are in their Sacks again the moment they are in a backpack.
+
+### A Burst
+
+Blasting Powder is the one material that bursts.
+
+- **It bursts when it is dropped.** It never lies loose: what was dropped is gone at once.
+- **A stack that bursts is one burst,** whatever number of units it holds.
+- **A burst throws back the loose units around it,** and it hurts nobody. A stack that is thrown joins no other, and one that would come down where there is no ground stays where it lies.
 
 ## Tunable Parameters
 
-Values: [Inventory › Clocks](../../06_Balancing/Inventory.md#clocks)
+Values: [Inventory › Clocks](../../06_Balancing/Inventory.md#clocks) and [Inventory › Mishaps](../../06_Balancing/Inventory.md#mishaps)
 
 | Parameter | Meaning |
 | --- | --- |
@@ -100,6 +118,8 @@ Values: [Inventory › Clocks](../../06_Balancing/Inventory.md#clocks)
 | Set time | How long a paste stays soft in a Pot and a metal molten in a Ladle |
 | Smoke life | How long bound smoke lasts in its Jar |
 | Ember life | How long an ember lasts in an Ember Pot |
+| Sweeping up | How long it takes to sweep a pile back into its Sacks |
+| Burst | How far a burst reaches, and how far it throws what lies there |
 
 ## Feedback
 
@@ -110,18 +130,22 @@ A material that is about to set, fade or thaw shows it before it happens: a past
 ## Dependencies
 
 - [M_Item](M_Item.md): the unit a condition lies on, its material state and its material container.
+- [M_Inventory](M_Inventory.md): the inventories a clock runs in, and the ones that hold it up.
+
+## Used By
+
+- [M_Inventory_Player](M_Inventory_Player.md): every clock runs in the backpack, and a dropped powder is a pile.
 
 ## Waits for Later Steps
 
 What the design of conditions, clocks and mishaps holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **Where a clock runs and what holds it up:** that it runs in every inventory, a backpack and the floor among them, that the owner of an inventory can hold a clock up, and that it stops for good in a material that is being used to make something. With Inventory, and with Processing for the stations and the stores.
-- **Mishaps of where a unit is:** a powder that is spilled or dropped lies as a pile and is swept back into a Sack, and a frozen block that thaws on the floor leaves nothing. With Inventory.
-- **What sets Blasting Powder off** (spilling or dropping it, a lit fire beside it), that taking it away in time saves it, and what a burst does around it: with Inventory and Processing.
+- **The inventories that hold a clock up:** the stores with Storage, the stations with Processing. And a clock stops for good in a material that is being used to make something: with Processing.
+- **A lit fire beside Blasting Powder** sets it off, and taking it away in time saves it: with Processing.
+- **A burst that throws players back:** with the first step that lets something push a character ([_Movement_System](../Movement/_Movement_System.md)).
 - **What lays each condition and what asks for one:** the stations and their recipes with Processing, when the team gets each condition with Research, the weapon modifiers made from a material with a condition with Crafting.
 - **How a condition and a clock that is about to run out look:** with the art.
 
 ## Open Questions
 
-- A material that bursts has no time until it is set off, so nothing can be averaged when units that are set off meet units that are not. Do they lie in one stack, and is the whole stack set off then, or do they not stack? And is a stack that bursts one burst or one for each unit?
-- Conditions that do not exclude each other can lie on one material together, and a material has one clock. When a material is both Charged and Hot or Cold, which of them fades first, and does the other wait or fade with it? No material of the list is laid two fading conditions yet.
+- Conditions that do not exclude each other can lie on one material together, and a material has one clock. When a material is both Charged and Hot or Cold, which of them fades first, and does the other wait or fade with it? No material of the list is laid two fading conditions yet, and the owner of the game decides with the first station that lays a second one.

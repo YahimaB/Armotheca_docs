@@ -31,7 +31,7 @@ A session is one team's shared game: one player hosts it and up to three guests 
 - **A guest says when they are ready** and can take it back. The host is ready from the start.
 - **The game may start when everybody is ready.** A host alone may always start. Only the host starts the game.
 - **A player can join while the game runs** and appears in the workshop with the others.
-- **A guest who leaves** frees their place, and the others play on. **When the host leaves,** the session ends for everybody, and each guest is told why.
+- **A guest who leaves** frees their place and takes what they had with them ([M_Inventory_Player › Losing Items](../02_Systems/Inventory/M_Inventory_Player.md#losing-items)), and the others play on. **When the host leaves,** the session ends for everybody, and each guest is told why.
 - **A full session, or one that runs another version of the game,** turns a joining player away with the reason.
 - **Nobody stops the game for the others.** A player who opens a screen only stops playing themself ([UI_Pause](../05_UI/Screens/UI_Pause.md)).
 
@@ -39,6 +39,7 @@ A session is one team's shared game: one player hosts it and up to three guests 
 
 - [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md): jobs that several players hold together, and jobs for one player at a time.
 - [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md): a use that changes an object for everyone.
+- [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#dropping): players pass items to one another by dropping them.
 
 ## Entities
 
@@ -66,7 +67,7 @@ Which phase delivers what: [Development Roadmap](../../Development_Phases/Develo
 
 What the feature holds on `master` and this branch does not have yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **Hand-offs:** items that pass between players by the floor, the stations, the stores, the racks and the drop-chute. With Inventory and Storage.
+- **Hand-offs through things that hold items:** the stores with Storage; the stations, the racks and the drop-chute each with its system.
 - **Revives:** with Combat.
 - **Expedition membership and re-entry:** with Exploration.
 - **The forging ritual that scales to the number of players:** with Endgame.

@@ -148,7 +148,7 @@ One camera object for the whole application: `Follow_Camera` on `PF_RootScope`, 
 - **The movement state** is a `SyncVar<MovementStateId>` on `NetworkPlayer` that the host owns. The owner reports every change of its machine by a `ServerRpc` and the host writes it. Everyone reads `NetworkPlayer.MovementState`; for the owner that is the state of its own machine, so its own roll does not wait for the way to the host and back.
 - **Not an owner-authoritative `SyncVar`,** as on `master`: PurrNet sends such a variable once more when its object is despawned, and a client that leaves has no connection left to send it through, which logs an error on every leave.
 - **Late join:** the joiner gets every character with its transform and its state as they are, because both are replicated state. Its own character is spawned when it has loaded the scene.
-- **Disconnect:** the leaver's character is despawned by PurrNet's rule; the local scope of a leaving player is on their own machine and closes with the session.
+- **Disconnect:** the leaver's character is despawned by PurrNet's rule, and what it had goes with it ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)); the local scope of a leaving player is on their own machine and closes with the session.
 - **Bandwidth:** at most one transform per character per tick, none while it stands, and one small message on a change of state.
 
 ---
@@ -222,8 +222,8 @@ The test tools that play as a player, in `Armotheca.DevTools` ([Module_Architect
 
 | File | What it holds |
 | --- | --- |
-| `DevTools/GameDriver.cs` | Plays by key press: a keyboard of its own in the Input System, the keys held, a tap, a hold until a condition, and waiting for one. It also puts the local character in front of a target, which is no key press: walking there would make every test depend on the scene |
-| `DevTools/ClientBot.cs` | A build started with `-bot <scenario>` waits for its character, plays the scenario and writes `BOT DONE` into its log. `move` walks forward and rolls once; `gate` and `hold` use the test targets; `items` writes what it sees on the item table and never ends |
+| `DevTools/GameDriver.cs` | Plays by key press: a keyboard, a mouse and a gamepad of its own in the Input System, the keys and buttons held, a tap, a click, a hold until a condition, and waiting for one. It also puts the local character in front of a target or a loose stack, which is no key press: walking there would make every test depend on the scene |
+| `DevTools/ClientBot.cs` | A build started with `-bot <scenario>` waits for its character, plays the scenario and writes `BOT DONE` into its log. `move` walks forward and rolls once; `gate` and `hold` use the test targets; `take` takes a unit of a loose stack, and `stacks` writes every stack it sees and every change, and neither of the two ends ([_Inventory_Module › Test Content](../Inventory/_Inventory_Module.md#test-content)) |
 | `DevTools/ProjectButtons.cs` | Gives the actions the project's buttons while a test or a bot plays, and the player's own back afterwards, without saving |
 | `DevTools/Armotheca.DevTools.asmdef` | The assembly; compiled in the Editor and in development builds only |
 
@@ -249,7 +249,6 @@ What `Scripts/Movement` holds on `master` and does not hold here ([Rebuild_Plan]
 
 - **Reasons for a root** (`LockReason` on `master`): with Combat, whose downed state roots a player who cannot roll out of it.
 - **A roll that the host hears of as one:** with Combat, where the host derives the invulnerability from it ([M_Roll › Waits](../../GDD/02_Systems/Movement/M_Roll.md#waits-for-later-steps)).
-- **Whether a player is too hasty for an open sack:** with the system that spills.
-- **Pushes:** with the first thing that throws a player.
+- **Pushes:** with the first step that needs one. A burst of Blasting Powder waits for it ([M_Item_Conditions › Waits](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#waits-for-later-steps)).
 - **Teleports** between the workshop and a realm, the realm camera with its rig switch, and what fades when it hides the player: with Exploration.
 - **The colour of a player on their character,** and a character mesh with its animations: when the owner of the game ends the white-block phase.

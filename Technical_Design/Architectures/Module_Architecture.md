@@ -25,7 +25,7 @@ Each module is one assembly ([_Module_Map](../_Module_Map.md)). The assembly gra
 | `Armotheca.Tests.EditMode` | `Tests/EditMode/` | The modules it tests, PurrNet, VContainer, NUnit | Rules, the registrations of the installers and the checks of §6; no session |
 | `Armotheca.Tests.PlayMode` | `Tests/PlayMode/` | The modules it tests, PurrNet, VContainer, UniTask | A hosted session, alone and with a second process |
 | `Armotheca.Editor` | `Scripts/Editor/` | Any module | Editor-only tooling; never referenced by runtime assemblies. Built: `Build/TestClientBuilder.cs`, `Ui/PlainUiBuilder.cs` with the files beside it ([_UI_Module › The Prefabs](../UI/_UI_Module.md#the-prefabs)), and `Items/ItemBuilder.cs` with its table ([Items › Data](../Inventory/Items.md#data)) |
-| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game; compiled in the Editor and in development builds only, and referenced only by the PlayMode tests and by the editor scripts, which write the prefabs of its test content. `ContentTests` holds every assembly under `Scripts` to its layer and fails for one that its table does not name. Built: the game driver and the client bot ([_Movement_Module](../Movement/_Movement_Module.md#unity-c-reference-code)), the test targets ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)), and the item table ([Items › The Item Table](../Inventory/Items.md#the-item-table)) |
+| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game; compiled in the Editor and in development builds only, and referenced only by the PlayMode tests and by the editor scripts, which write the prefabs of its test content. `ContentTests` holds every assembly under `Scripts` to its layer and fails for one that its table does not name. Built: the game driver and the client bot ([_Movement_Module](../Movement/_Movement_Module.md#unity-c-reference-code)), the test targets ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)), and the test items and the test store ([_Inventory_Module › Test Content](../Inventory/_Inventory_Module.md#test-content)) |
 
 - No code lives in `Assembly-CSharp`. A script outside an `.asmdef` folder has no boundaries and slows compilation; it fails review.
 - Third-party code keeps its own assemblies (`Assets/ThirdParty`) and is referenced only by the modules that need it.
@@ -39,7 +39,7 @@ Modules are grouped into five layers. A layer is a ranking for dependencies, not
 | Layer | Modules that are back | Role |
 | --- | --- | --- |
 | L0 Foundation | Core, Networking | Dependency-injection base, contracts (ports), rule-free local services; session, lobby and transport |
-| L1 Mechanics | Movement, Interaction, Inventory | What a player character and an item can do, independent of the workshop loop. Interaction references Movement |
+| L1 Mechanics | Movement, Interaction, Inventory | What a player character and an item can do, independent of the workshop loop. Interaction references Movement and Inventory |
 | L2 Team state | — | The team's persistent state |
 | L3 Features | — | The game loop built from mechanics and team state |
 | L4 Presentation | UI | Views, sounds, music and particles of every module; nothing depends on them |
@@ -89,7 +89,7 @@ Scripts/<Module>/
 └── <Module>Installer.cs, <Module>SessionInstaller.cs, <Module>PlayerInstaller.cs   # registrations per scope, only those the module needs
 ```
 
-A module has only the folders it needs: Core and Networking have `Data/`, `Domain/` and `Runtime/`, Inventory has `Data/`, `Domain/` and `View/`.
+A module has only the folders it needs: Core and Networking have `Data/`, `Domain/` and `Runtime/`, Inventory has all four.
 
 The folders are responsibility layers. Dependencies point downwards only:
 
@@ -100,6 +100,11 @@ The folders are responsibility layers. Dependencies point downwards only:
 | Domain | `Domain/` | `Data/`, Core value types, `System.*`, Unity math structs | `MonoBehaviour`, PurrNet, VContainer, `UnityEngine.Time`, `UnityEngine.Random`, `Physics` | EditMode |
 | Data | `Data/` | Unity asset types, Core, lower modules' definitions | Runtime state, methods with side effects | EditMode |
 | Infrastructure | Services in `Runtime/` | Engine, packages, external SDKs | Game rules | PlayMode |
+
+Two cases stand a little outside the table:
+
+- **A definition may implement a contract of its own module's `Domain/`** and call its pure rules: `ItemFilterDefinition` is an `IItemFilter` that is data ([_Inventory_Module › Inventories](../Inventory/_Inventory_Module.md#inventories)).
+- **The values of an item in Core's `Domain/` know PurrNet's packing,** because they are what is replicated ([Items › Architecture](../Inventory/Items.md#architecture--implementation-approaches)).
 
 What each part of a mechanic does: [Gameplay_Architecture §1](Gameplay_Architecture.md#1-the-mechanic-slice).
 

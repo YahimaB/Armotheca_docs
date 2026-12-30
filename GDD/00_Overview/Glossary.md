@@ -36,10 +36,11 @@ What everything else is made of and kept in. These terms need no other term of t
 | Stack | A number of equal units that lie together in one slot and share one clock. | [M_Item](../02_Systems/Inventory/M_Item.md#stacks) |
 | Stack size | How many units of an item one stack holds. Every item has one; with a stack size of one an item does not stack. | [M_Item](../02_Systems/Inventory/M_Item.md#stack-size) |
 | Slot | The place of one stack in an inventory. Slots come in groups, such as the backpack of a player or the input slots of a station; the slot count is how many stacks a group holds. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#slots) |
-| Item filter | Which items a group of slots takes: by kind, by material state or by the very material. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#item-filter) |
+| Item filter | Which items a group of slots takes: by kind, by material state or by the very item. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#item-filter) |
 | Scene inventory | The inventory of a scene, which is the hall, a void room or a realm: every unit that lies loose in it. It has no slots. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#the-scene-inventory) |
 | Backpack | The inventory of a player for everything but the two weapons they fight with. Whatever a player takes goes into it; nothing is carried in the hands. | [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#the-backpack) |
 | Weapon slot | One of the two slots for the weapons a player fights with: one for a sword, one for a wand or a staff. | [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#weapon-slots) |
+| Loose stack | A unit, or several equal units together, that lie in a scene inventory. A unit that lands joins a loose stack of equal units close by. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#the-scene-inventory) |
 | Vessel | A material container that is only for carrying: what a player carries a unit in that has no container of its own, and what such a unit lies in on the floor. A Ladle, a Phial or an Ember Pot. | [M_Item › Vessels](../02_Systems/Inventory/M_Item.md#vessels) |
 
 ## Movement
@@ -65,7 +66,7 @@ How a player uses the objects of the world. Built on the movement states.
 | --- | --- | --- |
 | Target | The one object an input of the player would reach right now: the best one within reach, favouring what the player faces. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#the-target) |
 | Prompt | The short text on the HUD that names the target and what each input would do there. | [UI_Interaction_Prompt](../05_UI/Hud/UI_Interaction_Prompt.md) |
-| Press | A short press of the interact button: the one use of the target. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#the-three-inputs) |
+| Press | A short press of the interact button: it moves one unit between the target and the backpack, or is the one use of a target that holds no items. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#the-three-inputs) |
 | Hold | Keeping the interact button down: the target's own job, with progress. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#the-three-inputs) |
 | Options button | The button for everything a target can do besides its one use and its own job. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#options) |
 | Option | One thing a target offers on the options button. It is offered only while it can be done. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#options) |
@@ -101,6 +102,8 @@ What a unit of material is. Built on items.
 | Material Condition | Something laid on a material, on top of its state, that leaves it the same material and that a recipe can ask for. There are four: Hot, Cold and Charged fade with time, and Sealed stops the fading. | [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md#material-conditions) |
 | Clock | The time a unit has left before it fades, sets, thins out or dies. A material has one, and it runs or is held up by the inventory the unit lies in. | [M_Item_Conditions › Clocks](../02_Systems/Inventory/M_Item_Conditions.md#clocks) |
 | Lump | A paste or a molten metal that has set. | [M_Item_Conditions › Mishaps](../02_Systems/Inventory/M_Item_Conditions.md#mishaps) |
+| Pile | A powder that lies loose: it is out of its Sack, and it is swept up with a hold. | [M_Item_Conditions › A Pile](../02_Systems/Inventory/M_Item_Conditions.md#a-pile) |
+| Burst | What Blasting Powder does when it is dropped: nothing is left of it, and the loose units around it are thrown back. | [M_Item_Conditions › A Burst](../02_Systems/Inventory/M_Item_Conditions.md#a-burst) |
 | Ember | The one piece of Flame that is carried: taken from a fire that burns, kept in an Ember Pot, and dead when its clock runs out. | [M_Item › Flame](../02_Systems/Inventory/M_Item.md#flame) |
 | Raw | A material that comes from a realm: no station makes it. | [_Item_List](../03_Entities/Items/_Item_List.md#raw-materials) |
 | Essence core | What a mob drops: a solid raw with an essence inside it. The Essence Extractor draws the essence out. | [_Item_List](../03_Entities/Items/_Item_List.md#raw-materials) |

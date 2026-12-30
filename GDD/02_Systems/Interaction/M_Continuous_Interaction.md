@@ -7,13 +7,13 @@ status: Draft
 
 # Continuous Interaction
 
-> **System:** [_Interaction_System](_Interaction_System.md) · **Technical:** [_Interaction_Module › Holds](../../../Technical_Design/Interaction/_Interaction_Module.md#holds)
+> **System:** [_Interaction_System](_Interaction_System.md) · **Technical:** [_Interaction_Module › Holds](../../../Technical_Design/Interaction/_Interaction_Module.md#holds), [Moving Units](../../../Technical_Design/Interaction/_Interaction_Module.md#moving-units)
 
 ## Summary
 
 Triggered by holding the button: interact, or the options button for an option that takes time ([M_Targeting › The Three Inputs](M_Targeting.md#the-three-inputs)). A progress indicator fills over time and the action is done when it is full.
 
-**Contents:** [Progress](#progress) · [Holding Together](#holding-together) · [What Ends a Hold](#what-ends-a-hold) · [Rooted](#rooted)
+**Contents:** [Progress](#progress) · [Holding Together](#holding-together) · [What Ends a Hold](#what-ends-a-hold) · [Rooted](#rooted) · [Holds That Move Units](#holds-that-move-units)
 
 ## Progress
 
@@ -44,9 +44,16 @@ A hold never traps a player and never goes on without one.
 
 A player who holds is rooted until the hold ends. What a rooted character can do: [_Movement_System › Interactions](../Movement/_Movement_System.md#interactions).
 
+## Holds That Move Units
+
+Two holds move units: taking a loose stack, which at a pile of powder is the sweeping up ([M_Item_Conditions › A Pile](../Inventory/M_Item_Conditions.md#a-pile)), and filling a target. How many units each moves: [M_Targeting › A Hold](M_Targeting.md#a-hold).
+
+- **The units move when the bar is full,** all at once.
+- **Each is for one player at a time.**
+
 ## Tunable Parameters
 
-Values: [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction). How long a job takes and how many players can hold it is told with its target.
+Values: [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction). How long a job takes and how many players can hold it is told with its target; for a loose stack and a pile: [Inventory › Scene Inventory](../../06_Balancing/Inventory.md#scene-inventory) and [Inventory › Mishaps](../../06_Balancing/Inventory.md#mishaps).
 
 ## UI
 
@@ -58,6 +65,6 @@ Values: [Interaction › Continuous Interaction](../../06_Balancing/Interaction.
 
 ## Waits for Later Steps
 
-- **The holds of the game:** harvesting a node and planting a rig with Exploration, working a station and sweeping up a pile with Processing, reviving a teammate with Combat, emptying the backpack into a store with Inventory.
+- **The other holds of the game:** harvesting a node and planting a rig with Exploration, working a station with Processing, reviving a teammate with Combat, filling a store with Storage.
 - **A hit that ends a hold:** with Combat, the first system that deals damage.
 - **A timing mini-game inside a hold:** with Processing.

@@ -9,7 +9,7 @@ status: Draft
 
 > **Module:** [_Inventory_Module](_Inventory_Module.md) · **Design:** [M_Item](../../GDD/02_Systems/Inventory/M_Item.md) · [M_Item_Conditions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md) · [_Item_List](../../GDD/03_Entities/Items/_Item_List.md)
 
-**Contents:** [Problem](#problem) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Items and Units](#items-and-units) · [Stacks](#stacks) · [Material States](#material-states) · [Material Containers](#material-containers) · [Material Conditions](#material-conditions) · [Clocks](#clocks) · [Mishaps](#mishaps) · [Data](#data) · [White-Block Shapes](#white-block-shapes) · [Networking](#networking) · [The Item Table](#the-item-table) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps) · [Open Technical Questions](#open-technical-questions)
+**Contents:** [Problem](#problem) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Items and Units](#items-and-units) · [Stacks](#stacks) · [Material States](#material-states) · [Material Containers](#material-containers) · [Material Conditions](#material-conditions) · [Clocks](#clocks) · [Mishaps](#mishaps) · [Data](#data) · [White-Block Shapes](#white-block-shapes) · [Networking](#networking) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps) · [Open Technical Questions](#open-technical-questions)
 
 ## Problem
 
@@ -28,7 +28,7 @@ It has to honour:
 
 ## Class Diagram
 
-Simplified, in two parts: what a unit and an item are, and the rules that work on them. The white-block looks, the test table and the rows of the editor's table are not drawn.
+Simplified, in two parts: what a unit and an item are, and the rules that work on them. The white-block looks and the rows of the editor's table are not drawn.
 
 - **Members:** each is shown with its type, and a method with what it returns; what a method gives back besides is an `out` parameter. The rules also take the catalog, which the signatures leave out.
 - **Arrows:** inherits (a base class), implements (an interface), contains (a field of that type), holds many (a list of them), creates (makes values or assets of that type) and uses (calls it or takes it as a parameter). `IEquatable`, which both values implement, is left out.
@@ -64,6 +64,7 @@ classDiagram
         PlainId : string
         Conditions : MaterialConditions
         Look : ItemLook
+        NameKey : string
         NewUnit() ItemValue
     }
     class ItemCatalog {
@@ -72,6 +73,7 @@ classDiagram
         Hash : uint
         TryGet(itemId, out definition) bool
         FormOf(unit) ItemDefinition
+        NameKeyOf(unit) string
     }
     class MaterialSettings {
         <<asset, Inventory>>
@@ -131,6 +133,7 @@ classDiagram
         Matches(unit, itemId, conditions) bool
         Lay(unit, laid) ItemValue
         Soften(unit) ItemValue
+        Bursts(unit) bool
     }
     class ClockRules {
         <<static, Inventory>>
@@ -140,12 +143,15 @@ classDiagram
         Start(unit, settings, clock) ItemValue
         SetOff(unit, endsAt) ItemValue
         Clear(unit) ItemValue
+        HasEnded(unit, tick) bool
         Settle(unit, out rest) ClockOutcome
     }
     class StackRules {
         <<static, Inventory>>
         SizeOf(unit) int
+        AreEqual(unit, other) bool
         RoomFor(unit, stack) int
+        RoomFor(unit, stack, size) int
         Join(into, from, out left) ItemStack
         Take(stack, count, out left) ItemStack
         Settle(stack, out rest) ClockOutcome
@@ -159,9 +165,13 @@ classDiagram
         Bursts : bool
         Of(unit) UnitMaterial
     }
+    class LooseRules {
+        <<static, Inventory>>
+    }
     class WhiteBlockItemPresenter {
         <<view, Inventory>>
         CreateVisual(unit, parent, loose) GameObject
+        CreateLying(unit, place, loose) GameObject
     }
     class ItemValue {
         <<struct, Core>>
@@ -184,9 +194,11 @@ classDiagram
     ClockRules ..> MaterialSettings : uses
     StackRules ..> ItemStack : uses
     StackRules ..> ClockRules : uses
+    StackRules ..> MaterialRules : uses
     StackRules ..> ItemCatalog : uses
     UnitMaterial ..> ItemCatalog : uses
     WhiteBlockItemPresenter ..> MaterialRules : uses
+    WhiteBlockItemPresenter ..> LooseRules : uses
     WhiteBlockItemPresenter ..> ItemCatalog : uses
 ```
 
@@ -245,11 +257,11 @@ classDiagram
 Design: [M_Item › Stacks](../../GDD/02_Systems/Inventory/M_Item.md#stacks) and [M_Item_Conditions › The Clock of a Stack](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#the-clock-of-a-stack).
 
 - **`ItemStack.None`** is an empty slot, and there is no stack of no unit or of no units ([Reference Code](#unity-c-reference-code)).
-- **`ItemValue.StacksWith(other)`** says whether two units can lie in one stack: everything of the value but the clock ([Clocks](#clocks)).
+- **`ItemValue.StacksWith(other)`** compares everything of two values but the clock ([Clocks](#clocks)). **`StackRules.AreEqual(unit, other, catalog)`** is what the design calls equal units: that, and for a unit that bursts also that both are set off or neither is ([M_Item_Conditions › A Burst](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#a-burst)). Every rule of a stack asks `AreEqual`.
 - **`StackRules.SizeOf(unit, catalog)`** is the stack size of the unit's item, and `RoomFor(unit, stack, catalog)` how many more units like it a stack takes: a whole stack where nothing lies yet, none where the units do not stack.
 - **`StackRules.Join(into, from, catalog, out left)`** puts as many units of `from` on `into` as fit and gives the joined stack; `left` is what did not fit, as it was. Joining onto an empty stack is taking up to the stack size.
 - **The joined clock** is worked out on the two `ClockEndsAt`, to the nearest tick. The average of two ends is the average of the time left, so the rule needs no "now".
-- **Whoever joins makes the two clocks comparable first:** it settles a stack whose clock has ended, and starts or clears both clocks as the place they lie in asks. The rule averages the ends as they are; where only one of the two runs, the joined stack runs on that one. This duty is the clock service's ([_Inventory_Module › Waits](_Inventory_Module.md#waits-for-later-steps)).
+- **Whoever joins makes the two clocks comparable first:** it settles a stack whose clock has ended, and starts or clears both clocks as the place they lie in asks. The rule averages the ends as they are; where only one of the two runs, the joined stack runs on that one. The inventories do it before every join ([_Inventory_Module › Clocks](_Inventory_Module.md#clocks)).
 - **`StackRules.Take(stack, count, out left)`** takes so many units out, or all there are.
 - **`StackRules.Settle(stack, catalog, out rest)`** is `ClockRules.Settle` for every unit at once ([Mishaps](#mishaps)): the count stays, or nothing is left.
 - **No rule makes a stack larger than its size or loses a unit.**
@@ -289,7 +301,8 @@ Design: [M_Item › Stacks](../../GDD/02_Systems/Inventory/M_Item.md#stacks) and
 - **`ClockRules.Clear(unit)`** stops it.
 - **`ClockRules.RunningKindOf(unit, catalog)`** says what the clock that runs will do: `None` while none runs, `Bursting` for a unit that bursts, else the unit's own clock. A view that shows what is about to happen asks this one.
 - **`ClockRules.Settle(unit, catalog, out rest)`** says what is left when a clock has ended ([Mishaps](#mishaps)).
-- **Nothing calls `Start` and `Settle` in the game yet.** Who starts a clock, who holds it up and who notices that it ended belongs to the inventories ([_Inventory_Module › Waits](_Inventory_Module.md#waits-for-later-steps)). Until then the test table does it for a few units ([The Item Table](#the-item-table)).
+- **`ClockRules.HasEnded(unit, tick)`** says that a running clock has reached its tick.
+- **Who calls them:** a clock is started when a stack arrives somewhere, held up by the inventory it lies in and ended by the clock service ([_Inventory_Module › Clocks](_Inventory_Module.md#clocks)).
 
 ---
 
@@ -306,7 +319,7 @@ What `Settle` answers, as a `ClockOutcome` and the unit that remains:
 | A clock that was not the unit's own, on a unit that does not burst | `Changed` | The unit as it is, without the clock |
 
 - **A lump is put right by its maker:** `MaterialRules.Soften(unit)` makes it the paste or the molten metal it was, and touches nothing else of the unit.
-- **A unit that bursts** is the definition mark `Bursts`. It has no clock of its own. `ClockRules.SetOff(unit, catalog, endsAt)` gives it the short one, and does nothing to any other unit; what sets a unit off and for how long is not built ([Waits](#waits-for-later-steps)).
+- **A unit that bursts** is the definition mark `Bursts`. It has no clock of its own. `ClockRules.SetOff(unit, catalog, endsAt)` gives it the short one, and does nothing to any other unit; nothing sets a unit off that way yet ([Waits](#waits-for-later-steps)). `MaterialRules.Bursts(unit, catalog)` asks for the mark: a unit that bursts goes off at once when it is dropped ([_Inventory_Module › Clocks](_Inventory_Module.md#clocks)).
 
 ---
 
@@ -334,9 +347,10 @@ What `Settle` answers, as a `ClockOutcome` and the unit that remains:
 Until the art returns a unit is shown as white primitives ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#rules-for-the-work)).
 
 - **`WhiteBlockItemPresenter.CreateVisual(unit, parent, loose)`** builds the look of a unit under a parent, without colliders. It only decides which look applies: the blocks of every look are a table, `WhiteBlockLooks`, and `WhiteBlockSettings.AddBlock` turns one `WhiteBlock` into an object.
+- **`CreateLying(unit, place, loose)`** is the same look laid down on a place: its middle above the place and its lowest point on it. A view of a loose stack or of a slot uses this one.
 - **One look per container,** asked from `MaterialRules.ContainerOf`.
 - **One look per `ItemLook`** for what has no container: the look is a field of the definition.
-- **A lump is a chunk, a frozen liquid a block, a material that drifts a puff.**
+- **A lump is a chunk, a frozen liquid a block, a material that drifts a puff, and a powder that lies loose a pile** ([_Inventory_Module › The Scene Inventory](_Inventory_Module.md#the-scene-inventory)).
 - **Everything is white.** The meshes and the one material come from the asset `Settings_WhiteBlockShapes`. A condition does not show, and neither does a clock that is about to run out.
 
 ---
@@ -346,29 +360,6 @@ Until the art returns a unit is shown as white primitives ([Rebuild_Plan](../../
 - A unit and a stack replicate as their values, wherever they are. Nothing in this topic sends anything by itself.
 - The tick in `ClockEndsAt` is the host's. Every peer counts down from it, so a clock needs no messages while it runs.
 - A unit names its item by ID, which is why the join check compares the catalogs ([Network_Architecture §7](../Architectures/Network_Architecture.md#7-session-lifecycle)).
-
----
-
-## The Item Table
-
-A table of white blocks stands in the `Workshop` scene under `Test_Items`, so that items can be seen before an inventory holds them ([Rebuild_Plan › Step 4](../../Development_Phases/Rebuild_Plan.md#step-4-what-was-left-out)). Its code is in `Armotheca.DevTools`, which a release build does not have: before one is made, `Test_Items` leaves the scene as the test targets do ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)). It goes when the scene inventory can hold the same units.
-
-- **One unit of every item of the catalog** lies on two long tables behind the spawn points, in the catalog's order, as `NewUnit` makes it. Nothing runs on these, so every peer lays them out from its own catalog, which the join check holds equal.
-- **The live units** stand along the edge of the floor, one for each way a clock ends and one whose clock never runs. The host starts each clock, settles the unit when the tick is reached, shows what is left for a few seconds and then puts a fresh unit there; a lump is softened instead. The table sets the Blasting Powder off itself, since nothing else does yet.
-- **Three live stacks** stand beside them. One grows: the host puts a fresh unit on it every few seconds with `StackRules.Join`, until it is full or its clock ends. The two others are laid full: one sets, one is gone.
-- **Only the live places are replicated,** as one `SyncList<ItemStack>` on `TestItemTable`, the one object of the table in the scene; a live unit is a stack of one. The look of a place is that of one unit, rebuilt only when the unit is another one; the number of units is on the card.
-- **Looking at a place tells what lies there.** A place is a target whose name is the unit's ([_Interaction_Module › Targeting](../Interaction/_Interaction_Module.md#targeting)), and a card of the test interface shows its kind, the number of units and the stack size, state, shape, container, conditions, whether it is a lump, and what its clock does next and in how many seconds.
-- **A place offers a local `Read`** that opens nothing, because a target has to offer something to be one. It goes when a unit can be taken.
-
-| File | What it holds |
-| --- | --- |
-| `DevTools/Items/TestItemTable.cs` | The networked component: the places and the stacks of the live ones |
-| `DevTools/Items/TestLiveStacks.cs` | The host's part: it lays the live stacks, runs their clocks and starts a place anew |
-| `DevTools/Items/TestLiveItem.cs`, `TestLiveKind.cs` | Which items are live, and what each of them shows |
-| `DevTools/Items/TestItemPlace.cs` | One place: its block, the look of its unit, the target a player looks at, and the line the bot writes for it |
-| `DevTools/Items/TestTableLayout.cs` | Where each place stands |
-| `DevTools/Items/TestItemReport.cs` | The words of the card |
-| `DevTools/Items/TestItemCard.cs` | The card of `PF_UI_TestItem_Card`, which `PlainUiBuilder` writes and nests in `PF_UI_Game_Test` |
 
 ---
 
@@ -686,12 +677,11 @@ The other files of items:
 - **EditMode (`MaterialStateTests`):** shape and container of every state, kept and loose; a lump and a frozen liquid are solids without a container, and only a liquid freezes; a material that drifts; the clock of every state and that a condition takes it over; a running clock is the unit's own unless the unit bursts; one condition fades at a time and none under a seal; what is no material has no state, shape, container, condition, lump or clock, whatever is called on it; a fresh unit of every category.
 - **EditMode (`MaterialTests`):** Hot against Cold, the other conditions together, a seal that stays; what a recipe matches; a clock starts at its full length and one that runs goes on; the lengths are those of the balancing sheet, read from the doc; a clock that is not the unit's own; only what bursts can be set off; every outcome of `Settle`, two fading conditions one after the other, a frozen liquid that thaws; `Soften`.
 - **EditMode (`ItemStackTests`):** there is no stack of no unit or of no units; which units are equal, and that the clock does not count; two stacks are equal when the unit with its clock and the count are, and comparing them makes no garbage; an empty, a single and a large stack come back from PurrNet's packer as they went in.
-- **EditMode (`StackRulesTests`):** the size of every kind; joining with equal and unequal numbers of units on each side, the rounding, ticks near the end of the range, one side or neither with a clock that runs, units that do not fit and keep their own clock, joining onto nothing, units that are not equal; taking some, all, more than there are and none; settling for every outcome with the count kept; no rule gives a stack over its size or loses a unit; the stack sizes are those of the balancing sheet.
+- **EditMode (`StackRulesTests`):** the size of every kind; joining with equal and unequal numbers of units on each side, the rounding, ticks near the end of the range, one side or neither with a clock that runs, units that do not fit and keep their own clock, joining onto nothing, units that are not equal, among them Blasting Powder that is set off and powder that is not; taking some, all, more than there are and none; settling for every outcome with the count kept; no rule gives a stack over its size or loses a unit; the stack sizes are those of the balancing sheet.
 - **EditMode (`ItemTests`):** two units are equal when everything about them is, and comparing them makes no garbage; the name a unit goes by; the hash is fixed, equal for equal content and different for any other definition or one more item; every item has an ID of its own, a category and a name; every name for a material with a condition stands for a plain material.
 - **EditMode (`ItemListTests`):** the list of the design and the catalog say the same, in both directions ([Data](#data)). It and the test of the sheet are skipped where the docs do not lie beside the game; `DocsTables` reads the tables of a doc for both.
-- **EditMode (`WhiteBlockTests`):** every item is built of white blocks without colliders; every container, a lump, a frozen liquid, a material that drifts and every look are their own; a vessel is seen only while the unit is loose.
-- **PlayMode (`ItemTableTests`):** the table shows every item of the catalog; a player can stand in front of every place, targets it and reads its card, and the press opens nothing; a live unit becomes what the rules say when its clock ends, and a fresh one follows; a unit that joins the growing stack moves the stack's clock to what `StackRules.Join` gives.
-- **PlayMode, second process (`TwoPlayerTests`):** a guest that plays the bot's scenario `items` writes the same line as the host for every live place, and again after one changed: a condition, a running clock, a lump, an empty place, and the count and the clock of a stack after a join arrive. The denial for other items: [_Networking_Module › Testing Notes](../Networking/_Networking_Module.md#testing-notes).
+- **EditMode (`WhiteBlockTests`):** every item is built of white blocks without colliders; every container, a lump, a frozen liquid, a material that drifts, a pile and every look are their own; a vessel is seen only while the unit is loose.
+- **In a running game** items are tested with the inventories that hold them: [_Inventory_Module › Testing Notes](_Inventory_Module.md#testing-notes). The denial for other items: [_Networking_Module › Testing Notes](../Networking/_Networking_Module.md#testing-notes).
 
 ---
 
@@ -702,10 +692,7 @@ What `master` holds of items and this branch does not ([Rebuild_Plan](../../Deve
 - **Parts, stocks and modifiers:** `ItemPart`, `ModifierMark` and the stock of a Turned Shaft. A component or a weapon is a unit with its category and its ID until Crafting says what it is made of.
 - **The tier of a helper,** and whether its unit carries more than that: with Processing.
 - **What a letter's unit says:** with Orders.
-- **Comparing units for a filter,** which keeps to an item whatever its conditions (`IsSameItem` on `master`): with Inventory, which asks.
-- **What sets a unit off and for how long:** with Processing (a lit fire beside the unit) and Inventory (spilling it).
-- **Slots:** `ItemStack` is what a slot will hold; which stacks an inventory takes, and merging two stacks that lie in one, return with the inventories.
-- **A pile of powder, and what a thawed block leaves on the floor:** with the scene inventory.
+- **What sets a unit off and for how long:** with Processing (a lit fire beside the unit).
 - **The tier, the colour and the icon of an item:** with Research, and with the art.
 
 ---

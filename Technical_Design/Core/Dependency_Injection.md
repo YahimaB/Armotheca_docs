@@ -43,9 +43,9 @@ flowchart TB
 | --- | --- | --- | --- | --- |
 | `RootScope` | The prefab `PF_RootScope`, set as **Root Lifetime Scope** in `VContainerSettings`; created before the first scene ([Application_Architecture §2](../Architectures/Application_Architecture.md#2-boot-sequence)) | Application | The network, local settings, input and key bindings, the item catalog, the camera, what decides whether a session exists, and the [anchors](#binding-a-port-to-its-implementer) of the shorter scopes | `CoreInstaller`, `NetworkingInstaller`, `MovementInstaller` |
 | `UiScope` | The prefab `PF_UI_Root`, inside `PF_RootScope` | Application | Navigation, the notice, hosting and joining, the lobby search; it injects the menu screens | `UiInstaller` |
-| `SessionScope` | Root object of the `Workshop` scene | The session: the scene is loaded when the game starts and unloaded on leaving | Services that must start anew with every game, the settings of the session's rules, and how an item is shown | `CoreSessionInstaller`, `NetworkingSessionInstaller`, `InteractionSessionInstaller`, `InventorySessionInstaller` |
-| `LocalPlayerScope` | The child `Local_Player_Scope` of the character prefab `PF_Player`; opened for the local player's own character only | That character | The own character's `NetworkPlayer` and `PlayerInteractor` | `MovementPlayerInstaller`, `InteractionPlayerInstaller`, and the `<Module>PlayerInstaller`s of the modules that return |
-| `GameUiScope` | The prefab `PF_UI_Game`, created by `GameUiOpener` in `UiScope` when `LocalPlayerScope` opens, and removed when it closes | That character | The screens a running game opens; it injects the HUD and the in-game screens | `GameUiInstaller` |
+| `SessionScope` | Root object of the `Workshop` scene | The session: the scene is loaded when the game starts and unloaded on leaving | Services that must start anew with every game, the settings of the session's rules, how an item is shown, and what moves items: the transfer, the clock of the inventories, the scene inventory and the list of the players' inventories | `CoreSessionInstaller`, `NetworkingSessionInstaller`, `InteractionSessionInstaller`, `InventorySessionInstaller` |
+| `LocalPlayerScope` | The child `Local_Player_Scope` of the character prefab `PF_Player`; opened for the local player's own character only | That character | The own character's `NetworkPlayer`, `PlayerInteractor` and `PlayerInventory` | `MovementPlayerInstaller`, `InteractionPlayerInstaller`, `InventoryPlayerInstaller`, and the `<Module>PlayerInstaller`s of the modules that return |
+| `GameUiScope` | The prefab `PF_UI_Game`, created by `GameUiOpener` in `UiScope` when `LocalPlayerScope` opens, and removed when it closes | That character | The screens a running game opens and the slot that is selected in the backpack; it injects the HUD and the in-game screens | `GameUiInstaller` |
 
 **`LocalPlayerScope` opens by hand,** because whose character it sits on is known only after the character has appeared. `NetworkPlayer` opens it when its character becomes the local player's and closes it when it ceases to be ([_Movement_Module › The Player Character](../Movement/_Movement_Module.md#the-player-character)):
 
@@ -70,7 +70,7 @@ A new scope needs the owner's approval, as [a new module](../Architectures/Modul
 2. **PurrNet's own access stays.** Its modules are reached through the network manager (`sceneModule`, `tickModule`, `GetModule<T>`); they are not mirrored in the container. The network manager itself is registered, once, by `CoreInstaller`.
 3. **Same registrations on every peer.** Host and clients build identical scopes. Host-only behaviour is guarded inside the service (`isServer`), never by registering different types per peer, or injection fails on clients.
 4. **Plain C# first.** Domain logic takes its inputs as parameters or constructor arguments and never references VContainer: `LobbyRoster` is created with `new`.
-5. **Private `[Inject]` fields everywhere:** `[Inject] private NetworkSettings _settings;`, in Unity objects and in plain C# services alike. No constructor and no method injection. A service that has work to do once its fields are set implements `IStartable` or `IAsyncStartable` and is registered with `RegisterEntryPoint`. Constructors with arguments stay for objects the code creates itself with `new`.
+5. **Private `[Inject]` fields everywhere:** `[Inject] private NetworkSettings _settings;`, in Unity objects and in plain C# services alike. No constructor and no method injection. A service that has work to do once its fields are set implements `IInitializable`, `IStartable` or `IAsyncStartable` and is registered with `RegisterEntryPoint`. Constructors with arguments stay for objects the code creates itself with `new`.
 6. **Injected fields are not ready in `Awake` / `OnEnable`** of objects in the world. A networked component may use them from `OnInjected` on, a view from `OnReady` on (`AbstractInjectedView`). An `Update` of a networked component can run before its first spawn, so it checks the field. Which method of a networked component holds a piece of set-up depends on who does it:
    - **Every peer:** PurrNet's parameterless `OnSpawned()`, which runs once per spawn, on a host as well. `OnSpawned(bool asServer)` is sealed in the base class.
    - **The host only:** `OnHostSpawned`.
@@ -89,7 +89,7 @@ How the consumer of a [port](../Architectures/Module_Architecture.md#5-ports), o
 | Local service (plain C#) | VContainer registration `.As<IPort>()` in the module installer; consumer uses `[Inject]` | `IHostClock`, `ISessionService`, `ILobbyProvider` |
 | Object **placed on the prefab or in the scene of a scope** | `RegisterInstance(component)` in that scope, or `RegisterComponent(component)` when the object has injected fields itself; consumers in the scope or below it inject it | The `NetworkManager`, `JoinHandshake` and `ThirdPersonCamera` on `PF_RootScope`; the `NetworkPlayer` on the prefab of `LocalPlayerScope` |
 | Something with a **shorter lifetime** than the consumer | `Anchor<T>`: an injected, late-bound reference (below) | `Scopes.Session` reads `Anchor<SessionScope>` |
-| Networked object **spawned at runtime** | Never registered. Ask its owner | A teammate's character: nothing asks for one yet |
+| Networked object **spawned at runtime** | Never registered. Ask its owner | A player's inventory: a target asks `PlayerInventories`, where every one adds itself when it spawns ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)) |
 
 **`Anchor<T>` (Runtime Anchor pattern).** A small holder registered in an ancestor scope. The shorter-lived object binds itself when it appears and unbinds when it goes. Consumers inject the anchor, not the object. There are two, both in `RootScope`: `Anchor<SessionScope>` (finds the parent of a player scope, and the container of pooled objects) and `Anchor<LocalPlayerScope>` (for whoever needs the own character). A new one is a sign that the consumer may sit in too long-lived a scope; check that first.
 
@@ -441,7 +441,7 @@ The other files of this topic, with their path from `Assets/_Project/Scripts`. T
 ## Waits for Later Steps
 
 - **`RealmScope`:** with Exploration.
-- **Everything else `SessionScope` holds on `master`** (the workshop's managers, the inventory services, the save): with its system.
+- **Everything else `SessionScope` holds on `master`** (the workshop's managers, the save): with its system.
 
 ---
 

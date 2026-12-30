@@ -11,6 +11,42 @@ status: Draft
 
 Values marked `*` are initial values not yet validated by playtest.
 
+**Contents:** [Player Inventory](#player-inventory) · [Backpack Upgrades](#backpack-upgrades) · [Scene Inventory](#scene-inventory) · [Clocks](#clocks) · [Stack Sizes](#stack-sizes) · [Mishaps](#mishaps)
+
+## Player Inventory
+
+Owner: [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md)
+
+| Parameter | Value | Notes |
+| --- | --- | --- |
+| Backpack, slot count | 16* | At the start |
+| Backpack, item filter | Any item |  |
+| Weapon slots, slot count | 2 |  |
+| Weapon slots, item filter | One takes a sword, the other a wand or a staff |  |
+| Drop distance | 1 m* | How far in front of the player a dropped unit lands |
+
+## Backpack Upgrades
+
+Owner: [M_Inventory_Player › A Larger Backpack](../02_Systems/Inventory/M_Inventory_Player.md#a-larger-backpack)
+
+| Upgrade | Backpack, slot count | Gold price |
+| --- | --- | --- |
+| First | 20* | 500* |
+| Second | 24* | 1,000* |
+| Third | 28* | 2,000* |
+
+- **Steps:** each adds one row of the backpack screen.
+- **Prices:** the first costs half as much as the first door or void room that is bought, so it can be the first thing a team saves for; the second costs as much as that one, and the third as much as a later door ([Progression › Doors](Progression.md#doors), [Void Rooms](Progression.md#void-rooms)).
+
+## Scene Inventory
+
+Owner: [M_Inventory › The Scene Inventory](../02_Systems/Inventory/M_Inventory.md#the-scene-inventory)
+
+| Parameter | Value | Notes |
+| --- | --- | --- |
+| Joining distance | 1 m* | A unit that lands joins a loose stack of equal units within it |
+| Taking a loose stack | 0.5 s* | The hold that takes as many units as the backpack has room for |
+
 ## Clocks
 
 Owner: [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md)
@@ -50,6 +86,12 @@ How many units of an item one stack holds. Take the first row that fits: the ite
 | Letter | 1 |
 | Catalyst | 1 |
 
-## Waits for Later Steps
+## Mishaps
 
-The tables of the player inventory and of the mishaps of where a unit is (sweeping up a pile, a burst) return with Inventory ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
+Owner: [M_Item_Conditions › Mishaps](../02_Systems/Inventory/M_Item_Conditions.md#mishaps)
+
+| Parameter | Value | Notes |
+| --- | --- | --- |
+| Sweeping up a pile | 1.5 s* | The hold that takes a pile of powder back into its Sacks |
+| Burst reach | 3 m* | What lies loose within it is thrown |
+| Burst throw | 4 m* | Straight away from the burst. No damage |

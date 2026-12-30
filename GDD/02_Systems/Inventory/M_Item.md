@@ -33,7 +33,11 @@ What is built is not an item: a station or a store stands in the world, and no i
 
 A unit is one piece of an item, whatever the item is: one ingot, one Pot of resin, one Blade, one pixie. Everything that counts items counts in units: a recipe takes and gives whole units, and a stack is so many of them. Where these docs say that an item is taken, moved or dropped, they mean one unit of it, also where it lies in a stack.
 
-A unit is whole. There is no half of a unit, in a slot or on the way.
+### Rules for Every Unit
+
+- **A unit is always in an inventory,** in exactly one, and it lies in one slot there, alone or in a stack ([M_Inventory](M_Inventory.md#inventories)).
+- **A unit is whole.** There is no half of a unit, in a slot or on the way.
+- **A unit ends in one of four ways:** it is used up to make something, it is delivered or destroyed on purpose, a mishap takes it ([M_Item_Conditions › Mishaps](M_Item_Conditions.md#mishaps)), or the scene it lies loose in is gone.
 
 ## Stacks
 
@@ -97,6 +101,7 @@ A paste, a powder and bound smoke have a container of their own: a Pot, a Sack o
 - **A container gives its material a shape.** A unit in its container is Shaped, so it is moved as a solid is.
 - **A container holds one unit:** a stack of a paste is so many Pots.
 - **A container stops nothing that runs in the material.** A paste in its Pot still sets, and bound smoke in its Jar still thins out ([M_Item_Conditions › Clocks](M_Item_Conditions.md#clocks)).
+- **Only a powder gets out of its container.** Dropped, it lies on the floor as a pile ([M_Item_Conditions › Mishaps](M_Item_Conditions.md#mishaps)).
 
 ### Vessels
 
@@ -107,15 +112,23 @@ A vessel is what a player carries a unit in that has no container of its own, an
 
 ## Feedback
 
-What a material container holds is seen from outside: the colour and the level in a Phial, the glow in a Ladle, the bulge of a Sack.
+What a material container holds is seen from outside, on the floor and in the picture of its slot: the colour and the level in a Phial, the glow in a Ladle, the bulge of a Sack.
+
+## Dependencies
+
+- [M_Inventory](M_Inventory.md): the inventory every unit is in.
+
+## Used By
+
+- [M_Item_Conditions](M_Item_Conditions.md): the conditions that lie on a unit, its clock and its mishaps.
+- [M_Inventory_Player](M_Inventory_Player.md): a slot of the backpack holds a stack, every unit in its material container.
 
 ## Waits for Later Steps
 
 What the design of items holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **Where a unit is:** that every unit is in exactly one inventory and lies in one slot there, alone or in a stack, what becomes of units that do not fit on a stack, the four ways a unit ends, and a powder that gets out of its Sack as a pile on the floor. With Inventory.
 - **A helper that is set on a station or a perch** is part of it while it sits there, and an item again when a player takes it off: with Processing.
-- **The systems that use items:** the backpack with Inventory; the stations, the helpers that carry and the stores with Processing; when the team gets each state with Research.
+- **The systems that use items:** the stores with Storage; the stations and the helpers that carry with Processing; when the team gets each state with Research.
 - **What makes two components, two weapons or two letters equal.** What a piece is made of or says will belong to its unit; until Crafting and Orders say what that is, their stack size of one keeps them apart.
 - **How a unit and what its container holds look:** with the art.
 

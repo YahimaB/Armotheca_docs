@@ -22,7 +22,7 @@ What every other module builds on, defined once. Every module may depend on Core
 | `IHostClock`, `HostClock` | Every rule and timer that runs on host time | [The Host Clock](#the-host-clock) |
 | `IPlayerBound`, `PlayerBindings` | Whatever the host holds for a player, and Networking, which says when a player leaves | [Leases](#leases) |
 | `InputService`, `InputContext` | Everything that reads the player's input, and whatever decides what the input is for at the moment | [Input](#input) |
-| `InputBindings`, `BindingRules`, `BindingSlot`, `ButtonNames` | The controls screen, which changes a player's buttons, and every prompt, which names them | [Key Bindings](#key-bindings) |
+| `InputBindings`, `BindingRules`, `BindingSlot`, `BindingRefusal`, `ButtonNames` | The controls screen, which changes a player's buttons, and every prompt, which names them | [Key Bindings](#key-bindings) |
 | `UserSettings`, `UserSettingsService` | The preferences of one machine | [User Settings](#user-settings) |
 | `PlayerName` | The settings and the lobby's roster, which both take names from outside | [User Settings](#user-settings) |
 | `GameTexts` | Every text a rule names by key | [Texts](#texts) |
@@ -91,8 +91,8 @@ The first lease is the `InteractionExecutor` of a player's character: it ends th
 | --- | --- | --- |
 | `Player` | `Move`, `Look`, `Sprint`, `Jump`, `Roll` | Movement |
 | `Player` | `Interact`, `Options` | Interaction |
-| `Player` | `Pause` | UI. On `master` it had a map of its own that was always on; one map is on per context now |
-| `Interface` | `Back` | UI |
+| `Player` | `Pause`, `Backpack` | UI. On `master` `Pause` had a map of its own that was always on; one map is on per context now |
+| `Interface` | `Back`, `Backpack`, `Drop` | UI. `Backpack` closes what the action of the same name in `Player` opens. `Drop` has the ID of `master`'s drop key, which was a key of the game there |
 
 The interface itself is steered by uGUI's own actions (navigate, submit, click), which belong to no context.
 
@@ -108,9 +108,11 @@ The interface itself is steered by uGUI's own actions (navigate, submit, click),
 **Key statements**
 - Two root services share the work: `InputBindings` changes the buttons, `ButtonNames` says what they are called.
 - `InputBindings` loads the player's own buttons into the service's copy of the actions when it starts, and saves them with the user settings whenever one changes.
-- **A slot** (`BindingSlot`) is one row of the controls screen: an action with the place of its keyboard and mouse binding and of its gamepad binding. `BindingRules.SlotsOf` makes the slots from the map `Player`: one for every button action, and one per direction of `Move` for the keyboard.
-- **Which actions have no slot, and the swap of a button that is taken,** are the rules of the controls screen ([UI_Controls](../../GDD/05_UI/Screens/UI_Controls.md#states)). In code: `Pause` is named as fixed, a value action without directions gets no slot by itself, and `BindingRules.Assign` swaps within one device.
-- **`Listen(slot, gamepad)`** waits for the next button of that device. `Cancel` ends the waiting and changes nothing, and so does Escape on the keyboard and Start on a gamepad. `Reset` gives every action the button of the project.
+- **A slot** (`BindingSlot`) is one row of the controls screen: an action with the place of its keyboard and mouse binding and of its gamepad binding. `BindingRules.SlotsOf` makes the slots of two sets: from the map `Player` one for every button action and one per direction of `Move` for the keyboard, and from the map `Interface` one for every button action a screen has of its own, which today is `Drop`.
+- **An action of a screen that is named like one of the game follows it** and has no row: `Interface/Backpack` closes what `Player/Backpack` opens, and one row changes both (`BindingSlot.Follower`). Such a row lives in both maps (`BindingSlot.Maps`).
+- **Which actions have no slot, and the swap of a button that is taken,** are the rules of the controls screen ([UI_Controls](../../GDD/05_UI/Screens/UI_Controls.md#states)). In code: `Pause` and `Back` are named as fixed, a value action without directions gets no slot by itself, and `BindingRules.Assign` swaps within one device and within the maps the row lives in, because a button may do one thing in the game and another in a screen.
+- **The buttons a row cannot take** are one rule, `BindingRules.RefusalOf`, which answers with the reason as a `BindingRefusal` ([UI_Controls](../../GDD/05_UI/Screens/UI_Controls.md#states)) and looks at every map the two rows live in. While a new button is awaited a refused one is taken out of what the Input System has heard, `InputBindings.Refusal` tells the reason, and the waiting goes on. So no change can put a row on a fixed button or two rows of one map on one button.
+- **`Listen(slot, gamepad)`** waits for the next button of that device, with the action off meanwhile: the Input System changes no action that is on, and the map `Interface` is on behind the controls screen. `Cancel` ends the waiting and changes nothing, and so does Escape on the keyboard and Start on a gamepad. `Reset` gives every action the button of the project.
 - **A new button counts after a quarter of a second,** when the click that chose the row is over. Sticks, the mouse wheel and the movement of the mouse are no buttons.
 - **`IsListening`** is true while a button is awaited and in the frame the waiting ended. `BackKey` asks it first, so the key that cancelled does nothing else.
 - **`ButtonNames.UsesGamepad`** follows the device of the last action that was performed. `ButtonNames.OnChanged` follows `InputBindings.OnChanged`, and also tells a change between keyboard and mouse and a gamepad.
@@ -162,8 +164,8 @@ The third-party `StatesController` answers its localisation calls from `GameText
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
 | `UserSettingsService.OnChanged` | `Change` has applied and saved | The settings panels and the main menu's name field. The camera reads the look settings every frame |
-| `InputBindings.OnChanged` | A button changed, or the waiting for one began or ended | The controls screen and `ButtonNames` |
-| `ButtonNames.OnChanged` | `InputBindings.OnChanged` was raised, or the player took the other device | The interaction prompt |
+| `InputBindings.OnChanged` | A button changed, the waiting for one began or ended, or `Refusal` is another one | The controls screen and `ButtonNames` |
+| `ButtonNames.OnChanged` | `InputBindings.OnChanged` was raised, or the player took the other device | The interaction prompt and the backpack hint |
 | `Anchor<T>.OnBound`, `OnUnbound` | A shorter-lived container appears or goes ([Dependency_Injection](Dependency_Injection.md#binding-a-port-to-its-implementer)) | `GameUiOpener`, which creates the in-game interface for the local player's character |
 
 ---
@@ -238,6 +240,8 @@ namespace Armotheca.Core
 
 ```csharp
 // Core/Domain/BindingSlot.cs
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine.InputSystem;
 
 namespace Armotheca.Core
@@ -250,17 +254,37 @@ namespace Armotheca.Core
         public readonly int KeyboardIndex;
         public readonly int GamepadIndex;
 
-        public BindingSlot(InputAction action, string nameKey, int keyboardIndex, int gamepadIndex)
+        /// <summary>The action of another map that always has the same buttons and no row of its own, or null.</summary>
+        public readonly InputAction Follower;
+
+        /// <summary>The maps it lives in: that of its action and that of the follower. In each of them a button does one thing.</summary>
+        public readonly IReadOnlyList<InputActionMap> Maps;
+
+        public BindingSlot(InputAction action, string nameKey, int keyboardIndex, int gamepadIndex, InputAction follower = null)
         {
             Action = action;
             NameKey = nameKey;
             KeyboardIndex = keyboardIndex;
             GamepadIndex = gamepadIndex;
+            Follower = follower;
+            Maps = follower == null ? new[] { action.actionMap } : new[] { action.actionMap, follower.actionMap };
         }
 
         public int IndexFor(bool gamepad)
         {
             return gamepad ? GamepadIndex : KeyboardIndex;
+        }
+
+        /// <summary>The button it has now, or null for one that cannot be changed.</summary>
+        public string PathFor(bool gamepad)
+        {
+            var index = IndexFor(gamepad);
+            return index < 0 ? null : Action.bindings[index].effectivePath;
+        }
+
+        public bool SharesMapWith(BindingSlot other)
+        {
+            return Maps.Intersect(other.Maps).Any();
         }
     }
 }
@@ -270,7 +294,8 @@ The other files, with their path from `Assets/_Project/Scripts`:
 
 | File | What it holds |
 | --- | --- |
-| `Core/Domain/BindingRules.cs` | Which bindings a player can change, and the swap of a button that is taken |
+| `Core/Domain/BindingRules.cs` | Which bindings a player can change, why a button is refused, and the swap of one that is taken |
+| `Core/Domain/BindingRefusal.cs` | The reasons a button is refused |
 | `Core/Runtime/InputBindings.cs` | Loads and saves the player's buttons, and waits for a new one |
 | `Core/Runtime/ButtonNames.cs` | What a button is called, and which device is in use |
 | `Core/Domain/PlayerBindings.cs` | The list of every `IPlayerBound` alive on the host, and the release of a leaving player from all of them |
@@ -291,11 +316,13 @@ The other files, with their path from `Assets/_Project/Scripts`:
 - **EditMode (`CoreTests`):** every registered lease is released once, also one that registered twice; names are cleaned.
 - **EditMode (`InputTests`):** with nothing pushed no action map is on; a pushed context turns its map on and the others off; the top of the stack decides, and popping in any order leaves the right one on top.
 - **EditMode (`BindingTests`):** the slots of the asset `IA_Player` are the rows the design names; a button that another slot has is swapped; a change for the keyboard leaves the gamepad alone.
+- **EditMode (`BindingSetTests`):** the rows of a screen are a set of their own, a swap stays inside its set, and an action that follows another one gets its button; the buttons to pause and to go back are refused to every row of their map, the backpack's in both, each refusal has its reason and each reason a text; no two changes put two actions of one map on one button.
 - **EditMode (`ContentTests`):** the asset `IA_Player` holds the maps and actions of [Input](#input), each bound for keyboard and mouse and for a gamepad.
 - **PlayMode (`HostClockTests`):** in a hosted session the clock converts at the tick rate of the [Technical Overview](../Technical_Overview.md#2-target-specifications), a duration never rounds down to nothing, the tick advances, and seconds until a past tick are 0.
 - **With a second process:** the release of a lease when a client's process is killed is part of `TwoPlayerTests` ([_Interaction_Module › Testing Notes](../Interaction/_Interaction_Module.md#testing-notes)).
-- **PlayMode:** a setting that is changed is applied at once (`MenuTests`, the volume slider), and a button changed by a key press shows in the prompt (`InteractionTests`).
+- **PlayMode:** a setting that is changed is applied at once (`MenuTests`, the volume slider), and a button changed by a key press shows in the prompt (`ControlsTests`).
 - **Not tested:** loading and saving the settings; waiting for a button with a real device; the pointer, which a test must not lock in the Editor.
+- **Not repaired:** saved buttons that already break the rule, as a build before the rule could make them or a build of `master` with the backpack on the gamepad's East button. They load as they are; another change of the row or a reset puts them right.
 
 ---
 

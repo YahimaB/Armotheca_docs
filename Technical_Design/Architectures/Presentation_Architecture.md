@@ -11,7 +11,7 @@ status: Draft
 
 The presentation view: how UI, input, animation, VFX, audio and camera are attached to the simulation without becoming part of it.
 
-The game presents little yet: characters and test targets of white blocks, a camera, the first screens and the interaction prompt as flat panels, and no sound ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)). The principle, the place of presentation code and input are fixed here; most rules for animation, VFX and audio wait.
+The game presents little yet: characters, loose stacks and test targets of white blocks, a camera, the first screens, the backpack and the interaction prompt as flat panels, and no sound ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)). The principle, the place of presentation code and input are fixed here; most rules for animation, VFX and audio wait.
 
 **Contents:** [1. Principle](#1-principle) · [2. Where Presentation Code Lives](#2-where-presentation-code-lives) · [3. Input](#3-input) · [4. Animation, VFX and Audio](#4-animation-vfx-and-audio)
 
@@ -70,7 +70,7 @@ flowchart LR
     IA["Input System actions<br/>IA_Player"]
     SVC["InputService (Core)<br/>context stack"]
     GP["Gameplay readers<br/>owner character, camera, interactor"]
-    UI["Interface readers<br/>the back button"]
+    UI["Interface readers<br/>the back button, the backpack and drop buttons"]
     NAV["UiNavigator (UI)<br/>a screen is open"]
     DEV --> IA
     IA --> SVC
@@ -90,7 +90,7 @@ flowchart LR
 
 ## 4. Animation, VFX and Audio
 
-A view component on the prefab follows its authority component and reacts. `PlayerBodyView` is the one that is built: it turns the body of a character while its replicated movement state is `Rolling`.
+A view component on the prefab follows its authority component and reacts. Two are built: `PlayerBodyView` turns the body of a character while its replicated movement state is `Rolling`, and `LooseStackView` shows the unit of a loose stack.
 
 - **State-driven visuals read state on enable**, so an object that is seen late looks right without replaying history, and **momentary effects come from events**.
 - **Camera** is local: one rig that follows the owned character and moves in `LateUpdate` ([_Movement_Module › Cameras](../Movement/_Movement_Module.md#cameras)).

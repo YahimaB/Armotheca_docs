@@ -28,4 +28,4 @@ Owner: [M_Targeting](../02_Systems/Interaction/M_Targeting.md)
 | --- | --- | --- |
 | Reach | 1.8 m* |  |
 | Facing weight | 2 m* | How much farther an object straight behind the player counts than one straight ahead |
-| Tap time | 0.2 s* | At a target that offers a press and a hold: a button released within it was a press |
+| Tap time | 0.2 s* | At a target that offers a press and a hold: a button released within it was a press. The drop button of the backpack tells a tap from a hold by it too |

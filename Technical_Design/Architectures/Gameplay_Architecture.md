@@ -11,7 +11,7 @@ status: Draft
 
 The mechanics-level view: the one shape every mechanic is built in, how entities are composed, and how modules cooperate. Rules and tuning stay in the GDD and balancing sheets; each mechanic's implementation stays in its module doc.
 
-Two mechanic modules are back ([_Module_Map](../_Module_Map.md#modules)): Movement, which the host does not decide ([Network_Architecture §3](Network_Architecture.md#3-command-pipeline)), and Interaction, the first the host decides. The examples are from Core, Networking, Movement and Interaction.
+Three mechanic modules are back ([_Module_Map](../_Module_Map.md#modules)): Movement, which the host does not decide ([Network_Architecture §3](Network_Architecture.md#3-command-pipeline)), Interaction, the first the host decides, and Inventory. The examples are from Core, Networking, Movement, Interaction and Inventory.
 
 **Contents:** [1. The Mechanic Slice](#1-the-mechanic-slice) · [2. Pattern per Module](#2-pattern-per-module) · [3. Entity Composition](#3-entity-composition) · [4. Items Are Data](#4-items-are-data) · [5. State Machines](#5-state-machines) · [6. Cross-Module Collaboration](#6-cross-module-collaboration) · [7. Inputs to Rules](#7-inputs-to-rules) · [8. Extension Recipes](#8-extension-recipes) · [Testing Notes](#testing-notes)
 
@@ -49,6 +49,7 @@ What the shell of every mechanic does:
 | --- | --- |
 | [Movement](../Movement/_Movement_Module.md#architecture--implementation-approaches) | **State** pattern: one class per movement state over a plain motor, and a plain machine that alone changes the state |
 | [Interaction](../Interaction/_Interaction_Module.md#architecture--implementation-approaches) | **Contracts with options:** a target writes what it offers a player now, and one pair of components per character turns a button into an intent and carries it out |
+| [Inventory](../Inventory/_Inventory_Module.md#architecture--implementation-approaches) | **One model, one mover:** every inventory is groups of slots over replicated lists, and one host service carries out every move in one order |
 
 The pattern of every other gameplay module returns with the module.
 
@@ -78,7 +79,7 @@ An item is a value, not an object. This is the Flyweight pattern: all shared dat
 - **Item values are immutable.** A rule produces a new value from an old one; it never edits in place, so a value that was replicated is never silently different on the host.
 - **The look of a unit** is built locally from its definition and is not networked.
 
-Not back: where a unit is held, how it moves between two places and when it becomes an object in a scene return with Inventory.
+- **Where a unit is** is an inventory: a slot of a group, or a loose stack in a scene, which is the one case in which a stack is an object ([_Inventory_Module](../Inventory/_Inventory_Module.md)).
 
 ---
 

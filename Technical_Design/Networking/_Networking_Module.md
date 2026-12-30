@@ -386,4 +386,3 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 ## Not Built
 
 - **Steam:** `SteamTransport` and Steam lobbies are the decision for release ([Overview §1](../Technical_Overview.md#1-technology-stack-decided)) and were not built on `master` either. A Steam lobby is a second `ILobbyProvider`.
-- **What a leaving player's character leaves behind** (on `master` the host drops their items first): with Inventory.
