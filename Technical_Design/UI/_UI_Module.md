@@ -192,7 +192,7 @@ Every prefab of the interface is written by an editor script, `Scripts/Editor/Ui
 | --- | --- |
 | `Prefabs/UI/PF_UI_Root` | `UiScope`, `UiInstaller`; the event system; `Screen_Layer` with the main menu, join, lobby, settings and controls screens; `Popup_Layer` with the notice. Nested in `PF_RootScope` |
 | `Prefabs/UI/PF_UI_Game` | `GameUiScope`, `GameUiInstaller`; `Hud_Layer` with the interaction prompt; `Screen_Layer` with the pause screen |
-| `Prefabs/Test/PF_UI_Game_Test` | A variant of `PF_UI_Game` with the test board's note and its opener ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)). `UiInstaller` creates this one until the test targets go; then it points to `PF_UI_Game` |
+| `Prefabs/Test/PF_UI_Game_Test` | A variant of `PF_UI_Game` with the test board's note and its opener ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)) and the card of the item table ([Items › The Item Table](../Inventory/Items.md#the-item-table)). `UiInstaller` creates this one until the test targets go; then it points to `PF_UI_Game` |
 | One per screen, row and widget, in `Prefabs/UI/<Feature>` | The components of the sections above. Their paths are in `Editor/Ui/UiPaths.cs` |
 | `Prefabs/UI/Lobby/World/PF_UI_PlayerName_Marker` | The name marker, nested in `PF_Player` |
 
@@ -303,7 +303,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Hud/InteractPrompt.cs`, `ProgressBar.cs` | The interaction prompt and its progress bar |
 | `UI/Armotheca.UI.asmdef` | The assembly of the module; references Core, Networking, Movement, Interaction, PurrNet, VContainer, UniTask, TextMeshPro, uGUI and the Input System |
 | `Editor/Ui/PlainUiBuilder.cs` | The entry point: which prefabs are written, the two roots, the nesting ([The Prefabs](#the-prefabs)) |
-| `Editor/Ui/PlainScreens.cs`, `PlainWidgets.cs` | One method per screen; the rows, the notice, the prompt and the name marker |
+| `Editor/Ui/PlainScreens.cs`, `PlainWidgets.cs` | One method per screen; the rows, the notice, the prompt, the name marker and the card of the item table |
 | `Editor/Ui/UiParts.cs`, `UiPrefabs.cs`, `UiPaths.cs` | The parts a screen is made of (panel, text, button, slider, toggle, input field, rows) and the setting of references; writing, editing and nesting prefabs; where each prefab lies |
 
 ---

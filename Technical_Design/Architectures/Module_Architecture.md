@@ -24,8 +24,8 @@ Each module is one assembly ([_Module_Map](../_Module_Map.md)). The assembly gra
 | `Armotheca.<Module>` | `Scripts/<Module>/` | Only the modules allowed by §3, plus the packages it uses | `autoReferenced: false`; references are listed explicitly |
 | `Armotheca.Tests.EditMode` | `Tests/EditMode/` | The modules it tests, PurrNet, VContainer, NUnit | Rules, the registrations of the installers and the checks of §6; no session |
 | `Armotheca.Tests.PlayMode` | `Tests/PlayMode/` | The modules it tests, PurrNet, VContainer, UniTask | A hosted session, alone and with a second process |
-| `Armotheca.Editor` | `Scripts/Editor/` | Any module | Editor-only tooling; never referenced by runtime assemblies. Built: `Build/TestClientBuilder.cs`, and `Ui/PlainUiBuilder.cs` with the files beside it ([_UI_Module › The Prefabs](../UI/_UI_Module.md#the-prefabs)) |
-| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game; compiled in the Editor and in development builds only, and referenced by the PlayMode tests alone. Built: the game driver and the client bot ([_Movement_Module](../Movement/_Movement_Module.md#unity-c-reference-code)), and the test targets ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)) |
+| `Armotheca.Editor` | `Scripts/Editor/` | Any module | Editor-only tooling; never referenced by runtime assemblies. Built: `Build/TestClientBuilder.cs`, `Ui/PlainUiBuilder.cs` with the files beside it ([_UI_Module › The Prefabs](../UI/_UI_Module.md#the-prefabs)), and `Items/ItemBuilder.cs` with its table ([Items › Data](../Inventory/Items.md#data)) |
+| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game; compiled in the Editor and in development builds only, and referenced by the PlayMode tests alone. Built: the game driver and the client bot ([_Movement_Module](../Movement/_Movement_Module.md#unity-c-reference-code)), the test targets ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)), and the item table ([Items › The Item Table](../Inventory/Items.md#the-item-table)) |
 
 - No code lives in `Assembly-CSharp`. A script outside an `.asmdef` folder has no boundaries and slows compilation; it fails review.
 - Third-party code keeps its own assemblies (`Assets/ThirdParty`) and is referenced only by the modules that need it.
@@ -39,7 +39,7 @@ Modules are grouped into five layers. A layer is a ranking for dependencies, not
 | Layer | Modules that are back | Role |
 | --- | --- | --- |
 | L0 Foundation | Core, Networking | Dependency-injection base, contracts (ports), rule-free local services; session, lobby and transport |
-| L1 Mechanics | Movement, Interaction | What a player character and an item can do, independent of the workshop loop. Interaction references Movement |
+| L1 Mechanics | Movement, Interaction, Inventory | What a player character and an item can do, independent of the workshop loop. Interaction references Movement |
 | L2 Team state | — | The team's persistent state |
 | L3 Features | — | The game loop built from mechanics and team state |
 | L4 Presentation | UI | Views, sounds, music and particles of every module; nothing depends on them |
@@ -89,7 +89,7 @@ Scripts/<Module>/
 └── <Module>Installer.cs, <Module>SessionInstaller.cs, <Module>PlayerInstaller.cs   # registrations per scope, only those the module needs
 ```
 
-A module has only the folders it needs: Core has `Domain/` and `Runtime/`, Networking has `Data/`, `Domain/` and `Runtime/`.
+A module has only the folders it needs: Core and Networking have `Data/`, `Domain/` and `Runtime/`, Inventory has `Data/`, `Domain/` and `View/`.
 
 The folders are responsibility layers. Dependencies point downwards only:
 
@@ -148,13 +148,14 @@ A rule that is not checked decays. Each rule has a mechanical check where one ex
 | Nothing searches the scene | `ContentTests.Game_code_does_not_search_the_scene` |
 | Domain free of Unity behaviour and PurrNet | Domain types are built with `new` in EditMode tests, so a type that needs a scene or a network session cannot be tested there. The test assembly references PurrNet, so a PurrNet type in `Domain/` does not fail a test: review finds it |
 | No singletons or static state | Review |
+| Definitions agree with the design and with each other | `ItemListTests` hold the item definitions to the item list of the design; `ItemTests` check IDs, names and references between definitions ([Items › Testing Notes](../Inventory/Items.md#testing-notes)) |
 | Every registration resolves, and no two services need each other | `RegistrationTests` and `ContainerTests` ([Dependency_Injection › Testing Notes](../Core/Dependency_Injection.md#testing-notes)) |
 
 ---
 
 ## Waits for Later Steps
 
-- **Validation of definitions** as an enforced rule: with Items, which bring the first definitions of game content.
+- **Validation of a definition in the Editor** (`OnValidate`, a validator before a build): with the first definitions that are edited by hand. The item definitions are written by a script and checked by tests ([§6](#6-enforcement)).
 
 ---
 

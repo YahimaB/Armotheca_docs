@@ -31,9 +31,11 @@ What everything else is made of and kept in. These terms need no other term of t
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
 | Item | Anything an inventory can hold: a material, a component, a weapon, a helper, a letter or a catalyst. | [M_Item](../02_Systems/Inventory/M_Item.md#items) |
-| Unit | One piece of an item, whatever the item is: one ingot, one Blade, one pixie. Recipes, slots and inventories count in units. | [M_Item](../02_Systems/Inventory/M_Item.md#units) |
+| Unit | One piece of an item, whatever the item is: one ingot, one Blade, one pixie. Recipes and stacks count in units. | [M_Item](../02_Systems/Inventory/M_Item.md#units) |
 | Inventory | A place that holds units and belongs to one owner: one or more groups of slots, each with a slot count and an item filter. The game has seven: scene, player, mob, node, workstation, storage and transport inventory. Every unit is in exactly one. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#inventories) |
-| Slot | The place of one unit in an inventory. Slots come in groups, such as the backpack of a player or the input slots of a station; the slot count is how many units a group holds. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#slots) |
+| Stack | A number of equal units that lie together in one slot and share one clock. | [M_Item](../02_Systems/Inventory/M_Item.md#stacks) |
+| Stack size | How many units of an item one stack holds. Every item has one; with a stack size of one an item does not stack. | [M_Item](../02_Systems/Inventory/M_Item.md#stack-size) |
+| Slot | The place of one stack in an inventory. Slots come in groups, such as the backpack of a player or the input slots of a station; the slot count is how many stacks a group holds. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#slots) |
 | Item filter | Which items a group of slots takes: by kind, by material state or by the very material. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#item-filter) |
 | Scene inventory | The inventory of a scene, which is the hall, a void room or a realm: every unit that lies loose in it. It has no slots. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#the-scene-inventory) |
 | Backpack | The inventory of a player for everything but the two weapons they fight with. Whatever a player takes goes into it; nothing is carried in the hands. | [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#the-backpack) |
@@ -93,13 +95,14 @@ What a unit of material is. Built on items.
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
 | Material State | What a material is: Solid, Flame, Paste, Molten, Powder, Liquid, Essence or Vapour. | [M_Item](../02_Systems/Inventory/M_Item.md#material-states) |
-| Shaped | A solid, or anything kept in a container: a paste, a powder, bound smoke. A pixie carries it. | [M_Item](../02_Systems/Inventory/M_Item.md#material-states) |
+| Shaped | A solid, or anything kept in a container: a paste, a powder, bound smoke. A pixie carries it. Loose smoke, which no Jar holds, is neither Shaped nor Shapeless. | [M_Item](../02_Systems/Inventory/M_Item.md#material-states) |
 | Shapeless | What flows and has no container of its own: molten metal, a liquid, an essence. A nixie carries it. | [M_Item](../02_Systems/Inventory/M_Item.md#material-states) |
 | Material Container | What a unit of a material that is not a solid is kept in and carried in. Two kinds: a container of its own, Pot, Sack or Jar, which the unit keeps everywhere and which makes it Shaped; and a vessel. Always there, never an item of its own. | [M_Item](../02_Systems/Inventory/M_Item.md#material-containers) |
 | Material Condition | Something laid on a material, on top of its state, that leaves it the same material and that a recipe can ask for. There are four: Hot, Cold and Charged fade with time, and Sealed stops the fading. | [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md#material-conditions) |
 | Clock | The time a unit has left before it fades, sets, thins out or dies. A material has one, and it runs or is held up by the inventory the unit lies in. | [M_Item_Conditions › Clocks](../02_Systems/Inventory/M_Item_Conditions.md#clocks) |
 | Lump | A paste or a molten metal that has set. | [M_Item_Conditions › Mishaps](../02_Systems/Inventory/M_Item_Conditions.md#mishaps) |
-| Raw | A material no station makes: it comes from a realm, apart from the Rejected Weapon. | [_Item_List](../03_Entities/Items/_Item_List.md#raw-materials) |
+| Ember | The one piece of Flame that is carried: taken from a fire that burns, kept in an Ember Pot, and dead when its clock runs out. | [M_Item › Flame](../02_Systems/Inventory/M_Item.md#flame) |
+| Raw | A material that comes from a realm: no station makes it. | [_Item_List](../03_Entities/Items/_Item_List.md#raw-materials) |
 | Essence core | What a mob drops: a solid raw with an essence inside it. The Essence Extractor draws the essence out. | [_Item_List](../03_Entities/Items/_Item_List.md#raw-materials) |
 | Essence | A state, and the four materials in it: what is drawn out of an essence core, thinner than a liquid and heavier than a gas. It goes into Cores, draughts and the concentrate. | [M_Item](../02_Systems/Inventory/M_Item.md#material-states) |
 | Essence Concentrate | The liquid the Essence Alembic boils an essence down to. | [_Item_List](../03_Entities/Items/_Item_List.md#materials) |

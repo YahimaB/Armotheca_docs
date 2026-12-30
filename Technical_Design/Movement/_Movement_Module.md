@@ -223,7 +223,7 @@ The test tools that play as a player, in `Armotheca.DevTools` ([Module_Architect
 | File | What it holds |
 | --- | --- |
 | `DevTools/GameDriver.cs` | Plays by key press: a keyboard of its own in the Input System, the keys held, a tap, a hold until a condition, and waiting for one. It also puts the local character in front of a target, which is no key press: walking there would make every test depend on the scene |
-| `DevTools/ClientBot.cs` | A build started with `-bot <scenario>` waits for its character, plays the scenario and writes `BOT DONE` into its log. `move` walks forward and rolls once; `gate` and `hold` use the test targets |
+| `DevTools/ClientBot.cs` | A build started with `-bot <scenario>` waits for its character, plays the scenario and writes `BOT DONE` into its log. `move` walks forward and rolls once; `gate` and `hold` use the test targets; `items` writes what it sees on the item table and never ends |
 | `DevTools/ProjectButtons.cs` | Gives the actions the project's buttons while a test or a bot plays, and the player's own back afterwards, without saving |
 | `DevTools/Armotheca.DevTools.asmdef` | The assembly; compiled in the Editor and in development builds only |
 

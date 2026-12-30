@@ -11,7 +11,7 @@ status: Draft
 
 The data view: which kinds of data exist, who owns each, how design data becomes runtime state, and how state is identified and replicated. Field-level definitions are in each module doc's Data section.
 
-The build holds one settings asset, no definition of game content and no save ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)). The rules below bind what comes; the sections on the catalog, the save and randomness wait.
+The build holds settings assets, the item definitions with their catalog, and no save ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)). The rules below bind what comes; the sections on the save and on randomness wait.
 
 **Contents:** [1. Data Categories](#1-data-categories) · [2. Definitions](#2-definitions) · [3. Identity and the Definition Catalog](#3-identity-and-the-definition-catalog) · [4. Runtime Models](#4-runtime-models) · [5. Three Representations](#5-three-representations) · [6. Persistence](#6-persistence) · [7. Randomness](#7-randomness) · [8. Asset References and Memory](#8-asset-references-and-memory) · [Testing Notes](#testing-notes)
 
@@ -23,7 +23,7 @@ Categories with different owners, lifetimes and mutability. Most data bugs come 
 
 | Category | Mutable | Owner | Lifetime | Built example |
 | --- | --- | --- | --- | --- |
-| **Definitions** | Never at runtime | Designers, through assets | Build | `NetworkSettings` (the asset `Settings_Network`) |
+| **Definitions** | Never at runtime | Designers, through assets | Build | `NetworkSettings` (the asset `Settings_Network`), `ItemDefinition` (the assets `Item_<ID>`) |
 | **Runtime models** | By host rules only | The module's authority | Session | `LobbyRoster` |
 | **Replicated state** | Written by the host | Same component | Same as its model | The member list every peer holds in `LobbyService.Members` |
 | **Derived view state** | Recomputed locally | Presentation | Until the source changes | Seconds until a tick, from `IHostClock.SecondsUntil` |
@@ -33,10 +33,10 @@ Categories with different owners, lifetimes and mutability. Most data bugs come 
 
 ## 2. Definitions
 
-`*Definition` and `*Settings` ScriptableObjects ([Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects)).
+`*Definition`, `*Settings` and `*Catalog` ScriptableObjects ([Assets Naming §5](../../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects)).
 
 - **Immutable at runtime.** Code never writes to a definition. In the Editor a write to a ScriptableObject persists to disk after Play Mode, which turns a gameplay bug into corrupted design data. Fields are private and serialized, exposed through read-only properties (`[field: SerializeField] public ushort GamePort { get; private set; }`); collections are exposed as `IReadOnlyList<T>`.
-- **Design values come only from balancing sheets.** A definition field maps to one balancing table column, recorded in the module doc's Data section. No tuning literal in code. Technical values, such as a port or a timeout, are set on the asset and listed in the module doc.
+- **Design values come only from balancing sheets and rosters.** A definition field maps to one column of a balancing table or of a roster, recorded in the module doc's Data section. No tuning literal in code. Technical values, such as a port or a timeout, are set on the asset and listed in the module doc.
 - **No behaviour beyond derivation.** A definition may expose computed read-only values; decisions belong to rules.
 - **References follow the module graph** ([Module_Architecture §3](Module_Architecture.md#3-dependency-rules)). A reference to a higher module's definition is stored as an ID.
 - **A definition reaches code through an installer:** the installer holds the asset in a serialized field and registers it in its scope (`builder.RegisterInstance(_settings)`), and whoever needs it injects it.
@@ -51,9 +51,16 @@ Everything that crosses a boundary (network, module) is referred to by ID, never
 | --- | --- | --- | --- |
 | Player | PurrNet `PlayerID` in the shell; a plain `ulong` in rules and in what is sent (`LobbyMember.PlayerId`) | One session, and the same after a rejoin while the player's process lives | The member list, leases |
 | Nobody | `PlayerBindings.Nobody` (`ulong.MaxValue`) | — | A lease nobody holds |
+| Definition ID | A string, the identity part of the asset name (`IronIngot` from `Item_IronIngot`) | Stable across builds | `ItemValue.ItemId`, references between definitions, logs |
 | Text | A key such as `session.full`, resolved by `GameTexts.Get` | Stable | Reasons a session gives; rules never hold display text |
 
-The definition catalog, definition IDs and wire IDs are not back: they return with Items, which bring the first definitions of game content.
+**A catalog** holds every definition of one type. The item catalog is the first ([Items › Data](../Inventory/Items.md#data)):
+
+- **Nobody keeps its list by hand.** What writes the definitions writes the catalog.
+- **It answers by ID,** and a missing ID is a `false`, never an exception.
+- **A catalog that replicated state refers to has a hash,** which is part of the join check ([Network_Architecture §7](Network_Architecture.md#7-session-lifecycle)).
+
+One catalog for every type of definition, with typed lookups and 16-bit wire IDs in place of strings on the wire, is not built ([Proposal 9](_Architecture_Map.md#waits-for-later-steps)).
 
 ---
 

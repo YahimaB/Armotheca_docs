@@ -87,7 +87,8 @@ The architecture documents stay within the decisions of the Technical Overview. 
 
 ## Waits for Later Steps
 
-- **Proposals 9, 11 and 12** (definition catalog with wire IDs, save sections, random streams): with the first definitions of game content, the first saved state and the first system that rolls.
+- **Proposal 9** (one definition catalog for every type, with wire IDs): the item catalog and its hash in the join check are built ([Data §3](Data_Architecture.md#3-identity-and-the-definition-catalog)). The shared catalog and the wire IDs wait for the second type of definition that crosses the network.
+- **Proposals 11 and 12** (save sections, random streams): with the first saved state and the first system that rolls.
 - **Proposal 14** (realm scenes split into simulation and presentation): with Exploration.
 
 ---

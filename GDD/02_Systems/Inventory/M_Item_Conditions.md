@@ -1,0 +1,127 @@
+---
+id: M_Item_Conditions
+type: mechanic
+system: Inventory
+status: Draft
+---
+
+# Item Conditions (Material Conditions, Clocks and Mishaps)
+
+> **System:** [_Inventory_System](_Inventory_System.md) · **Technical:** [Items › Material Conditions](../../../Technical_Design/Inventory/Items.md#material-conditions)
+
+## Summary
+
+A unit of a material can carry conditions on top of its state ([M_Item › Material States](M_Item.md#material-states)). Some of what a unit is does not last: a condition fades, a paste sets, a frozen block thaws. This doc says what the conditions are, what time does to a unit, and what is left when it goes wrong.
+
+**Contents:** [Material Conditions](#material-conditions) · [Clocks](#clocks) · [Mishaps](#mishaps)
+
+## Material Conditions
+
+A material condition is something laid on a material, on top of its state. A recipe can ask for it, and most conditions do not last, so a chain has to keep them alive on the way.
+
+### What a Condition Is
+
+A condition leaves the material the same material: an ingot that is Hot is still that ingot, and when the heat is gone it is the plain ingot again. A treatment that makes a new material is not a condition.
+
+There are four conditions:
+
+| Condition | What it means | How long it lasts |
+| --- | --- | --- |
+| Hot | Workable, glowing | It fades with time |
+| Cold | Chilled or frozen; brittle, preserved | It fades with time |
+| Charged | Holds energy | It fades with time |
+| Sealed | Its other conditions no longer fade | For good: nothing takes a seal off |
+
+### Why Conditions Matter
+
+- **A recipe can ask for one.** A Blade is hammered from a blade metal that is Hot, and from no other.
+- **They make the layout matter.** Three conditions fade with time ([Clocks](#clocks)), so what gives them has to stand near what needs them. A faded condition only costs the step again: the material is the plain one and gets its condition anew.
+- **Sealing is the way out.** A Sealed material keeps its conditions, so it can travel as far as the team likes.
+
+### Where Conditions Are Used
+
+- **In recipes.** A recipe names the conditions its inputs carry and takes exactly those, apart from Sealed, which never gets in the way.
+- **In the names of materials.** Most materials with a condition that the technology tree uses have a name and a row of their own: a Glowing Ingot is an Iron Ingot that is Hot, a Charged Shard is a Shard that is Charged ([_Item_List › Made Materials](../../03_Entities/Items/_Item_List.md#made-materials)). Where one has none, the recipe says it, as in "Cast Steel made Hot".
+
+### Exclusions
+
+Hot and Cold exclude each other: the new one takes the place of the old one. The other conditions can lie on one material together.
+
+## Clocks
+
+A clock is the time a unit has left before it fades, sets, thins out or dies. It is why a material cannot wait anywhere for long, and why the way from where it is made to where it is needed has to be short.
+
+### One Clock per Material
+
+A material has one clock, and it runs out in one of four ways. No material of the tree has two of them at once, so a player watches one thing per item.
+
+- A material that is Hot, Cold or Charged loses that condition. A frozen block is Cold, so it thaws on this clock ([M_Item › A Frozen Liquid](M_Item.md#a-frozen-liquid)).
+- A paste and a molten metal set.
+- Bound smoke thins out.
+- An ember dies.
+
+A material that bursts is the one exception. It has no clock until something sets it off; the short one it gets then ends in a burst, and nothing is left of the unit. The list marks the material that bursts ([_Item_List › Made Materials](../../03_Entities/Items/_Item_List.md#made-materials)).
+
+### When the Clock Runs
+
+The clock starts when the material leaves the place that made it so: for as long as it lies there, nothing runs. A Glowing Ingot stays Hot where it was heated; it starts to cool when it is taken away, and it is a plain Iron Ingot when its time is up.
+
+Nothing runs in anything Sealed.
+
+### The Clock of a Stack
+
+A stack has one clock, whatever number of units it holds ([M_Item › Stacks](M_Item.md#stacks)).
+
+- **Units that join a stack share their time.** The time the stack has left becomes the average of the two sides, weighted by the number of units of each. A fresh unit gains a large stack that is nearly spent only a little; many fresh units make a nearly spent one almost fresh.
+- **Only the units that join are averaged.**
+- **What is taken from a stack has the stack's time left.**
+- **When the clock ends, every unit of the stack changes together.** A stack of a paste sets to a stack of lumps, a stack that fades is a stack of the plain material, and of a stack that thins out, dies or bursts nothing is left.
+
+## Mishaps
+
+A mishap costs time, not rare things. Only what the workshop can always make again is truly lost.
+
+| What happened | What is left | How it is put right |
+| --- | --- | --- |
+| A paste or a molten metal set | A hard lump, carried like a solid | It is softened or melted again where it was made |
+| A condition faded | The plain material | It gets the condition again |
+| Bound smoke thinned out | Nothing | Not at all: smoke is free |
+| Blasting Powder burst | Nothing | A new unit is made |
+| An ember died | Nothing | A new one is taken from a fire that burns |
+| A frozen block thawed | Its liquid | The liquid is frozen again |
+
+## Tunable Parameters
+
+Values: [Inventory › Clocks](../../06_Balancing/Inventory.md#clocks)
+
+| Parameter | Meaning |
+| --- | --- |
+| Fade time | How long Hot, Cold and Charged last once the material leaves its source; a frozen block thaws on the clock of Cold |
+| Set time | How long a paste stays soft in a Pot and a metal molten in a Ladle |
+| Smoke life | How long bound smoke lasts in its Jar |
+| Ember life | How long an ember lasts in an Ember Pot |
+
+## Feedback
+
+A condition shows on the material itself: a glow for Hot, frost for Cold, sparks for Charged.
+
+A material that is about to set, fade or thaw shows it before it happens: a paste skins over, a Ladle dims, bound smoke thins. Blasting Powder that is about to burst shows it.
+
+## Dependencies
+
+- [M_Item](M_Item.md): the unit a condition lies on, its material state and its material container.
+
+## Waits for Later Steps
+
+What the design of conditions, clocks and mishaps holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
+
+- **Where a clock runs and what holds it up:** that it runs in every inventory, a backpack and the floor among them, that the owner of an inventory can hold a clock up, and that it stops for good in a material that is being used to make something. With Inventory, and with Processing for the stations and the stores.
+- **Mishaps of where a unit is:** a powder that is spilled or dropped lies as a pile and is swept back into a Sack, and a frozen block that thaws on the floor leaves nothing. With Inventory.
+- **What sets Blasting Powder off** (spilling or dropping it, a lit fire beside it), that taking it away in time saves it, and what a burst does around it: with Inventory and Processing.
+- **What lays each condition and what asks for one:** the stations and their recipes with Processing, when the team gets each condition with Research, the weapon modifiers made from a material with a condition with Crafting.
+- **How a condition and a clock that is about to run out look:** with the art.
+
+## Open Questions
+
+- A material that bursts has no time until it is set off, so nothing can be averaged when units that are set off meet units that are not. Do they lie in one stack, and is the whole stack set off then, or do they not stack? And is a stack that bursts one burst or one for each unit?
+- Conditions that do not exclude each other can lie on one material together, and a material has one clock. When a material is both Charged and Hot or Cold, which of them fades first, and does the other wait or fade with it? No material of the list is laid two fading conditions yet.

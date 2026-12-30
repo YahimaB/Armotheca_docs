@@ -72,7 +72,13 @@ The one entity that is back is the player character ([_Movement_Module › The P
 
 ## 4. Items Are Data
 
-Not back: what an item and a unit are returns with Items, where a unit is held with Inventory.
+An item is a value, not an object. This is the Flyweight pattern: all shared data lives in the definition, and a unit, one piece of an item, carries only what differs ([Items](../Inventory/Items.md)).
+
+- **A unit is one `ItemValue`, and equal units that lie together are one `ItemStack`.** Both live in Core, so that every module can read them without referencing Inventory.
+- **Item values are immutable.** A rule produces a new value from an old one; it never edits in place, so a value that was replicated is never silently different on the host.
+- **The look of a unit** is built locally from its definition and is not networked.
+
+Not back: where a unit is held, how it moves between two places and when it becomes an object in a scene return with Inventory.
 
 ---
 

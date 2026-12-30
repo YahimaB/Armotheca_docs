@@ -26,6 +26,7 @@ What every other module builds on, defined once. Every module may depend on Core
 | `UserSettings`, `UserSettingsService` | The preferences of one machine | [User Settings](#user-settings) |
 | `PlayerName` | The settings and the lobby's roster, which both take names from outside | [User Settings](#user-settings) |
 | `GameTexts` | Every text a rule names by key | [Texts](#texts) |
+| `ItemValue`, `ItemStack`, `ItemCategory`, `MaterialState`, `MaterialConditions`, `ItemDefinition`, `ItemCatalog` | Every module that reads a unit or a stack of an item. They are in Core because Networking, below Inventory, compares the catalogs of two peers, and because the two values are what is replicated | [Items](../Inventory/Items.md) |
 
 **Topics**
 - [Dependency_Injection](Dependency_Injection.md): the containers, how PurrNet-spawned objects are injected, the rules.
@@ -149,6 +150,7 @@ The interface itself is steered by uGUI's own actions (navigate, submit, click),
 - Keys are grouped by who shows them, with a prefix each. A text with `{0}` is a format string: `lobby.name` takes the host's name. A key that is put together at run time, such as `blocked.<reason>` and `input.<action>`, has an entry for every value.
 - A caption that never changes is written into its prefab and has no key.
 - It is a static class with a constant table. What replaces the body of `Get` later is an open decision ([Overview §5](../Technical_Overview.md#5-open-technical-decisions)); no caller changes with it.
+- Names that an editor script writes are loaded beside the table with `Load`, from a text asset of `key=text` lines. So far these are the names of the items ([Items › Data](../Inventory/Items.md#data)); `CoreInstaller` loads them before anything is registered.
 
 The third-party `StatesController` answers its localisation calls from `GameTexts` too (`Assets/ThirdParty/README.md`).
 
@@ -270,12 +272,12 @@ The other files, with their path from `Assets/_Project/Scripts`:
 | `Core/Runtime/InputBindings.cs` | Loads and saves the player's buttons, waits for a new one, names buttons, and tells which device is in use |
 | `Core/Domain/PlayerBindings.cs` | The list of every `IPlayerBound` alive on the host, and the release of a leaving player from all of them |
 | `Core/Domain/PlayerName.cs` | `PlayerName.Clean`, the rule for a player's name |
-| `Core/Domain/GameTexts.cs` | The player-facing texts and their keys |
+| `Core/Domain/GameTexts.cs` | The player-facing texts and their keys, and the loading of generated names |
 | `Core/Runtime/HostClock.cs` | `IHostClock` over PurrNet's tick module |
 | `Core/Runtime/InputService.cs` | The copy of the input actions, the stack of contexts, and the pointer |
 | `Core/Runtime/UserSettings.cs` | The preferences of one machine, as data with their defaults |
 | `Core/Runtime/UserSettingsService.cs` | Loads, applies, changes and saves the `UserSettings` |
-| `Core/CoreInstaller.cs` | Registers in the root scope: the `NetworkManager`, `UserSettingsService`, `InputService` over the asset `IA_Player`, `InputBindings`, and the two anchors |
+| `Core/CoreInstaller.cs` | Registers in the root scope: the `NetworkManager`, the `ItemCatalog`, `UserSettingsService`, `InputService` over the asset `IA_Player`, `InputBindings`, and the two anchors. Loads the names of the items |
 | `Core/CoreSessionInstaller.cs` | Registers in the session scope: `HostClock` as `IHostClock`, and `PlayerBindings` |
 | `Core/Armotheca.Core.asmdef` | The assembly of the module; references PurrNet, VContainer, UniTask and the Input System |
 
@@ -298,7 +300,6 @@ The other files, with their path from `Assets/_Project/Scripts`:
 
 What `Scripts/Core` holds on `master` and does not hold here. Each comes back with the system that first uses it ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)), in the shape the design then gives it.
 
-- **Item types:** with Items, as the design then defines them.
 - **Ports between later systems:** with the system that asks through them.
 - **Drops and elements:** with the first system that rolls a drop or has an element.
 - **The port for sounds and effects:** with Feedback.

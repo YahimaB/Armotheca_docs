@@ -11,7 +11,9 @@ only the folders before the first placeholder are checked.
 
 On the rebuild branch most documents are not back yet (Development_Phases/Rebuild_Plan.md). A link
 to a file that is missing here but exists on the branch named in WAITING_BRANCH is counted as
-waiting, not as broken, and does not fail the check.
+waiting, not as broken, and does not fail the check. So is a link to a section that is missing
+here but stands in the same file on that branch: a document comes back without the parts that
+need a later system.
 """
 import os
 import re
@@ -43,9 +45,14 @@ def iter_files(root):
 
 
 def text_lines(path):
+    """Yield (number, line) of a file outside fenced code blocks."""
+    return body_lines(path.read_text(encoding="utf-8").splitlines())
+
+
+def body_lines(lines):
     """Yield (number, line) outside fenced code blocks, including fences inside quotes."""
     fence = None
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for number, line in enumerate(lines, 1):
         marker = re.match(r"[\s>]*(`{3,}|~{3,})", line)
         if fence is None and marker:
             fence = marker.group(1)
@@ -63,20 +70,35 @@ def slug(heading):
     return text.replace(" ", "-")
 
 
+def anchors_in(lines):
+    """Return every anchor of a document's lines; repeated headings get -1, -2, ..."""
+    found, counts = set(), {}
+    for line in lines:
+        found.update(HTML_ANCHOR.findall(line))
+        heading = HEADING.match(line)
+        if heading:
+            name = slug(heading.group(1))
+            repeat = counts.get(name, 0)
+            counts[name] = repeat + 1
+            found.add(f"{name}-{repeat}" if repeat else name)
+    return found
+
+
 def anchors(path, cache):
-    """Return every anchor of a document; repeated headings get -1, -2, ..."""
+    """Return every anchor of a document on disk."""
     if path not in cache:
-        found, counts = set(), {}
-        for _, line in text_lines(path):
-            found.update(HTML_ANCHOR.findall(line))
-            heading = HEADING.match(line)
-            if heading:
-                name = slug(heading.group(1))
-                repeat = counts.get(name, 0)
-                counts[name] = repeat + 1
-                found.add(f"{name}-{repeat}" if repeat else name)
-        cache[path] = found
+        cache[path] = anchors_in(line for _, line in text_lines(path))
     return cache[path]
+
+
+def anchors_on(branch, root, path, cache):
+    """Return every anchor a document has on another branch; empty if it is not there."""
+    key = (branch, path)
+    if key not in cache:
+        shown = subprocess.run(["git", "-C", str(root), "show", f"{branch}:{path.relative_to(root).as_posix()}"],
+                               capture_output=True, text=True, check=False)
+        cache[key] = anchors_in(line for _, line in body_lines(shown.stdout.splitlines())) if shown.returncode == 0 else set()
+    return cache[key]
 
 
 def files_on(branch, root):
@@ -100,7 +122,7 @@ def link_base(path, root, in_skill):
 
 
 def find_problem(target, path, base, in_skill, cache):
-    """Return why a link is broken (or None), and the file it misses (or None)."""
+    """Return why a link is broken (or None), the file it misses or misses a section of, and that section's anchor."""
     file_part, _, anchor = target.partition("#")
     if file_part:
         destination = Path(os.path.normpath(base / unquote(file_part)))
@@ -108,14 +130,15 @@ def find_problem(target, path, base, in_skill, cache):
             parts = destination.parts
             first = next(i for i, part in enumerate(parts) if PLACEHOLDER.search(part))
             folder = Path(*parts[:first])
-            return (None, None) if folder.is_dir() else ("missing folder", folder)
+            return (None, None, None) if folder.is_dir() else ("missing folder", folder, None)
         if not destination.exists():
-            return "missing file", destination
+            return "missing file", destination, None
     else:
         destination = path
     if not anchor or destination.suffix != ".md" or (in_skill and PLACEHOLDER.search(anchor)):
-        return None, None
-    return (None if unquote(anchor) in anchors(destination, cache) else "missing section"), None
+        return None, None, None
+    anchor = unquote(anchor)
+    return (None, None, None) if anchor in anchors(destination, cache) else ("missing section", destination, anchor)
 
 
 def main():
@@ -134,17 +157,18 @@ def main():
             for target in LINK.findall(line) + IMG.findall(line):
                 if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target):
                     continue
-                problem, missing = find_problem(target, path, base, in_skill, cache)
+                problem, missing, section = find_problem(target, path, base, in_skill, cache)
                 if not problem:
                     continue
-                if missing is not None and missing.is_relative_to(root) and missing.relative_to(root).as_posix() in elsewhere:
+                if missing.is_relative_to(root) and (section in anchors_on(WAITING_BRANCH, root, missing, cache) if section
+                                                     else missing.relative_to(root).as_posix() in elsewhere):
                     waiting += 1
                     continue
                 broken += 1
                 print(f"{relative}:{number}: {target} ({problem})")
     print(f"{broken} broken link(s)")
     if waiting:
-        print(f"{waiting} link(s) waiting for a document that is not back from {WAITING_BRANCH} yet")
+        print(f"{waiting} link(s) waiting for a document or a section that is not back from {WAITING_BRANCH} yet")
     return 1 if broken else 0
 
 

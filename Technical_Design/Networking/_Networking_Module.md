@@ -91,7 +91,8 @@ Values of the asset `Settings_Network`:
 **Key statements**
 - **Hosting** (`HostAsync`): start the server and wait for it; attach the lobby's host side, with a name made from the player's (`lobby.name` in `GameTexts`); listen for players who are about to leave; start the local client and enter the lobby.
 - **Joining** (`JoinAsync(address, port)`): start a client towards the address and enter the lobby.
-- **The handshake** (`JoinHandshake`): a connecting client sends the version of its game, and the host answers before PurrNet makes the client a player. It denies a different version (`session.version_mismatch`) and a client beyond `MaxPlayers` (`session.full`); the reason travels as a `JoinDenial`. A denied client gets no scene and no member list.
+- **The handshake** (`JoinHandshake`): a connecting client sends a `JoinRequest`, the version of its game and the hash of its item catalog ([Items › Data](../Inventory/Items.md#data)), and the host answers before PurrNet makes the client a player. It denies, in this order, a different version (`session.version_mismatch`), different items (`session.content_mismatch`) and a client beyond `MaxPlayers` (`session.full`); the reason travels as a `JoinDenial`. A denied client gets no scene and no member list.
+- **The version is told first,** because with another version the items usually differ too, and the version is what a player can do something about.
 - **Entering the lobby:** wait until the local player is ready on the network or the handshake's denial arrives, attach the lobby's client side, which sends the [hello](#the-lobby), and wait until this peer is in the member list. The state is then `InLobby`, or `InGame` if the session scene is already loaded.
 - **Starting** (`StartGame()`): host only, from `InLobby`, when the roster allows it. Asks PurrNet's scene module for `NetworkSettings.WorkshopScene` as a public scene, in single mode.
 - **In the game:** a peer is `InGame` once a session scene has loaded on it while it is connected. The host then publishes the lobby again, now marked as in game.
@@ -185,7 +186,7 @@ The states and the reasons: [Application Flow](#application-flow).
 | --- | --- |
 | `session.host_failed` | The server or the host's own client did not start, or the state was not `Offline` |
 | `session.join_failed` | Nobody answered at the address, the connection was lost, or the state was not `Offline` |
-| `session.version_mismatch`, `session.full` | The host's handshake denied the join |
+| `session.version_mismatch`, `session.content_mismatch`, `session.full` | The host's handshake denied the join |
 | `session.cancelled` | The caller's token was cancelled |
 
 `session.host_lost` is never a result: it is the reason `OnSessionEnded` carries when a running session loses its host.
@@ -208,8 +209,8 @@ Runtime state: the roster on the host, the last member list on every peer, the `
 
 | Message | From → to | When | Carries |
 | --- | --- | --- | --- |
-| The handshake's request | Client → host | Once, on connecting, before the client is a player | The version of the game |
-| `JoinDenial` | Host → the denied client | The version differs, or the session is full | The reason's text key |
+| `JoinRequest`, the handshake's request | Client → host | Once, on connecting, before the client is a player | The version of the game, the hash of the item catalog |
+| `JoinDenial` | Host → the denied client | The version or the items differ, or the session is full | The reason's text key |
 | `LobbyHelloMessage` | Client → host | Once, right after the handshake | Name |
 | `LobbyReadyMessage` | Client → host | The player changes readiness | Ready |
 | `LobbySnapshotMessage` | Host → everyone | Every change of the member list | Lobby name, all members |
@@ -347,7 +348,8 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `Networking/Data/NetworkSettings.cs` | The type of the asset `Settings_Network`, and which scenes are session scenes |
 | `Networking/Runtime/SessionService.cs` | `ISessionService` over PurrNet: start-up, timeouts, teardown |
 | `Networking/Runtime/LobbyService.cs` | The member list of the running session on every peer, and the host's side of the hello |
-| `Networking/Runtime/JoinHandshake.cs` | PurrNet's handshake: the client sends its version, the host checks the version and the room |
+| `Networking/Runtime/JoinHandshake.cs` | PurrNet's handshake: the client sends its request, the host checks the version, the items and the room |
+| `Networking/Runtime/JoinRequest.cs` | What a connecting client sends: its version and the hash of its item catalog |
 | `Networking/Runtime/JoinDenial.cs` | The reason of a denial, as it is sent |
 | `Networking/Runtime/LobbyMessages.cs` | The three messages of the lobby ([Networking](#networking)) |
 | `Networking/Runtime/LanLobbyProvider.cs` | `ILobbyProvider` on the local network: answers queries and searches |
@@ -366,8 +368,8 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 
 - **EditMode (`SessionTests`):** the game may start when every guest is ready, and a host alone may start; colours are unique and reused after someone leaves; a full roster refuses.
 - **PlayMode (`LobbyTests`):** a host alone is in its lobby as a ready host and starts the game, which ends in the `Workshop` scene, and leaving ends in `MainMenu`; a published lobby is found by a search with its version and player count; hosting again right after leaving works. A join to a port nobody listens on is tested through the join screen ([_UI_Module › Testing Notes](../UI/_UI_Module.md#testing-notes)).
-- **PlayMode, second process (`TwoPlayerTests`):** the Editor hosts a running game and the test client joins it over UDP: it appears in the member list as `Guest` with its own ID and colour, and the host sees it load the session scene. When the client's process is killed, the list shrinks; that a lease is released is tested with the guest's hold ([_Interaction_Module › Testing Notes](../Interaction/_Interaction_Module.md#testing-notes)).
-- **PlayMode, second process (`JoinHandshakeTests`):** a test client hosts a running game and the Editor joins it. The join works; with another version it ends with `session.version_mismatch`; as the fifth player it ends with `session.full`. Both denials end within 4 s with one `OnSessionEnded`, no scene loaded, the state `Offline` and `MainMenu` still open.
+- **PlayMode, second process (`TwoPlayerTests`):** the Editor hosts a running game and the test client joins it over UDP: it appears in the member list as `Guest` with its own ID and colour, and the host sees it load the session scene. When the client's process is killed, the list shrinks; that a lease is released is tested with the guest's hold ([_Interaction_Module › Testing Notes](../Interaction/_Interaction_Module.md#testing-notes)). A host with other items than the guest's is not joined, and the guest's log names `session.content_mismatch`: the test puts a made-up item into the Editor's catalog in memory and takes it out again.
+- **PlayMode, second process (`JoinHandshakeTests`):** a test client hosts a running game and the Editor joins it. The join works; with another version it ends with `session.version_mismatch`, also when the items differ as well; with other items alone it ends with `session.content_mismatch`; as the fifth player it ends with `session.full`. Every denial ends within 4 s with one `OnSessionEnded`, no scene loaded, the state `Offline` and `MainMenu` still open.
 - **The tests with a second process** are ignored without a build in `Builds/Mac`. PurrNet logs an error on the host for every denial, so a test in which the Editor hosts and denies has to expect that log.
 - **By hand, in the Editor:** Play from `Workshop` ends in a hosted session in that scene; Play from `Boot` ends in `MainMenu`, offline.
 - **Not tested:** two clients that reach for the last place at the same moment; a dropped player who rejoins a full session at once; a client that is ready before the host starts; losing the host, seen from a client; a rejoin with the same ID; the command line beyond `-name` and `-join`, which `TwoPlayerTests` use; quitting from a running session; latency and packet loss.
@@ -378,4 +380,3 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 
 - **Steam:** `SteamTransport` and Steam lobbies are the decision for release ([Overview §1](../Technical_Overview.md#1-technology-stack-decided)) and were not built on `master` either. A Steam lobby is a second `ILobbyProvider`.
 - **What a leaving player's character leaves behind** (on `master` the host drops their items first): with Inventory.
-- **A catalog hash in the version check:** with the first definitions of game content. It goes into the handshake's request.

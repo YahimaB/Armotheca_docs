@@ -41,7 +41,7 @@ flowchart TB
 | --- | --- | --- | --- | --- |
 | `Boot` | Unity (build index 0) | Single | Until `MainMenu` is loaded | Nothing; kept empty so startup cost is the root scope |
 | `MainMenu` | `AppFlow` | Single | Until a session's scene is loaded | Nothing. The screens are on `PF_UI_Root`, which lives with the root scope ([_UI_Module › Containers](../UI/_UI_Module.md#containers)) |
-| `Workshop` | PurrNet `ScenesModule`, **public** | Single | The session | `SessionScope` with the session installers of Core, Networking and Interaction; a floor and a light; the three test targets ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)); the spawn points of the players with PurrNet's `PlayerSpawner` ([_Movement_Module › The Player Character](../Movement/_Movement_Module.md#the-player-character)) |
+| `Workshop` | PurrNet `ScenesModule`, **public** | Single | The session | `SessionScope` with the session installers of Core, Networking, Interaction and Inventory; a floor and a light; the three test targets ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)); the item table ([Items › The Item Table](../Inventory/Items.md#the-item-table)); the spawn points of the players with PurrNet's `PlayerSpawner` ([_Movement_Module › The Player Character](../Movement/_Movement_Module.md#the-player-character)) |
 
 Rules:
 

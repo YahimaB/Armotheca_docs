@@ -4,7 +4,7 @@
 
 **Focus:** Bring the game and its docs back one system at a time, simple systems first, so that every system that is back has a design doc, a technical doc and code that agree.
 
-**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
+**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Step 4: What Was Left Out](#step-4-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
 
 ---
 
@@ -40,7 +40,7 @@ By 2026-12-30 the design had moved away from the build at its foundation: what a
 
 Two things follow from what was kept:
 
-- **Links wait.** The kept docs link docs that are not back yet. The link check counts such a link as waiting and fails only on a link whose target exists on neither branch.
+- **Links wait.** The kept docs link docs that are not back yet, and sections that a doc came back without. The link check counts such a link as waiting and fails only on a link whose target exists on neither branch.
 - **The other docs of this folder describe `master`:** [Implementation_Status](Implementation_Status.md), the [build plan](Build_Plan_Factory_And_Combat.md) and the phase plans. They are rewritten or retired when the systems they speak of are back.
 
 ## How a System Comes Back
@@ -65,8 +65,8 @@ A system depends only on systems that are back. Where its docs or its code on `m
 | 1 | Core and Networking | The technical overview, the architecture docs, the Core and Networking modules: scopes, the host clock, session and lobby. No design doc of its own | Back, 2026-12-30. Left out: item types and the ports of later systems in Core, every screen, the greybox generator ([below](#step-1-what-was-left-out)) |
 | 2 | Movement | Walk, sprint, jump, roll; the player character; input: the action maps, the input service and its contexts | Back, 2026-12-30. What was left out: [below](#step-2-what-was-left-out) |
 | 3 | Interaction | Targeting, the three inputs, prompts, and targets that are used and hold no items: a gate that opens, a screen that opens. With it the UI base and navigation, and the first screens: main menu, lobby, join and settings. Moving items comes with step 5 | Back, 2026-12-30. What was left out: [below](#step-3-what-was-left-out) |
-| 4 | Items | What an item and a unit are; material states, containers and conditions; the item list | Not started |
-| 5 | Inventory | The inventory model, the scene inventory and the player inventory; the presses that take and give | Not started |
+| 4 | Items | What an item, a unit and a stack are; material states, containers and conditions; the item list | Back, 2026-12-30. What was left out: [below](#step-4-what-was-left-out) |
+| 5 | Inventory | The inventory model, the scene inventory and the player inventory; the presses that take and give. A slot holds a stack ([M_Item › Stacks](../GDD/02_Systems/Inventory/M_Item.md#stacks)), in every inventory | Not started |
 | 6 | Storage | The storage inventory and the stores | Not started |
 | 7 | The complex systems | Stations, transport, crafting, orders, exploration, combat, progression, endgame, market. Each is recreated on the systems above; their order is set when step 6 is done | Not started |
 
@@ -80,18 +80,15 @@ What stayed on `master`, and what it waits for. A technical doc says itself what
 
 | Left out | Waits for |
 | --- | --- |
-| In Core: item types, ports, helpers, settings fields and texts of systems that are not back | [_Core_Module › Waits for Later Steps](../Technical_Design/Core/_Core_Module.md#waits-for-later-steps) |
-| In Networking: what needs definitions of game content. Its screens returned with step 3 | [_Networking_Module › Not Built](../Technical_Design/Networking/_Networking_Module.md#not-built) |
+| In Core: ports, helpers, settings fields and texts of systems that are not back. The item types returned with step 4 | [_Core_Module › Waits for Later Steps](../Technical_Design/Core/_Core_Module.md#waits-for-later-steps) |
+| In Networking: Steam, and what a leaving player's character leaves behind. Its screens returned with step 3, the catalog hash of the join check with step 4 | [_Networking_Module › Not Built](../Technical_Design/Networking/_Networking_Module.md#not-built) |
 | Containers of later systems; realm, lab and art scenes | [Dependency_Injection › Waits](../Technical_Design/Core/Dependency_Injection.md#waits-for-later-steps), [Application_Architecture › Waits](../Technical_Design/Architectures/Application_Architecture.md#waits-for-later-steps) |
 | Rules and sections of the other architecture docs | Said in each doc, in a closing section or in place |
 | The greybox generator. `PF_RootScope`, the settings assets, the scenes `Boot`, `MainMenu` and `Workshop` and the installer lists of the scopes are made by hand until it is back | The first step whose content it writes |
 | `Armotheca.DevTools`: the game driver, the client bot that plays a scenario in the second process, and the labs | Step 2 brought the driver's key presses and one scenario of the bot; the rest with the systems it drives |
 | Tests of absent systems. Kept and adapted: `SessionTests`, `RegistrationTests`, two checks of `ContentTests`, `ContainerTests`, `TwoPlayerTests`. New: `AnchorTests`, `CoreTests`, `HostClockTests`, `LobbyTests`, `JoinHandshakeTests`. | With their systems |
 
-Two things were changed that are not Core or Networking:
-
-- **`Assets/ThirdParty/ItemCells` is not compiled.** It needs `ItemCategory` from Core. Its assembly has the define constraint `ARMOTHECA_ITEMS`, which nothing sets; step 4 takes the constraint out. Recorded in `Assets/ThirdParty/README.md`.
-- **The build list** of the project holds the three scenes that exist.
+One thing was changed that is not Core or Networking: **the build list** of the project holds the three scenes that exist.
 
 ### Step 2: What Was Left Out
 
@@ -151,12 +148,55 @@ Changed besides Interaction and UI:
 - **The tests of the earlier steps** follow the main menu, which has the input after a session, and every PlayMode test plays with the project's buttons and puts the saved settings back.
 - **`Settings_NetworkPrefabs`** lists the two networked test targets.
 
+### Step 4: What Was Left Out
+
+Step 4 brought back what an item is: the hub of the [Inventory system](../GDD/02_Systems/Inventory/_Inventory_System.md) with the two mechanics [M_Item](../GDD/02_Systems/Inventory/M_Item.md) and [M_Item_Conditions](../GDD/02_Systems/Inventory/M_Item_Conditions.md), the [item list](../GDD/03_Entities/Items/_Item_List.md) and the clocks and stack sizes of the [balancing sheet](../GDD/06_Balancing/Inventory.md). On the technical side the topic [Items](../Technical_Design/Inventory/Items.md) under a first page of the [Inventory module](../Technical_Design/Inventory/_Inventory_Module.md), and the catalog hash in the join check ([_Networking_Module › The Session](../Technical_Design/Networking/_Networking_Module.md#the-session)). In the game 86 items have a definition, a unit of any of them is a value with the rules of its state, its container, its conditions and its clock, equal units join to a stack with one clock, and a table in the workshop shows one unit of each and a few units and stacks whose clocks run ([Items › The Item Table](../Technical_Design/Inventory/Items.md#the-item-table)).
+
+What stayed on `master`, and what it waits for. Each doc says itself what it waits for; this table links it, and holds what no doc owns:
+
+| Left out | Waits for |
+| --- | --- |
+| Where an item can be: inventories, slots, filters, the scene inventory, the player inventory, and with them the clock service and every rule about where a unit is | Step 5: [_Inventory_System › Waits](../GDD/02_Systems/Inventory/_Inventory_System.md#waits-for-later-steps), [M_Item › Waits](../GDD/02_Systems/Inventory/M_Item.md#waits-for-later-steps), [M_Item_Conditions › Waits](../GDD/02_Systems/Inventory/M_Item_Conditions.md#waits-for-later-steps), [_Inventory_Module › Waits](../Technical_Design/Inventory/_Inventory_Module.md#waits-for-later-steps) |
+| In the item list: the recipes, the tiers, the sources of the raws, the stocks | [_Item_List › Waits](../GDD/03_Entities/Items/_Item_List.md#waits-for-later-steps) |
+| The docs of the items that have one. The three weapons and the five components are almost wholly about crafting and fighting, and the catalysts about their guardians and the ritual, so each is a row of the list and a definition now | The weapons and the components with Crafting, the catalysts with Endgame |
+| In the code of items: parts, stocks and modifiers, the tier of a helper, what a letter says, the burst clock | [Items › Waits](../Technical_Design/Inventory/Items.md#waits-for-later-steps) |
+| How an item looks: colours, icons, a condition that shows. A unit is a white shape | The end of the white-block phase |
+| The greybox generator. `Settings_Materials`, `Settings_WhiteBlockShapes`, and in `Workshop` the Inventory installer on the session's scope and the item table were made once by an editor script that is not kept | The first step whose content it writes |
+
+**The item definitions are written by a kept editor script,** as the interface is, because every later step adds items to its table: [Items › Data](../Technical_Design/Inventory/Items.md#data). A test holds the table and the item list of the design together.
+
+**The item table in the workshop is test content** ([Items › The Item Table](../Technical_Design/Inventory/Items.md#the-item-table)), and it goes with step 5.
+
+What the build on `master` did differently, each told where it is built:
+
+- **Fourteen conditions** were flags on a unit. Four are left ([Items › Material Conditions](../Technical_Design/Inventory/Items.md#material-conditions)). Of the others, Bound was what made a helper and bound smoke, and these are items of their own now; Volatile is a mark on the definition of Blasting Powder; Pure, Tainted, Cursed, Attuned, Blessed, Living, Aged and Spent were what told Moonwater, Taint, Blighted Steel, Hexed Steel, the Attuned Shard, Blessed Steel, the Living Graft, Aged Vitriol and the Spent Shard from another material, and each is a plain material now. With them went the rule that something Pure spoils beside a holder, and three of the four pairs that excluded each other.
+- **A lump** was a fifteenth flag; it is a field of the unit.
+- **A helper and a catalyst** were made as materials. A unit is made by what its definition is.
+- **A slot held one unit.** Items stack, by the owner's decision of 2026-12-30, made after the step and built with it ([M_Item › Stacks](../GDD/02_Systems/Inventory/M_Item.md#stacks), [M_Item_Conditions › The Clock of a Stack](../GDD/02_Systems/Inventory/M_Item_Conditions.md#the-clock-of-a-stack)). What a slot is returns with step 5.
+- **Loose smoke** sat in a Jar and thinned out as bound smoke does. By the owner's decision of 2026-12-30 it drifts: no Jar, no shape, no clock ([M_Item › Shaped](../GDD/02_Systems/Inventory/M_Item.md#shaped)).
+- **The rules** were in Core; they are in the Inventory module, and what is no material has no state at all, where it counted as a solid.
+- **The item assets** were written by the greybox generator from the table of the technology tree, with the names of an older tree: seven of them had no item of the list behind them.
+
+Changed besides Items:
+
+- **The item list has two more items,** by the owner's decision of 2026-12-30: the Ember, the one material in the state Flame, and the Letter.
+- **The Rejected Weapon is no item:** it is any finished weapon, so it left the raws of the list and the Glossary's row of the raw until the recipes return.
+- **The helpers left the table of the made materials,** where they had a state, for a table of their own.
+- **Networking** got the catalog hash in its handshake, with a reason of its own for a denied client.
+- **`Assets/ThirdParty/ItemCells` is compiled again.** Step 1 had switched its assembly off until `ItemCategory` returned.
+- **Core** loads names that an editor script wrote beside the written texts ([_Core_Module › Texts](../Technical_Design/Core/_Core_Module.md#texts)).
+- **The link check** counts a link to a section that a doc came back without as waiting, as it does for a doc that is not back.
+
 ## Open Points for Later Steps
 
 - **The rules of a session stand in a feature doc,** [F07_Co_Op › The Session](../GDD/01_Features/F07_Co_Op.md#the-session), by the owner's decision of 2026-12-30. A feature has no rules of its own by the docs' own rule, and these have no system: they want a mechanic doc once a second rule set about sessions appears.
 - **Several options at one target** are not designed: [M_Targeting › Waits](../GDD/02_Systems/Interaction/M_Targeting.md#waits-for-later-steps). Decide with the first station.
 - **The camera of the workshop needs a mechanic doc,** at the latest when the realm camera returns with Exploration ([_Movement_System › Open Questions](../GDD/02_Systems/Movement/_Movement_System.md#open-questions)).
-- **The test tools have no doc of their own, and it is due.** `Armotheca.DevTools` is described in the Movement module's doc, the first that needed it ([_Movement_Module](../Technical_Design/Movement/_Movement_Module.md#unity-c-reference-code)), and since step 3 also in the Interaction module's; the editor scripts are named in the UI and Networking docs. One technical-only doc for both assemblies should take those tables.
+- **The test tools have no doc of their own, and it is due.** `Armotheca.DevTools` is described in the Movement module's doc, the first that needed it ([_Movement_Module](../Technical_Design/Movement/_Movement_Module.md#unity-c-reference-code)), since step 3 also in the Interaction module's and since step 4 in the Items topic; the editor scripts are named in the UI, Networking and Items docs. One technical-only doc for both assemblies should take those tables.
+- **Saves of `master` need a conversion when saving returns.** They hold units with fourteen conditions, a lump as a condition, helpers and catalysts as materials, and item IDs of an older tree. Nothing was kept for their sake.
+- **The slot counts of `master` were balanced for one unit in a slot.** With stacks a backpack, a store and the slots of a station hold many times more, so step 5 gives each a new value. The stack sizes themselves are first values ([Inventory › Stack Sizes](../GDD/06_Balancing/Inventory.md#stack-sizes)).
+- **Blasting Powder in a stack** is not designed: whether units that are set off stack with units that are not, and whether a stack is one burst ([M_Item_Conditions › Open Questions](../GDD/02_Systems/Inventory/M_Item_Conditions.md#open-questions)). Decide before anything sets it off.
+- **Two fading conditions on one material** are not designed ([M_Item_Conditions › Open Questions](../GDD/02_Systems/Inventory/M_Item_Conditions.md#open-questions)). Decide with the first station that lays a second one.
 
 ## Rules for the Work
 
