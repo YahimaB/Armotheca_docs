@@ -86,7 +86,8 @@ public class Example                                     // a sketch: no real ty
 Where the list leaves a choice:
 
 - **A member that fits two steps stands at the first of them:** a networked field is `readonly` and still stands in step 3, a `static readonly` field in step 1.
-- **`internal` counts as public.** A nested type stands before the methods.
+- **`internal` counts as public.**
+- **A nested type is the last thing in its type,** after equality.
 - **Inside step 8:** static methods that make a value come first, then lifecycle methods and entry points in the order they run, then one group per job. A private helper stands below its caller, or at the end of its group when several methods of the group call it; one that several groups call goes into a last group of its own.
 - **Each group of methods gets a section comment** (`// ---------- Clock ----------`) once a type has more than one. A group of one or two methods can go without.
 - **In a test class** the tests are grouped by the rule they check, in the order the rules stand in the type under test. Their helpers follow step 8.

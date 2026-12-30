@@ -3,7 +3,7 @@
 > Who adds a file to the Unity project or to `Sources/` follows this: where the file goes and what it is called.
 > **Modeling:** [3D Modeling Guidelines](Modeling_Guidelines.md) · **UI:** [UI Composition](UI_Composition.md) · **Code:** [Code Style](Code_Style.md)
 
-**Contents:** [1. General Rules](#1-general-rules) · [2. Zones](#2-zones) · [3. Assets Folder Structure](#3-assets-folder-structure) · [4. Asset Prefixes](#4-asset-prefixes) · [5. Data Assets (ScriptableObjects)](#5-data-assets-scriptableobjects) · [6. Code](#6-code)
+**Contents:** [1. General Rules](#1-general-rules) · [2. Zones](#2-zones) · [3. Assets Folder Structure](#3-assets-folder-structure) · [4. Asset Prefixes](#4-asset-prefixes) · [5. Data Assets (ScriptableObjects)](#5-data-assets-scriptableobjects)
 
 ---
 
@@ -238,8 +238,3 @@ Data asset names start with the short type name, followed by the identity. The i
 
 What a component is made from is a `Stock_`, never a `Material_`, so crafting materials are not confused with Unity rendering materials (`M_`).
 
----
-
-## 6. Code
-
-Names, member order and formatting of code: [Code Style](Code_Style.md).

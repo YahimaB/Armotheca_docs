@@ -142,8 +142,9 @@ The states and the reasons: [Application Flow](#application-flow).
 
 **Key statements**
 - A searcher broadcasts the query `armotheca?` to the discovery port, on loopback and on the broadcast address, and listens for `SearchSeconds`.
-- A host that has published a lobby answers each query with its `LobbyInfo` as JSON: name, version, port, players, maximum, in game.
-- The searcher fills `Address` from the sender of the answer, and drops a second answer with the same name and port: a host on the same machine answers twice.
+- A host that has published a lobby answers each query with its `LobbyInfo` as JSON: id, name, version, port, players, maximum, in game.
+- **A lobby's id** is random and belongs to one hosted session: `LobbyAdvertiser` makes it when it first publishes the session's lobby, sends it with every answer, and forgets it when the session is being left.
+- The searcher fills `Address` from the sender of the answer, and keeps one lobby per id (`FoundLobbies`): a host on the same machine answers twice. Name and port do not tell two lobbies apart, because every host uses the same port and two players may have the same name.
 - Only a host binds the discovery port, so several searchers can run on one machine. If the port is taken, the lobby is not found by a search and stays joinable by address.
 - On the host `LobbyAdvertiser` publishes on every change of the member list and when the session scene has loaded, and unpublishes when the session is being left.
 
@@ -324,6 +325,7 @@ namespace Armotheca.Networking
     {
         public bool IsFull => Players >= MaxPlayers;
 
+        public string Id; // of the hosted session: a host that answers twice is one lobby
         public string Name;
         public string Version;
         public string Address; // filled by the searcher from the reply's sender
@@ -347,10 +349,11 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | --- | --- |
 | `Networking/Domain/LobbyMember.cs` | One player in the member list, as it is sent |
 | `Networking/Domain/LobbyRoster.cs` | The lobby's rules on the host, in plain C# |
+| `Networking/Domain/FoundLobbies.cs` | The lobbies of one search in the order they answered, one per id |
 | `Networking/Data/NetworkSettings.cs` | The type of the asset `Settings_Network`, and which scenes are session scenes |
 | `Networking/Runtime/SessionService.cs` | `ISessionService` over PurrNet: the states of a session, the order of start-up and teardown |
 | `Networking/Runtime/NetworkConnection.cs` | Starting and stopping PurrNet's server and client, the address and port, the waits with their timeout |
-| `Networking/Runtime/LobbyAdvertiser.cs` | On the host: publishes the lobby while the session runs, and unpublishes it |
+| `Networking/Runtime/LobbyAdvertiser.cs` | On the host: publishes the lobby while the session runs, with the id of the session's lobby, and unpublishes it |
 | `Networking/Runtime/LobbyService.cs` | The member list of the running session on every peer, and the host's side of the hello |
 | `Networking/Runtime/JoinHandshake.cs` | PurrNet's handshake: the client sends its request, the host checks the version, the items and the room |
 | `Networking/Runtime/JoinRequest.cs` | What a connecting client sends: its version and the hash of its item catalog |
@@ -370,8 +373,8 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 
 ## Testing Notes
 
-- **EditMode (`SessionTests`):** the game may start when every guest is ready, and a host alone may start; colours are unique and reused after someone leaves; a full roster refuses.
-- **PlayMode (`LobbyTests`):** a host alone is in its lobby as a ready host and starts the game, which ends in the `Workshop` scene, and leaving ends in `MainMenu`; a published lobby is found by a search with its version and player count; hosting again right after leaving works. A join to a port nobody listens on is tested through the join screen ([_UI_Module › Testing Notes](../UI/_UI_Module.md#testing-notes)).
+- **EditMode (`SessionTests`):** the game may start when every guest is ready, and a host alone may start; colours are unique and reused after someone leaves; a full roster refuses. Of the lobbies a search found: two answers with one id are one lobby, and two hosts with the same name and port are two, in the order they answered.
+- **PlayMode (`LobbyTests`):** a host alone is in its lobby as a ready host and starts the game, which ends in the `Workshop` scene, and leaving ends in `MainMenu`; a published lobby is found by a search with its id, its version and player count; the id stays when the lobby is published again and is another one after hosting again, which works right after leaving. A join to a port nobody listens on is tested through the join screen ([_UI_Module › Testing Notes](../UI/_UI_Module.md#testing-notes)).
 - **PlayMode, second process (`TwoPlayerTests`):** the Editor hosts a running game and the test client joins it over UDP: it appears in the member list as `Guest` with its own ID and colour, and the host sees it load the session scene. When the client's process is killed, the list shrinks; that a lease is released is tested with the guest's hold ([_Interaction_Module › Testing Notes](../Interaction/_Interaction_Module.md#testing-notes)). A host with other items than the guest's is not joined, and the guest's log names `session.content_mismatch`: the test puts a made-up item into the Editor's catalog in memory and takes it out again.
 - **PlayMode, second process (`JoinHandshakeTests`):** a test client hosts a running game and the Editor joins it. The join works; with another version it ends with `session.version_mismatch`, also when the items differ as well; with other items alone it ends with `session.content_mismatch`; as the fifth player it ends with `session.full`. Every denial ends within 4 s with one `OnSessionEnded`, no scene loaded, the state `Offline` and `MainMenu` still open.
 - **The tests with a second process** are ignored without a build in `Builds/Mac`. PurrNet logs an error on the host for every denial, so a test in which the Editor hosts and denies has to expect that log.
