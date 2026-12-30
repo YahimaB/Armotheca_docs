@@ -144,7 +144,7 @@ classDiagram
         SetOff(unit, endsAt) ItemValue
         Clear(unit) ItemValue
         HasEnded(unit, tick) bool
-        Settle(unit, out rest) ClockOutcome
+        Settle(unit, out rest) ClockKind
     }
     class StackRules {
         <<static, Inventory>>
@@ -154,7 +154,7 @@ classDiagram
         RoomFor(unit, stack, size) int
         Join(into, from, out left) ItemStack
         Take(stack, count, out left) ItemStack
-        Settle(stack, out rest) ClockOutcome
+        Settle(stack, out rest) ClockKind
     }
     class UnitMaterial {
         <<internal struct, Inventory>>
@@ -170,7 +170,6 @@ classDiagram
     }
     class WhiteBlockItemPresenter {
         <<view, Inventory>>
-        CreateVisual(unit, parent, loose) GameObject
         CreateLying(unit, place, loose) GameObject
     }
     class ItemValue {
@@ -308,15 +307,15 @@ Design: [M_Item › Stacks](../../GDD/02_Systems/Inventory/M_Item.md#stacks) and
 
 ## Mishaps
 
-What `Settle` answers, as a `ClockOutcome` and the unit that remains:
+What `Settle` answers, as the `ClockKind` that ended and the unit that remains:
 
-| What ended | `ClockOutcome` | What `Settle` gives back |
+| What ended | `ClockKind` | What `Settle` gives back |
 | --- | --- | --- |
-| A fading condition | `Changed` | The unit without that condition. A frozen liquid is a liquid again |
-| A paste or a molten metal set | `Changed` | The unit as a lump: a solid |
-| Bound smoke thinned out, an ember died | `Gone` | No unit |
-| A unit that bursts, with a clock running | `Burst` | No unit |
-| A clock that was not the unit's own, on a unit that does not burst | `Changed` | The unit as it is, without the clock |
+| A fading condition | `Fading` | The unit without that condition. A frozen liquid is a liquid again |
+| A paste or a molten metal set | `Setting` | The unit as a lump: a solid |
+| Bound smoke thinned out, an ember died | `Thinning`, `Dying` | No unit |
+| A unit that bursts, with a clock running | `Bursting` | No unit |
+| A clock that was not the unit's own, on a unit that does not burst | `None` | The unit as it is, without the clock |
 
 - **A lump is put right by its maker:** `MaterialRules.Soften(unit)` makes it the paste or the molten metal it was, and touches nothing else of the unit.
 - **A unit that bursts** is the definition mark `Bursts`. It has no clock of its own. `ClockRules.SetOff(unit, catalog, endsAt)` gives it the short one, and does nothing to any other unit; nothing sets a unit off that way yet ([Waits](#waits-for-later-steps)). `MaterialRules.Bursts(unit, catalog)` asks for the mark: a unit that bursts goes off at once when it is dropped ([_Inventory_Module › Clocks](_Inventory_Module.md#clocks)).
@@ -334,7 +333,7 @@ What `Settle` answers, as a `ClockOutcome` and the unit that remains:
 | `MaterialSettings` | The length of each clock | [Inventory › Clocks](../../GDD/06_Balancing/Inventory.md#clocks) |
 
 - **The definitions are written by an editor script,** **Armotheca › Build › Items** (`ItemBuilder`), from one table in code, `ItemTable`: a row per item, in the order of the list. It writes an asset `Item_<ID>` for every row, the catalog `Catalog_Items`, and the names as `Texts_Items.txt`, and it deletes the asset of a row that is gone. An item is added or changed in the table, never in an asset.
-- **A row says only what does not follow:** the ID is the name of the list in one word (`IronIngot`, `StarSteel`), a name for a material with a condition takes state, look and stack size from its plain row, what is no solid needs no look of its own, and the stack size follows from the kind of the row unless the sheet names the item. The sizes by kind are `ItemRowCompleter.StackSizeOf`, the editor's copy of the sheet: a size is changed in the sheet and there, and the build writes it into the assets.
+- **A row says only what does not follow:** the ID is the name of the list in one word (`IronIngot`, `StarSteel`), a name for a material with a condition takes state, look and stack size from its plain row, what is no solid needs no look of its own, and the stack size follows from the kind of the row unless the sheet names the item. The sizes by kind are in `ItemRow`, the editor's copy of the sheet: a size is changed in the sheet and there, and the build writes it into the assets.
 - **The list and the table are held together by a test,** `ItemListTests`, which reads `_Item_List.md` and compares it with the catalog in both directions: name, kind, state, the material a name stands for with its conditions, and the marks.
 - **A name** is the text of the key `item.<ID>`. `CoreInstaller` loads the generated names into `GameTexts` beside the written ones.
 - **The catalog's hash** (`ItemCatalog.Hash`, a `StableHash`: FNV-1a over 32 bits) covers what a definition says of the item, its stack size included, in the catalog's order, and not how it looks. Which fields count is listed beside them, in `ItemDefinition.AddRulesTo`: a new field that changes a rule is added there. It is the same number in every process and on every platform. What it is for: [_Networking_Module › The Session](../Networking/_Networking_Module.md#the-session).
@@ -346,8 +345,7 @@ What `Settle` answers, as a `ClockOutcome` and the unit that remains:
 
 Until the art returns a unit is shown as white primitives ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#rules-for-the-work)).
 
-- **`WhiteBlockItemPresenter.CreateVisual(unit, parent, loose)`** builds the look of a unit under a parent, without colliders. It only decides which look applies: the blocks of every look are a table, `WhiteBlockLooks`, and `WhiteBlockSettings.AddBlock` turns one `WhiteBlock` into an object.
-- **`CreateLying(unit, place, loose)`** is the same look laid down on a place: its middle above the place and its lowest point on it. A view of a loose stack or of a slot uses this one.
+- **`WhiteBlockItemPresenter.CreateLying(unit, place, loose)`** builds the look of a unit under a place, without colliders, and lays it down there: its middle above the place and its lowest point on it. It only decides which look applies: the blocks of every look are a table, `WhiteBlockLooks`, and `WhiteBlockSettings.AddBlock` turns one `WhiteBlock` into an object.
 - **One look per container,** asked from `MaterialRules.ContainerOf`.
 - **One look per `ItemLook`** for what has no container: the look is a field of the definition.
 - **A lump is a chunk, a frozen liquid a block, a material that drifts a puff, and a powder that lies loose a pile** ([_Inventory_Module › The Scene Inventory](_Inventory_Module.md#the-scene-inventory)).
@@ -632,20 +630,6 @@ namespace Armotheca.Inventory
 }
 ```
 
-```csharp
-// Inventory/Domain/ClockOutcome.cs
-namespace Armotheca.Inventory
-{
-    /// <summary>What became of a unit whose clock ran out. After Gone and Burst nothing is left of it.</summary>
-    public enum ClockOutcome : byte
-    {
-        Changed = 0,
-        Gone = 1,
-        Burst = 2
-    }
-}
-```
-
 The other files of items:
 
 | File | What it holds |
@@ -664,9 +648,8 @@ The other files of items:
 | `Inventory/Data/WhiteBlock.cs` | One block of a look: its shape, place, size and turn |
 | `Inventory/View/WhiteBlockLooks.cs` | The blocks every look is made of, as a table |
 | `Inventory/View/WhiteBlockItemPresenter.cs` | Decides which look a unit has and builds it |
-| `Editor/Items/ItemTable.cs` | The one table of every item, in the order of the list: data only |
-| `Editor/Items/ItemRow.cs` | A row of the table, and the short ways to write one |
-| `Editor/Items/ItemRowCompleter.cs` | Fills in what a row leaves out: the stack size by kind, and what a name takes from its plain material |
+| `Editor/Items/ItemTable.cs` | The one table of every item, in the order of the list; a name takes from its plain material what its row leaves out |
+| `Editor/Items/ItemRow.cs` | A row of the table, and the short ways to write one, with the stack size by kind |
 | `Editor/Items/ItemBuilder.cs` | Writes the definitions, the catalog and the names from the table |
 | `Editor/Items/IsExternalInit.cs` | What the compiler needs for the records of the table |
 
