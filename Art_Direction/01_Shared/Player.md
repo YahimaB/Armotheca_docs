@@ -20,6 +20,8 @@ A mysterious hooded artisan: a weapon-smith from a magical workshop that floats 
 - Clear colour blocking: only the coat accent changes per player, so four players read apart at a glance ([GC_1](../00_Basics/References/Goblin_Cleanup/GC_1.jpg)).
 - Hands slightly oversized so held items read.
 - The artisan proportions and clean surfaces of the Look.
+- One material and one texture set per part (today belt, boot, hand, hood, jacket, pouch and trousers), each on its own 0–1 UV in the first channel, `UV_Object` ([Modeling Guidelines §6](../../Guidelines/Modeling_Guidelines.md#materials-and-reuse)). No shared atlas: it reaches only 780 px/m, under the 1024 px/m a player character needs.
+- Detail of cloth and leather, where a part has any, is baked into the part's own maps. No tiling detail maps in Unity.
 
 ## Prompt Pieces
 

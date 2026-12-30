@@ -126,7 +126,7 @@ Art source files live in `Sources/` at the root of the Armotheca repository: one
 Sources/
 ├── Models/  Sprites/  Audio/  VFX/
 │   └── <ID>/                   # E_<Name>, L<NN>_<Name>, UI_<Name>, M_<Name>
-├── Materials/                  # procedural materials shared by several models
+├── Materials/                  # procedural materials shared by several models: <Category>/<Name>/
 ├── Generation/                 # working files of pictures and other assets being generated; empty between runs
 └── _Shared/                    # project-wide work: music, ambience, mixer, shared VFX
 ```
@@ -135,12 +135,13 @@ Each `<ID>` folder uses the parts of this layout it needs:
 
 ```
 <ID>/
-├── Requirements.json           # what this resource must be, taken from the docs
+├── Requirements.json           # what this resource must be, taken from the docs by the skill mediator-docs-to-source, not by hand
 ├── _References/                # files made outside the project
 ├── Art/                        # generated working images
 │   ├── _Character_Sheet/       # full-figure reference sheets
 │   └── <PartName>_Sheet/       # reference sheets of one part (Hood_Sheet)
-├── External/                   # inputs and outputs of external services, one folder each (Tripo, Mixamo, Moddif)
+├── External/                   # inputs and outputs of external services, one folder each (Tripo, Mixamo, Moddif);
+│                               # downloads from asset sites (PolyHaven, AmbientCG), each with a Source.json
 ├── Blender/                    # Blender working scenes and the helper scripts run inside them
 ├── Results/                    # final exports ready for Unity, the separate channel maps packed into _MAS,
 │                               # and the manifests describing them (Animation_Manifest.json, Audio_Manifest.json,

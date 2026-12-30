@@ -294,7 +294,7 @@ classDiagram
 - `SceneInventory` is the one inventory without slots: each stack in it is a `LooseStack`, an object of its own in the scene.
 - An item filter is an `IItemFilter`. `ItemFilterDefinition` is the one that is data.
 - `InventoryTransfer` is the only code that moves units between places. Units that did not exist before start in a group with its `Create`, or loose with `SceneInventory.Land`.
-- `InventoryClock` ends the clocks of everything it watches, slot groups and the scene inventory alike, through `IClockedPlace`. It knows no kinds of inventories.
+- `InventoryClock` is the only code that ends clocks. It does so for everything it watches, slot groups and the scene inventory alike, through `IClockedPlace`. It knows no kinds of inventories.
 - The rules stay pure and in `Domain/`: what fits where (`SlotGroup`), what a clock is and does (`ClockRules`), which units are equal (`StackRules.AreEqual`), what is special about a loose stack (`LooseRules`).
 
 **Key decisions**

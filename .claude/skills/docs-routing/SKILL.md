@@ -68,7 +68,7 @@ description: "Chooses which document type an Armotheca documentation request bel
 
 ## Link check
 
-Run after every change, from `Armotheca_docs/`. Fix what it reports and run it again until it passes:
+Run it once when all edits of a task are done, from `Armotheca_docs/`. Fix what it reports and run it again until it passes:
 
 ```bash
 python3 .claude/skills/docs-routing/scripts/check_links.py

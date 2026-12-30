@@ -202,6 +202,7 @@ The principles that the **Model must have** lists of the art docs build on (e.g.
 ## 10. Open Questions
 
 - Camera: final third-person distance and angle affect detail budgets; revisit §4 and the tier values of [Style §2](../Art_Direction/00_Basics/Style.md#2-target-look) once the camera is locked in the prototype.
+- Composite characters (§6): does the 2048 for a character's body apply to each part or to all parts together?
 - Material families (§6) are untested. Confirm them on the first wood family.
 - Surfaces are now clean on every tier ([Style §2](../Art_Direction/00_Basics/Style.md#2-target-look)). Can the texture sizes of §6 drop a step for Hand and Set tier? World tier carries small, dense detail and may not. Test on the first rebuilt material.
 - Not yet at the look of Style §2: the workshop's materials ([Built Materials](../Art_Direction/02_Locations/L00_Workshop/L00_Architecture.md#built-materials)) and the Player model, rigged at six heads with a slimmer build and baked cloth detail ([Player](../Art_Direction/01_Shared/Player.md#model-must-have)).
