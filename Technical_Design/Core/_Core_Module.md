@@ -22,7 +22,7 @@ What every other module builds on, defined once. Every module may depend on Core
 | `IHostClock`, `HostClock` | Every rule and timer that runs on host time | [The Host Clock](#the-host-clock) |
 | `IPlayerBound`, `PlayerBindings` | Whatever the host holds for a player, and Networking, which says when a player leaves | [Leases](#leases) |
 | `InputService`, `InputContext` | Everything that reads the player's input, and whatever decides what the input is for at the moment | [Input](#input) |
-| `InputBindings`, `BindingRules`, `BindingSlot` | The controls screen, which changes a player's buttons, and every prompt, which names them | [Key Bindings](#key-bindings) |
+| `InputBindings`, `BindingRules`, `BindingSlot`, `ButtonNames` | The controls screen, which changes a player's buttons, and every prompt, which names them | [Key Bindings](#key-bindings) |
 | `UserSettings`, `UserSettingsService` | The preferences of one machine | [User Settings](#user-settings) |
 | `PlayerName` | The settings and the lobby's roster, which both take names from outside | [User Settings](#user-settings) |
 | `GameTexts` | Every text a rule names by key | [Texts](#texts) |
@@ -106,17 +106,18 @@ The interface itself is steered by uGUI's own actions (navigate, submit, click),
 ## Key Bindings
 
 **Key statements**
-- `InputBindings` is a root service. It loads the player's own buttons into the service's copy of the actions when it starts, and saves them with the user settings whenever one changes.
+- Two root services share the work: `InputBindings` changes the buttons, `ButtonNames` says what they are called.
+- `InputBindings` loads the player's own buttons into the service's copy of the actions when it starts, and saves them with the user settings whenever one changes.
 - **A slot** (`BindingSlot`) is one row of the controls screen: an action with the place of its keyboard and mouse binding and of its gamepad binding. `BindingRules.SlotsOf` makes the slots from the map `Player`: one for every button action, and one per direction of `Move` for the keyboard.
 - **Which actions have no slot, and the swap of a button that is taken,** are the rules of the controls screen ([UI_Controls](../../GDD/05_UI/Screens/UI_Controls.md#states)). In code: `Pause` is named as fixed, a value action without directions gets no slot by itself, and `BindingRules.Assign` swaps within one device.
 - **`Listen(slot, gamepad)`** waits for the next button of that device. `Cancel` ends the waiting and changes nothing, and so does Escape on the keyboard and Start on a gamepad. `Reset` gives every action the button of the project.
 - **A new button counts after a quarter of a second,** when the click that chose the row is over. Sticks, the mouse wheel and the movement of the mouse are no buttons.
 - **`IsListening`** is true while a button is awaited and in the frame the waiting ended. `BackKey` asks it first, so the key that cancelled does nothing else.
-- **`UsesGamepad`** follows the device of the last action that was performed. `OnChanged` tells both: a changed button, and a change between keyboard and mouse and a gamepad.
-- **`NameOf(action)`** is the short name of the action's button for the device in use: "E", or "X" on a gamepad. Names are kept until the next `OnChanged`.
+- **`ButtonNames.UsesGamepad`** follows the device of the last action that was performed. `ButtonNames.OnChanged` follows `InputBindings.OnChanged`, and also tells a change between keyboard and mouse and a gamepad.
+- **`ButtonNames.NameOf(action)`** is the short name of the action's button for the device in use: "E", or "X" on a gamepad. Names are kept until the next `ButtonNames.OnChanged`. The controls screen, which shows both devices, asks for the name of one binding instead.
 
 **Key decisions**
-- It lies in Core because three layers need it: the settings screen changes buttons, prompts name them, and the input service owns the actions.
+- Both services lie in Core because three layers need them: the settings screen changes buttons, prompts name them, and the input service owns the actions.
 - `BindingRules` is a plain static class in `Domain/`, so the rows and the swap are tested without a device.
 - The buttons are saved as the Input System's own text of overrides, inside the user settings: one place for everything a machine remembers.
 - A build of `master` on the same machine saves buttons of actions this branch does not have. The Input System leaves those out with a warning each, and the first save here drops them.
@@ -161,7 +162,8 @@ The third-party `StatesController` answers its localisation calls from `GameText
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
 | `UserSettingsService.OnChanged` | `Change` has applied and saved | The settings panels and the main menu's name field. The camera reads the look settings every frame |
-| `InputBindings.OnChanged` | A button changed, the waiting for one began or ended, or the player took the other device | The controls screen and the interaction prompt |
+| `InputBindings.OnChanged` | A button changed, or the waiting for one began or ended | The controls screen and `ButtonNames` |
+| `ButtonNames.OnChanged` | `InputBindings.OnChanged` was raised, or the player took the other device | The interaction prompt |
 | `Anchor<T>.OnBound`, `OnUnbound` | A shorter-lived container appears or goes ([Dependency_Injection](Dependency_Injection.md#binding-a-port-to-its-implementer)) | `GameUiOpener`, which creates the in-game interface for the local player's character |
 
 ---
@@ -269,7 +271,8 @@ The other files, with their path from `Assets/_Project/Scripts`:
 | File | What it holds |
 | --- | --- |
 | `Core/Domain/BindingRules.cs` | Which bindings a player can change, and the swap of a button that is taken |
-| `Core/Runtime/InputBindings.cs` | Loads and saves the player's buttons, waits for a new one, names buttons, and tells which device is in use |
+| `Core/Runtime/InputBindings.cs` | Loads and saves the player's buttons, and waits for a new one |
+| `Core/Runtime/ButtonNames.cs` | What a button is called, and which device is in use |
 | `Core/Domain/PlayerBindings.cs` | The list of every `IPlayerBound` alive on the host, and the release of a leaving player from all of them |
 | `Core/Domain/PlayerName.cs` | `PlayerName.Clean`, the rule for a player's name |
 | `Core/Domain/GameTexts.cs` | The player-facing texts and their keys, and the loading of generated names |
@@ -277,7 +280,7 @@ The other files, with their path from `Assets/_Project/Scripts`:
 | `Core/Runtime/InputService.cs` | The copy of the input actions, the stack of contexts, and the pointer |
 | `Core/Runtime/UserSettings.cs` | The preferences of one machine, as data with their defaults |
 | `Core/Runtime/UserSettingsService.cs` | Loads, applies, changes and saves the `UserSettings` |
-| `Core/CoreInstaller.cs` | Registers in the root scope: the `NetworkManager`, the `ItemCatalog`, `UserSettingsService`, `InputService` over the asset `IA_Player`, `InputBindings`, and the two anchors. Loads the names of the items |
+| `Core/CoreInstaller.cs` | Registers in the root scope: the `NetworkManager`, the `ItemCatalog`, `UserSettingsService`, `InputService` over the asset `IA_Player`, `InputBindings`, `ButtonNames`, and the two anchors. Loads the names of the items |
 | `Core/CoreSessionInstaller.cs` | Registers in the session scope: `HostClock` as `IHostClock`, and `PlayerBindings` |
 | `Core/Armotheca.Core.asmdef` | The assembly of the module; references PurrNet, VContainer, UniTask and the Input System |
 

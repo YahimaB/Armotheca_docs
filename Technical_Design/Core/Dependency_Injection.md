@@ -201,7 +201,7 @@ namespace Armotheca.Core
 }
 ```
 
-How a module registers, with Networking's root installer as the example: a settings asset, a component placed on the prefab, plain services, and entry points behind a contract or as themselves:
+How a module registers, with Networking's root installer as the example: a settings asset, a component placed on the prefab, plain services, and entry points: behind a contract, as themselves, or on their own when nobody injects them (`LobbyAdvertiser`):
 
 ```csharp
 // Networking/NetworkingInstaller.cs
@@ -224,7 +224,9 @@ namespace Armotheca.Networking
             builder.RegisterComponent(_handshake);
             builder.Register<LobbyService>(Lifetime.Singleton);
             builder.RegisterEntryPoint<LanLobbyProvider>().As<ILobbyProvider>();
+            builder.Register<NetworkConnection>(Lifetime.Singleton);
             builder.RegisterEntryPoint<SessionService>().As<ISessionService>();
+            builder.RegisterEntryPoint<LobbyAdvertiser>();
             builder.Register<DevelopmentStart>(Lifetime.Singleton);
             builder.RegisterEntryPoint<AppFlow>().AsSelf();
         }
@@ -244,11 +246,11 @@ namespace Armotheca.Core
     /// <summary>Late-bound reference to something that appears and disappears while its holder lives on, such as a container of a shorter lifetime.</summary>
     public sealed class Anchor<T> where T : class
     {
-        public T Current { get; private set; }
-        public bool IsBound => Current != null;
-
         public event Action<T> OnBound;
         public event Action OnUnbound;
+
+        public T Current { get; private set; }
+        public bool IsBound => Current != null;
 
         public void Bind(T owner)
         {
@@ -288,14 +290,14 @@ namespace Armotheca.Core
     /// </summary>
     public abstract class AbstractInjectedNetworkBehaviour : NetworkBehaviour
     {
-        private NetworkManager _tickSource; // kept because networkManager is cleared before the last callbacks
-        private PlayerBindings _playerBindings; // host, while spawned and only for an IPlayerBound
-
         /// <summary>
         /// This is the local player's own object and the host can hear of it. Ask before every RPC to the host: while a session ends
         /// the object may live on for some frames, and PurrNet logs an error for an RPC it cannot send.
         /// </summary>
         protected bool CanSendIntent => isClient && isOwner;
+
+        private NetworkManager _tickSource; // kept because networkManager is cleared before the last callbacks
+        private PlayerBindings _playerBindings; // host, while spawned and only for an IPlayerBound
 
         protected sealed override void OnEarlySpawn()
         {
@@ -327,14 +329,36 @@ namespace Armotheca.Core
         {
         }
 
-        protected virtual void OnHostDespawned()
-        {
-        }
-
         /// <summary>Called on the host once per network tick while StartHostTick is active.</summary>
         protected virtual void HostTick(uint tick)
         {
         }
+
+        protected override void OnDespawned(bool asServer)
+        {
+            base.OnDespawned(asServer);
+            if (!asServer)
+            {
+                return;
+            }
+
+            StopHostTick();
+            _playerBindings?.Unregister((IPlayerBound)this);
+            _playerBindings = null;
+            OnHostDespawned();
+        }
+
+        protected virtual void OnHostDespawned()
+        {
+        }
+
+        protected override void OnDestroy()
+        {
+            StopHostTick();
+            base.OnDestroy();
+        }
+
+        // ---------- Host tick ----------
 
         protected void StartHostTick()
         {
@@ -363,26 +387,6 @@ namespace Armotheca.Core
             {
                 HostTick(_tickSource.tickModule.syncedTick);
             }
-        }
-
-        protected override void OnDespawned(bool asServer)
-        {
-            base.OnDespawned(asServer);
-            if (!asServer)
-            {
-                return;
-            }
-
-            StopHostTick();
-            _playerBindings?.Unregister((IPlayerBound)this);
-            _playerBindings = null;
-            OnHostDespawned();
-        }
-
-        protected override void OnDestroy()
-        {
-            StopHostTick();
-            base.OnDestroy();
         }
     }
 }

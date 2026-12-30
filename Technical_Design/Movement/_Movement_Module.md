@@ -231,7 +231,11 @@ The test tools that play as a player, in `Armotheca.DevTools` ([Module_Architect
 
 ## Testing Notes
 
-- **EditMode (`MovementTests`):** the machine, the motor and the states with a fake body and a fixed time step, one test per rule of the four mechanics: speeds, analog input, turning, the wider turn of a sprint, jump height, no double jump, coyote time, jump buffer, air control and kept speed, roll distance, direction and cooldown, no roll in the air; a jump under a low ceiling stops there and drops back as fast as a fall from rest; a rooted character neither walks nor jumps, falls if it is in the air, rolls out of it and walks again when the root is lifted; the values of `MovementStateId`; one `OnStateChanged` per change.
+- **EditMode, the rules of movement:** the machine, the motor and the states with a fake body and a fixed time step, one test per rule of the four mechanics. The classes share the base `AbstractMovementTests`.
+  - **`WalkTests`:** speeds, analog input, turning, the wider turn of a sprint.
+  - **`JumpTests`:** jump height, no double jump, coyote time, jump buffer, air control and kept speed; a jump under a low ceiling stops there and drops back as fast as a fall from rest.
+  - **`RollTests`:** roll distance, direction and cooldown, no roll in the air.
+  - **`RootedTests`:** a rooted character neither walks nor jumps, falls if it is in the air, rolls out of it and walks again when the root is lifted; the values of `MovementStateId`; one `OnStateChanged` per change.
 - **PlayMode (`PlayerTests`):** in a hosted session the host has one character of its own, its local scope is open, the input context is `Gameplay` and the camera stands behind it; leaving closes the scope and takes the context away. Keys pressed through `GameDriver` walk, sprint, jump to the jump height and roll the roll distance, and every change of state is told once. A gamepad in the Input System walks with the left stick and turns the camera with the right one.
 - **PlayMode, second process (`TwoPlayerTests`):** the test client joins with `-bot move`. On the host a second character appears that the guest owns, its local scope stays closed, its position follows the walk, its state shows the roll, and it is gone when the client's process is killed.
 - **By hand, in the Editor:** Play from `Workshop` hosts a session; the character walks, sprints, jumps and rolls, and the camera turns with the mouse.

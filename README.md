@@ -60,7 +60,7 @@ Armotheca_docs/
 
 **Guidelines**
 - [Assets Structure & Naming](Guidelines/Assets_Naming.md): where files go and what they are called
-- [Code Style](Guidelines/Code_Style.md): C# names and formatting
+- [Code Style](Guidelines/Code_Style.md): C# names, member order, when a type is split, and formatting
 - [UI Composition](Guidelines/UI_Composition.md): how an interface is put together
 - [3D Modeling Guidelines](Guidelines/Modeling_Guidelines.md): what a 3D model must meet
 

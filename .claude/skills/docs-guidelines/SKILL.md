@@ -1,6 +1,6 @@
 ---
 name: docs-guidelines
-description: "Writes and maintains Armotheca production standards in Guidelines/: asset structure and naming, code naming, UI composition, and technical 3D modeling rules. Use for conventions, budgets and checklists that every contributor must follow, whatever the feature."
+description: "Writes and maintains Armotheca production standards in Guidelines/: asset structure and naming, code style (names, member order, formatting), UI composition, and technical 3D modeling rules. Use for conventions, budgets and checklists that every contributor must follow, whatever the feature."
 ---
 
 # Guidelines documents

@@ -9,7 +9,7 @@ status: Draft
 
 > **Module:** [_Inventory_Module](_Inventory_Module.md) · **Design:** [M_Item](../../GDD/02_Systems/Inventory/M_Item.md) · [M_Item_Conditions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md) · [_Item_List](../../GDD/03_Entities/Items/_Item_List.md)
 
-**Contents:** [Problem](#problem) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Items and Units](#items-and-units) · [Stacks](#stacks) · [Material States](#material-states) · [Material Containers](#material-containers) · [Material Conditions](#material-conditions) · [Clocks](#clocks) · [Mishaps](#mishaps) · [Data](#data) · [White-Block Shapes](#white-block-shapes) · [Networking](#networking) · [The Item Table](#the-item-table) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps) · [Open Technical Questions](#open-technical-questions)
+**Contents:** [Problem](#problem) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Items and Units](#items-and-units) · [Stacks](#stacks) · [Material States](#material-states) · [Material Containers](#material-containers) · [Material Conditions](#material-conditions) · [Clocks](#clocks) · [Mishaps](#mishaps) · [Data](#data) · [White-Block Shapes](#white-block-shapes) · [Networking](#networking) · [The Item Table](#the-item-table) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps) · [Open Technical Questions](#open-technical-questions)
 
 ## Problem
 
@@ -26,11 +26,177 @@ It has to honour:
 
 ---
 
+## Class Diagram
+
+Simplified, in two parts: what a unit and an item are, and the rules that work on them. The white-block looks, the test table and the rows of the editor's table are not drawn.
+
+- **Members:** each is shown with its type, and a method with what it returns; what a method gives back besides is an `out` parameter. The rules also take the catalog, which the signatures leave out.
+- **Arrows:** inherits (a base class), implements (an interface), contains (a field of that type), holds many (a list of them), creates (makes values or assets of that type) and uses (calls it or takes it as a parameter). `IEquatable`, which both values implement, is left out.
+
+### Values and Definitions
+
+```mermaid
+classDiagram
+    direction LR
+
+    class ItemValue {
+        <<struct, Core>>
+        ItemId : string
+        Category : ItemCategory
+        Conditions : MaterialConditions
+        IsLump : bool
+        ClockEndsAt : uint
+    }
+    class ItemStack {
+        <<struct, Core>>
+        Unit : ItemValue
+        Count : int
+    }
+    class ItemDefinition {
+        <<asset, Core>>
+        ItemId : string
+        Category : ItemCategory
+        StackSize : int
+        State : MaterialState
+        IsRaw : bool
+        Bursts : bool
+        Drifts : bool
+        PlainId : string
+        Conditions : MaterialConditions
+        Look : ItemLook
+        NewUnit() ItemValue
+    }
+    class ItemCatalog {
+        <<asset, Core>>
+        Items : IReadOnlyList~ItemDefinition~
+        Hash : uint
+        TryGet(itemId, out definition) bool
+        FormOf(unit) ItemDefinition
+    }
+    class MaterialSettings {
+        <<asset, Inventory>>
+        HotSeconds : float
+        ColdSeconds : float
+        ChargedSeconds : float
+        PasteSetsSeconds : float
+        MoltenSetsSeconds : float
+        SmokeSeconds : float
+        EmberSeconds : float
+    }
+    class ItemBuilder {
+        <<static, Editor>>
+        Build() string
+    }
+    class ItemTable {
+        <<static, Editor>>
+        Rows : ItemRow[]
+    }
+    class ScriptableObject {
+        <<Unity>>
+    }
+    class IPackedAuto {
+        <<interface, PurrNet>>
+    }
+
+    ScriptableObject <|-- ItemDefinition : inherits
+    ScriptableObject <|-- ItemCatalog : inherits
+    ScriptableObject <|-- MaterialSettings : inherits
+    IPackedAuto <|.. ItemValue : implements
+    IPackedAuto <|.. ItemStack : implements
+
+    ItemStack *-- ItemValue : contains
+    ItemCatalog o-- ItemDefinition : holds many
+
+    ItemDefinition ..> ItemValue : creates
+    ItemBuilder ..> ItemDefinition : creates
+    ItemBuilder ..> ItemCatalog : creates
+    ItemBuilder ..> ItemTable : uses
+```
+
+### Rules
+
+The four boxes without members are those of the first part.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class MaterialRules {
+        <<static, Inventory>>
+        TryGetState(unit, out state) bool
+        IsFrozen(unit) bool
+        Drifts(unit) bool
+        ShapeOf(unit) MaterialShape
+        ContainerOf(unit, loose) MaterialContainer
+        Matches(unit, itemId, conditions) bool
+        Lay(unit, laid) ItemValue
+        Soften(unit) ItemValue
+    }
+    class ClockRules {
+        <<static, Inventory>>
+        KindOf(unit) ClockKind
+        RunningKindOf(unit) ClockKind
+        FadingOf(unit) MaterialConditions
+        Start(unit, settings, clock) ItemValue
+        SetOff(unit, endsAt) ItemValue
+        Clear(unit) ItemValue
+        Settle(unit, out rest) ClockOutcome
+    }
+    class StackRules {
+        <<static, Inventory>>
+        SizeOf(unit) int
+        RoomFor(unit, stack) int
+        Join(into, from, out left) ItemStack
+        Take(stack, count, out left) ItemStack
+        Settle(stack, out rest) ClockOutcome
+    }
+    class UnitMaterial {
+        <<internal struct, Inventory>>
+        IsKnown : bool
+        State : MaterialState
+        IsFrozen : bool
+        Drifts : bool
+        Bursts : bool
+        Of(unit) UnitMaterial
+    }
+    class WhiteBlockItemPresenter {
+        <<view, Inventory>>
+        CreateVisual(unit, parent, loose) GameObject
+    }
+    class ItemValue {
+        <<struct, Core>>
+    }
+    class ItemStack {
+        <<struct, Core>>
+    }
+    class ItemCatalog {
+        <<asset, Core>>
+    }
+    class MaterialSettings {
+        <<asset, Inventory>>
+    }
+
+    MaterialRules ..> ItemValue : uses
+    MaterialRules ..> UnitMaterial : uses
+    MaterialRules ..> ClockRules : uses
+    ClockRules ..> ItemValue : uses
+    ClockRules ..> UnitMaterial : uses
+    ClockRules ..> MaterialSettings : uses
+    StackRules ..> ItemStack : uses
+    StackRules ..> ClockRules : uses
+    StackRules ..> ItemCatalog : uses
+    UnitMaterial ..> ItemCatalog : uses
+    WhiteBlockItemPresenter ..> MaterialRules : uses
+    WhiteBlockItemPresenter ..> ItemCatalog : uses
+```
+
+---
+
 ## Technical Specifications
 
 - **A unit is a value.** It is compared and replicated everywhere, so it stays flat, small and immutable.
 - **Rules are pure.** They take a unit, the catalog and, where time matters, the settings and the host clock, and give a unit back. They hold no state and read no time of their own.
-- **Enums that are replicated** only ever get new members at the end.
+- **Enums that are stored or replicated** give every value an explicit number, and a number in use never changes ([Code Style §4](../../Guidelines/Code_Style.md#4-what-is-stored-or-sent)).
 - **IDs are strings.** The 16-bit wire ID of [Data_Architecture §3](../Architectures/Data_Architecture.md#3-identity-and-the-definition-catalog) can replace them later in one place.
 
 ---
@@ -40,11 +206,11 @@ It has to honour:
 ### Selected: Approach A — A unit is a value, an item is a definition
 
 **Key statements**
-- A unit is one `ItemValue`: its category, its item ID, and for a material its conditions, whether it is a lump, and the tick at which its clock ends.
+- A unit is one `ItemValue`: its item ID, its category, and for a material its conditions, whether it is a lump, and the tick at which its clock ends.
 - An item is an `ItemDefinition` in `ItemCatalog`: what every unit of it shares, such as its material state.
 - A stack is one `ItemStack`: a unit and a count. Every unit of a stack is that one value, so the stack's one clock is the clock of its unit, and a stack costs the wire one number more than a unit.
 - Material state, material container and the Shaped or Shapeless side are read from a unit by `MaterialRules`; none of them is stored in the value.
-- `MaterialRules` is the one place that lays a condition, starts or clears a clock, and settles a unit whose clock has ended. `StackRules` is the one place that joins and parts stacks.
+- `MaterialRules` is the one place that lays a condition, and `ClockRules` the one that starts or clears a clock and settles a unit whose clock has ended. `StackRules` is the one place that joins and parts stacks.
 - The definitions and the catalog are in `Armotheca.Core`, because a module below Inventory needs them: Networking compares the catalog of two peers. `ItemValue` and `ItemStack` are there because they are what is replicated, and the `Domain` of a module stays free of PurrNet. The rules and what they answer in are in `Armotheca.Inventory`.
 
 **Key decisions**
@@ -55,12 +221,12 @@ It has to honour:
 
 ### Rejected
 
-- **One item ID per named material:** heating, freezing and sealing would each need an ID per material, and a sealed or thawing copy of every one of them.
-- **A list of conditions with a timer each:** variable length on the wire and in every comparison, for a case the design excludes.
-- **A class per kind of item:** a unit would no longer be a value, and every slot and every RPC would carry a reference.
-- **A count inside `ItemValue`:** every rule of a unit would have to say what it does to a number of them, and a unit could no longer be taken for one.
-- **A stack as a list of units with a clock each:** the design gives a stack one clock, and a list would make every slot of variable length on the wire.
-- **A lump as a fifth condition:** the design has four, and everything that lists or matches conditions would have to leave the fifth out.
+- **Approach B — One item ID per named material:** heating, freezing and sealing would each need an ID per material, and a sealed or thawing copy of every one of them.
+- **Approach C — A list of conditions with a timer each:** variable length on the wire and in every comparison, for a case the design excludes.
+- **Approach D — A class per kind of item:** a unit would no longer be a value, and every slot and every RPC would carry a reference.
+- **Approach E — A count inside `ItemValue`:** every rule of a unit would have to say what it does to a number of them, and a unit could no longer be taken for one.
+- **Approach F — A stack as a list of units with a clock each:** the design gives a stack one clock, and a list would make every slot of variable length on the wire.
+- **Approach G — A lump as a fifth condition:** the design has four, and everything that lists or matches conditions would have to leave the fifth out.
 
 ---
 
@@ -85,7 +251,7 @@ Design: [M_Item › Stacks](../../GDD/02_Systems/Inventory/M_Item.md#stacks) and
 - **The joined clock** is worked out on the two `ClockEndsAt`, to the nearest tick. The average of two ends is the average of the time left, so the rule needs no "now".
 - **Whoever joins makes the two clocks comparable first:** it settles a stack whose clock has ended, and starts or clears both clocks as the place they lie in asks. The rule averages the ends as they are; where only one of the two runs, the joined stack runs on that one. This duty is the clock service's ([_Inventory_Module › Waits](_Inventory_Module.md#waits-for-later-steps)).
 - **`StackRules.Take(stack, count, out left)`** takes so many units out, or all there are.
-- **`StackRules.Settle(stack, catalog, out rest)`** is `MaterialRules.Settle` for every unit at once ([Mishaps](#mishaps)): the count stays, or nothing is left.
+- **`StackRules.Settle(stack, catalog, out rest)`** is `ClockRules.Settle` for every unit at once ([Mishaps](#mishaps)): the count stays, or nothing is left.
 - **No rule makes a stack larger than its size or loses a unit.**
 - **On the wire a stack is its count, and its unit only when the count is not 0** (`ItemStackPacker`), so an empty slot costs one byte. PurrNet writes a struct field by field otherwise, the empty unit's ID, clock and all, and a `SyncList` sends its whole list again after a change ([Network_Architecture §4](../Architectures/Network_Architecture.md#4-replication-primitives)).
 
@@ -117,13 +283,13 @@ Design: [M_Item › Stacks](../../GDD/02_Systems/Inventory/M_Item.md#stacks) and
 ## Clocks
 
 - **One clock:** `ItemValue.ClockEndsAt` is an absolute host tick, and 0 means that no clock runs.
-- **Which clock a unit has by itself** follows from the unit: a fading condition if it has one (`FadingOf`), else the clock of its state. `MaterialRules.ClockOf(unit, catalog)` gives it as a `ClockKind`.
+- **Which clock a unit has by itself** follows from the unit: a fading condition if it has one (`FadingOf`), else the clock of its state. `ClockRules.KindOf(unit, catalog)` gives it as a `ClockKind`.
 - **No clock** in a Sealed unit, in a material that drifts and in what is no material. A lump no longer sets, so the only clock it can have is that of a condition that fades.
-- **`MaterialRules.StartClock(unit, catalog, settings, clock)`** gives a unit its clock at full length, from `MaterialSettings`. A clock that already runs goes on. A unit without a clock of its own comes back with none, so a clock that something else gave it is cleared.
-- **`MaterialRules.ClearClock(unit)`** stops it.
-- **`MaterialRules.RunningClock(unit, catalog)`** says what the clock that runs will do: `None` while none runs, `Bursting` for a unit that bursts, else the unit's own clock. A view that shows what is about to happen asks this one.
-- **`MaterialRules.Settle(unit, catalog, out rest)`** says what is left when a clock has ended ([Mishaps](#mishaps)).
-- **Nothing calls `StartClock` and `Settle` in the game yet.** Who starts a clock, who holds it up and who notices that it ended belongs to the inventories ([_Inventory_Module › Waits](_Inventory_Module.md#waits-for-later-steps)). Until then the test table does it for a few units ([The Item Table](#the-item-table)).
+- **`ClockRules.Start(unit, catalog, settings, clock)`** gives a unit its clock at full length, from `MaterialSettings`. A clock that already runs goes on. A unit without a clock of its own comes back with none, so a clock that something else gave it is cleared.
+- **`ClockRules.Clear(unit)`** stops it.
+- **`ClockRules.RunningKindOf(unit, catalog)`** says what the clock that runs will do: `None` while none runs, `Bursting` for a unit that bursts, else the unit's own clock. A view that shows what is about to happen asks this one.
+- **`ClockRules.Settle(unit, catalog, out rest)`** says what is left when a clock has ended ([Mishaps](#mishaps)).
+- **Nothing calls `Start` and `Settle` in the game yet.** Who starts a clock, who holds it up and who notices that it ended belongs to the inventories ([_Inventory_Module › Waits](_Inventory_Module.md#waits-for-later-steps)). Until then the test table does it for a few units ([The Item Table](#the-item-table)).
 
 ---
 
@@ -140,7 +306,7 @@ What `Settle` answers, as a `ClockOutcome` and the unit that remains:
 | A clock that was not the unit's own, on a unit that does not burst | `Changed` | The unit as it is, without the clock |
 
 - **A lump is put right by its maker:** `MaterialRules.Soften(unit)` makes it the paste or the molten metal it was, and touches nothing else of the unit.
-- **A unit that bursts** is the definition mark `Bursts`. It has no clock of its own. `MaterialRules.SetOff(unit, catalog, endsAt)` gives it the short one, and does nothing to any other unit; what sets a unit off and for how long is not built ([Waits](#waits-for-later-steps)).
+- **A unit that bursts** is the definition mark `Bursts`. It has no clock of its own. `ClockRules.SetOff(unit, catalog, endsAt)` gives it the short one, and does nothing to any other unit; what sets a unit off and for how long is not built ([Waits](#waits-for-later-steps)).
 
 ---
 
@@ -155,10 +321,10 @@ What `Settle` answers, as a `ClockOutcome` and the unit that remains:
 | `MaterialSettings` | The length of each clock | [Inventory › Clocks](../../GDD/06_Balancing/Inventory.md#clocks) |
 
 - **The definitions are written by an editor script,** **Armotheca › Build › Items** (`ItemBuilder`), from one table in code, `ItemTable`: a row per item, in the order of the list. It writes an asset `Item_<ID>` for every row, the catalog `Catalog_Items`, and the names as `Texts_Items.txt`, and it deletes the asset of a row that is gone. An item is added or changed in the table, never in an asset.
-- **A row says only what does not follow:** the ID is the name of the list in one word (`IronIngot`, `StarSteel`), a name for a material with a condition takes state, look and stack size from its plain row, what is no solid needs no look of its own, and the stack size follows from the kind of the row unless the sheet names the item. The sizes by kind are `ItemTable.StackSizeOf`, the editor's copy of the sheet: a size is changed in the sheet and there, and the build writes it into the assets.
+- **A row says only what does not follow:** the ID is the name of the list in one word (`IronIngot`, `StarSteel`), a name for a material with a condition takes state, look and stack size from its plain row, what is no solid needs no look of its own, and the stack size follows from the kind of the row unless the sheet names the item. The sizes by kind are `ItemRowCompleter.StackSizeOf`, the editor's copy of the sheet: a size is changed in the sheet and there, and the build writes it into the assets.
 - **The list and the table are held together by a test,** `ItemListTests`, which reads `_Item_List.md` and compares it with the catalog in both directions: name, kind, state, the material a name stands for with its conditions, and the marks.
 - **A name** is the text of the key `item.<ID>`. `CoreInstaller` loads the generated names into `GameTexts` beside the written ones.
-- **The catalog's hash** (`ItemCatalog.Hash`, FNV-1a over 32 bits) covers what a definition says of the item, its stack size included, in the catalog's order, and not how it looks. It is the same number in every process and on every platform. What it is for: [_Networking_Module › The Session](../Networking/_Networking_Module.md#the-session).
+- **The catalog's hash** (`ItemCatalog.Hash`, a `StableHash`: FNV-1a over 32 bits) covers what a definition says of the item, its stack size included, in the catalog's order, and not how it looks. Which fields count is listed beside them, in `ItemDefinition.AddRulesTo`: a new field that changes a rule is added there. It is the same number in every process and on every platform. What it is for: [_Networking_Module › The Session](../Networking/_Networking_Module.md#the-session).
 - **`MaterialSettings` has no defaults in code:** the asset `Settings_Materials` is the one copy of the sheet, and a test compares the two. Another test compares the stack size of every definition with the sheet.
 
 ---
@@ -167,7 +333,7 @@ What `Settle` answers, as a `ClockOutcome` and the unit that remains:
 
 Until the art returns a unit is shown as white primitives ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#rules-for-the-work)).
 
-- **`WhiteBlockItemPresenter.CreateVisual(unit, parent, loose)`** builds the look of a unit under a parent, without colliders.
+- **`WhiteBlockItemPresenter.CreateVisual(unit, parent, loose)`** builds the look of a unit under a parent, without colliders. It only decides which look applies: the blocks of every look are a table, `WhiteBlockLooks`, and `WhiteBlockSettings.AddBlock` turns one `WhiteBlock` into an object.
 - **One look per container,** asked from `MaterialRules.ContainerOf`.
 - **One look per `ItemLook`** for what has no container: the look is a field of the definition.
 - **A lump is a chunk, a frozen liquid a block, a material that drifts a puff.**
@@ -196,7 +362,9 @@ A table of white blocks stands in the `Workshop` scene under `Test_Items`, so th
 
 | File | What it holds |
 | --- | --- |
-| `DevTools/Items/TestItemTable.cs` | The networked component: the places, the stacks of the live ones, and on the host their clocks |
+| `DevTools/Items/TestItemTable.cs` | The networked component: the places and the stacks of the live ones |
+| `DevTools/Items/TestLiveStacks.cs` | The host's part: it lays the live stacks, runs their clocks and starts a place anew |
+| `DevTools/Items/TestLiveItem.cs`, `TestLiveKind.cs` | Which items are live, and what each of them shows |
 | `DevTools/Items/TestItemPlace.cs` | One place: its block, the look of its unit, the target a player looks at, and the line the bot writes for it |
 | `DevTools/Items/TestTableLayout.cs` | Where each place stands |
 | `DevTools/Items/TestItemReport.cs` | The words of the card |
@@ -221,67 +389,74 @@ namespace Armotheca.Core
     /// </summary>
     public readonly struct ItemValue : IEquatable<ItemValue>, IPackedAuto
     {
-        public readonly ItemCategory Category;
+        public bool IsNone => Category == ItemCategory.None;
+        public bool IsMaterial => Category == ItemCategory.Material;
+        public bool IsClockRunning => ClockEndsAt != 0;
+
+        public static ItemValue None => default;
+
         public readonly string ItemId; // of a material that is a name for another one with a condition: that other one
+        public readonly ItemCategory Category;
         public readonly MaterialConditions Conditions;
         public readonly bool IsLump; // a paste or a molten metal that has set
         public readonly uint ClockEndsAt; // host tick; 0 while no clock runs
 
-        private ItemValue(ItemCategory category, string itemId, MaterialConditions conditions, bool isLump, uint clockEndsAt)
+        private ItemValue(string itemId, ItemCategory category, MaterialConditions conditions, bool isLump, uint clockEndsAt)
         {
-            Category = category;
             ItemId = itemId;
+            Category = category;
             Conditions = conditions;
             IsLump = isLump;
             ClockEndsAt = clockEndsAt;
         }
 
-        public static ItemValue None => default;
-
-        public bool IsNone => Category == ItemCategory.None;
-        public bool IsMaterial => Category == ItemCategory.Material;
-
         /// <summary>A unit of any category.</summary>
-        public static ItemValue Of(ItemCategory category, string itemId)
+        public static ItemValue Of(string itemId, ItemCategory category)
         {
-            return category == ItemCategory.None ? None : new ItemValue(category, itemId, MaterialConditions.None, false, 0);
+            return category == ItemCategory.None ? None : new ItemValue(itemId, category, MaterialConditions.None, false, 0);
         }
 
         public static ItemValue Material(string itemId, MaterialConditions conditions = MaterialConditions.None)
         {
-            return new ItemValue(ItemCategory.Material, itemId, conditions, false, 0);
+            return new ItemValue(itemId, ItemCategory.Material, conditions, false, 0);
         }
+
+        // ---------- Asking ----------
 
         public bool Has(MaterialConditions conditions)
         {
             return (Conditions & conditions) == conditions;
         }
 
+        /// <summary>Whether the two can lie in one stack: equal in everything but the clock.</summary>
+        public bool StacksWith(in ItemValue other)
+        {
+            return ItemId == other.ItemId && Category == other.Category && Conditions == other.Conditions && IsLump == other.IsLump;
+        }
+
+        // ---------- Changing ----------
+
         /// <summary>With exactly these conditions.</summary>
         public ItemValue With(MaterialConditions conditions)
         {
-            return IsMaterial ? new ItemValue(Category, ItemId, conditions, IsLump, ClockEndsAt) : this;
+            return IsMaterial ? new ItemValue(ItemId, Category, conditions, IsLump, ClockEndsAt) : this;
         }
 
         public ItemValue WithLump(bool isLump)
         {
-            return IsMaterial ? new ItemValue(Category, ItemId, Conditions, isLump, ClockEndsAt) : this;
+            return IsMaterial ? new ItemValue(ItemId, Category, Conditions, isLump, ClockEndsAt) : this;
         }
 
         public ItemValue WithClock(uint endsAt)
         {
-            return IsMaterial ? new ItemValue(Category, ItemId, Conditions, IsLump, endsAt) : this;
+            return IsMaterial ? new ItemValue(ItemId, Category, Conditions, IsLump, endsAt) : this;
         }
 
-        /// <summary>Whether the two can lie in one stack: equal in everything but the clock.</summary>
-        public bool StacksWith(in ItemValue other)
-        {
-            return Category == other.Category && ItemId == other.ItemId && Conditions == other.Conditions && IsLump == other.IsLump;
-        }
+        // ---------- Equality ----------
 
         public bool Equals(ItemValue other)
         {
-            return ClockEndsAt == other.ClockEndsAt && StacksWith(other);
+            return StacksWith(other) && ClockEndsAt == other.ClockEndsAt;
         }
 
         public override bool Equals(object obj)
@@ -291,7 +466,7 @@ namespace Armotheca.Core
 
         public override int GetHashCode()
         {
-            return HashCode.Combine((int)Category, ItemId, (int)Conditions, IsLump, ClockEndsAt); // an enum would be boxed
+            return HashCode.Combine(ItemId, (int)Category, (int)Conditions, IsLump, ClockEndsAt); // an enum would be boxed
         }
     }
 }
@@ -311,6 +486,10 @@ namespace Armotheca.Core
     /// </summary>
     public readonly struct ItemStack : IEquatable<ItemStack>, IPackedAuto
     {
+        public bool IsNone => Count == 0;
+
+        public static ItemStack None => default;
+
         public readonly ItemValue Unit; // every unit of the stack is this one
         public readonly int Count;
 
@@ -319,10 +498,6 @@ namespace Armotheca.Core
             Unit = unit;
             Count = count;
         }
-
-        public static ItemStack None => default;
-
-        public bool IsNone => Count == 0;
 
         /// <summary>So many of this unit. None for no unit, and for a count of zero or less.</summary>
         public static ItemStack Of(in ItemValue unit, int count = 1)
@@ -341,9 +516,11 @@ namespace Armotheca.Core
             return Of(Unit, count);
         }
 
+        // ---------- Equality ----------
+
         public bool Equals(ItemStack other)
         {
-            return Count == other.Count && Unit.Equals(other.Unit);
+            return Unit.Equals(other.Unit) && Count == other.Count;
         }
 
         public override bool Equals(object obj)
@@ -363,16 +540,16 @@ namespace Armotheca.Core
 // Core/Domain/ItemCategory.cs
 namespace Armotheca.Core
 {
-    /// <summary>The kinds of items. Replicated and saved: append, never reorder.</summary>
+    /// <summary>The kinds of items. Replicated and saved: a number in use never changes.</summary>
     public enum ItemCategory : byte
     {
-        None,
-        Material,
-        Component,
-        Weapon,
-        Helper,
-        Letter,
-        Catalyst
+        None = 0,
+        Material = 1,
+        Component = 2,
+        Weapon = 3,
+        Helper = 4,
+        Letter = 5,
+        Catalyst = 6
     }
 }
 ```
@@ -381,17 +558,17 @@ namespace Armotheca.Core
 // Core/Domain/MaterialState.cs
 namespace Armotheca.Core
 {
-    /// <summary>What a material is: decides how it is moved and what it is kept in. Stored in the item assets: append, never reorder.</summary>
+    /// <summary>What a material is: decides how it is moved and what it is kept in. Stored in the item assets: a number in use never changes.</summary>
     public enum MaterialState : byte
     {
-        Solid,
-        Flame,
-        Paste,
-        Molten,
-        Powder,
-        Liquid,
-        Essence,
-        Vapour
+        Solid = 0,
+        Flame = 1,
+        Paste = 2,
+        Molten = 3,
+        Powder = 4,
+        Liquid = 5,
+        Essence = 6,
+        Vapour = 7
     }
 }
 ```
@@ -402,7 +579,7 @@ using System;
 
 namespace Armotheca.Core
 {
-    /// <summary>What a material has on top of its state. Replicated and saved: append, never reorder.</summary>
+    /// <summary>What a material has on top of its state. Replicated and saved: a number in use never changes.</summary>
     [Flags]
     public enum MaterialConditions : byte
     {
@@ -422,9 +599,9 @@ namespace Armotheca.Inventory
     /// <summary>How a unit is moved: one at a time, or as a flow. None: nothing moves it, as a flame that stays where it burns and smoke that drifts.</summary>
     public enum MaterialShape : byte
     {
-        None,
-        Shaped,
-        Shapeless
+        None = 0,
+        Shaped = 1,
+        Shapeless = 2
     }
 }
 ```
@@ -436,13 +613,13 @@ namespace Armotheca.Inventory
     /// <summary>What a unit of a material is kept or carried in. Never stored in the unit: it follows from its state and from where it is.</summary>
     public enum MaterialContainer : byte
     {
-        None,
-        Pot,
-        Sack,
-        Jar,
-        Ladle,
-        Phial,
-        EmberPot
+        None = 0,
+        Pot = 1,
+        Sack = 2,
+        Jar = 3,
+        Ladle = 4,
+        Phial = 5,
+        EmberPot = 6
     }
 }
 ```
@@ -454,12 +631,12 @@ namespace Armotheca.Inventory
     /// <summary>The clocks of a unit, by what happens when one ends. A unit has at most one of them by itself, and never the last.</summary>
     public enum ClockKind : byte
     {
-        None,
-        Fading, // a condition goes
-        Setting, // a paste or a melt becomes a lump
-        Thinning, // bound smoke is gone
-        Dying, // an ember is out
-        Bursting // it goes off; something else has to start this one
+        None = 0,
+        Fading = 1, // a condition goes
+        Setting = 2, // a paste or a melt becomes a lump
+        Thinning = 3, // bound smoke is gone
+        Dying = 4, // an ember is out
+        Bursting = 5 // it goes off; something else has to start this one
     }
 }
 ```
@@ -471,9 +648,9 @@ namespace Armotheca.Inventory
     /// <summary>What became of a unit whose clock ran out. After Gone and Burst nothing is left of it.</summary>
     public enum ClockOutcome : byte
     {
-        Changed,
-        Gone,
-        Burst
+        Changed = 0,
+        Gone = 1,
+        Burst = 2
     }
 }
 ```
@@ -484,14 +661,21 @@ The other files of items:
 | --- | --- |
 | `Core/Data/ItemDefinition.cs` | What every unit of one item shares, or a name for a material with a condition; makes a fresh unit |
 | `Core/Data/ItemCatalog.cs` | Every definition: the lookup by ID, the name a unit goes by, and the hash |
+| `Core/Domain/StableHash.cs` | A number for some content that is the same in every process and on every platform |
 | `Core/Data/ItemLook.cs` | The white-block looks a definition chooses from |
-| `Inventory/Domain/MaterialRules.cs` | Every rule of a unit: state, shape, container, conditions and the clock |
+| `Inventory/Domain/MaterialRules.cs` | What a material is and what is done to it: state, shape, container and conditions |
+| `Inventory/Domain/ClockRules.cs` | The one clock of a unit: which it has, starting and stopping it, and what is left when it ends |
+| `Inventory/Domain/UnitMaterial.cs` | The material of a unit and what it is right now, found with one look into the catalog; both rule classes read it |
 | `Inventory/Domain/StackRules.cs` | Every rule of a stack: its size, joining with the shared clock, taking units out, settling |
 | `Core/Domain/ItemStackPacker.cs` | How a stack is written to the network and read from it |
 | `Inventory/Data/MaterialSettings.cs` | The lengths of the clocks |
-| `Inventory/Data/WhiteBlockShapes.cs` | The three meshes and the one material of the white blocks, and the adding of one block |
-| `Inventory/View/WhiteBlockItemPresenter.cs` | Builds the look of a unit from white primitives |
-| `Editor/Items/ItemTable.cs` | The one table of every item, in the order of the list |
+| `Inventory/Data/WhiteBlockSettings.cs` | The type of the asset `Settings_WhiteBlockShapes`: the three meshes and the one material of the white blocks, and the adding of one block |
+| `Inventory/Data/WhiteBlock.cs` | One block of a look: its shape, place, size and turn |
+| `Inventory/View/WhiteBlockLooks.cs` | The blocks every look is made of, as a table |
+| `Inventory/View/WhiteBlockItemPresenter.cs` | Decides which look a unit has and builds it |
+| `Editor/Items/ItemTable.cs` | The one table of every item, in the order of the list: data only |
+| `Editor/Items/ItemRow.cs` | A row of the table, and the short ways to write one |
+| `Editor/Items/ItemRowCompleter.cs` | Fills in what a row leaves out: the stack size by kind, and what a name takes from its plain material |
 | `Editor/Items/ItemBuilder.cs` | Writes the definitions, the catalog and the names from the table |
 | `Editor/Items/IsExternalInit.cs` | What the compiler needs for the records of the table |
 
@@ -501,7 +685,8 @@ The other files of items:
 
 - **EditMode (`MaterialStateTests`):** shape and container of every state, kept and loose; a lump and a frozen liquid are solids without a container, and only a liquid freezes; a material that drifts; the clock of every state and that a condition takes it over; a running clock is the unit's own unless the unit bursts; one condition fades at a time and none under a seal; what is no material has no state, shape, container, condition, lump or clock, whatever is called on it; a fresh unit of every category.
 - **EditMode (`MaterialTests`):** Hot against Cold, the other conditions together, a seal that stays; what a recipe matches; a clock starts at its full length and one that runs goes on; the lengths are those of the balancing sheet, read from the doc; a clock that is not the unit's own; only what bursts can be set off; every outcome of `Settle`, two fading conditions one after the other, a frozen liquid that thaws; `Soften`.
-- **EditMode (`StackTests`):** which units are equal, and that the clock does not count; the size of every kind; joining with equal and unequal numbers of units on each side, the rounding, ticks near the end of the range, one side or neither with a clock that runs, units that do not fit and keep their own clock, joining onto nothing, units that are not equal; taking some, all, more than there are and none; settling for every outcome with the count kept; no rule gives a stack over its size or loses a unit; comparing stacks makes no garbage; an empty, a single and a large stack come back from PurrNet's packer as they went in; the stack sizes are those of the balancing sheet.
+- **EditMode (`ItemStackTests`):** there is no stack of no unit or of no units; which units are equal, and that the clock does not count; two stacks are equal when the unit with its clock and the count are, and comparing them makes no garbage; an empty, a single and a large stack come back from PurrNet's packer as they went in.
+- **EditMode (`StackRulesTests`):** the size of every kind; joining with equal and unequal numbers of units on each side, the rounding, ticks near the end of the range, one side or neither with a clock that runs, units that do not fit and keep their own clock, joining onto nothing, units that are not equal; taking some, all, more than there are and none; settling for every outcome with the count kept; no rule gives a stack over its size or loses a unit; the stack sizes are those of the balancing sheet.
 - **EditMode (`ItemTests`):** two units are equal when everything about them is, and comparing them makes no garbage; the name a unit goes by; the hash is fixed, equal for equal content and different for any other definition or one more item; every item has an ID of its own, a category and a name; every name for a material with a condition stands for a plain material.
 - **EditMode (`ItemListTests`):** the list of the design and the catalog say the same, in both directions ([Data](#data)). It and the test of the sheet are skipped where the docs do not lie beside the game; `DocsTables` reads the tables of a doc for both.
 - **EditMode (`WhiteBlockTests`):** every item is built of white blocks without colliders; every container, a lump, a frozen liquid, a material that drifts and every look are their own; a vessel is seen only while the unit is loose.

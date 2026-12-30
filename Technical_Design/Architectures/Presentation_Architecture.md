@@ -82,7 +82,7 @@ flowchart LR
 - **Actions, not devices.** Game code reads named actions of the action maps. `Keyboard.current`, `Input.GetKey` and hard-coded buttons do not appear in it.
 - **Context stack.** Which action map is on is decided by the stack of contexts in Core's `InputService` ([_Core_Module › Input](../Core/_Core_Module.md#input)). Contexts are pushed and popped, never toggled ad hoc: two features that disable and enable the same map are how input gets stuck.
 - **What is visible decides the context.** The one navigation service pushes the interface's context with the first open screen and pops it with the last, so the input can never disagree with what the player sees ([_UI_Module › Navigation](../UI/_UI_Module.md#navigation)).
-- **Buttons are named, never written down.** A prompt asks `InputBindings` for the name of an action's button and follows its event, so it shows the player's own button for the device in use ([_Core_Module › Key Bindings](../Core/_Core_Module.md#key-bindings)).
+- **Buttons are named, never written down.** A prompt asks `ButtonNames` for the name of an action's button and follows its event, so it shows the player's own button for the device in use ([_Core_Module › Key Bindings](../Core/_Core_Module.md#key-bindings)).
 - **Only the owner reads input.** A component starts reading when its character becomes the local player's and stops when it ceases to be. A teammate's character has no input code running.
 - **Input is sampled in `Update` and consumed by the owner's simulation in the same call.** A buffered action, such as the jump buffer, is stored as a timestamp, not as an event callback that fires in the middle of a frame.
 

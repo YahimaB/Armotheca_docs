@@ -39,7 +39,7 @@ Entities and UI have no technical docs of their own: the module that owns their 
    - Compare the listings with the files from `Armotheca_docs/`: `python3 .claude/skills/docs-technical-design/scripts/check_reference_code.py`. With `--write` it rewrites the listings from the files. Never edit a listing by hand.
    - Each type appears in one document; others link it.
    - Prose doesn't retell the code.
-   - Names follow [Assets_Naming §6](../../../Guidelines/Assets_Naming.md#6-code).
+   - Names and member order follow [Code_Style](../../../Guidelines/Code_Style.md).
 6. **Stack-wide decisions** (engine, netcode, UI framework, save format) go in the Technical Overview; undecided ones in its Open Technical Decisions table.
 7. **A new module** needs the user's approval. Every step, in the docs and in the code: [Module_Architecture › Adding a Module](../../../Technical_Design/Architectures/Module_Architecture.md#adding-a-module).
 

@@ -171,7 +171,7 @@ What the interface consumes of other modules is in their Events tables: [_Core_M
 
 ## Interaction Prompt
 
-- **`InteractPrompt`** reads `PlayerInteractor.Prompt` ([_Interaction_Module › Targeting](../Interaction/_Interaction_Module.md#targeting)) and writes its lines on two events only: `OnPromptChanged`, and `InputBindings.OnChanged` for a changed button or another device. The formats, verbs and reasons are keys of `GameTexts`.
+- **`InteractPrompt`** reads `PlayerInteractor.Prompt` ([_Interaction_Module › Targeting](../Interaction/_Interaction_Module.md#targeting)) and writes its lines on two events only: `OnPromptChanged`, and `ButtonNames.OnChanged` for a changed button or another device ([_Core_Module › Key Bindings](../Core/_Core_Module.md#key-bindings)). The formats, verbs and reasons are keys of `GameTexts`.
 - **`ProgressBar`** reads `PlayerInteractor.Progress01`, the replicated progress of the target, and sets its fill only when the value differs from the one shown. It has a canvas of its own inside the HUD's. A guest's bar moves in the steps the progress is sent in.
 
 ## Player Name
@@ -222,10 +222,10 @@ namespace Armotheca.UI
     /// <summary>Base of every screen. Only the navigator opens and closes it; opening gives the keyboard and the gamepad a first element.</summary>
     public abstract class AbstractUiScreen : MonoBehaviour
     {
-        [SerializeField] private Selectable _firstSelected;
-
         /// <summary>Nothing lies behind it: going back does not close it.</summary>
         public virtual bool IsGround => false;
+
+        [SerializeField] private Selectable _firstSelected;
 
         /// <summary>Asked after OnEnable, when the screen shows what it shows.</summary>
         protected virtual Selectable FirstSelected => _firstSelected;
@@ -258,10 +258,10 @@ namespace Armotheca.UI
     /// </summary>
     public abstract class AbstractUiScope : AbstractModuleScope
     {
+        public IReadOnlyList<AbstractUiScreen> Screens => _screens;
+
         [SerializeField] [Tooltip("Every screen of this prefab. The navigator opens them by their class.")]
         private AbstractUiScreen[] _screens = { };
-
-        public IReadOnlyList<AbstractUiScreen> Screens => _screens;
 
         protected override void Configure(IContainerBuilder builder)
         {
@@ -304,7 +304,8 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Armotheca.UI.asmdef` | The assembly of the module; references Core, Networking, Movement, Interaction, PurrNet, VContainer, UniTask, TextMeshPro, uGUI and the Input System |
 | `Editor/Ui/PlainUiBuilder.cs` | The entry point: which prefabs are written, the two roots, the nesting ([The Prefabs](#the-prefabs)) |
 | `Editor/Ui/PlainScreens.cs`, `PlainWidgets.cs` | One method per screen; the rows, the notice, the prompt, the name marker and the card of the item table |
-| `Editor/Ui/UiParts.cs`, `UiPrefabs.cs`, `UiPaths.cs` | The parts a screen is made of (panel, text, button, slider, toggle, input field, rows) and the setting of references; writing, editing and nesting prefabs; where each prefab lies |
+| `Editor/Ui/UiParts.cs`, `UiLayout.cs` | The elements a screen is made of (fill, text, button, slider, toggle, input field, a row with a label); where they sit: rectangles, rows and columns |
+| `Editor/Ui/UiReferences.cs`, `UiPrefabs.cs`, `UiPaths.cs` | Writing references into the components of a prefab; writing, editing and nesting prefabs; where each prefab lies |
 
 ---
 

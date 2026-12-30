@@ -242,4 +242,4 @@ What a component is made from is a `Stock_`, never a `Material_`, so crafting ma
 
 ## 6. Code
 
-Names and formatting of code: [Code Style](Code_Style.md).
+Names, member order and formatting of code: [Code Style](Code_Style.md).

@@ -144,7 +144,7 @@ UniTask is the only asynchronous mechanism ([Overview §1](../Technical_Overview
 | Gameplay durations use network ticks, not `UniTask.Delay` | A delay is local time; rules run on host ticks ([Network_Architecture §6](Network_Architecture.md#6-time-and-determinism)) |
 | `await` never sits between validating an intent and mutating state | State may change during the await and invalidate the check; re-validate after any await on the host |
 
-`UniTask.Delay` remains fine for presentation and for waiting on the engine (`SessionService` waits three frames for PurrNet to clear its modules).
+`UniTask.Delay` remains fine for presentation and for waiting on the engine (`NetworkConnection` waits three frames for PurrNet to clear its modules).
 
 ---
 

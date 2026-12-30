@@ -45,7 +45,8 @@ status: Draft
 - Options are made only by four factories, `Press`, `Hold`, `Option` and `HeldOption`, so a combination the design does not have cannot be written: an option of the options button is never blocked, and a local option is never held.
 - `IInstantInteractable` carries out an option at once. `IContinuousInteractable` begins and ends one that is held, and shows its progress.
 - The acting player is a player ID. What else a target reads of a player returns with Inventory.
-- Every character has two components. `PlayerInteractor` is the local player's side: it finds the target, tells what the inputs would do and turns the buttons into intents. `InteractionExecutor` is the host's side: it checks an intent and has the target carry it out.
+- Every character has two components. `PlayerInteractor` is the local player's side: it tells what the inputs would do and turns the chosen option into an intent. `InteractionExecutor` is the host's side: it checks an intent and has the target carry it out.
+- `PlayerInteractor` creates two plain classes when its character becomes the local player's. `TargetTracker` finds the target and builds the prompt. `InteractionButtons` reads the two buttons and says which option they choose.
 - The rules are plain C# in `Domain/` and are tested without a scene: `TargetChoice` scores a candidate, `PromptRules` picks what each input reaches, `HoldProgress` counts a hold.
 
 **Key decisions**
@@ -67,18 +68,18 @@ status: Draft
 **Key statements**
 - `InteractionScanner` asks the physics for the colliders in the ball without allocating, leaves out every target that offers this player nothing, and keeps the one with the lowest score.
 - The score is `TargetChoice.Score`: the distance to the collider's surface, plus the facing weight times the share of a half turn between the way the player faces and the direction to the collider's middle. Both are measured on the ground.
-- `PlayerInteractor` has no target while its character is airborne or rolling ([_Movement_System › Interactions](../../GDD/02_Systems/Movement/_Movement_System.md#interactions)). The host does not check the movement state: movement is the owner's ([_Movement_Module › Networking](../Movement/_Movement_Module.md#networking)).
+- `TargetTracker` scans, and has no target while the character is airborne or rolling ([_Movement_System › Interactions](../../GDD/02_Systems/Movement/_Movement_System.md#interactions)). The host does not check the movement state: movement is the owner's ([_Movement_Module › Networking](../Movement/_Movement_Module.md#networking)).
 - `PromptRules.Build` makes the `InteractionPrompt` from the target's name and options: the first option of each trigger is the one that input reaches. A target writes its options in the order of importance.
 - A target that has several options for the options button shows the first. The list waits ([M_Targeting › Waits](../../GDD/02_Systems/Interaction/M_Targeting.md#waits-for-later-steps)).
 
 **Key decisions**
-- The prompt is a value that can be compared, so the interactor can tell a new prompt from the same one found again, and the interface writes its texts only then.
+- The prompt is a value that can be compared, so `TargetTracker` can tell a new prompt from the same one found again, and the interface writes its texts only then.
 
 ---
 
 ## The Three Inputs
 
-`PlayerInteractor` reads `Interact` and `Options` of the input context `Gameplay` ([_Core_Module › Input](../Core/_Core_Module.md#input)) in `Update`, on the owner only.
+`InteractionButtons` reads `Interact` and `Options` of the input context `Gameplay` ([_Core_Module › Input](../Core/_Core_Module.md#input)) and decides between a press and a hold. `PlayerInteractor` asks it in `Update`, on the owner only, and sends what was chosen.
 
 | Input | What is sent |
 | --- | --- |
@@ -89,7 +90,7 @@ status: Draft
 
 One intent serves all three: whether an option is done at once or held is a property of the option, which the host reads itself.
 
-- **A local option is not sent.** The interactor raises `OnLocalOption` with the target and the option's ID, and whoever has an interface for that target opens it. The target has nothing to carry out, so it needs no component on the network.
+- **A local option is not sent.** `PlayerInteractor` raises `OnLocalOption` with the target and the option's ID, and whoever has an interface for that target opens it. The target has nothing to carry out, so it needs no component on the network.
 - **An option that is blocked is not sent.**
 - **A button of a map that is off reads released,** so a screen that opens ends a hold without knowing of it.
 
@@ -250,6 +251,8 @@ namespace Armotheca.Interaction
         /// <summary>The room for options in every buffer that is handed to a target.</summary>
         public const int MaxPerTarget = 8;
 
+        public bool IsAvailable => Blocked == BlockedReason.None;
+
         public readonly byte Id; // stable per object type; sent in the intent
         public readonly InteractionTrigger Trigger;
         public readonly string VerbKey; // text key: "verb.open"
@@ -260,8 +263,6 @@ namespace Armotheca.Interaction
 
         /// <summary>It runs while its button is held: every hold, and an option of the options button that takes time.</summary>
         public readonly bool IsHeld;
-
-        public bool IsAvailable => Blocked == BlockedReason.None;
 
         private InteractionOption(byte id, InteractionTrigger trigger, string verbKey, BlockedReason blocked, bool isLocal, bool isHeld)
         {
@@ -320,9 +321,9 @@ namespace Armotheca.Interaction
     /// <summary>The three inputs. Each means one thing at every target.</summary>
     public enum InteractionTrigger : byte
     {
-        Press, // of the interact button: the target's one use
-        Hold, // of the interact button: the target's own job
-        Options // the options button: everything else
+        Press = 0, // of the interact button: the target's one use
+        Hold = 1, // of the interact button: the target's own job
+        Options = 2 // the options button: everything else
     }
 }
 ```
@@ -334,9 +335,9 @@ namespace Armotheca.Interaction
     /// <summary>Why a press or a hold cannot be done right now. The interface has a text for each: "blocked." and the name.</summary>
     public enum BlockedReason : byte
     {
-        None,
-        Busy, // every place at the target is taken
-        Locked
+        None = 0,
+        Busy = 1, // every place at the target is taken
+        Locked = 2
     }
 }
 ```
@@ -391,7 +392,9 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `Interaction/Data/InteractionSettings.cs` | The type of the asset `Settings_Interaction` |
 | `Interaction/Runtime/InteractionLayers.cs` | The layer `Interactable` and its mask |
 | `Interaction/Runtime/InteractionScanner.cs` | The physics query for the best target in front of a player |
-| `Interaction/Runtime/PlayerInteractor.cs` | The local player's side: target, prompt, buttons, intents, the root |
+| `Interaction/Runtime/PlayerInteractor.cs` | The local player's side: passes on the target and the prompt, sends the intents, follows a hold, roots the character |
+| `Interaction/Runtime/TargetTracker.cs` | The target of the local player and its prompt: when to scan, and whether the prompt is another one |
+| `Interaction/Runtime/InteractionButtons.cs` | The two buttons and the names of their actions: which option they choose, and whether a button is pressed or held |
 | `Interaction/Runtime/InteractionExecutor.cs` | The host's side: the check of an intent, the running hold, the lease |
 | `Interaction/InteractionPlayerInstaller.cs` | Registers in the local player scope: the character's `PlayerInteractor` |
 | `Interaction/InteractionSessionInstaller.cs` | Registers in the session scope: `InteractionSettings` |
@@ -408,9 +411,11 @@ The test content, in `Armotheca.DevTools`:
 
 ## Testing Notes
 
-- **EditMode (`InteractionTests`):** of two candidates the closer wins, one the player faces beats a slightly closer one at the side, one behind loses; the prompt takes the first option of each trigger, has nothing for an input the target does not offer, and keeps a blocked option with its reason; a hold fills over its duration, two players are faster by the bonus, a third is refused where two have room, progress is kept within the retention and gone after it, and what is over at completion counts for the next round; the factories make only the combinations the design has.
+- **EditMode (`InteractionTests`):** of two candidates the closer wins, one the player faces beats a slightly closer one at the side, one behind loses; the prompt takes the first option of each trigger, has nothing for an input the target does not offer, and keeps a blocked option with its reason; the factories make only the combinations the design has.
+- **EditMode (`HoldProgressTests`):** a hold fills over its duration, two players are faster by the bonus, a third is refused where two have room, progress is kept within the retention and gone after it, and what is over at completion counts for the next round.
 - **EditMode (`ContentTests`):** every test target has its collider on its own object, on the layer `Interactable`. That the installers are listed and everything is registered is checked with the containers ([Dependency_Injection › Testing Notes](../Core/Dependency_Injection.md#testing-notes)).
-- **PlayMode (`InteractionTests`):** a host alone, with real key presses. At the gate the prompt shows the press and the option, `E` opens it and the verb changes, a locked gate blocks the press and `E` does nothing. At the crank a hold makes progress and roots the character, releasing ends it and keeps the progress, a roll ends it and leaves the character free, a full hold counts a turn, and holding `F` unwinds. At the board `E` opens the note and `Escape` closes it. In the air and with nothing in reach there is no prompt. A changed button shows in the prompt.
+- **PlayMode (`InteractionTests`):** a host alone, with real key presses. At the gate the prompt shows the press and the option, `E` opens it and the verb changes, a locked gate blocks the press and `E` does nothing. At the board `E` opens the note and `Escape` closes it. In the air and with nothing in reach there is no prompt. A changed button shows in the prompt.
+- **PlayMode (`HoldTests`):** a host alone at the crank, with real key presses. A hold makes progress and roots the character, releasing ends it and keeps the progress, a roll ends it and leaves the character free, a screen that opens ends it, a full hold counts a turn, and holding `F` unwinds.
 - **PlayMode, second process (`TwoPlayerTests`):** the test client joins with `-bot gate` and the host sees the gate open; with `-bot hold` the host sees the guest at the crank and rooted, and when the client's process is killed, the place at the crank is free and the member list has shrunk.
 - **Not tested:** the tap rule at a target that offers a press and a hold, since no test target offers both; two players pressing at the same moment; a hold that ends because the player is pushed out of reach, since nothing pushes; latency.
 
