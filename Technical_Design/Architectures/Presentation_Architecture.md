@@ -11,7 +11,7 @@ status: Draft
 
 The presentation view: how UI, input, animation, VFX, audio and camera are attached to the simulation without becoming part of it.
 
-The game presents little yet: a character of white blocks and a camera, no screen and no sound ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)). The principle, the place of presentation code and input are fixed here; most rules for animation, VFX and audio wait.
+The game presents little yet: characters and test targets of white blocks, a camera, the first screens and the interaction prompt as flat panels, and no sound ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)). The principle, the place of presentation code and input are fixed here; most rules for animation, VFX and audio wait.
 
 **Contents:** [1. Principle](#1-principle) · [2. Where Presentation Code Lives](#2-where-presentation-code-lives) · [3. Input](#3-input) · [4. Animation, VFX and Audio](#4-animation-vfx-and-audio)
 
@@ -45,7 +45,7 @@ Consequences:
 - **The way back is an intent.** A button does not change state; it calls the module's public action method, which sends the intent ([Network_Architecture §3](Network_Architecture.md#3-command-pipeline)).
 - **Views are disposable.** A view can be destroyed, pooled or reloaded at any time; when it comes back it reads current state and is correct. No view holds information that exists nowhere else.
 
-What Core and Networking already offer to an interface that does not exist yet: `ISessionService.OnStateChanged` and `OnSessionEnded`, `LobbyService.OnChanged` with `Members`, `AppFlow.OnNotice`, `UserSettingsService.OnChanged`, and the texts of `GameTexts`.
+How the interface is built on this principle, with injected components and services: [_UI_Module](../UI/_UI_Module.md#architecture--implementation-approaches).
 
 ---
 
@@ -58,7 +58,7 @@ What Core and Networking already offer to an interface that does not exist yet: 
 
 The split follows one question: does the view belong to a 3D object's prefab (module `View/`) or to the interface the player reads (UI module)? Either way it only subscribes and renders.
 
-A view on a prefab that needs services and nothing from the network derives from `AbstractInjectedView`: it is injected in `Awake` from the scope of its scene and then gets `OnReady` ([Dependency_Injection](../Core/Dependency_Injection.md#unity-c-reference-code)). The one view that is built, `PlayerBodyView` in Movement's `View/`, needs no service.
+A view on a prefab that needs services and nothing from the network derives from `AbstractInjectedView`: it is injected in `Awake` from the scope of its scene and then gets `OnReady` ([Dependency_Injection](../Core/Dependency_Injection.md#unity-c-reference-code)). `PlayerNameMarker`, the name above a teammate, is one. `PlayerBodyView` in Movement's `View/` needs no service.
 
 ---
 
@@ -69,18 +69,22 @@ flowchart LR
     DEV["Devices<br/>keyboard, mouse, gamepad"]
     IA["Input System actions<br/>IA_Player"]
     SVC["InputService (Core)<br/>context stack"]
-    GP["Gameplay readers<br/>owner character, camera"]
+    GP["Gameplay readers<br/>owner character, camera, interactor"]
+    UI["Interface readers<br/>the back button"]
+    NAV["UiNavigator (UI)<br/>a screen is open"]
     DEV --> IA
     IA --> SVC
     SVC -->|"context: Gameplay"| GP
+    SVC -->|"context: Interface"| UI
+    NAV -->|"pushes and pops Interface"| SVC
 ```
 
 - **Actions, not devices.** Game code reads named actions of the action maps. `Keyboard.current`, `Input.GetKey` and hard-coded buttons do not appear in it.
 - **Context stack.** Which action map is on is decided by the stack of contexts in Core's `InputService` ([_Core_Module › Input](../Core/_Core_Module.md#input)). Contexts are pushed and popped, never toggled ad hoc: two features that disable and enable the same map are how input gets stuck.
+- **What is visible decides the context.** The one navigation service pushes the interface's context with the first open screen and pops it with the last, so the input can never disagree with what the player sees ([_UI_Module › Navigation](../UI/_UI_Module.md#navigation)).
+- **Buttons are named, never written down.** A prompt asks `InputBindings` for the name of an action's button and follows its event, so it shows the player's own button for the device in use ([_Core_Module › Key Bindings](../Core/_Core_Module.md#key-bindings)).
 - **Only the owner reads input.** A component starts reading when its character becomes the local player's and stops when it ceases to be. A teammate's character has no input code running.
 - **Input is sampled in `Update` and consumed by the owner's simulation in the same call.** A buffered action, such as the jump buffer, is stored as a timestamp, not as an event callback that fires in the middle of a frame.
-
-Not back: the contexts of interfaces, the event for a change between keyboard and gamepad, and rebinding ([_Core_Module › Waits for Later Steps](../Core/_Core_Module.md#waits-for-later-steps)).
 
 ---
 

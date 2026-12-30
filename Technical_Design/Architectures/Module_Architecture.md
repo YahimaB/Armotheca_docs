@@ -24,8 +24,8 @@ Each module is one assembly ([_Module_Map](../_Module_Map.md)). The assembly gra
 | `Armotheca.<Module>` | `Scripts/<Module>/` | Only the modules allowed by §3, plus the packages it uses | `autoReferenced: false`; references are listed explicitly |
 | `Armotheca.Tests.EditMode` | `Tests/EditMode/` | The modules it tests, PurrNet, VContainer, NUnit | Rules, the registrations of the installers and the checks of §6; no session |
 | `Armotheca.Tests.PlayMode` | `Tests/PlayMode/` | The modules it tests, PurrNet, VContainer, UniTask | A hosted session, alone and with a second process |
-| `Armotheca.Editor` | `Scripts/Editor/` | Any module | Editor-only tooling; never referenced by runtime assemblies. Built: `Build/TestClientBuilder.cs` |
-| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game; compiled in the Editor and in development builds only, and referenced by the PlayMode tests alone. Built: the game driver and the client bot ([_Movement_Module](../Movement/_Movement_Module.md#unity-c-reference-code)) |
+| `Armotheca.Editor` | `Scripts/Editor/` | Any module | Editor-only tooling; never referenced by runtime assemblies. Built: `Build/TestClientBuilder.cs`, and `Ui/PlainUiBuilder.cs` with the files beside it ([_UI_Module › The Prefabs](../UI/_UI_Module.md#the-prefabs)) |
+| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game; compiled in the Editor and in development builds only, and referenced by the PlayMode tests alone. Built: the game driver and the client bot ([_Movement_Module](../Movement/_Movement_Module.md#unity-c-reference-code)), and the test targets ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)) |
 
 - No code lives in `Assembly-CSharp`. A script outside an `.asmdef` folder has no boundaries and slows compilation; it fails review.
 - Third-party code keeps its own assemblies (`Assets/ThirdParty`) and is referenced only by the modules that need it.
@@ -39,10 +39,10 @@ Modules are grouped into five layers. A layer is a ranking for dependencies, not
 | Layer | Modules that are back | Role |
 | --- | --- | --- |
 | L0 Foundation | Core, Networking | Dependency-injection base, contracts (ports), rule-free local services; session, lobby and transport |
-| L1 Mechanics | Movement | What a player character and an item can do, independent of the workshop loop |
+| L1 Mechanics | Movement, Interaction | What a player character and an item can do, independent of the workshop loop. Interaction references Movement |
 | L2 Team state | — | The team's persistent state |
 | L3 Features | — | The game loop built from mechanics and team state |
-| L4 Presentation | — | Views, sounds, music and particles of every module; nothing depends on them |
+| L4 Presentation | UI | Views, sounds, music and particles of every module; nothing depends on them |
 
 Every module may reference Core, and L4 may reference every module below it. Which module references which, and which modules are not back: [_Module_Map](../_Module_Map.md#modules). A module that comes back or is new gets its layer here ([Adding a Module](#adding-a-module)).
 
@@ -125,7 +125,7 @@ Crossings that are built:
 
 | Crossing | Port (in Core) | Implemented by | Consumed by |
 | --- | --- | --- | --- |
-| Releasing the locks and memberships of a leaving player | `IPlayerBound` ([_Core_Module › Leases](../Core/_Core_Module.md#leases)) | Every host-side lock or membership; no module has one yet | Networking, when a player leaves |
+| Releasing the locks and memberships of a leaving player | `IPlayerBound` ([_Core_Module › Leases](../Core/_Core_Module.md#leases)) | Every host-side lock or membership; today `InteractionExecutor`, for a player's hold | Networking, when a player leaves |
 
 Port rules:
 

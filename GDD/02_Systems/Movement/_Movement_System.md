@@ -31,13 +31,14 @@ References: **Overcooked / PlateUp!** (instant movement with a dash for crowded 
 
 ## Interactions
 
-A character is in one movement state at a time, and the state decides which moves are open.
+A character is in one movement state at a time, and the state decides which moves are open and whether the player can interact.
 
-| State | The character | Can sprint | Can jump | Can roll |
-| --- | --- | --- | --- | --- |
-| Grounded | Stands or moves on the ground | Yes | Yes | Yes |
-| Airborne | Jumps or falls | No ([M_Jump](M_Jump.md#rules)) | No | No |
-| Rolling | Is in a roll | No | No | No |
+| State | The character | Can sprint | Can jump | Can roll | Can interact |
+| --- | --- | --- | --- | --- | --- |
+| Grounded | Stands or moves on the ground | Yes | Yes | Yes | Yes |
+| Airborne | Jumps or falls | No ([M_Jump](M_Jump.md#rules)) | No | No | No |
+| Rolling | Is in a roll | No | No | No | No |
+| Rooted | Stands still while the player holds at a target ([M_Continuous_Interaction › Rooted](../Interaction/M_Continuous_Interaction.md#rooted)); it cannot walk | No | No | Yes: the roll ends the hold | It is the hold |
 
 - **A character that walks off an edge** stays grounded for the coyote time and is airborne after it ([M_Jump](M_Jump.md#rules)).
 - **A roll that leaves the ground** goes on to its end and falls meanwhile.
@@ -46,9 +47,8 @@ A character is in one movement state at a time, and the state decides which move
 
 What the design of movement holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **A hold at a target roots the player:** with Interaction.
 - **A downed player cannot move:** with Combat.
-- **What each state allows besides moving** (the weapons' attacks, interacting): with Combat and Interaction.
+- **Whether the weapons attack in each state:** with Combat.
 
 ## Open Questions
 

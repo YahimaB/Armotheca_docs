@@ -19,10 +19,12 @@ On the `rebuild` branch a module is listed here when it is back ([Rebuild_Plan](
 | Core | `Armotheca.Core` | — | [_Core_Module](Core/_Core_Module.md) | — |
 | Networking | `Armotheca.Networking` | — | [_Networking_Module](Networking/_Networking_Module.md) | Core |
 | Movement | `Armotheca.Movement` | [Movement](../GDD/02_Systems/Movement/_Movement_System.md) | [_Movement_Module](Movement/_Movement_Module.md) | Core |
+| Interaction | `Armotheca.Interaction` | [Interaction](../GDD/02_Systems/Interaction/_Interaction_System.md) | [_Interaction_Module](Interaction/_Interaction_Module.md) | Core, Movement |
+| UI | `Armotheca.UI` | — ([_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | [_UI_Module](UI/_UI_Module.md) | Core, Networking, Movement, Interaction |
 
 `Depends on` lists the modules each assembly references. Layers, ports and the rules for adding a dependency: [Module_Architecture](Architectures/Module_Architecture.md#2-module-layers). The steps for a new module: [Adding a Module](Architectures/Module_Architecture.md#adding-a-module).
 
-Not back: Interaction, Inventory, Crafting, Combat, Progression, Processing, Automation, Orders, Market, Exploration, Endgame, Feedback, UI. A row returns with its module.
+Not back: Inventory, Crafting, Combat, Progression, Processing, Automation, Orders, Market, Exploration, Endgame, Feedback. A row returns with its module.
 
 ## Entities and UI
 
@@ -30,6 +32,14 @@ Where each GDD entity, location and screen is implemented.
 
 | GDD doc | Module | Section |
 | --- | --- | --- |
-| [E_Player](../GDD/03_Entities/Player/E_Player/E_Player.md) | Movement | [_Movement_Module › The Player Character](Movement/_Movement_Module.md#the-player-character) |
+| [E_Player](../GDD/03_Entities/Player/E_Player/E_Player.md) | Movement, Interaction | [_Movement_Module › The Player Character](Movement/_Movement_Module.md#the-player-character); what it reaches for in [_Interaction_Module › Targeting](Interaction/_Interaction_Module.md#targeting) |
+| [UI_Interaction_Prompt](../GDD/05_UI/Hud/UI_Interaction_Prompt.md) | Interaction (what a target offers), UI (view) | [_Interaction_Module › Events](Interaction/_Interaction_Module.md#events), [_UI_Module › Interaction Prompt](UI/_UI_Module.md#interaction-prompt) |
+| All other `UI_` docs ([_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | UI | [_UI_Module](UI/_UI_Module.md) |
 
-Not back: every other entity, every location and every screen. A row returns with its doc. Which modules build a feature returns as a table with the first feature doc.
+Not back: every other entity, every location and the screens of later systems. A row returns with its doc.
+
+## Features
+
+| Feature | Modules |
+| --- | --- |
+| [F07_Co_Op](../GDD/01_Features/F07_Co_Op.md) | Networking (the session and the lobby), UI (their screens), and every module's Networking section |

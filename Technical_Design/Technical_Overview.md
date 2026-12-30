@@ -2,7 +2,7 @@
 
 > Technical counterpart of the [Vision](../GDD/00_Overview/Vision.md). Technical docs are organised by code module; see [_Module_Map](_Module_Map.md). The architecture across modules, level by level, is in [_Architecture_Map](Architectures/_Architecture_Map.md).
 
-**On the `rebuild` branch** this document describes the stack and the two modules that are back, Core and Networking ([Rebuild_Plan](../Development_Phases/Rebuild_Plan.md)). What a later system brings is listed in [Waits for Later Steps](#6-waits-for-later-steps).
+**On the `rebuild` branch** this document describes the stack and the modules that are back ([_Module_Map](_Module_Map.md#modules)). What a later system brings is listed in [Waits for Later Steps](#6-waits-for-later-steps).
 
 ## 1. Technology Stack (Decided)
 

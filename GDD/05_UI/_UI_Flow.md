@@ -1,0 +1,58 @@
+---
+id: _UI_Flow
+type: ui-flow
+status: Draft
+---
+
+# UI Flow
+
+> **Overview:** [Glossary](../00_Overview/Glossary.md) · **Composition:** [UI Composition](../../Guidelines/UI_Composition.md) · **Technical:** [_UI_Module](../../Technical_Design/UI/_UI_Module.md)
+
+Categories and element types follow [UI Composition §2](../../Guidelines/UI_Composition.md#2-categories).
+
+## Flow
+
+```mermaid
+flowchart LR
+    Menu[UI_Main_Menu] -->|host| Lobby[UI_Lobby]
+    Menu -->|join| Join[UI_Join] -->|joined| Lobby
+    Lobby -->|the host starts| Play([Gameplay])
+    Lobby -->|leave| Menu
+    Play -->|face an object| Prompt[UI_Interaction_Prompt]
+    Play -->|pause button| Pause[UI_Pause]
+    Pause -->|resume| Play
+    Pause -->|leave| Menu
+    Menu --> Settings[UI_Settings]
+    Pause --> Settings
+    Settings --> Controls[UI_Controls]
+    Play -->|the session ends| Menu
+    Menu -.->|a wait or a reason| Notice[UI_Notice]
+    Join -.-> Notice
+```
+
+One screen is open at a time, and the back button returns to the one before it. [UI_Notice](Popups/UI_Notice.md) lies over whatever is open.
+
+## Screens
+
+| ID | Shows | Status |
+| --- | --- | --- |
+| [UI_Main_Menu](Screens/UI_Main_Menu.md) | The player's name, hosting, and the ways to joining and the settings | Draft |
+| [UI_Join](Screens/UI_Join.md) | The lobbies on the local network, and joining by address | Draft |
+| [UI_Lobby](Screens/UI_Lobby.md) | Who is in the session, who is ready, and the start | Draft |
+| [UI_Settings](Screens/UI_Settings.md) | Volume, look and display | Draft |
+| [UI_Controls](Screens/UI_Controls.md) | Which button does what, and changing it | Draft |
+| [UI_Pause](Screens/UI_Pause.md) | Resume, settings and leaving, over the running game | Draft |
+| [UI_Notice](Popups/UI_Notice.md) | A wait that can be cancelled, or why something ended | Draft |
+| [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | The target, what each input does there, hold progress | Draft |
+| [UI_Player_Name](World/UI_Player_Name.md) | The name above a teammate, in their colour | Draft |
+
+## Waits for Later Steps
+
+What the flow holds on `master` and this branch does not have yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
+
+- **The screens and displays of later systems** (letters, the assembly bench, realm pressure, the void merchant, weapon slots, HUD hints, backpack, building menu, technology tree, station output, weapon modifiers, door forecast, rig state): each with the system it shows.
+- **What the build on `master` shows without a doc** (vitals, the treasury, timing bar and gauge, the objective bar, victory, object markers, messages, the location name, hurt and fade overlays): each with its system, and then with a doc.
+- **What a mechanic names without a doc** (the previews of a line and of a placement): with Processing.
+- **The art style of the interface** ([VFX and UI §2](../../Art_Direction/00_Basics/VFX_and_UI.md#2-interface)): the screens are flat panels in the default font until the owner of the game ends the white-block phase.
+
+A test screen, the note of the test board, is no part of the game's flow ([Rebuild_Plan › Step 3](../../Development_Phases/Rebuild_Plan.md#step-3-what-was-left-out)).

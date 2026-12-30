@@ -11,7 +11,7 @@ status: Draft
 
 The mechanics-level view: the one shape every mechanic is built in, how entities are composed, and how modules cooperate. Rules and tuning stay in the GDD and balancing sheets; each mechanic's implementation stays in its module doc.
 
-Movement is the only mechanic module that is back ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)), and the host does not decide it ([Network_Architecture §3](Network_Architecture.md#3-command-pipeline)). So this document still holds the rules the first host-decided mechanic will be built by, with examples from Core, Networking and Movement.
+Two mechanic modules are back ([_Module_Map](../_Module_Map.md#modules)): Movement, which the host does not decide ([Network_Architecture §3](Network_Architecture.md#3-command-pipeline)), and Interaction, the first the host decides. The examples are from Core, Networking, Movement and Interaction.
 
 **Contents:** [1. The Mechanic Slice](#1-the-mechanic-slice) · [2. Pattern per Module](#2-pattern-per-module) · [3. Entity Composition](#3-entity-composition) · [4. Items Are Data](#4-items-are-data) · [5. State Machines](#5-state-machines) · [6. Cross-Module Collaboration](#6-cross-module-collaboration) · [7. Inputs to Rules](#7-inputs-to-rules) · [8. Extension Recipes](#8-extension-recipes) · [Testing Notes](#testing-notes)
 
@@ -48,6 +48,7 @@ What the shell of every mechanic does:
 | Module | Central pattern |
 | --- | --- |
 | [Movement](../Movement/_Movement_Module.md#architecture--implementation-approaches) | **State** pattern: one class per movement state over a plain motor, and a plain machine that alone changes the state |
+| [Interaction](../Interaction/_Interaction_Module.md#architecture--implementation-approaches) | **Contracts with options:** a target writes what it offers a player now, and one pair of components per character turns a button into an intent and carries it out |
 
 The pattern of every other gameplay module returns with the module.
 

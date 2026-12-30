@@ -1,0 +1,331 @@
+---
+id: _UI_Module
+type: module
+module: UI
+namespace: Armotheca.UI
+status: Draft
+---
+
+# UI Module
+
+> **Design:** [_UI_Flow](../../GDD/05_UI/_UI_Flow.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md) · **Composition:** [UI Composition](../../Guidelines/UI_Composition.md)
+
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Containers](#containers) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Events](#events) · [Main Menu](#main-menu) · [Join and Lobby](#join-and-lobby) · [Settings and Controls](#settings-and-controls) · [Pause](#pause) · [Notice](#notice) · [Interaction Prompt](#interaction-prompt) · [Player Name](#player-name) · [The Prefabs](#the-prefabs) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+
+## Scope
+
+| GDD doc | Implemented in |
+| --- | --- |
+| [_UI_Flow](../../GDD/05_UI/_UI_Flow.md) | [Navigation](#navigation) |
+| [UI_Main_Menu](../../GDD/05_UI/Screens/UI_Main_Menu.md) | [Main Menu](#main-menu) |
+| [UI_Join](../../GDD/05_UI/Screens/UI_Join.md), [UI_Lobby](../../GDD/05_UI/Screens/UI_Lobby.md) | [Join and Lobby](#join-and-lobby) |
+| [UI_Settings](../../GDD/05_UI/Screens/UI_Settings.md), [UI_Controls](../../GDD/05_UI/Screens/UI_Controls.md) | [Settings and Controls](#settings-and-controls) |
+| [UI_Pause](../../GDD/05_UI/Screens/UI_Pause.md) | [Pause](#pause) |
+| [UI_Notice](../../GDD/05_UI/Popups/UI_Notice.md) | [Notice](#notice) |
+| [UI_Interaction_Prompt](../../GDD/05_UI/Hud/UI_Interaction_Prompt.md) | [Interaction Prompt](#interaction-prompt) |
+| [UI_Player_Name](../../GDD/05_UI/World/UI_Player_Name.md) | [Player Name](#player-name) |
+
+---
+
+## Technical Specifications
+
+- **Prefabs:** `PF_UI_Root` (menus, lobby, settings, the notice) and `PF_UI_Game` (HUD and in-game screens). Each has its container on its root.
+- **Canvases:** one per layer of [UI Composition §7](../../Guidelines/UI_Composition.md#7-layers-and-sort-order), scaled with the screen from 1920 × 1080.
+- **Steering:** uGUI's `InputSystemUIInputModule` on its default actions (navigate, submit, click) moves through an interface with keyboard, mouse and gamepad. Going back and pausing are actions of our own ([Navigation](#navigation)).
+- **Folders, element names and hierarchy:** [UI Composition](../../Guidelines/UI_Composition.md).
+
+---
+
+## Architecture & Implementation Approaches
+
+### Selected: Approach C — Injected components and services
+
+**Key statements**
+- The interface is small components that get services through `[Inject]` fields, and plain services that hold what several components share ([Rules](#rules)).
+- The in-game interface is a prefab of its own, created when the local player's character exists, so its fields always have real services ([Containers](#containers)).
+- One navigation service opens and closes screens and sets the input context ([Navigation](#navigation)).
+
+**Key decisions**
+- Splitting a screen into small components solves the size problem that presenters were meant to solve.
+- Containers already give every service the right lifetime, so a component can ask for what it shows.
+- State that parts share has one owner, a service, instead of parts that reference each other.
+
+### Rejected
+
+- **Approach A — Views find their module and manage themselves:** nothing owns what is open, what has focus and which input context is active, and formatting piles up in `MonoBehaviour`s.
+- **Approach B — Passive view with presenter:** presenters mostly passed values along, at the cost of a second class per interface.
+
+---
+
+## Rules
+
+What every component and service of the interface keeps to.
+
+- **Two kinds of classes.** A service is plain C#: it holds state that more than one place needs, raises events when it changes and has methods for player actions; it knows nothing of `GameObject`s or uGUI. A UI component is a `MonoBehaviour` on a prefab: it shows state and passes on clicks, has no game rules, and keeps only what nobody else needs.
+- **Injection.** Components and services use private `[Inject]` fields. A UI prefab is created by the container that has the services it needs ([Containers](#containers)). If a component needs a service its container cannot see, the prefab is in the wrong container.
+- **Showing state.** Subscribe in `OnEnable` and refresh at once, unsubscribe in `OnDisable`: this keeps a component right for late joiners and after reopening. Refresh on events. `Update` is for values without an event, and it sets nothing while the value is the one already shown.
+- **What must react while hidden** stays active and hides a child named `Panel`, as `NoticePopup` and `InteractPrompt` do.
+- **Player actions.** `AddListener` gets a method, never a lambda. A click calls one service method. The component does not change its own display to match; it waits for the event, because the host may refuse.
+- **Size.** One component shows one thing. If it cannot be read in one go, split the prefab. Parts never reference each other sideways, they share a service.
+- **List rows do not inject.** The list calls `Show(data)` and the row raises `OnClicked`.
+- **Screens are opened by their class:** `_navigator.Open<SettingsScreen>()`. No caller instantiates a UI prefab itself, and only the navigator calls `SetOpen`. What the session opens is in one place, `SessionScreens`; what a running game opens in `GameScreens`.
+- **A message the player must answer** goes through `NoticeService`.
+- **Text.** A text that code sets comes from `GameTexts` by key; a caption that never changes is written into the prefab ([_Core_Module › Texts](../Core/_Core_Module.md#texts)).
+
+The shared services, all of `UiScope`:
+
+| Service | Holds |
+| --- | --- |
+| `UiNavigator` | The open screens and the way back |
+| `NoticeService` | The notice over everything else |
+| `SelectionKeeper` | The last selected element; gives the keyboard and the gamepad their selection back |
+| `SessionConnector`, `LobbySearch` | Hosting and joining behind a notice; the lobbies found |
+
+---
+
+## Containers
+
+The interface has two containers, because it has two lifetimes ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)).
+
+| Interface | Container | Sees |
+| --- | --- | --- |
+| Menus, lobby, settings, controls, the notice | `UiScope` on `PF_UI_Root`, a child of the root scope. `PF_UI_Root` lies inside `PF_RootScope` and lives as long as the application | The application: session, lobby, settings, input |
+| HUD, pause, and the screens a running game opens | `GameUiScope` on `PF_UI_Game`, a child of the local player's scope | The application, the session and the local player's own character |
+| A label on a 3D object | The container of its scene, through `AbstractInjectedView` | The application and the session |
+
+- **Both are `AbstractUiScope`s.** When one is built it injects every component below it and hands its screens to the navigator.
+- **`GameUiOpener`** creates the in-game prefab when the local player's scope is bound ([Dependency_Injection](../Core/Dependency_Injection.md#binding-a-port-to-its-implementer)) and removes it when it is unbound. A container has one parent, and this one needs the game, so the opener makes it a child of the player's and registers in it the one object of the menus that both share: `UiNavigator`.
+- **On removal** the opener takes the screens back from the navigator, turns the prefab off so that every component unsubscribes while its services still exist, and then disposes the container.
+
+---
+
+## Navigation
+
+Layers and sort orders are defined in [UI Composition §7](../../Guidelines/UI_Composition.md#7-layers-and-sort-order). On top of them, one navigation service (`UiNavigator`) owns what is open.
+
+Which screen leads to which is the design's: [_UI_Flow › Flow](../../GDD/05_UI/_UI_Flow.md#flow).
+
+- **One screen at a time, with a way back.** `Open<T>` closes the current screen and puts the new one on top of a history; `Back` returns to the one before.
+- **A ground screen** (`AbstractUiScreen.IsGround`) is one that nothing lies behind: the main menu and the lobby. `Back` does not close it; `Reset<T>` and `CloseAll` do.
+- **The navigator sets the input context.** It pushes `Interface` with the first open screen and pops it with the last ([_Core_Module › Input](../Core/_Core_Module.md#input)), so input cannot disagree with what is visible. Behind a screen the character gets no input.
+- **`SessionScreens`** follows the session: `Offline` resets to the main menu unless the menu or the join screen is open, `InLobby` resets to the lobby, `InGame` closes everything. It also shows the reason of `AppFlow.OnNotice` as a notice.
+- **`BackKey`** reads `Interface/Back` and goes one screen back. It does nothing while a notice is shown; while a new button is awaited it only ends the waiting ([_Core_Module › Key Bindings](../Core/_Core_Module.md#key-bindings)); in a text field it first ends the typing.
+- **`GameScreens`** reads `Player/Pause` and opens the pause screen in a running game. It asks nothing else: the map `Player` is off while any screen is open.
+- **Pausing does not stop the simulation.** A pause screen changes the local input context only; `Time.timeScale` is no gameplay mechanism in a networked game.
+- **The keyboard and the gamepad never lose their place.** Unity drops the selection when a button turns off or the player clicks beside every button. `SelectionKeeper` brings it back with the player's next step in a direction, never by itself: a press meant for the old button must not hit another one. It works only while a screen or a notice is open. A screen selects its first element when it opens.
+
+---
+
+## uGUI Performance
+
+- **Split canvases by change frequency.** A change to one element rebuilds its whole canvas. A layer is a canvas; a part that changes every frame gets a nested one.
+- **`Raycast Target` is off by default,** on only for elements that take pointer input. A world-space canvas has no raycaster unless it is used with the pointer.
+- **No Layout Groups or Content Size Fitters in subtrees that change every frame.** They arrange once.
+- **Repeated items are reused:** a list keeps its rows and turns off those it does not need.
+
+---
+
+## Networking
+
+Views run on every peer and only read replicated state. Actions go through the owning module's services and intents: `ISessionService`, `LobbyService.SetReady`, `PlayerInteractor`.
+
+---
+
+## Events
+
+| Event | Raised when | Consumed by |
+| --- | --- | --- |
+| `NoticeService.OnChanged` | A notice is shown, replaced or closed | `NoticePopup` |
+| `LobbySearch.OnChanged` | A search began or ended, or its result was cleared | `LobbyListPanel` |
+| A row's `OnClicked` | The player pressed the row | Its list |
+
+What the interface consumes of other modules is in their Events tables: [_Core_Module](../Core/_Core_Module.md#events), [_Networking_Module](../Networking/_Networking_Module.md#events), [_Interaction_Module](../Interaction/_Interaction_Module.md#events).
+
+---
+
+## Main Menu
+
+- `MainMenuScreen` writes the player's name into the user settings when the field is left ([_Core_Module › User Settings](../Core/_Core_Module.md#user-settings)). Hosting goes through `SessionConnector`.
+
+## Join and Lobby
+
+- **`SessionConnector`** hosts or joins behind a notice whose button cancels the token of `ISessionService.HostAsync` or `JoinAsync`. It shows nothing after the call: success ends in the lobby or the game, where `SessionScreens` closes the notice, and a failure comes back through `AppFlow.OnNotice` as every end of a session does. The one result without that event is an attempt refused because another one runs, which only a build started with `-host` or `-join` can cause; the notice then stays until that attempt ends.
+- **`LobbySearch`** asks `ILobbyProvider` for the lobbies of the local network ([_Networking_Module › Finding a Lobby](../Networking/_Networking_Module.md#finding-a-lobby)). The last result stays until the new one is there; `Clear` forgets it and stops a running search.
+- **`JoinScreen`** joins at the game port of `NetworkSettings` and keeps the address in the user settings. Its `LobbyListPanel` searches whenever it appears; a row can be pressed while `LobbyInfo.CanJoin` says so.
+- **`LobbyScreen`** shows `LobbyService` and the session's state. `LobbyService.CanStart` is the host's rule ([_Networking_Module › The Lobby](../Networking/_Networking_Module.md#the-lobby)). Its `LobbyMembersPanel` creates one `PlayerWidget` per place of the session once and fills them from `LobbyService.Members`.
+
+## Settings and Controls
+
+- **`AbstractSettingsPanel`** is the base of the three panels of `SettingsScreen`: it shows the current `UserSettings` on `OnChanged` and writes every change at once through `UserSettingsService.Change`. A control is set without notifying, so showing a value never writes it back.
+- **`ControlsScreen`** creates one `BindingWidget` per slot of `InputBindings` ([_Core_Module › Key Bindings](../Core/_Core_Module.md#key-bindings)) and refreshes them on `InputBindings.OnChanged`. Leaving the screen cancels a waiting for a button.
+
+## Pause
+
+- `PauseScreen` is a screen of the in-game prefab, so it exists only in a running game. The settings screen it opens is the one of the menus, on top of it.
+
+## Notice
+
+- **`NoticeService`** holds one `Notice` or none: a message, the caption of its button and what the button does. `ShowReason(key)` shows the text of a key with an OK button.
+- **`NoticePopup`** stays active and shows its panel while there is a notice. Its background covers the screen on a higher canvas, so nothing below takes the pointer; its button navigates nowhere, so the selection stays on it; and it gives the selection back to where it was when the notice closes.
+- A notice exists in the menus only: when the lobby or the game opens, `SessionScreens` closes it.
+
+## Interaction Prompt
+
+- **`InteractPrompt`** reads `PlayerInteractor.Prompt` ([_Interaction_Module › Targeting](../Interaction/_Interaction_Module.md#targeting)) and writes its lines on two events only: `OnPromptChanged`, and `InputBindings.OnChanged` for a changed button or another device. The formats, verbs and reasons are keys of `GameTexts`.
+- **`ProgressBar`** reads `PlayerInteractor.Progress01`, the replicated progress of the target, and sets its fill only when the value differs from the one shown. It has a canvas of its own inside the HUD's. A guest's bar moves in the steps the progress is sent in.
+
+## Player Name
+
+- **`PlayerNameMarker`** is an `AbstractInjectedView` on a world-space canvas of `PF_Player`. It takes the name and the colour index of its character's owner from `LobbyService.Members` and the colour from `UiPalette.PlayerColor`, and shows nothing on the own character.
+- It refreshes on `LobbyService.OnChanged` and when the character gets its owner (`NetworkPlayer.OnPlayerIdChanged`), and turns to the camera when the camera has moved (`ThirdPersonCamera.OnMoved`), only while it shows. It has no update of its own.
+
+---
+
+## The Prefabs
+
+Every prefab of the interface is written by an editor script, `Scripts/Editor/Ui/PlainUiBuilder.cs` (menu **Armotheca › Build › Plain UI**): flat panels, the default font, no sprites. A prefab is never edited by hand, because the script writes over it.
+
+- **Why a script that is kept,** when the rest of the generator is not back: on `master` the generator only put together screens that were made by hand with art. Here a screen is a few lines, every later step adds its own, and prefabs with this many references cannot be reviewed as files.
+- **It nests anew on every run:** `PF_UI_Root` into `PF_RootScope` and the name marker into `PF_Player`. A prefab that is written again gets new internal IDs.
+
+| Prefab | Holds |
+| --- | --- |
+| `Prefabs/UI/PF_UI_Root` | `UiScope`, `UiInstaller`; the event system; `Screen_Layer` with the main menu, join, lobby, settings and controls screens; `Popup_Layer` with the notice. Nested in `PF_RootScope` |
+| `Prefabs/UI/PF_UI_Game` | `GameUiScope`, `GameUiInstaller`; `Hud_Layer` with the interaction prompt; `Screen_Layer` with the pause screen |
+| `Prefabs/Test/PF_UI_Game_Test` | A variant of `PF_UI_Game` with the test board's note and its opener ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)). `UiInstaller` creates this one until the test targets go; then it points to `PF_UI_Game` |
+| One per screen, row and widget, in `Prefabs/UI/<Feature>` | The components of the sections above. Their paths are in `Editor/Ui/UiPaths.cs` |
+| `Prefabs/UI/Lobby/World/PF_UI_PlayerName_Marker` | The name marker, nested in `PF_Player` |
+
+### Adding a Screen
+
+1. **The class** in `Scripts/UI/<Feature>/`, derived from `AbstractUiScreen`, with its parts as small components ([Rules](#rules)).
+2. **Its method** in `Editor/Ui/PlainScreens.cs`, and its line in `PlainUiBuilder.Build`.
+3. **Its place** in one of the two roots: `PF_UI_Root` for a screen of the menus, `PF_UI_Game` for one a running game opens. The root's container lists it.
+4. **Who opens it:** another screen's button, `SessionScreens` for a state of the session, `GameScreens` for something the game asks for.
+5. **Its texts:** keys in `GameTexts` for what code sets, captions in the builder for what never changes.
+6. **Run the menu item,** and write the screen's `UI_` doc and its section here.
+
+---
+
+## Unity C# Reference Code
+
+The bases of `Assets/_Project/Scripts/UI` that a screen and a UI prefab derive from, as they are built.
+
+```csharp
+// UI/Common/AbstractUiScreen.cs
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Armotheca.UI
+{
+    /// <summary>Base of every screen. Only the navigator opens and closes it; opening gives the keyboard and the gamepad a first element.</summary>
+    public abstract class AbstractUiScreen : MonoBehaviour
+    {
+        [SerializeField] private Selectable _firstSelected;
+
+        /// <summary>Nothing lies behind it: going back does not close it.</summary>
+        public virtual bool IsGround => false;
+
+        /// <summary>Asked after OnEnable, when the screen shows what it shows.</summary>
+        protected virtual Selectable FirstSelected => _firstSelected;
+
+        public void SetOpen(bool open)
+        {
+            gameObject.SetActive(open);
+            if (open && EventSystem.current)
+            {
+                EventSystem.current.SetSelectedGameObject(FirstSelected.gameObject);
+            }
+        }
+    }
+}
+```
+
+```csharp
+// UI/Common/AbstractUiScope.cs
+using System.Collections.Generic;
+using Armotheca.Core;
+using UnityEngine;
+using VContainer;
+using VContainer.Unity;
+
+namespace Armotheca.UI
+{
+    /// <summary>
+    /// A container that sits on a UI prefab and fills the [Inject] fields of every component below it, closed screens
+    /// included. Being on the root, it is built before any of them wakes up.
+    /// </summary>
+    public abstract class AbstractUiScope : AbstractModuleScope
+    {
+        [SerializeField] [Tooltip("Every screen of this prefab. The navigator opens them by their class.")]
+        private AbstractUiScreen[] _screens = { };
+
+        public IReadOnlyList<AbstractUiScreen> Screens => _screens;
+
+        protected override void Configure(IContainerBuilder builder)
+        {
+            base.Configure(builder);
+            builder.RegisterBuildCallback(container =>
+                {
+                    container.InjectGameObject(gameObject);
+                    container.Resolve<UiNavigator>().Add(_screens);
+                }
+            );
+        }
+    }
+}
+```
+
+The other files, with their path from `Assets/_Project/Scripts`; the sections above say what each does:
+
+| File | What it holds |
+| --- | --- |
+| `UI/Common/UiScope.cs`, `GameUiScope.cs` | The two containers of the interface; they add nothing to their base |
+| `UI/Common/UiInstaller.cs` | Registers in `UiScope`: the navigator, the notice service, the connector, the lobby search, and the entry points `SessionScreens`, `BackKey`, `SelectionKeeper` and `GameUiOpener` |
+| `UI/Common/GameUiInstaller.cs` | Registers in `GameUiScope`: the entry point `GameScreens` |
+| `UI/Common/GameUiOpener.cs` | Creates and removes `PF_UI_Game` with the local player's scope |
+| `UI/Common/UiNavigator.cs` | The open screens, the way back, the ground screen, the input context |
+| `UI/Common/SessionScreens.cs` | Opens the screen of the session's state and shows why a session ended |
+| `UI/Common/GameScreens.cs` | The pause button |
+| `UI/Common/BackKey.cs` | The back button |
+| `UI/Common/SelectionKeeper.cs` | Gives the keyboard and the gamepad their selection back |
+| `UI/Common/Notice.cs`, `NoticeService.cs`, `NoticePopup.cs` | The notice: its data, its holder and its view |
+| `UI/Common/UiPalette.cs` | The colours code uses: dimmed, accent, positive and the four player colours |
+| `UI/MainMenu/MainMenuScreen.cs` | The main menu |
+| `UI/Lobby/SessionConnector.cs`, `LobbySearch.cs` | Hosting and joining behind a notice; the search |
+| `UI/Lobby/JoinScreen.cs`, `LobbyListPanel.cs`, `LobbyWidget.cs` | The join screen, its list of lobbies and one row of it |
+| `UI/Lobby/LobbyScreen.cs`, `LobbyMembersPanel.cs`, `PlayerWidget.cs` | The lobby screen, its member list and one row of it |
+| `UI/Lobby/World/PlayerNameMarker.cs` | The name above a teammate |
+| `UI/Settings/SettingsScreen.cs`, `AbstractSettingsPanel.cs`, `AudioSettingsPanel.cs`, `PlaySettingsPanel.cs`, `DisplaySettingsPanel.cs` | The settings screen and its three panels |
+| `UI/Settings/ControlsScreen.cs`, `BindingWidget.cs` | The controls screen and one row of it |
+| `UI/Pause/PauseScreen.cs` | The pause screen |
+| `UI/Hud/InteractPrompt.cs`, `ProgressBar.cs` | The interaction prompt and its progress bar |
+| `UI/Armotheca.UI.asmdef` | The assembly of the module; references Core, Networking, Movement, Interaction, PurrNet, VContainer, UniTask, TextMeshPro, uGUI and the Input System |
+| `Editor/Ui/PlainUiBuilder.cs` | The entry point: which prefabs are written, the two roots, the nesting ([The Prefabs](#the-prefabs)) |
+| `Editor/Ui/PlainScreens.cs`, `PlainWidgets.cs` | One method per screen; the rows, the notice, the prompt and the name marker |
+| `Editor/Ui/UiParts.cs`, `UiPrefabs.cs`, `UiPaths.cs` | The parts a screen is made of (panel, text, button, slider, toggle, input field, rows) and the setting of references; writing, editing and nesting prefabs; where each prefab lies |
+
+---
+
+## Testing Notes
+
+- **EditMode (`ContentTests`):** every screen below `PF_UI_Root` and the in-game prefab is in the list of its container, no component of ours in a UI prefab has an empty reference, and `PF_UI_Game` holds nothing of the test tools.
+- **PlayMode (`MenuTests`):** from the main menu through the settings, where the volume slider changes the volume at once, to the join screen and back; hosting leads to the lobby, the start into the game with its HUD; the pause button opens the pause screen and the character does not walk behind it; leaving ends in the main menu. A join by address to a port nobody listens on ends offline, with the notice that tells the reason. The tests put the saved settings back as they found them.
+- **The containers** are tested with the others: [Dependency_Injection › Testing Notes](../Core/Dependency_Injection.md#testing-notes).
+- **PlayMode, second process (`TwoPlayerTests`):** the guest's name stands above their character in their colour, and the host's own character shows none.
+- **By hand:** gamepad navigation, rebinding with a real device, and how a screen looks.
+- **Not tested:** the selection after a click beside every button.
+
+---
+
+## Waits for Later Steps
+
+What `Scripts/UI` holds on `master` and does not hold here ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
+
+- **The screens, HUD parts and world labels of later systems:** each with its system ([_UI_Flow › Waits](../../GDD/05_UI/_UI_Flow.md#waits-for-later-steps)).
+- **Messages** (the feed, its toast and the announcers that fill it): with the first system that has something to announce.
+- **The marker of 3D objects** with a title, a value and a bar: with the first object that shows one. The name marker is a component of its own until then.
+- **A notice with a second button,** for a question with two answers: with the first such question, which is starting the workshop over.
+- **Colours by colour vision, click sounds, scrolling a list to its selection:** with the first interface that needs each.
+- **The art of the interface** (shapes, sprites, fonts): when the owner of the game ends the white-block phase. The prefabs of `master` were made with art and are not brought back.

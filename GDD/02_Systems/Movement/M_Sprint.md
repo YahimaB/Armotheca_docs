@@ -26,7 +26,7 @@ What a sprint becomes in the air: [M_Jump](M_Jump.md#rules).
 
 | Key | Gamepad | Action |
 | --- | --- | --- |
-| `Left Shift` | Left stick press | Hold: sprint |
+| `Left Shift` | Left shoulder button | Hold: sprint |
 
 ## Tunable Parameters
 
@@ -35,7 +35,3 @@ Values: [Movement › Sprint](../../06_Balancing/Movement.md#sprint)
 ## Used By
 
 - [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md), [F03_Expeditions](../../01_Features/F03_Expeditions.md); every feature with movement.
-
-## Open Questions
-
-- On a gamepad the sprint is a press of the left stick that has to be held, as it was built. The design also named a shoulder button. To be tried once bindings can be changed in the settings.

@@ -22,6 +22,7 @@ A jump is simple to judge and hard to miss.
 - **A jump keeps the speed it started with.** A jump out of a sprint flies at the sprint's speed; steering in the air never makes a character faster than a walk.
 - **Coyote time.** A press shortly after walking off an edge still jumps.
 - **Jump buffering.** A press shortly before landing jumps on landing.
+- **A ceiling ends the rise.** A character that hits a ceiling drops back at once; it does not hang under it.
 
 ## Player Input
 

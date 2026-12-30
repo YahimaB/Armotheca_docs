@@ -10,7 +10,7 @@ status: Draft
 
 The sections go from the terms that need no other term to the terms built on them. Inside a section the order is the same.
 
-**Contents:** [Document Types](#document-types) · [Items and Inventories](#items-and-inventories) · [Movement](#movement) · [Materials](#materials) · [Stations](#stations) · [Helpers and Lines](#helpers-and-lines) · [Weapons](#weapons) · [Combat](#combat) · [The Workshop](#the-workshop) · [Expeditions](#expeditions) · [Orders](#orders) · [Progression](#progression) · [Endgame](#endgame) · [Production](#production) · [Art Terms](#art-terms)
+**Contents:** [Document Types](#document-types) · [Items and Inventories](#items-and-inventories) · [Movement](#movement) · [Interaction](#interaction) · [Sessions](#sessions) · [Materials](#materials) · [Stations](#stations) · [Helpers and Lines](#helpers-and-lines) · [Weapons](#weapons) · [Combat](#combat) · [The Workshop](#the-workshop) · [Expeditions](#expeditions) · [Orders](#orders) · [Progression](#progression) · [Endgame](#endgame) · [Production](#production) · [Art Terms](#art-terms)
 
 ## Document Types
 
@@ -42,7 +42,7 @@ What everything else is made of and kept in. These terms need no other term of t
 
 ## Movement
 
-How a player's character moves. These terms need no other term of the game.
+How a player's character moves. These terms need no other term of the game, but for the rooted state, which a hold brings ([Interaction](#interaction)).
 
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
@@ -50,10 +50,41 @@ How a player's character moves. These terms need no other term of the game.
 | Sprint | Moving at a higher top speed for as long as a button is held. | [M_Sprint](../02_Systems/Movement/M_Sprint.md) |
 | Jump | Leaving the ground once, to a fixed height. | [M_Jump](../02_Systems/Movement/M_Jump.md) |
 | Roll | A quick burst in one direction, followed by a cooldown. | [M_Roll](../02_Systems/Movement/M_Roll.md) |
-| Movement state | What a character is doing, as movement sees it: grounded, airborne or rolling. It decides which moves are open. | [_Movement_System › Interactions](../02_Systems/Movement/_Movement_System.md#interactions) |
+| Movement state | What a character is doing, as movement sees it: grounded, airborne, rolling or rooted. It decides which moves are open and whether the player can interact. | [_Movement_System › Interactions](../02_Systems/Movement/_Movement_System.md#interactions) |
 | Air control | How much of its steering on the ground a character keeps in the air. | [M_Jump](../02_Systems/Movement/M_Jump.md#rules) |
 | Coyote time | The short time after walking off an edge in which a press still jumps. | [M_Jump](../02_Systems/Movement/M_Jump.md#rules) |
 | Jump buffer | The short time before landing in which a press is kept and jumps on landing. | [M_Jump](../02_Systems/Movement/M_Jump.md#rules) |
+
+## Interaction
+
+How a player uses the objects of the world. Built on the movement states.
+
+| Term | Definition | Canonical doc |
+| --- | --- | --- |
+| Target | The one object an input of the player would reach right now: the best one within reach, favouring what the player faces. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#the-target) |
+| Prompt | The short text on the HUD that names the target and what each input would do there. | [UI_Interaction_Prompt](../05_UI/Hud/UI_Interaction_Prompt.md) |
+| Press | A short press of the interact button: the one use of the target. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#the-three-inputs) |
+| Hold | Keeping the interact button down: the target's own job, with progress. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#the-three-inputs) |
+| Options button | The button for everything a target can do besides its one use and its own job. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#options) |
+| Option | One thing a target offers on the options button. It is offered only while it can be done. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#options) |
+| Instant interaction | An interaction that one press resolves at once. | [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md) |
+| Continuous interaction | An interaction that is held and has progress. | [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md) |
+| Rooted | The movement state of a player who holds at a target. | [_Movement_System › Interactions](../02_Systems/Movement/_Movement_System.md#interactions) |
+| Busy | What a target is for everyone else while all its places for holding players are taken. | [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md#holding-together) |
+
+## Sessions
+
+Who plays together. These terms need no other term of the game.
+
+| Term | Definition | Canonical doc |
+| --- | --- | --- |
+| Session | One team's shared game, from hosting to the moment the host leaves. | [F07_Co_Op](../01_Features/F07_Co_Op.md#the-session) |
+| Host | The player whose game the session runs in. | [F07_Co_Op](../01_Features/F07_Co_Op.md#the-session) |
+| Guest | A player who joined a host's session. | [F07_Co_Op](../01_Features/F07_Co_Op.md#the-session) |
+| Lobby | Where the players of a session gather before the game starts. | [F07_Co_Op](../01_Features/F07_Co_Op.md#the-session) |
+| Ready | What a guest says in the lobby when the game may start for them. | [F07_Co_Op](../01_Features/F07_Co_Op.md#the-session) |
+| Player colour | The colour that tells a player apart from the others of their session. | [F07_Co_Op](../01_Features/F07_Co_Op.md#the-session) |
+| Notice | A message over everything else that the player answers with a button: a wait that can be cancelled, or the reason something ended. | [UI_Notice](../05_UI/Popups/UI_Notice.md) |
 
 ## Materials
 

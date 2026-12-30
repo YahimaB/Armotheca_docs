@@ -22,7 +22,7 @@ Scenes are composition units with a lifetime, not levels in a sequence. Names fo
 ```mermaid
 flowchart TB
     subgraph PERSIST["Persistent object (DontDestroyOnLoad)"]
-        ROOT["PF_RootScope<br/>RootScope, NetworkManager, camera, installers"]
+        ROOT["PF_RootScope<br/>RootScope, NetworkManager, camera, installers,<br/>PF_UI_Root with the menus"]
     end
     BOOT["Boot<br/>entry point only"]
     MENU["MainMenu<br/>empty"]
@@ -40,8 +40,8 @@ flowchart TB
 | Scene | Loaded by | Mode | Lifetime | Contains |
 | --- | --- | --- | --- | --- |
 | `Boot` | Unity (build index 0) | Single | Until `MainMenu` is loaded | Nothing; kept empty so startup cost is the root scope |
-| `MainMenu` | `AppFlow` | Single | Until a session's scene is loaded | Nothing. Its screens are not back ([_Networking_Module › Not Built](../Networking/_Networking_Module.md#not-built)) |
-| `Workshop` | PurrNet `ScenesModule`, **public** | Single | The session | `SessionScope` with the session installers of Core and Networking; a floor and a light; the spawn points of the players with PurrNet's `PlayerSpawner` ([_Movement_Module › The Player Character](../Movement/_Movement_Module.md#the-player-character)) |
+| `MainMenu` | `AppFlow` | Single | Until a session's scene is loaded | Nothing. The screens are on `PF_UI_Root`, which lives with the root scope ([_UI_Module › Containers](../UI/_UI_Module.md#containers)) |
+| `Workshop` | PurrNet `ScenesModule`, **public** | Single | The session | `SessionScope` with the session installers of Core, Networking and Interaction; a floor and a light; the three test targets ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)); the spawn points of the players with PurrNet's `PlayerSpawner` ([_Movement_Module › The Player Character](../Movement/_Movement_Module.md#the-player-character)) |
 
 Rules:
 
@@ -91,8 +91,9 @@ What each scope holds and who sees whom: [Dependency_Injection › Scopes](../Co
 
 ```mermaid
 flowchart LR
-    M1["Main menu<br/>RootScope"] -->|"the session scene loads"| W["Session<br/>+ SessionScope"]
-    W -->|"leave or host lost"| M1
+    M1["Main menu<br/>RootScope, UiScope"] -->|"the session scene loads"| W["Session<br/>+ SessionScope"]
+    W -->|"the own character appears"| P["In the game<br/>+ LocalPlayerScope, GameUiScope"]
+    P -->|"leave or host lost"| M1
 ```
 
 - **Session state cannot leak.** Whatever belongs to a session is registered in `SessionScope`, and the scope is disposed with the session scene. The next session gets new instances, so no service needs a reset.
@@ -160,7 +161,7 @@ Two clocks run in each process: the render frame (variable, target 60 Hz) and th
 
 - **Authoritative logic is tick-driven**; its cost does not rise with frame rate and it behaves the same at 40 FPS and 144 FPS.
 - **Presentation never runs on the tick** and simulation never runs in `LateUpdate`.
-- **Nothing polls for changes in `Update`**; it subscribes to the event. Polling wastes frames and hides latency.
+- **Nothing polls for changes in `Update`**; it subscribes to the event. Polling wastes frames and hides latency. The one exception is a value that has no event, read behind a comparison with what is shown ([_UI_Module › Rules](../UI/_UI_Module.md#rules)).
 - **Order between systems is explicit**: a system that must run after another is called by it or subscribed to its event. Script Execution Order is fragile global configuration and is not used to fix ordering bugs.
 
 ---
@@ -192,4 +193,4 @@ Two clocks run in each process: the render frame (variable, target 60 Hz) and th
 ## Open Technical Questions
 
 - A logging wrapper with a category per module and a compile-time switch is described on `master` and was never built. Decide when the first module logs in a hot path.
-- Who shows a loading screen between `Loading` and `InGame`, once a screen can be shown.
+- Whether loading gets a screen of its own between `Loading` and `InGame`. Today the lobby screen stays open and says that the workshop loads.

@@ -9,7 +9,7 @@ status: Draft
 
 > **Module:** [_Core_Module](_Core_Module.md) · **Design:** technical-only (no GDD system)
 
-**Contents:** [Problem](#problem) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps) · [Open Technical Questions](#open-technical-questions)
+**Contents:** [Problem](#problem) · [Technical Specifications](#technical-specifications) ([Scopes](#scopes), [Rules](#rules), [Binding a port to its implementer](#binding-a-port-to-its-implementer)) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Networking](#networking) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps) · [Open Technical Questions](#open-technical-questions)
 
 ---
 
@@ -28,17 +28,24 @@ A container per lifetime. Each has one job.
 ```mermaid
 flowchart TB
     ROOT["RootScope<br/>the application"]
+    UI["UiScope<br/>interface outside of the game"]
     SES["SessionScope<br/>the team's shared game"]
     ME["LocalPlayerScope<br/>what only this player perceives"]
+    GUI["GameUiScope<br/>in-game interface"]
+    ROOT --> UI
     ROOT --> SES
     SES --> ME
+    ME --> GUI
+    UI -. "creates it, hands over what both share" .-> GUI
 ```
 
 | Scope | Where it lives | Lifetime | Holds | Filled by |
 | --- | --- | --- | --- | --- |
-| `RootScope` | The prefab `PF_RootScope`, set as **Root Lifetime Scope** in `VContainerSettings`; created before the first scene ([Application_Architecture §2](../Architectures/Application_Architecture.md#2-boot-sequence)) | Application | The network, local settings, input, the camera, what decides whether a session exists, and the [anchors](#binding-a-port-to-its-implementer) of the shorter scopes | `CoreInstaller`, `NetworkingInstaller`, `MovementInstaller` |
-| `SessionScope` | Root object of the `Workshop` scene | The session: the scene is loaded when the game starts and unloaded on leaving | Services that must start anew with every game | `CoreSessionInstaller`, `NetworkingSessionInstaller` |
-| `LocalPlayerScope` | The child `Local_Player_Scope` of the character prefab `PF_Player`; opened for the local player's own character only | That character | The own character's `NetworkPlayer` | `MovementPlayerInstaller`, and the `<Module>PlayerInstaller`s of the modules that return |
+| `RootScope` | The prefab `PF_RootScope`, set as **Root Lifetime Scope** in `VContainerSettings`; created before the first scene ([Application_Architecture §2](../Architectures/Application_Architecture.md#2-boot-sequence)) | Application | The network, local settings, input and key bindings, the camera, what decides whether a session exists, and the [anchors](#binding-a-port-to-its-implementer) of the shorter scopes | `CoreInstaller`, `NetworkingInstaller`, `MovementInstaller` |
+| `UiScope` | The prefab `PF_UI_Root`, inside `PF_RootScope` | Application | Navigation, the notice, hosting and joining, the lobby search; it injects the menu screens | `UiInstaller` |
+| `SessionScope` | Root object of the `Workshop` scene | The session: the scene is loaded when the game starts and unloaded on leaving | Services that must start anew with every game, and the settings of the session's rules | `CoreSessionInstaller`, `NetworkingSessionInstaller`, `InteractionSessionInstaller` |
+| `LocalPlayerScope` | The child `Local_Player_Scope` of the character prefab `PF_Player`; opened for the local player's own character only | That character | The own character's `NetworkPlayer` and `PlayerInteractor` | `MovementPlayerInstaller`, `InteractionPlayerInstaller`, and the `<Module>PlayerInstaller`s of the modules that return |
+| `GameUiScope` | The prefab `PF_UI_Game`, created by `GameUiOpener` in `UiScope` when `LocalPlayerScope` opens, and removed when it closes | That character | The screens a running game opens; it injects the HUD and the in-game screens | `GameUiInstaller` |
 
 **`LocalPlayerScope` opens by hand,** because whose character it sits on is known only after the character has appeared. `NetworkPlayer` opens it when its character becomes the local player's and closes it when it ceases to be ([_Movement_Module › The Player Character](../Movement/_Movement_Module.md#the-player-character)):
 
@@ -46,10 +53,12 @@ flowchart TB
 - `Close()` unbinds the anchor first, so that whatever follows the anchor closes before it, and then disposes the container without destroying the character. Destroying the character closes it too.
 - Opening an open scope or closing a closed one does nothing.
 
-**Visibility follows the tree.** A container resolves from itself and its ancestors. It never sees its children or siblings. So the session may ask for anything of the application, and the application cannot ask for the session. When something below has to reach up:
+**Visibility follows the tree.** A container resolves from itself and its ancestors. It never sees its children or siblings. So the session may ask for anything of the application, the application cannot ask for the session, and the interface may ask for anything in the game while the game cannot ask for the interface. When something below has to reach up:
 
 - **It only notifies:** it raises a C# event and the higher side subscribes.
 - **It needs an answer:** an ancestor holds an [`Anchor<T>`](#binding-a-port-to-its-implementer) that the lower side fills.
+
+**`GameUiScope` is a child of the player, not of `UiScope`:** how it is created and what it is handed is in [_UI_Module › Containers](../UI/_UI_Module.md#containers).
 
 **There is no scope for** the lobby (it decides whether a session exists, so it lives in root) or per module (assemblies already separate modules; scopes separate lifetimes).
 
@@ -130,7 +139,7 @@ PurrNet instantiates every networked object itself on clients, and on every peer
 
 ## Unity C# Reference Code
 
-The bases other modules derive from, the anchor and one installer, as they are built. `NetworkPlayer` in Movement is the first networked component derived from `AbstractInjectedNetworkBehaviour`; no view derives from `AbstractInjectedView` yet.
+The bases other modules derive from, the anchor and one installer, as they are built. `NetworkPlayer` in Movement is the first networked component derived from `AbstractInjectedNetworkBehaviour`, and `PlayerNameMarker` in UI the first view derived from `AbstractInjectedView`.
 
 The bases of installers and containers:
 
@@ -282,6 +291,12 @@ namespace Armotheca.Core
         private NetworkManager _tickSource; // kept because networkManager is cleared before the last callbacks
         private PlayerBindings _playerBindings; // host, while spawned and only for an IPlayerBound
 
+        /// <summary>
+        /// This is the local player's own object and the host can hear of it. Ask before every RPC to the host: while a session ends
+        /// the object may live on for some frames, and PurrNet logs an error for an RPC it cannot send.
+        /// </summary>
+        protected bool CanSendIntent => isClient && isOwner;
+
         protected sealed override void OnEarlySpawn()
         {
             var container = Scopes.For(gameObject).Container;
@@ -410,18 +425,17 @@ The other files of this topic, with their path from `Assets/_Project/Scripts`. T
 ## Testing Notes
 
 - **EditMode (`AnchorTests`):** an anchor holds what is bound, tells its listeners, and is unbound only by its owner.
-- **EditMode (`RegistrationTests`):** the installers of `PF_RootScope`, of the session scene and of `PF_Player` together register everything that a registered class or a component of those three places injects, and no two services need each other. Every installer component is in the `_installers` list of its scope.
+- **EditMode (`RegistrationTests`):** the installers of `PF_RootScope`, of the session scene, of `PF_Player` and of the two UI prefabs together register everything that a registered class or a component of those places injects, and no two services need each other. It is checked twice: for the application with its menus, and for the game without the menus' container, which catches a component of the game that asks for something only the menus have. Every installer component is in the `_installers` list of its scope.
 - **EditMode (`ContentTests`):** game code contains no scene searches.
-- **PlayMode (`ContainerTests`):** in a hosted session every registration of both scopes resolves; the session sees the application and the application does not see the session; leaving closes the session's scope and unbinds the anchors, and the next session gets new services.
+- **PlayMode (`ContainerTests`):** in a hosted session every registration of the four scopes that exist then resolves; the session sees the application and the application does not see the session; the game's interface sees the game, shares one navigator with the menus, and neither the application nor the session knows the interface; leaving closes the session's scope and unbinds the anchors, and the next session gets new services.
 - **PlayMode, how a test runs (`HostedGame`):** a test is a `Task`, not a coroutine: the test runner abandons a coroutine at the first error in the log and starts the next test beside a session that still runs. `HostedGame.Play` hosts, runs the test and always tears the session down.
 - **PlayMode (`PlayerTests`, `TwoPlayerTests`):** a spawned character is injected, the local player's scope opens on its own character and on no teammate's, and it closes when the session is left ([_Movement_Module › Testing Notes](../Movement/_Movement_Module.md#testing-notes)).
-- **Not tested:** `AbstractInjectedView`, since nothing uses it yet; the host hooks and the host tick of `AbstractInjectedNetworkBehaviour`, since the one component derived from it has no work for the host; the double-bind assertion of `Anchor<T>`.
+- **Not tested:** the double-bind assertion of `Anchor<T>`. The host hooks and the host tick of `AbstractInjectedNetworkBehaviour` are tested through the components that use them ([_Interaction_Module › Testing Notes](../Interaction/_Interaction_Module.md#testing-notes)).
 
 ---
 
 ## Waits for Later Steps
 
-- **`UiScope` and `GameUiScope`:** with the UI base and the first screen.
 - **`RealmScope`:** with Exploration.
 - **Everything else `SessionScope` holds on `master`** (the workshop's managers, the inventory services, the save): with its system.
 

@@ -43,4 +43,3 @@ Readable at a glance by teammates: a rolling character looks like one on every p
 ## Waits for Later Steps
 
 - **The invulnerability window** at the start of a roll, which makes it the main defensive tool in combat: with Combat, the first system that deals damage. Its value returns to the balancing sheet with it.
-- **A roll breaks a hold at a target:** with Interaction.

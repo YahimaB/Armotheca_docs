@@ -15,11 +15,17 @@ An artisan of the Armotheca. Every player has the same abilities: there are no c
 
 ## Behaviour & States
 
-A player's character is grounded, airborne or rolling. What each state allows: [_Movement_System › Interactions](../../../02_Systems/Movement/_Movement_System.md#interactions).
+A player's character is grounded, airborne, rolling or rooted at a target. What each state allows: [_Movement_System › Interactions](../../../02_Systems/Movement/_Movement_System.md#interactions).
 
 ## Mechanics
 
 - Movement: [M_Walk](../../../02_Systems/Movement/M_Walk.md), [M_Sprint](../../../02_Systems/Movement/M_Sprint.md), [M_Jump](../../../02_Systems/Movement/M_Jump.md), [M_Roll](../../../02_Systems/Movement/M_Roll.md)
+- Interaction: [M_Targeting](../../../02_Systems/Interaction/M_Targeting.md), [M_Instant_Interaction](../../../02_Systems/Interaction/M_Instant_Interaction.md), [M_Continuous_Interaction](../../../02_Systems/Interaction/M_Continuous_Interaction.md)
+
+## UI
+
+- [UI_Interaction_Prompt](../../../05_UI/Hud/UI_Interaction_Prompt.md): what the object in front of the player offers.
+- [UI_Player_Name](../../../05_UI/World/UI_Player_Name.md): the name above a teammate.
 
 ## Art & Audio References
 
@@ -29,7 +35,6 @@ A player's character is grounded, airborne or rolling. What each state allows: [
 
 What a player is on `master` beyond a character that moves ([Rebuild_Plan](../../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **Targeting and the three inputs at a target:** with Interaction.
 - **The two weapon slots and the backpack:** with Inventory.
 - **Health, the downed state and the weapons' attacks:** with Combat.
-- **What the player sees of themself on screen** (prompt, health, backpack): with the system each display shows.
+- **What the player sees of themself on screen** (health, weapon slots, backpack): with the system each display shows.

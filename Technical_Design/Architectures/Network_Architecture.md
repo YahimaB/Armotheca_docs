@@ -39,6 +39,7 @@ One owner per piece of state. If two peers can write the same value, they diverg
 | Settings of a machine | Each peer | [Core](../Core/_Core_Module.md#user-settings) |
 | A character's transform | Its owner | [Movement](../Movement/_Movement_Module.md#networking) |
 | A character's movement state | Its owner reports, the host stores | [Movement](../Movement/_Movement_Module.md#networking) |
+| What a target is (open, locked, turned), and who holds it | Host | [Interaction](../Interaction/_Interaction_Module.md#networking) |
 
 ---
 
@@ -48,7 +49,7 @@ Every state-changing feature follows this one path. A feature that needs a diffe
 
 - **Command / query separation.** Intents (commands) travel up and return nothing but a possible denial; state (queries) travels down as replication. A client never computes authoritative state for itself.
 - **The host player takes the same path.** In host mode the RPC is a local call, but validation, mutation and replication still run, so single-player exercises the multiplayer code.
-- **Movement is the documented exception:** the owner simulates its character and everyone else follows, so that it answers within a frame. What is traded for it: the host does not check where a character is ([_Movement_Module › Networking](../Movement/_Movement_Module.md#networking)).
+- **Movement is the documented exception:** the owner simulates its character and everyone else follows, so that it answers within a frame. What is traded for it: the host does not check where a character is, which is a decision and no gap in a co-op game ([_Movement_Module › Networking](../Movement/_Movement_Module.md#networking)).
 
 ```mermaid
 sequenceDiagram
@@ -86,7 +87,7 @@ Rules for intents:
 6. **Idempotence where cheap.** A repeated intent that changes nothing is not an error: `LobbyRoster.SetReady` returns `false` and nothing is sent.
 7. **Cosmetic prediction is limited to things that cost nothing to undo.**
 
-No networked component sends an intent yet. The lobby follows the path in the small, with broadcasts in place of RPCs: a client sends `LobbyReadyMessage`, the host's `LobbyRoster` decides, and the new member list goes to everyone.
+The built example is a player's interaction: the owner sends the target and the option, the host looks the option up again and has the target carry it out, and the target's state is replicated ([_Interaction_Module › Networking](../Interaction/_Interaction_Module.md#networking)). The lobby follows the path with broadcasts in place of RPCs.
 
 ---
 
@@ -153,7 +154,7 @@ The states of one peer are in [Application_Architecture §4](Application_Archite
 | --- | --- |
 | **Version check** | Peers must run the same build. A connecting client sends `Application.version` in PurrNet's [handshake](../Networking/_Networking_Module.md#the-session); the host denies a different version (`session.version_mismatch`) before the client is a player, and closes the connection. A lobby that is found on the network also advertises its version. |
 | **Full session** | The same handshake denies a joiner beyond `NetworkSettings.MaxPlayers` (`session.full`). |
-| **Late join** | Correct by construction when §4 is followed: the joiner receives the member list, the session scene and, later, the spawned objects with their `SyncVar` / `SyncList` contents. A feature that needs a "send state to new player" RPC is using the wrong primitive. |
+| **Late join** | Correct by construction when §4 is followed: the joiner receives the member list, the session scene and the spawned objects with their `SyncVar` / `SyncList` contents. A feature that needs a "send state to new player" RPC is using the wrong primitive. |
 | **Disconnect mid-action** | Every host-side claim on a shared resource is a **lease** tied to a player. It is released when that player leaves. A lock that is not a lease is a stuck-state bug. The mechanism: [_Core_Module › Leases](../Core/_Core_Module.md#leases). |
 | **Rejoin** | PurrNet's cookies give a returning player the same ID for as long as their game process lives (cookie scope `LiveWithProcess` on the network manager). The ID is all that is kept: the player lost their place in the roster when they left, and enters again through a new hello, not ready and with the lowest free colour. |
 | **Host lost** | The session ends for everyone: each client's `SessionService` shuts down and raises `OnSessionEnded` with `session.host_lost`, and `AppFlow` loads the main menu ([Overview §5](../Technical_Overview.md#5-open-technical-decisions)). |
@@ -202,7 +203,7 @@ Trust model: sessions are private, between invited players, and PvE. Validation 
 
 ## Waits for Later Steps
 
-- **Authority over every gameplay state** in §2 (character, health, inventories, stations, letters, progression, doors, mobs): with its system.
+- **Authority over every gameplay state** in §2 (health, inventories, stations, letters, progression, doors, mobs): with its system.
 - **Items as intents and as replicated slots:** with Items and Inventory.
 - **Private scenes per realm** in §5, and what the host then pays: with Exploration.
 - **The horde's share of the upload budget** (on `master` it raised the total to 384 kbit/s): with the horde.

@@ -66,7 +66,7 @@ Start with [Tech_Tree_Data](../Technical_Design/Processing/Tech_Tree_Data.md), t
 
 ### F3: Vessels and Stores
 
-**Sources:** [_Interaction_Module › Vessels](../Technical_Design/Interaction/_Interaction_Module.md#vessels), [The Material Clock](../Technical_Design/Interaction/_Interaction_Module.md#the-material-clock), [Stores](../Technical_Design/Interaction/_Interaction_Module.md#stores)
+**Sources:** [_Interaction_Module › Vessels](../Technical_Design/Interaction/_Interaction_Module.md), [The Material Clock](../Technical_Design/Interaction/_Interaction_Module.md), [Stores](../Technical_Design/Interaction/_Interaction_Module.md)
 
 **Work:** `MaterialClock` with its holders, vessels in `IItemPresenter`, the backpack rule, spilling, piles, `BurstService`, `Push`, the five stores as prefabs, clocks on labels and slots.
 
@@ -76,7 +76,7 @@ Start with [Tech_Tree_Data](../Technical_Design/Processing/Tech_Tree_Data.md), t
 
 ### F4: Components and Modifiers
 
-**Sources:** [_Crafting_Module](../Technical_Design/Crafting/_Crafting_Module.md) · [_UI_Module › Weapon Modifiers](../Technical_Design/UI/_UI_Module.md#weapon-modifiers)
+**Sources:** [_Crafting_Module](../Technical_Design/Crafting/_Crafting_Module.md) · [_UI_Module › Weapon Modifiers](../Technical_Design/UI/_UI_Module.md)
 
 **Work:** `StockDefinition`, `ModifierRules`, `TreatmentRules`, the new `AssembledWeapon` and `WeaponAssembler`, fitting recipes at the three component stations, the gauge for a Core, bench errors, names, the modifier widget, letters with the new criteria (`Element` from the treatment). The starter sword on Ironwood.
 
@@ -107,7 +107,7 @@ Start with [Tech_Tree_Data](../Technical_Design/Processing/Tech_Tree_Data.md), t
 
 ### F7: Research
 
-**Sources:** [_Progression_Module](../Technical_Design/Progression/_Progression_Module.md) · [_UI_Module › Technology Tree](../Technical_Design/UI/_UI_Module.md#technology-tree) · [_Market_Module](../Technical_Design/Market/_Market_Module.md) · [_Orders_Module](../Technical_Design/Orders/_Orders_Module.md)
+**Sources:** [_Progression_Module](../Technical_Design/Progression/_Progression_Module.md) · [_UI_Module › Technology Tree](../Technical_Design/UI/_UI_Module.md) · [_Market_Module](../Technical_Design/Market/_Market_Module.md) · [_Orders_Module](../Technical_Design/Orders/_Orders_Module.md)
 
 **Work:** `ResearchTree`, `ResearchManager`, `RecipeBook` with real answers, Armoury, lectern, racks, tree screen; gates in place of barriers; doors by open tier, void rooms with their conditions and imps; merchant goods; clients by reputation; the ritual without a tier. Workshop tiers and the ledger go. The development starts grant researches instead of tiers.
 
@@ -134,7 +134,7 @@ Start with [_Combat_Module](../Technical_Design/Combat/_Combat_Module.md), then 
 
 ### C1: Slots and Targets
 
-**Sources:** [_Combat_Module › Targets](../Technical_Design/Combat/_Combat_Module.md#targets), [Automatic Attacks](../Technical_Design/Combat/_Combat_Module.md#automatic-attacks) · [_Interaction_Module › Player Components](../Technical_Design/Interaction/_Interaction_Module.md#player-components)
+**Sources:** [_Combat_Module › Targets](../Technical_Design/Combat/_Combat_Module.md#targets), [Automatic Attacks](../Technical_Design/Combat/_Combat_Module.md#automatic-attacks) · [_Interaction_Module › Player Components](../Technical_Design/Interaction/_Interaction_Module.md)
 
 **Work:** two weapon slots and their HUD; `TargetField`, `CreatureTarget` on the build's mobs and guardians; `PlayerCombat` with two `SlotAttack`s; plain sword, wand and staff; attack button, chain and aim assist go; the training dummy leaves the hall.
 

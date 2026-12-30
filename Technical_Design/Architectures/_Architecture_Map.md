@@ -80,6 +80,7 @@ The architecture documents stay within the decisions of the Technical Overview. 
 | 7 | `AppFlow` as the one entry point of the application, over the states of the session service; what belongs to a session lives in `SessionScope`, so nothing is reset by hand | [Application §2–4](Application_Architecture.md#2-boot-sequence) | Networking, Core |
 | 8 | Leases for every host-side lock and membership: `IPlayerBound` owners registered with `PlayerBindings` | [Network §7](Network_Architecture.md#7-session-lifecycle) | Core, Networking |
 | 10 | Initial bandwidth and latency targets | [Network §8](Network_Architecture.md#8-wire-format-and-budgets) | Acceptance of every networked feature |
+| 13 | Injected components and services for the interface, one navigation service, input contexts | [Presentation §3](Presentation_Architecture.md#3-input) | [_UI_Module](../UI/_UI_Module.md), [_Core_Module › Input](../Core/_Core_Module.md#input) |
 | 15 | Initial frame budget split; allocation tests; measuring on the reference machines in later phases | [Performance §1, §7](Performance_Architecture.md#1-budgets) | All modules, production process |
 
 ---
@@ -87,7 +88,6 @@ The architecture documents stay within the decisions of the Technical Overview. 
 ## Waits for Later Steps
 
 - **Proposals 9, 11 and 12** (definition catalog with wire IDs, save sections, random streams): with the first definitions of game content, the first saved state and the first system that rolls.
-- **Proposal 13** (injected components and services for UI, navigation, input contexts): the input service and its context stack are built ([Presentation §3](Presentation_Architecture.md#3-input)); UI and navigation come with the first screen.
 - **Proposal 14** (realm scenes split into simulation and presentation): with Exploration.
 
 ---

@@ -1,0 +1,63 @@
+---
+id: M_Continuous_Interaction
+type: mechanic
+system: Interaction
+status: Draft
+---
+
+# Continuous Interaction
+
+> **System:** [_Interaction_System](_Interaction_System.md) · **Technical:** [_Interaction_Module › Holds](../../../Technical_Design/Interaction/_Interaction_Module.md#holds)
+
+## Summary
+
+Triggered by holding the button: interact, or the options button for an option that takes time ([M_Targeting › The Three Inputs](M_Targeting.md#the-three-inputs)). A progress indicator fills over time and the action is done when it is full.
+
+**Contents:** [Progress](#progress) · [Holding Together](#holding-together) · [What Ends a Hold](#what-ends-a-hold) · [Rooted](#rooted)
+
+## Progress
+
+Progress belongs to the object, not to the player, so work that was begun is not thrown away by a short interruption.
+
+- **Progress fills while the button is held** and stops when the hold ends.
+- **It is kept on the object for a short time.** A player who comes back within it, or another player, goes on where the work stopped. After that time the progress is lost.
+- **A full bar does the action.** A job that repeats, such as turning a crank, starts the next round with what was left over.
+
+## Holding Together
+
+Some jobs go faster with more hands, others are for one player at a time. The target says which.
+
+- **A target says how many players can hold it at once.**
+- **Each extra player adds speed,** by the same share for every target.
+- **A target whose places are all taken is busy** for everyone else, and its prompt says so.
+
+## What Ends a Hold
+
+A hold never traps a player and never goes on without one.
+
+- **Releasing the button** ends it, and so does a screen that opens over the game.
+- **A roll** ends it.
+- **Getting out of reach** ends it, however that happened.
+- **Leaving the session** ends it: the place at the target is free again at once.
+
+## Rooted
+
+A player who holds is rooted until the hold ends. What a rooted character can do: [_Movement_System › Interactions](../Movement/_Movement_System.md#interactions).
+
+## Tunable Parameters
+
+Values: [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction). How long a job takes and how many players can hold it is told with its target.
+
+## UI
+
+- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md): the hold line and the progress bar.
+
+## Used By
+
+- [F07_Co_Op](../../01_Features/F07_Co_Op.md)
+
+## Waits for Later Steps
+
+- **The holds of the game:** harvesting a node and planting a rig with Exploration, working a station and sweeping up a pile with Processing, reviving a teammate with Combat, emptying the backpack into a store with Inventory.
+- **A hit that ends a hold:** with Combat, the first system that deals damage.
+- **A timing mini-game inside a hold:** with Processing.

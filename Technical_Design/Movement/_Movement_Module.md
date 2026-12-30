@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Movement_System](../../GDD/02_Systems/Movement/_Movement_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [States](#states) · [The Player Character](#the-player-character) · [Input](#input) · [Cameras](#cameras) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps) · [Open Technical Questions](#open-technical-questions)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [States](#states) · [The Player Character](#the-player-character) · [Input](#input) · [Cameras](#cameras) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -22,6 +22,7 @@ status: Draft
 | [M_Jump](../../GDD/02_Systems/Movement/M_Jump.md) | [States](#states): `GroundedState`, `AirborneState` and the motor's two timers |
 | [M_Roll](../../GDD/02_Systems/Movement/M_Roll.md) | [States](#states): `RollingState` |
 | [E_Player](../../GDD/03_Entities/Player/E_Player/E_Player.md) | [The Player Character](#the-player-character) |
+| [M_Continuous_Interaction › Rooted](../../GDD/02_Systems/Interaction/M_Continuous_Interaction.md#rooted) | [States](#states): `RootedState`; who roots is in [_Interaction_Module › Holds](../Interaction/_Interaction_Module.md#holds) |
 
 The camera that follows the local character has no mechanic doc yet ([_Movement_System › Open Questions](../../GDD/02_Systems/Movement/_Movement_System.md#open-questions)); it is built as [Cameras](#cameras) says, and its values are in the balancing sheet.
 
@@ -67,7 +68,7 @@ The camera that follows the local character has no mechanic doc yet ([_Movement_
 
 ## States
 
-The rules are the design's ([Scope](#scope)); this section holds what the code adds to them.
+The rules are the design's ([Scope](#scope)), and for the rooted state [M_Continuous_Interaction › Rooted](../../GDD/02_Systems/Interaction/M_Continuous_Interaction.md#rooted); this section holds what the code adds to them.
 
 | From | To | When |
 | --- | --- | --- |
@@ -76,12 +77,17 @@ The rules are the design's ([Scope](#scope)); this section holds what the code a
 | `Airborne` | `Grounded` | The body is on the ground and no longer rises |
 | `Rolling` | `Grounded` | The roll's duration is over and the body is on the ground |
 | `Rolling` | `Airborne` | The roll's duration is over and it is not |
+| `Grounded`, `Airborne` | `Rooted` | The character is rooted (`SetRooted(true)`). The machine does this itself, before the state's tick |
+| `Rooted` | `Rolling` | Roll is pressed, the body is on the ground and the cooldown is over |
+| `Rooted` | `Grounded`, `Airborne` | The root is lifted |
 
 - **Sprint's wider turn** needs no code of its own: both speeds are reached with one acceleration, so the higher one takes longer to turn.
 - **Analog input** is the length of the wished direction, at most 1; it scales the speed that is aimed at.
 - **Jump height** becomes a take-off speed from the gravity. A frame moves by the mean of its vertical speed before and after gravity, so the height is the same at every frame rate.
 - **Coyote time and jump buffer** are two timestamps in the motor: when the body was last on the ground without rising, and when jump was last pressed. A jump happens when both are recent enough, and clears both, so one press and one ledge give one jump.
 - **Gravity** always applies. On the ground the vertical speed is held slightly negative, so the capsule stays pressed to slopes and steps.
+- **A ceiling ends the rise.** The body tells the motor when its last move was stopped from above (`ICharacterBody.IsBlockedAbove`, the controller's collision flags), and the motor sets a rising vertical speed to zero. Only while rising: Unity's controller also probes upwards by its step offset when it walks, so under a low ceiling it can report a stop from above without a jump.
+- **Rooted** is a flag of the motor that whoever roots the character sets and lifts; nobody else may. The state stands still and falls straight down. A roll leaves it while the flag is still set, and the character is rooted again when the roll ends unless the flag was lifted meanwhile. There are no reasons for a root yet, since only a hold roots ([_Interaction_Module › Holds](../Interaction/_Interaction_Module.md#holds)).
 
 ---
 
@@ -99,6 +105,8 @@ The prefab `Prefabs/Characters/PF_Player`, one per player of the session, made o
 | `Body` | — | The pivot the view spins, with the two blocks |
 | `Local_Player_Scope` | `LocalPlayerScope`, `MovementPlayerInstaller` | The container of the local player ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)); the installer registers this character's `NetworkPlayer` |
 
+Other modules add their parts to the prefab: Interaction the two components of a player's interactions and its installer ([_Interaction_Module](../Interaction/_Interaction_Module.md#architecture--implementation-approaches)), UI the name above a teammate ([_UI_Module › Player Name](../UI/_UI_Module.md#player-name)).
+
 **Spawning.** PurrNet's `PlayerSpawner` in the `Workshop` scene, on `Player_Spawns`, spawns a character for every player who has loaded the scene, at the next of four spawn points, and gives the player its ownership. Only the host spawns, and a character is despawned when its owner disconnects ([_Networking_Module › Setup](../Networking/_Networking_Module.md#setup)).
 
 **`NetworkPlayer`** decides on every peer whether the character is the local player's, when its owner changes. Becoming local:
@@ -109,6 +117,8 @@ The prefab `Prefabs/Characters/PF_Player`, one per player of the session, made o
 - opens `LocalPlayerScope`.
 
 Despawning, destruction and a change of owner undo all four. A teammate's character runs none of this: its transform and its state arrive from the network.
+
+`NetworkPlayer.PlayerId` is the ID of the character's owner, the one the lobby's member list has, and `PlayerBindings.Nobody` until it has an owner.
 
 ---
 
@@ -134,6 +144,7 @@ One camera object for the whole application: `Follow_Camera` on `PF_RootScope`, 
 ## Networking
 
 - **Owner-authoritative movement.** The owning client simulates its character at once, and nobody else does: there is no prediction. `NetworkTransform` sends the transform and the other peers interpolate. The exception this is, and what is traded for it: [Network_Architecture §3](../Architectures/Network_Architecture.md#3-command-pipeline).
+- **The host does not check a character's movement.** Each client decides where its own character is, and no peer tests it for a plausible speed or distance. Decided by the owner of the game on 2026-12-30: this is a co-op game, and nobody gains by moving wrongly.
 - **The movement state** is a `SyncVar<MovementStateId>` on `NetworkPlayer` that the host owns. The owner reports every change of its machine by a `ServerRpc` and the host writes it. Everyone reads `NetworkPlayer.MovementState`; for the owner that is the state of its own machine, so its own roll does not wait for the way to the host and back.
 - **Not an owner-authoritative `SyncVar`,** as on `master`: PurrNet sends such a variable once more when its object is despawned, and a client that leaves has no connection left to send it through, which logs an error on every leave.
 - **Late join:** the joiner gets every character with its transform and its state as they are, because both are replicated state. Its own character is spawned when it has loaded the scene.
@@ -162,7 +173,9 @@ Runtime state: the motor's velocities and timestamps and the machine's current s
 
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
-| `PlayerMovementController.OnStateChanged`, which is the machine's | The owner's machine has entered another state | `NetworkPlayer`, which reports it to the host |
+| `PlayerMovementController.OnStateChanged`, which is the machine's | The owner's machine has entered another state | `NetworkPlayer`, which reports it to the host; `PlayerInteractor`, which ends a hold on a roll |
+| `NetworkPlayer.OnPlayerIdChanged` | The character got or lost its owner | `PlayerNameMarker` |
+| `ThirdPersonCamera.OnMoved` | The camera has moved, once per frame while it follows somebody | `PlayerNameMarker`, which turns to it |
 | `NetworkPlayer.OnMovementStateChanged` | The state of the character has changed, on every peer: at once for its owner, on arrival for the others | `PlayerBodyView`, which works only while the state is `Rolling` |
 
 ---
@@ -180,7 +193,8 @@ namespace Armotheca.Movement
     {
         Grounded = 0,
         Airborne = 1,
-        Rolling = 2 // the last one: NetworkPlayer lets no higher number through
+        Rolling = 2,
+        Rooted = 3 // the last one: NetworkPlayer lets no higher number through
     }
 }
 ```
@@ -191,10 +205,10 @@ The other files, with their path from `Assets/_Project/Scripts`:
 | --- | --- |
 | `Movement/Data/MovementSettings.cs` | The type of the asset `Settings_Movement` ([Data](#data)) |
 | `Movement/Domain/MovementInput.cs` | One frame of input for the machine: the wished direction on the ground, at most 1 long, and the three buttons. Turns a stick and the camera's yaw into that direction |
-| `Movement/Domain/ICharacterBody.cs` | The capsule as the motor sees it: grounded, forward, move, face. Faked in tests |
+| `Movement/Domain/ICharacterBody.cs` | The capsule as the motor sees it: grounded, blocked above, forward, move, face. Faked in tests |
 | `Movement/Domain/CharacterMotor.cs` | Velocities, timers and the helpers the states share |
 | `Movement/Domain/AbstractMovementState.cs` | The base of a state: `Id`, `Enter`, `Tick` |
-| `Movement/Domain/GroundedState.cs`, `AirborneState.cs`, `RollingState.cs` | The three states ([States](#states)) |
+| `Movement/Domain/GroundedState.cs`, `AirborneState.cs`, `RollingState.cs`, `RootedState.cs` | The four states ([States](#states)) |
 | `Movement/Domain/MovementStateMachine.cs` | The states and the one place where the state changes |
 | `Movement/Runtime/PlayerMovementController.cs` | `ICharacterBody` over `CharacterController`; owns the motor and the machine |
 | `Movement/Runtime/NetworkPlayer.cs` | The character on the network: whose it is, the input of the local player, the replicated state |
@@ -208,19 +222,20 @@ The test tools that play as a player, in `Armotheca.DevTools` ([Module_Architect
 
 | File | What it holds |
 | --- | --- |
-| `DevTools/GameDriver.cs` | Plays by key press: a keyboard of its own in the Input System, the keys held, and waiting for a condition |
-| `DevTools/ClientBot.cs` | A build started with `-bot move` waits for its character, walks forward, rolls once and writes `BOT DONE` into its log |
+| `DevTools/GameDriver.cs` | Plays by key press: a keyboard of its own in the Input System, the keys held, a tap, a hold until a condition, and waiting for one. It also puts the local character in front of a target, which is no key press: walking there would make every test depend on the scene |
+| `DevTools/ClientBot.cs` | A build started with `-bot <scenario>` waits for its character, plays the scenario and writes `BOT DONE` into its log. `move` walks forward and rolls once; `gate` and `hold` use the test targets |
+| `DevTools/ProjectButtons.cs` | Gives the actions the project's buttons while a test or a bot plays, and the player's own back afterwards, without saving |
 | `DevTools/Armotheca.DevTools.asmdef` | The assembly; compiled in the Editor and in development builds only |
 
 ---
 
 ## Testing Notes
 
-- **EditMode (`MovementTests`):** the machine, the motor and the states with a fake body and a fixed time step, one test per rule of the four mechanics: speeds, analog input, turning, the wider turn of a sprint, jump height, no double jump, coyote time, jump buffer, air control and kept speed, roll distance, direction and cooldown, no roll in the air; the values of `MovementStateId`; one `OnStateChanged` per change.
+- **EditMode (`MovementTests`):** the machine, the motor and the states with a fake body and a fixed time step, one test per rule of the four mechanics: speeds, analog input, turning, the wider turn of a sprint, jump height, no double jump, coyote time, jump buffer, air control and kept speed, roll distance, direction and cooldown, no roll in the air; a jump under a low ceiling stops there and drops back as fast as a fall from rest; a rooted character neither walks nor jumps, falls if it is in the air, rolls out of it and walks again when the root is lifted; the values of `MovementStateId`; one `OnStateChanged` per change.
 - **PlayMode (`PlayerTests`):** in a hosted session the host has one character of its own, its local scope is open, the input context is `Gameplay` and the camera stands behind it; leaving closes the scope and takes the context away. Keys pressed through `GameDriver` walk, sprint, jump to the jump height and roll the roll distance, and every change of state is told once. A gamepad in the Input System walks with the left stick and turns the camera with the right one.
 - **PlayMode, second process (`TwoPlayerTests`):** the test client joins with `-bot move`. On the host a second character appears that the guest owns, its local scope stays closed, its position follows the walk, its state shows the roll, and it is gone when the client's process is killed.
 - **By hand, in the Editor:** Play from `Workshop` hosts a session; the character walks, sprints, jumps and rolls, and the camera turns with the mouse.
-- **Not tested:** a late joiner seeing a character in the middle of a roll or a jump; a change of owner; latency and packet loss; slopes and steps, since the scene is a flat floor.
+- **Not tested:** a late joiner seeing a character in the middle of a roll or a jump; a change of owner; latency and packet loss; slopes and steps, since the scene is a flat floor; the real controller under a ceiling, since the scene has none.
 
 ---
 
@@ -228,19 +243,9 @@ The test tools that play as a player, in `Armotheca.DevTools` ([Module_Architect
 
 What `Scripts/Movement` holds on `master` and does not hold here ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **Movement locks** (`LockReason`, `LockedState`, the lock set): with Interaction, whose hold roots the player, and with Combat, whose downed state does.
-- **A roll that tells others it started:** with Interaction, whose hold it breaks, and with Combat, where the host derives the invulnerability from it ([M_Roll › Waits](../../GDD/02_Systems/Movement/M_Roll.md#waits-for-later-steps)).
+- **Reasons for a root** (`LockReason` on `master`): with Combat, whose downed state roots a player who cannot roll out of it.
+- **A roll that the host hears of as one:** with Combat, where the host derives the invulnerability from it ([M_Roll › Waits](../../GDD/02_Systems/Movement/M_Roll.md#waits-for-later-steps)).
 - **Whether a player is too hasty for an open sack:** with the system that spills.
 - **Pushes:** with the first thing that throws a player.
 - **Teleports** between the workshop and a realm, the realm camera with its rig switch, and what fades when it hides the player: with Exploration.
-- **The colour of a player on their character, and their name above it:** with the first interface, since the name marker is one.
-- **A character mesh and its animations:** when the owner of the game ends the white-block phase.
-
-Key bindings and their rules were in this module on `master`. They are input, which is Core's now: [_Core_Module › Waits for Later Steps](../Core/_Core_Module.md#waits-for-later-steps).
-
----
-
-## Open Technical Questions
-
-- Should the host check a character's movement for plausible speed and distance? The doc on `master` said so and nothing was built. Among friends it may never be needed.
-- A jump under a ceiling: the motor does not learn that the head has hit something, so the character hangs there until gravity has used up the jump. Decide with the first ceiling low enough to reach.
+- **The colour of a player on their character,** and a character mesh with its animations: when the owner of the game ends the white-block phase.
