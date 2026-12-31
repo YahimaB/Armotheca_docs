@@ -211,7 +211,7 @@ classDiagram
 ## Works
 
 - `StationWork.Accepts(unit, slot)` and `StationIngredient.Matches(unit)` are pure. A unit fits an ingredient that names its material under exactly its conditions ([Items › Material Conditions](../Inventory/Items.md#material-conditions)), and is a lump exactly where the ingredient asks for one. A condition is asked for by the name of the material that has it, such as the Glowing Ingot.
-- **What a job gives** follows from the work, and `Make` works it out from what lies in the input:
+- **What a job gives** follows from the work, and `Make(input, quality)` works it out from what lies in the input:
 
   | The work | Gives |
   | --- | --- |
@@ -223,6 +223,7 @@ classDiagram
 - **The work that works modifiers in** has a list of `ModifierDefinition`s and knows which part of a weapon the station means (`IntoPayload`). Its first ingredient is the components the station makes and every weapon that has one, its second the materials of its modifiers. Its input takes a material only while a component or a weapon lies there, so an ingot in the backpack does not turn an empty anvil to modifiers.
 - **Why a modifier does not go in** is a reason to stand still like the others: `PartFull` and `CarriesIt`.
 - `HasUnits(input)` tells whether all units of one job lie there.
+- `HasRoom(input, output)` tells whether the output takes what a job gives. It is asked every frame, so it compares and makes no unit.
 - **What a work goes by** (`NameKey`) is its product, the condition that it lays, or "a modifier".
 - **An ingredient can ask for a condition its material has no name for:** `Conditions` of the ingredient. So a Blade is made of any blade metal that is Hot, though only the hot Iron Ingot has a name.
 - **A choice** is an ingredient with several items. Its slot holds one stack, so a job never mixes them.
@@ -265,7 +266,8 @@ Design: [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md).
 - **It follows its parts.** Elsewhere the input takes what the set work needs; at the bench it takes what any work needs that goes together with what lies there, so that a Core can become a wand or a staff. After every change of its input the host sets it to the first work that takes all of it. While a job has begun it keeps its work and takes only what that needs.
 - **Two parts with modifiers of one group** do not go together (`WeaponRules.CanJoin`). The filter of the input asks it, so such a part is never on the bench.
 - **Its options button opens a window** (`StationOptions.OpenOption`, a local option), which stands in place of every other option. A move in the window goes the way of one at a storage ([_Interaction_Module › Storages](../Interaction/_Interaction_Module.md#storages)): the bench is an `ISlotWindow` over its input, so parts can be taken back.
-- **`Workstation.TryPreview(out weapon)`** is the weapon that the two parts would make, for the window and the marker. Every peer works it out.
+- **`Workstation.TryPreview(out weapon)`** is the weapon that the two parts would make, for the window and the marker, or the one that is being made: its parts are used up as the job begins. Every peer works it out, once for each change of a part.
+- **Which two parts go together** says one method, `StationWork.AcceptsPart`: the filter, the choice of the work and the preview follow from it.
 
 ---
 
@@ -341,6 +343,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Processing/Data/StationDefinition.cs` | What a station is: its ID, its works, who does them, its fire |
 | `Processing/Data/StationWork.cs`, `StationIngredient.cs` | A recipe with its time, and one ingredient of it; which unit fits, and what a job gives |
 | `Processing/Data/StationFire.cs` | The four answers to which fire a station has |
+| `Processing/Domain/StrikeRules.cs`, `StrikeResult.cs` | How well a strike was timed, and what it does to the Quality |
 | `Processing/Data/ProcessingSettings.cs` | The type of the asset `Settings_Processing` |
 | `Processing/Runtime/Workstation.cs` | The station as a target: its inventories and views, its hold, and what an option does |
 | `Processing/Runtime/StationJobs.cs` | The work a station is set to and the job that has begun: when one begins and ends, and why none does |
@@ -349,7 +352,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Processing/View/FireView.cs` | The flame that shows while a fire burns |
 | `Processing/ProcessingSessionInstaller.cs` | Registers in the session scope: `ProcessingSettings` |
 | `Processing/AssemblyInfo.cs` | Lets the EditMode tests refresh a hearth |
-| `Processing/Armotheca.Processing.asmdef` | The assembly of the module; references Core, Inventory, Interaction, PurrNet and VContainer |
+| `Processing/Armotheca.Processing.asmdef` | The assembly of the module; references Core, Inventory, Interaction, Crafting, PurrNet and VContainer |
 | `Editor/Stations/StationTable.cs` | Every station that is in the game, as a table |
 | `Editor/Stations/StationRow.cs`, `WorkRow.cs`, `IngredientRow.cs` | The rows of the table and the methods that make them |
 | `Editor/Stations/StationBuilder.cs` | Writes the definitions and the names from the table |

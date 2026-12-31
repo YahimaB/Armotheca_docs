@@ -132,10 +132,11 @@ Design: [M_Continuous_Interaction › Holds That Strike](../../GDD/02_Systems/In
 - `HoldTerms.Struck(seconds)` is a hold for one player whose bar begins anew while the button is down, and which keeps nothing once it is let go.
 - **Letting go with the button** is told to the target: `InteractionExecutor.RequestStopHold` carries how high the bar stood for the player, and the host calls `IStruckInteractable.Strike(optionId, playerId, height)` after it has ended the hold. A roll, a screen, a way out of reach end the hold without a height, and the target hears nothing.
 - **A full bar** is `CompleteHold`, as in every repeating hold.
-- **The bar the player sees is their own.** `PlayerInteractor.StrikeHeight01` counts on the player's machine from the moment the button became a hold, and is null while no struck hold runs. The replicated progress comes ten times a second and a round trip late, which is too coarse for a moment.
+- **Letting go when the bar was just full** is dropped (`NetworkHold.EndAt`): the two bars can differ by a tick, and the host has then made that strike already.
+- **The bar the player sees is their own.** `PlayerInteractor.StrikeHeight01` counts on the player's machine from the moment the button became a hold; how long one bar takes the target says there too (`IStruckInteractable.FindStrikeSeconds`). It is null until the host has begun the hold, so one that is refused never shows, and again when the host has ended it. The replicated progress comes ten times a second and a round trip late, which is too coarse for a moment, so a struck hold replicates none.
 
 **Key decisions**
-- The bar starts on the client before the host knows of it, and letting go reaches the host as late as the start did, so both ends of the hold are off by the same time and the host's own bar is not full before.
+- The bar starts on the client before the host knows of it, and letting go reaches the host as late as the start did, so both ends of the hold are off by the same time and both bars are of one length.
 - The height is sent and not worked out by the host: what the player saw is what counts.
 
 ---
@@ -151,7 +152,7 @@ Design: [M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.m
 - **Several inventories that accept:** the target hands in an array that it keeps, a station its input and its fuel, a storage its one inventory, and a target that only gives an empty one. A unit that several of them take goes where fewer units like it lie, and into the first of them at a tie. Prompt and host ask the same code. A fill moves whole stacks. It goes unit by unit only while several inventories take the unit.
 - `WriteTakeStack` is the options button: the first filled slot, as many units as the backpack has room for, and nothing where not one fits.
 - `WriteFill` is the hold that gives as many units as fit. `WriteFillOption` is the same on the options button, done at once, for a target whose hold is another job. A target offers one of the two, so they share an ID.
-- `CarryOut` moves what any of these offered, on the host with `InventoryTransfer`. A slot that the player picked in a window is no option: `MaterialStorage` moves that itself ([Storages](#storages)).
+- `CarryOut` moves what any of these offered, on the host with `InventoryTransfer`. A slot that the player picked in a window is no option, but it is carried out here too, from its `SlotMove` ([Storages](#storages)).
 - **The blocked reasons:** `BackpackFull` where there is something to take; else `TargetFull` where the target accepts a stack of the backpack and has no room for it (`MoveRefusal.NoRoom`); else `NothingToGive`. A fill takes nothing, so it has only the last two.
 - The option IDs are fixed in `UnitOptions`, one set for every target that moves units: taking a unit, giving one, filling, taking a stack. An ID that `CarryOut` does not know moves nothing, so a target's own options need other numbers.
 - An option says what it is about: `InteractionOption.About(unit, count)` adds the unit, whose name the interface writes ([_UI_Module › Names of Units](../UI/_UI_Module.md#names-of-units)), or `About(objectKey)` something else that has a name, and where a whole stack is taken how many units it would be. The prompt shows both ([_UI_Module › Interaction Prompt](../UI/_UI_Module.md#interaction-prompt)).

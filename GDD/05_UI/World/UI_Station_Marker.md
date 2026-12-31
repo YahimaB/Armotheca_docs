@@ -18,8 +18,8 @@ Tells from afar what a station does and, if it stands still, why. It floats abov
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
 | `Title` | Title | The name of the station | [_Prop_List › Stations](../../03_Entities/Props/_Prop_List.md#stations) |
-| `Work_Value` | Value | What it is set to make: `Makes Flux`. At the assembly bench with both parts on it the weapon: `Makes Star-steel Ebony Sword` | [M_Material_Processing › One Work at a Time](../../02_Systems/Processing/M_Material_Processing.md#one-work-at-a-time) |
-| `State_Value` | Value | Why it stands still: `Take the product first`, `Leftover tray full`, `Fire is out`, `Needs Slag + Obsidian`, `Carries two others`, `Carries it already`, or `Ready` where it wants hands. Nothing while it works | [M_Material_Processing › A Job](../../02_Systems/Processing/M_Material_Processing.md#a-job) |
+| `Work_Value` | Value | What it is set to make: `Makes Flux`. At the assembly bench the weapon that the parts on it make: `Makes Star-steel Ebony Sword`; nothing while a part is missing, because nobody sets the bench | [M_Material_Processing › One Work at a Time](../../02_Systems/Processing/M_Material_Processing.md#one-work-at-a-time) |
+| `State_Value` | Value | Why it stands still: `Take the product first`, `Leftover tray full`, `Fire is out`, `Needs Slag + Obsidian`, `Carries two others`, `Carries it already`, or `Ready` where it wants hands. Nothing while it works. The assembly bench names what is missing: `Needs a foundation and a payload`, or with a Core on it `Needs Short Shaft / Long Shaft` | [M_Material_Processing › A Job](../../02_Systems/Processing/M_Material_Processing.md#a-job) |
 | `Progress_Bar` | Bar | How far the job is | The same |
 
 ## States

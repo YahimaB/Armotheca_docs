@@ -34,7 +34,7 @@ The bench has a slot for the foundation, a slot for the payload and an output fo
 - **Once one lies there, the bench takes only what makes a weapon with it.** With a Hilt on the bench a Core stays in the backpack. So nothing that does not fit ever has to be given back.
 - **Two components that carry a modifier of the same group do not fit** either ([M_Weapon_Modifiers › Carrying Modifiers](M_Weapon_Modifiers.md#carrying-modifiers)).
 - **The parts decide the weapon.** Nobody sets the bench to one.
-- **A part can be taken back** in the window for as long as the weapon is not made.
+- **A part can be taken back** in the window until the hammering begins. From then on both are in the job, also when the player lets go ([M_Material_Processing › A Job](../Processing/M_Material_Processing.md#a-job)).
 
 ## Using the Bench
 
@@ -64,7 +64,7 @@ Values: [Crafting › Assembly](../../06_Balancing/Crafting.md#assembly)
 ## Feedback
 
 - **What lies on the bench is seen on it:** the foundation on one side, the payload on the other, the weapon in the output.
-- **Above the bench stands what it would make** once both parts lie there ([UI_Station_Marker](../../05_UI/World/UI_Station_Marker.md)).
+- **Above the bench stands what it would make** once both parts lie there, and until then which part is missing ([UI_Station_Marker](../../05_UI/World/UI_Station_Marker.md)).
 
 ## UI
 

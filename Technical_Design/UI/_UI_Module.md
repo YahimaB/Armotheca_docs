@@ -90,7 +90,7 @@ The shared services, all of `UiScope` but the last two:
 | `SelectionKeeper` | The last selected element; gives the keyboard and the gamepad their selection back |
 | `SessionConnector`, `LobbySearch` | Hosting and joining behind a notice; the lobbies found |
 | `SlotSelection`, of `GameUiScope` | The slot that is selected in the backpack screen or in the window of a storage |
-| `StorageExchange`, of `GameUiScope` | The storage whose window is open, and what a move between it and the backpack would do |
+| `SlotExchange`, of `GameUiScope` | The storage or the bench whose window is open, and what a move between it and the backpack would do |
 
 ---
 
@@ -193,9 +193,9 @@ What the interface consumes of other modules is in their Events tables: [_Core_M
 
 What it shows: [UI_Timing_Bar](../../GDD/05_UI/Hud/UI_Timing_Bar.md).
 
-- **`TimingBar`** stands on the HUD. Once per frame it puts its cursor at `PlayerInteractor.StrikeHeight01`, which is counted on this machine ([_Interaction_Module › Struck Holds](../Interaction/_Interaction_Module.md#struck-holds)), and is hidden while that is null.
+- **`TimingBar`** stands on the HUD. Once per frame it puts its cursor at `PlayerInteractor.StrikeHeight01`, which is counted on this machine ([_Interaction_Module › Struck Holds](../Interaction/_Interaction_Module.md#struck-holds)), and is hidden a moment after that is null, so that the result can be read.
 - **The zones** come from `ProcessingSettings`, once when it appears. The number of the strike and the last result are read from the target, a `Workstation`, and written when they change.
-- **The progress bar of the prompt** is hidden while a struck hold runs.
+- **The progress bar of the prompt** stays hidden meanwhile, because a struck hold replicates no progress.
 
 ## Names of Units
 
@@ -244,8 +244,8 @@ What the list shows and does: [UI_Options](../../GDD/05_UI/Screens/UI_Options.md
 
 What the window shows and does: [UI_Storage](../../GDD/05_UI/Screens/UI_Storage.md).
 
-- **`StorageScreen`** is a screen of the in-game prefab. `GameScreens` hands the storage to `StorageExchange` and opens the screen. It reads the options button, which moves one unit of the selected slot. It closes when that storage is no longer `PlayerInteractor.Target`, which stays the same behind a screen for as long as it is in reach ([_Interaction_Module › The Three Inputs](../Interaction/_Interaction_Module.md#the-three-inputs)).
-- **`StorageExchange`** knows the two sides, the slots of the storage and those of the backpack. It answers for a slot of either how many units would go over (`CountFitting`) and why none would (`RefusalFor`), and asks for a move with `PlayerInteractor.Move`. It reads the unit that is sent along at that moment.
+- **`StorageScreen`** is a screen of the in-game prefab; what it does is in its base `AbstractExchangeScreen`, which the window of the [assembly bench](#assembly-bench) shares. `GameScreens` hands the storage to `SlotExchange` and opens the screen. It reads the options button, which moves one unit of the selected slot. It closes when that storage is no longer `PlayerInteractor.Target`, which stays the same behind a screen for as long as it is in reach ([_Interaction_Module › The Three Inputs](../Interaction/_Interaction_Module.md#the-three-inputs)).
+- **`SlotExchange`** knows the two sides, the slots of the storage and those of the backpack. It answers for a slot of either how many units would go over (`CountFitting`) and why none would (`RefusalFor`), and asks for a move with `PlayerInteractor.Move`. It reads the unit that is sent along at that moment.
 - **`ExchangePanel`** is an `AbstractSlotsPanel` and stands in the window twice, once for each side. A click chooses at once there (`ChoosesAtOnce`), whether the slot was selected or not.
 - **The pointer selects by moving, not by lying there:** the window opens under a pointer that was hidden until then, and it must not take the selection from a player with a gamepad. Unity's input module reports a move when a locked pointer is shown again, so `ItemSlot` asks the device whether it moved.
 - **Whether a stack can move** depends on the room on the other side, so a change there refreshes every slot of the panel, and one on its own side only that slot.
@@ -256,8 +256,8 @@ What the window shows and does: [UI_Storage](../../GDD/05_UI/Screens/UI_Storage.
 
 What the window shows and does: [UI_Assembly_Bench](../../GDD/05_UI/Screens/UI_Assembly_Bench.md).
 
-- **`AssemblyBenchScreen`** is the window of a storage with other slots on the left: both screens derive from `AbstractExchangeScreen`, and share `SlotExchange`, `ExchangePanel` and `MoveHint` ([Storage](#storage)).
-- **`WeaponPreview`** writes the weapon that the two parts would make, when a slot of the bench changes, from `Workstation.TryPreview`.
+- **`AssemblyBenchScreen`** is the window of a storage with other slots on the left: both screens derive from `AbstractExchangeScreen`, and share `SlotExchange`, `ExchangePanel` and `MoveHint` ([Storage](#storage)). `BenchPanel` is an `ExchangePanel` that says over each slot what it is for.
+- **`WeaponPreview`** writes the weapon of `Workstation.TryPreview`. It compares once per frame, as the marker does: the end of a job changes no slot that is shown.
 
 ## Station Marker
 
@@ -371,7 +371,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | --- | --- |
 | `UI/Common/UiScope.cs`, `GameUiScope.cs` | The two containers of the interface; they add nothing to their base |
 | `UI/Common/UiInstaller.cs` | Registers in `UiScope`: the navigator, the notice service, the connector, the lobby search, and the entry points `SessionScreens`, `BackKey`, `SelectionKeeper` and `GameUiOpener` |
-| `UI/Common/GameUiInstaller.cs` | Registers in `GameUiScope`: the entry points `GameScreens` and `SlotSelection`, and `StorageExchange` |
+| `UI/Common/GameUiInstaller.cs` | Registers in `GameUiScope`: the entry points `GameScreens` and `SlotSelection`, and `SlotExchange` |
 | `UI/Common/GameUiOpener.cs` | Creates and removes `PF_UI_Game` with the local player's scope |
 | `UI/Common/UiNavigator.cs` | The open screens, the way back, the ground screen, the input context |
 | `UI/Common/SessionScreens.cs` | Opens the screen of the session's state and shows why a session ended |
@@ -389,6 +389,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Settings/ControlsScreen.cs`, `BindingWidget.cs` | The controls screen and one row of it |
 | `UI/Pause/PauseScreen.cs` | The pause screen |
 | `UI/Hud/InteractPrompt.cs` | The interaction prompt |
+| `UI/Hud/TimingBar.cs` | The bar of a struck hold: its zones, the cursor, the last strike |
 | `UI/Common/ProgressBar.cs` | A bar that shows how far something is, for the prompt and the station marker |
 | `UI/Hud/WeaponSlotsPanel.cs`, `BackpackHint.cs` | The weapon slots, on the HUD and in the backpack; the hint of the backpack button |
 | `UI/Hud/ButtonLine.cs` | A line that names a button and what it does, for the prompt and the hint |
@@ -399,7 +400,9 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Common/AbstractMarker.cs` | The base of a label in the world, which faces the viewer |
 | `UI/Options/OptionsScreen.cs`, `OptionWidget.cs`, `OptionWords.cs` | The list of options, one row of it, and the words of an option |
 | `UI/Storage/StorageScreen.cs`, `ExchangePanel.cs`, `MoveHint.cs` | The window of a storage, one side of it, and what the buttons would do |
-| `UI/Storage/StorageExchange.cs` | The storage whose window is open, and the moves between it and the backpack |
+| `UI/Storage/SlotExchange.cs` | The target whose window is open, and the moves between it and the backpack |
+| `UI/Storage/AbstractExchangeScreen.cs` | What the window of a storage and that of the bench have in common |
+| `UI/AssemblyBench/AssemblyBenchScreen.cs`, `BenchPanel.cs`, `WeaponPreview.cs` | The window of the assembly bench, its slots with the part each is for, and the weapon they make |
 | `UI/Slots/ItemWords.cs` | The words about a unit or a stack |
 | `UI/Armotheca.UI.asmdef` | The assembly of the module; references Core, Networking, Movement, Interaction, Inventory, Processing, PurrNet, VContainer, UniTask, TextMeshPro, uGUI and the Input System |
 | `Editor/Ui/PlainUiBuilder.cs` | The entry point: which prefabs are written, the two roots, the nesting ([The Prefabs](#the-prefabs)) |

@@ -45,6 +45,7 @@ classDiagram
         Conditions : MaterialConditions
         IsLump : bool
         ClockEndsAt : uint
+        Make : ItemMake
         State : MaterialState?
         IsFrozen : bool
         Drifts : bool
@@ -53,6 +54,24 @@ classDiagram
         NameKey : string
         Has(conditions) bool
         StacksWith(other) bool
+    }
+    class ItemMake {
+        <<Core>>
+        Part : ItemPart
+        Payload : ItemPart?
+    }
+    class ItemPart {
+        <<struct, Core>>
+        Stock : ItemDefinition
+        Quality : int
+        FirstModifier : ModifierDefinition
+        SecondModifier : ModifierDefinition
+    }
+    class ModifierDefinition {
+        <<asset, Core>>
+        ModifierId : string
+        Group : ModifierGroup
+        Material : ItemDefinition
     }
     class ItemStack {
         <<struct, Core>>
@@ -75,12 +94,17 @@ classDiagram
         Forms : IReadOnlyList~ItemDefinition~
         Conditions : MaterialConditions
         Look : ItemLook
+        ComesInStocks : bool
+        BaseDamage : int
+        TreatmentLife : int
+        HasMake : bool
         NameKey : string
-        NewUnit() ItemValue
+        NewUnit(make) ItemValue
     }
     class ItemCatalog {
         <<asset, Core>>
         Items : IReadOnlyList~ItemDefinition~
+        Modifiers : IReadOnlyList~ModifierDefinition~
         Hash : uint
         TryGet(itemId, out definition) bool
     }
@@ -108,12 +132,17 @@ classDiagram
 
     ScriptableObject <|-- ItemDefinition : inherits
     ScriptableObject <|-- ItemCatalog : inherits
+    ScriptableObject <|-- ModifierDefinition : inherits
     ScriptableObject <|-- MaterialSettings : inherits
 
     ItemStack *-- ItemValue : contains
     ItemValue *-- ItemDefinition : contains
+    ItemValue *-- ItemMake : contains
+    ItemMake *-- ItemPart : contains one or two
+    ItemPart *-- ModifierDefinition : contains up to two
     ItemDefinition o-- ItemDefinition : holds many
     ItemCatalog o-- ItemDefinition : holds many
+    ItemCatalog o-- ModifierDefinition : holds many
 
     ItemDefinition ..> ItemValue : creates
     ItemBuilder ..> ItemDefinition : creates
@@ -304,6 +333,7 @@ What `Settle` answers, as the `ClockKind` that ended and the unit that remains:
 | --- | --- | --- |
 | `ItemDefinition` | `ItemId`, `Category`, `State`, `IsRaw`, `Bursts`, `Drifts`, `Plain` and `Conditions` of a material named for a condition | [_Item_List](../../GDD/03_Entities/Items/_Item_List.md) |
 | `ItemDefinition` | `StackSize` | [Inventory › Stack Sizes](../../GDD/06_Balancing/Inventory.md#stack-sizes) |
+| `ItemDefinition` | `ComesInStocks`, `BaseDamage`, `TreatmentLife` | [_Crafting_Module › Data](../Crafting/_Crafting_Module.md#data) |
 | `ItemDefinition` | `Look` | Technical: the white block a unit is shown as ([White-Block Shapes](#white-block-shapes)) |
 | `ItemCatalog` | The definitions, in the order of the list | The editor script |
 | `MaterialSettings` | The length of each clock | [Inventory › Clocks](../../GDD/06_Balancing/Inventory.md#clocks) |
@@ -333,6 +363,7 @@ Until the art returns a unit is shown as white primitives ([Rebuild_Plan](../../
 
 - A unit and a stack replicate as their values, wherever they are. Nothing in this topic sends anything by itself.
 - The tick in `ClockEndsAt` is the host's. Every peer counts down from it, so a clock needs no messages while it runs.
+- **What a unit was made from** follows it where its item keeps that ([_Crafting_Module › Networking](../Crafting/_Crafting_Module.md#networking)).
 - **An item crosses the network as its place in the catalog,** a small number (`ItemStackPacker`). It means the same item on both sides because a joiner whose catalog has another hash is refused ([Network_Architecture §7](../Architectures/Network_Architecture.md#7-session-lifecycle)). PurrNet's packers are static and get no services, so the packer holds the one static link to the catalog, which `CoreInstaller` sets.
 - **What is saved keeps the ID as text:** the place of an item changes when the list does.
 
@@ -464,6 +495,110 @@ namespace Armotheca.Core
         public override int GetHashCode()
         {
             return HashCode.Combine(RuntimeHelpers.GetHashCode(Item), (int)Conditions, IsLump, ClockEndsAt, Make); // an enum would be boxed
+        }
+    }
+}
+```
+
+```csharp
+// Core/Domain/ItemMake.cs
+using System;
+
+namespace Armotheca.Core
+{
+    /// <summary>
+    /// What a unit was made from. It never changes, so any number of units can point at one. The same weapon is another object on each
+    /// peer: two makes are compared by what they say.
+    /// </summary>
+    public sealed class ItemMake : IEquatable<ItemMake>
+    {
+        /// <summary>The one part of a component or a material, and the foundation of a weapon.</summary>
+        public ItemPart Part { get; }
+
+        /// <summary>Of a weapon only.</summary>
+        public ItemPart? Payload { get; }
+
+        private ItemMake(in ItemPart part, in ItemPart? payload)
+        {
+            Part = part;
+            Payload = payload;
+        }
+
+        /// <summary>For a component, and for a material that comes in stocks.</summary>
+        public static ItemMake Of(in ItemPart part)
+        {
+            return new ItemMake(part, null);
+        }
+
+        /// <summary>For a weapon.</summary>
+        public static ItemMake Of(in ItemPart foundation, in ItemPart payload)
+        {
+            return new ItemMake(foundation, payload);
+        }
+
+        public bool Equals(ItemMake other)
+        {
+            return ReferenceEquals(this, other) || (other != null && Part.Equals(other.Part) && Nullable.Equals(Payload, other.Payload));
+        }
+
+        public override bool Equals(object obj)
+        {
+            return Equals(obj as ItemMake);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Part, Payload);
+        }
+    }
+}
+```
+
+```csharp
+// Core/Domain/ItemPart.cs
+using System;
+using System.Runtime.CompilerServices;
+
+namespace Armotheca.Core
+{
+    /// <summary>
+    /// What a component was made from: its stock, its Quality and up to two modifiers. A material that comes in stocks has the stock and
+    /// nothing else. A weapon keeps the parts of both its components.
+    /// </summary>
+    public readonly struct ItemPart : IEquatable<ItemPart>
+    {
+        public readonly ItemDefinition Stock; // a plain material
+        public readonly int Quality; // 0 for what has none
+        public readonly ModifierDefinition FirstModifier; // null for none
+        public readonly ModifierDefinition SecondModifier;
+
+        public ItemPart(ItemDefinition stock, int quality = 0, ModifierDefinition firstModifier = null, ModifierDefinition secondModifier = null)
+        {
+            Stock = stock;
+            Quality = quality;
+            FirstModifier = firstModifier;
+            SecondModifier = secondModifier;
+        }
+
+        public ItemPart WithQuality(int quality)
+        {
+            return new ItemPart(Stock, quality, FirstModifier, SecondModifier);
+        }
+
+        public bool Equals(ItemPart other)
+        {
+            return ReferenceEquals(Stock, other.Stock) && Quality == other.Quality && ReferenceEquals(FirstModifier, other.FirstModifier) &&
+                   ReferenceEquals(SecondModifier, other.SecondModifier);
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is ItemPart other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(RuntimeHelpers.GetHashCode(Stock), Quality, RuntimeHelpers.GetHashCode(FirstModifier), RuntimeHelpers.GetHashCode(SecondModifier));
         }
     }
 }
@@ -700,7 +835,8 @@ The other files of items:
 | File | What it holds |
 | --- | --- |
 | `Core/Data/ItemDefinition.cs` | What every unit of one item shares, or a name for a material with a condition and the material it stands for; makes a fresh unit |
-| `Core/Data/ItemCatalog.cs` | Every definition: the lookup by ID and by place, and the hash |
+| `Core/Data/ItemCatalog.cs` | Every item and every modifier: the lookup by ID and by place, and the hash |
+| `Core/Data/ModifierDefinition.cs`, `Core/Domain/ModifierGroup.cs` | What a modifier is, and its group |
 | `Core/Domain/StableHash.cs` | A number for some content that is the same in every process and on every platform |
 | `Core/Data/ItemLook.cs` | The white-block looks a definition chooses from |
 | `Inventory/Domain/MaterialRules.cs` | How a material is moved and what it is kept in, what a recipe matches, and laying conditions |
