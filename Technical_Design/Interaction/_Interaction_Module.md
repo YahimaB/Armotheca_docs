@@ -135,7 +135,7 @@ Design: [M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.m
 - **Several inventories that accept:** the target hands in an array that it keeps, a station its input and its fuel, a storage its one inventory, and a target that only gives an empty one. A unit that several of them take goes where fewer units like it lie, and into the first of them at a tie. Prompt and host ask the same code. A fill moves whole stacks. It goes unit by unit only while several inventories take the unit.
 - `WriteTakeStack` is the options button: the first filled slot, as many units as the backpack has room for, and nothing where not one fits.
 - `WriteFill` is the hold that gives as many units as fit. `WriteFillOption` is the same on the options button, done at once, for a target whose hold is another job. A target offers one of the two, so they share an ID.
-- `CarryOut` moves what any of these offered, on the host with `InventoryTransfer`. `CarryOutMove` does the same for a slot that the player picked in a window ([Storages](#storages)).
+- `CarryOut` moves what any of these offered, on the host with `InventoryTransfer`. A slot that the player picked in a window is no option: `MaterialStorage` moves that itself ([Storages](#storages)).
 - **The blocked reasons:** `BackpackFull` where there is something to take; else `TargetFull` where the target accepts a stack of the backpack and has no room for it (`MoveRefusal.NoRoom`); else `NothingToGive`. A fill takes nothing, so it has only the last two.
 - The option IDs are fixed in `UnitOptions`, one set for every target that moves units: taking a unit, giving one, filling, taking a stack. An ID that `CarryOut` does not know moves nothing, so a target's own options need other numbers.
 - An option says what it is about: `InteractionOption.About(objectKey, count)` adds the name of the item, and where a whole stack is taken how many units it would be. The prompt shows both ([_UI_Module › Interaction Prompt](../UI/_UI_Module.md#interaction-prompt)).
@@ -526,7 +526,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `Interaction/Domain/SlotMove.cs` | What a player asks for in the window of a storage |
 | `Interaction/InteractionPlayerInstaller.cs` | Registers in the local player scope: the `PlayerInteractor`, and hands it the character's `InteractionExecutor` |
 | `Interaction/InteractionSessionInstaller.cs` | Registers in the session scope: `InteractionSettings` |
-| `Interaction/AssemblyInfo.cs` | Lets the EditMode tests advance a hold and read the options of a loose stack |
+| `Interaction/AssemblyInfo.cs` | Lets the EditMode tests advance a hold, read the options of a loose stack and carry out a picked move |
 | `Interaction/Armotheca.Interaction.asmdef` | The assembly of the module; references Core, Movement, Inventory, PurrNet, VContainer and the Input System |
 
 The test content, in `Armotheca.DevTools`:
@@ -546,7 +546,8 @@ The test content, in `Armotheca.DevTools`:
 - **EditMode (`OptionListTests`):** the list holds the options of the options button in their order and none that takes time, and tells whether anything in it has changed.
 - **EditMode (`HoldProgressTests`):** a hold fills over its duration, two players are faster by the bonus, a third is refused where two have room, progress is kept within the retention and gone after it, and what is over at completion counts for the next round.
 - **EditMode (`UnitOptionsTests`):** a press takes before it gives; it gives the first stack the target accepts; of two inventories that take a unit the one with fewer of it gets it, and a fill shares by the same rule; a target that only gives offers no giving and no fill; each blocked reason, and when a target is full rather than nothing there to give; the fill and its reasons; the options button takes the first stack or as many units of it as fit, and is not offered where none fits; every outcome has an ID of its own. `InteractionTests` also check that what an option is about counts when two are compared.
-- **EditMode (`UnitMovesTests`):** the host moves what each option offers; a picked slot goes to the other side as a stack, as far as it fits, or as one unit, and nothing moves where other units lie than the player saw or the other side refuses them.
+- **EditMode (`UnitMovesTests`):** the host moves what each option offers.
+- **EditMode (`SlotMoveTests`):** a picked slot goes to the other side as a stack, as far as it fits, or as one unit, and nothing moves where other units lie than the player saw or the other side refuses them.
 - **EditMode (`LooseOptionsTests`):** at a loose stack a pile has only the sweeping and a single unit only the press, the hold tells how many units it would take, and `Busy` gives way to the reason of the backpack.
 - **EditMode (`TapOrHoldTests`):** a button that is let go within the tap time was tapped, one still down after it is held, each is told once, and a cancelled one is neither.
 - **EditMode (`ContentTests`):** every target of the `Workshop` has its collider on its own object, on the layer `Interactable`; every storage has a name and one place for each of its slots. That the installers are listed and everything is registered is checked with the containers ([Dependency_Injection › Testing Notes](../Core/Dependency_Injection.md#testing-notes)).

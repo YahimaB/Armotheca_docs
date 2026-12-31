@@ -365,14 +365,15 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Common/ProgressBar.cs` | A bar that shows how far something is, for the prompt and the station marker |
 | `UI/Hud/WeaponSlotsPanel.cs`, `BackpackHint.cs` | The weapon slots, on the HUD and in the backpack; the hint of the backpack button |
 | `UI/Hud/ButtonLine.cs` | A line that names a button and what it does, for the prompt and the hint |
-| `UI/Backpack/BackpackScreen.cs`, `AbstractSlotsPanel.cs`, `BackpackPanel.cs`, `ItemSlot.cs` | The backpack screen, the base of a panel of slots, the panel of the backpack and one slot |
-| `UI/Backpack/SlotSelection.cs`, `DetailsValue.cs`, `DropButton.cs` | The selected slot, its details, and the drop by key and by click |
+| `UI/Slots/AbstractSlotsPanel.cs`, `ItemSlot.cs` | The base of a panel of slots, and one slot: for every interface that shows an inventory |
+| `UI/Slots/SlotSelection.cs`, `DetailsValue.cs` | The selected slot, and its details |
+| `UI/Backpack/BackpackScreen.cs`, `BackpackPanel.cs`, `DropButton.cs` | The backpack screen, the panel of the backpack, and the drop by key and by click |
 | `UI/Stations/World/StationMarker.cs`, `UI/Stations/StationWords.cs` | The label above a station, and the words about stations and works |
 | `UI/Common/AbstractMarker.cs` | The base of a label in the world, which faces the viewer |
 | `UI/Options/OptionsScreen.cs`, `OptionWidget.cs`, `OptionWords.cs` | The list of options, one row of it, and the words of an option |
 | `UI/Storage/StorageScreen.cs`, `ExchangePanel.cs`, `MoveHint.cs` | The window of a storage, one side of it, and what the buttons would do |
 | `UI/Storage/StorageExchange.cs` | The storage whose window is open, and the moves between it and the backpack |
-| `UI/Backpack/ItemWords.cs` | The words about a unit or a stack |
+| `UI/Slots/ItemWords.cs` | The words about a unit or a stack |
 | `UI/Armotheca.UI.asmdef` | The assembly of the module; references Core, Networking, Movement, Interaction, Inventory, Processing, PurrNet, VContainer, UniTask, TextMeshPro, uGUI and the Input System |
 | `Editor/Ui/PlainUiBuilder.cs` | The entry point: which prefabs are written, the two roots, the nesting ([The Prefabs](#the-prefabs)) |
 | `Editor/Ui/PlainScreens.cs`, `PlainWidgets.cs` | One method per screen; the rows, the slot, the notice, the prompt, the weapon slots, the backpack hint, an option, the name marker and the station marker |
