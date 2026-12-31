@@ -12,7 +12,7 @@ status: Draft
 
 The things of the world that players use. A prop is the same wherever it stands, so its behaviour is told once and a location only lists which props it has.
 
-Back are the stations and the assembly bench. The five storages are listed with their mechanic ([M_Material_Storage › The Five Storages](../../02_Systems/Inventory/M_Material_Storage.md#the-five-storages)). Every other prop returns with its system ([Waits for Later Steps](#waits-for-later-steps)).
+Back are the stations, the assembly bench and the mailbox. The five storages are listed with their mechanic ([M_Material_Storage › The Five Storages](../../02_Systems/Inventory/M_Material_Storage.md#the-five-storages)). Every other prop returns with its system ([Waits for Later Steps](#waits-for-later-steps)).
 
 ## Roster
 
@@ -21,6 +21,7 @@ The props with a doc of their own.
 | ID | Name | Group | Appears In | Status |
 | --- | --- | --- | --- | --- |
 | [E_Assembly_Bench](Workstations/E_Assembly_Bench/E_Assembly_Bench.md) | Assembly Bench | Workstations | Workshop | Draft |
+| [E_Mailbox_Nexus](Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) | Mailbox Nexus | Interactive | Workshop | Draft |
 
 ## Stations
 
@@ -68,5 +69,5 @@ What the four kinds are, and what all stations have in common: [M_Material_Proce
 What the list holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **The helpers,** which the Spirit Stand also makes: with Transport.
-- **The roster of the other props,** each with its doc and its system: doors, portals, chutes, the mailbox and the merchant; the Great Crucible; the nodes of the realms; and the props that `master` names without a doc.
+- **The roster of the other props,** each with its doc and its system: doors, portals, chutes and the merchant; the Great Crucible; the nodes of the realms; and the props that `master` names without a doc.
 - **The tier of a station,** and which of its works it learns later: with Research, in Progression.

@@ -29,9 +29,8 @@ The two that every weapon has, and what its parts carry: [M_Assembly › The Wea
 
 ## Appears In
 
-- [F02_Weapon_Crafting](../../../../01_Features/F02_Weapon_Crafting.md)
+- [F02_Weapon_Crafting](../../../../01_Features/F02_Weapon_Crafting.md), [F01_Commissions](../../../../01_Features/F01_Commissions.md)
 
 ## Waits for Later Steps
 
 - **Its attack:** [M_Magic_Orb](../../../../02_Systems/Combat/M_Magic_Orb.md), a fast orb that stops at the first enemy, by itself from its weapon slot ([M_Auto_Attack](../../../../02_Systems/Combat/M_Auto_Attack.md)). With Combat.
-- **Delivering it to a client:** with Orders.

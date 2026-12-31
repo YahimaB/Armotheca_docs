@@ -10,7 +10,7 @@ status: Draft
 
 ## Overview
 
-Every item of the game: weapons, weapon components, materials, helpers, letters and catalysts ([M_Item › Kinds of Items](../../02_Systems/Inventory/M_Item.md#kinds-of-items)). Weapons, components and catalysts have their own docs; the others are listed here until they need rules of their own. Look and modeling requirements of weapon components: [Items › Weapon Components](../../../Art_Direction/01_Shared/Items.md#weapon-components).
+Every item of the game: weapons, weapon components, materials, helpers and catalysts ([M_Item › Kinds of Items](../../02_Systems/Inventory/M_Item.md#kinds-of-items)). Weapons, components and catalysts have their own docs; the others are listed here until they need rules of their own. Look and modeling requirements of weapon components: [Items › Weapon Components](../../../Art_Direction/01_Shared/Items.md#weapon-components).
 
 Every row of a table below is one item, of the kind its table stands for. The row of the catalysts in the Roster is their doc; the four items are in their own table.
 
@@ -173,12 +173,6 @@ What works a station or moves a material without a player.
 | Pixie |
 | Nixie |
 
-## Letters
-
-| Letter |
-| --- |
-| Letter |
-
 ## Catalysts
 
 The four Primordial Catalysts ([E_Primordial_Catalyst](Catalysts/E_Primordial_Catalyst/E_Primordial_Catalyst.md)).
@@ -202,4 +196,3 @@ What the list holds on `master` and this branch does not have yet ([Rebuild_Plan
 - **The Rejected Weapon,** the raw of Scrap. It is any finished weapon that the team puts into the Slime Vat, so it is a weapon and no item of its own; its row returns with the Slime Vat.
 - **What a helper is made from, what it does and how two are merged:** with Transport.
 - **The doc of the catalysts,** with their guardians and their pedestal: with Endgame.
-- **What a letter says:** with Orders.

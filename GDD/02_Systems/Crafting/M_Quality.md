@@ -64,9 +64,9 @@ Values: [Crafting › Quality Tiers](../../06_Balancing/Crafting.md#quality-tier
 ## Used By
 
 - [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md)
+- [M_Commission_Criteria](../Orders/M_Commission_Criteria.md): the tier a letter asks for; [M_Letter_Flow › Pay](../Orders/M_Letter_Flow.md#pay): what it pays for it.
 
 ## Waits for Later Steps
 
-- **What a tier is good for:** which client takes a Crude weapon, asks for a Masterwork or pays more for a Flawless one: with Orders.
 - **What Base Damage does:** with Combat.
 - **The glow of a Flawless weapon:** with the art.

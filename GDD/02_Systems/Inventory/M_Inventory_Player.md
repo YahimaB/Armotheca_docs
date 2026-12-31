@@ -107,6 +107,7 @@ Values: [Inventory › Player Inventory](../../06_Balancing/Inventory.md#player-
 ## Used By
 
 - [M_Targeting](../Interaction/M_Targeting.md): which button takes and which gives.
+- [M_Letter_Flow](../Orders/M_Letter_Flow.md#sending-a-weapon): a weapon that is sent comes out of the backpack.
 
 ## Waits for Later Steps
 

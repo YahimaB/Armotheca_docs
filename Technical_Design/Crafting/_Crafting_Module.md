@@ -95,7 +95,7 @@ Design: [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md
 - **`ModifierDefinition`** says what a modifier is: its ID, its group and its material. What it does in a fight will be Combat's.
 - **`ModifierRules.RefusalFor(unit, modifier, intoPayload)`** says why it cannot be worked in: the part holds two of other groups, or the unit carries it already. `intoPayload` tells which part of a weapon is meant; of a component there is only one.
 - **`ModifierRules.Fit(unit, modifier, intoPayload)`** gives the unit with it: the modifier of the same group goes, wherever it sits, and then the new one goes into the part that is meant. It puts the two of a part in the order of their groups, so units with the same modifiers are equal in whatever order they were worked in.
-- **`ModifierRules.Find(unit, group)`** is what a unit carries of a group, from either part. The name, the details and later Combat ask it.
+- **`ModifierRules.Find(unit, group)`** is what a unit carries of a group, from either part. The name, the details, the letters and later Combat ask it.
 - **`ModifierRules.IsTreatment(group)`** says which groups fade.
 - **Which material gives which modifier** is a field of the definition. No two modifiers of one station share a material; a test checks it.
 
@@ -159,5 +159,5 @@ What `master` holds of the module and this branch does not ([Rebuild_Plan](../..
 - **How much of a treatment is used up:** an `ItemPart` then needs for each modifier the number of expeditions it has been on, and the number of the last one that counted (`ModifierMark` of `master`). With Exploration.
 - **What a modifier does:** `AttackModifierDefinition` of Combat, one for each `ModifierDefinition`.
 - **A modifier of two materials:** `Material` becomes a list, and the work gets a third slot. With the first station that makes such a material.
-- **Tier, ★ and what has to be researched before** (`RawIds`, `ResearchIds`, for letters that only ask for what the team can make): with Orders and Progression.
+- **Tier, ★ and what has to be researched before:** with Progression. What the team can make is worked out from the stations and is no data of a stock or a modifier ([_Processing_Module › What Can Be Made](../Processing/_Processing_Module.md#what-can-be-made)).
 - **Saving a make:** with the step that brings saving back.

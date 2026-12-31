@@ -24,10 +24,9 @@ An item is anything an inventory can hold ([_Item_List](../../03_Entities/Items/
 - a material: a raw, a made material or a leftover. Only a material has a state, conditions and a clock ([Material States](#material-states), [M_Item_Conditions](M_Item_Conditions.md));
 - a component or a weapon. Each is one item, whatever it is made from;
 - a helper: an imp, a pixie or a nixie;
-- a letter, which is one item, whatever it says;
 - a catalyst.
 
-What is built is not an item: a station or a storage stands in the world, and no inventory holds it.
+What is built is not an item: a station or a storage stands in the world, and no inventory holds it. Neither is a letter, which stands on the board ([M_Letter_Flow › On the Board](../Orders/M_Letter_Flow.md#on-the-board)).
 
 ## Units
 
@@ -131,7 +130,6 @@ What the design of items holds on `master` and this branch does not have yet ([R
 
 - **A helper that is set on a station or a perch** is part of it while it sits there, and an item again when a player takes it off: with Transport.
 - **The systems that use items:** the helpers that carry with Transport; when the team gets each state with Research.
-- **What makes two letters equal:** with Orders, which say what a letter says.
 - **How a unit and what its container holds look:** with the art.
 
 ## Open Questions

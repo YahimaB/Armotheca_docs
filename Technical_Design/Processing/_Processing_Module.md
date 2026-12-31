@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Processing_System](../../GDD/02_Systems/Processing/_Processing_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Stations](#stations) · [Works](#works) · [Jobs](#jobs) · [Strikes](#strikes) · [The Bench](#the-bench) · [Windows](#windows) · [Fires](#fires) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Adding a Station](#adding-a-station) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Stations](#stations) · [Works](#works) · [Jobs](#jobs) · [Strikes](#strikes) · [The Bench](#the-bench) · [Windows](#windows) · [Fires](#fires) · [What Can Be Made](#what-can-be-made) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Adding a Station](#adding-a-station) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -122,6 +122,7 @@ classDiagram
         AcceptsAll(input) bool
         HasUnits(input) bool
         RefusalFor(input) BlockedReason
+        FindModifier(input) ModifierDefinition
         Make(input, quality) ItemValue
         PreviewOf(input) ItemValue
         HasRoom(input, output) bool
@@ -147,7 +148,6 @@ classDiagram
         <<Data>>
         Modifiers : ModifierDefinition[]
         IntoPayload : bool
-        FindModifier(input) ModifierDefinition
     }
     class StationIngredient {
         <<Data>>
@@ -367,6 +367,17 @@ Design: [UI_Station_Window](../../GDD/05_UI/Screens/UI_Station_Window.md).
 
 ---
 
+## What Can Be Made
+
+Design: [M_Commission_Criteria › Only What the Team Can Make](../../GDD/02_Systems/Orders/M_Commission_Criteria.md#only-what-the-team-can-make).
+
+- **`MakeableUnits`** works out what comes of some raws at some stations, step by step, until nothing new comes. Orders asks it for the weapons and the modifiers ([_Orders_Module › What the Team Can Make](../Orders/_Orders_Module.md#what-the-team-can-make)).
+- **It asks the works themselves:** it lays the units it has into an input and has the work make its product, as a job would. So a new recipe or a new kind of work needs nothing here, and conditions, stocks and leftovers are right by themselves.
+- **Modifiers are not combined:** a work that works one in adds its modifier to what can be made, where its material can be, and no unit that carries it. Every component takes every modifier ([M_Weapon_Modifiers › Carrying Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md#carrying-modifiers)).
+- **Fires and clocks do not count:** it takes for granted that a hearth is lit and that nobody lets a material fade.
+
+---
+
 ## Data
 
 | Definition (SO) | Field | Supplied by |
@@ -382,6 +393,7 @@ Design: [UI_Station_Window](../../GDD/05_UI/Screens/UI_Station_Window.md).
 | `InventoryDefinition` (`Inventory_Station_Leftovers`) | One slot, with `Filter_AnyItem`: only the station puts anything on the tray | [M_Material_Processing › Leftovers](../../GDD/02_Systems/Processing/M_Material_Processing.md#leftovers) |
 
 - **The station definitions are written by a script** (`Scripts/Editor/Stations/StationBuilder.cs`, menu **Armotheca › Build › Stations**) from the table `StationTable.cs`, as the items are ([Items › Data](../Inventory/Items.md#data)). A station is changed in the table and in the docs, never in an asset. `StationListTests` hold the two together.
+- **`StationCatalog`** (`Catalog_Stations`) lists every station that is in the game. The same script writes it, and `ProcessingSessionInstaller` registers it. No replicated state refers to it, so it has no hash.
 - **The ID of a station,** in code and in asset names, is its name in PascalCase without spaces: `CinderKiln`, `EmberheartForge`.
 - **The name of a station** is the text of the key `station.<StationId>`. The builder writes the names of the table as `Texts_Stations.txt` ([_Core_Module › Texts](../Core/_Core_Module.md#texts)).
 - **The input, the output and the fuel have no asset:** their slots, filters and held clocks follow from the works and from the design, and none of them is a value to tune.
@@ -426,6 +438,8 @@ No other module implements or derives from a type of this one, so nothing is lis
 | File | What it holds |
 | --- | --- |
 | `Processing/Data/StationDefinition.cs` | What a station is: its ID, its works, who does them, its fire |
+| `Processing/Data/StationCatalog.cs` | Every station that is in the game |
+| `Processing/Domain/MakeableUnits.cs` | What can be made of some raws at some stations |
 | `Processing/Data/AbstractStationWork.cs`, `StationIngredient.cs` | What all works share: a recipe with its time, and which units fit; one ingredient of it |
 | `Processing/Data/AbstractProductWork.cs`, `MaterialWork.cs`, `ComponentWork.cs`, `WeaponWork.cs` | The works that make something new |
 | `Processing/Data/ConditionWork.cs`, `ModifierWork.cs` | The works that change the unit that goes in |
@@ -437,7 +451,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Processing/Runtime/StationOptions.cs` | What a station offers a player, and the IDs of its own options |
 | `Processing/Runtime/Hearth.cs` | The fire that burns Charcoal: the fuel, the jobs that are left, the glow |
 | `Processing/View/FireView.cs` | The flame that shows while a fire burns |
-| `Processing/ProcessingSessionInstaller.cs` | Registers in the session scope: `ProcessingSettings` |
+| `Processing/ProcessingSessionInstaller.cs` | Registers in the session scope: `ProcessingSettings` and `StationCatalog` |
 | `Processing/AssemblyInfo.cs` | Lets the EditMode tests refresh a hearth |
 | `Processing/Armotheca.Processing.asmdef` | The assembly of the module; references Core, Inventory, Interaction, Crafting, PurrNet and VContainer |
 | `Editor/Stations/StationTable.cs` | Every station that is in the game, as a table |
@@ -449,6 +463,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 ## Testing Notes
 
 - **EditMode (`StationWorkTests`),** with the stations of the game: a slot takes its own ingredient only, under exactly the conditions of its name; a seal does not matter; a choice; a lump only where one is asked for; when all units of a job are there; what a job gives, also where a condition is laid; the first work that takes a unit.
+- **EditMode (`MakeableUnitsTests`):** the weapons and modifiers that come of the stations of the game, by name; nothing without raws; no wand without a Spirit Stand.
 - **EditMode (`StrikeRulesTests`):** what letting go is at each border of the zones, and what each strike does.
 - **EditMode (`BenchTests`):** what the bench takes with each part on it, and with a modifier of the same group; that it follows its parts, also those put in during a job; a part taken back.
 - **EditMode (`HearthTests`),** without a network: a dark hearth takes Charcoal and waits for an ember; an ember alone makes it glow; what fuel it takes and when; a piece lasts for its jobs and the next one follows; one that runs empty glows for its time.

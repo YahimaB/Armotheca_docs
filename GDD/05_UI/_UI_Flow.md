@@ -31,6 +31,8 @@ flowchart LR
     Options -->|Open, at a station that makes components| Station[UI_Station_Window]
     Station -->|close, or out of reach| Play
     Play -->|hold where a component is made| Timing[UI_Timing_Bar]
+    Play -->|press at the mailbox| Letters[UI_Letter_Commission_Board]
+    Letters -->|close, or out of reach| Play
     Pause -->|resume| Play
     Pause -->|leave| Menu
     Menu --> Settings[UI_Settings]
@@ -41,7 +43,7 @@ flowchart LR
     Join -.-> Notice
 ```
 
-One screen is open at a time, and the back button returns to the one before it. [UI_Notice](Popups/UI_Notice.md) lies over whatever is open.
+One screen is open at a time, and the back button returns to the one before it. [UI_Notice](Popups/UI_Notice.md) and the [UI_Messages](Hud/UI_Messages.md) lie over whatever is open.
 
 ## Screens
 
@@ -58,22 +60,24 @@ One screen is open at a time, and the back button returns to the one before it. 
 | [UI_Storage](Screens/UI_Storage.md) | A storage beside the backpack; taking and giving any stack | Draft |
 | [UI_Station_Window](Screens/UI_Station_Window.md) | What lies in a station beside the backpack; picking the piece that goes in, and taking it back | Draft |
 | [UI_Assembly_Bench](Screens/UI_Assembly_Bench.md) | The parts on the bench beside the backpack, and the weapon they would make | Draft |
+| [UI_Letter_Commission_Board](Screens/UI_Letter_Commission_Board.md) | The letters beside the backpack; sending a weapon | Draft |
 | [UI_Notice](Popups/UI_Notice.md) | A wait that can be cancelled, or why something ended | Draft |
 | [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | The target, what each input does there, hold progress | Draft |
 | [UI_Weapon_Slots](Hud/UI_Weapon_Slots.md) | The two weapons a player keeps ready | Draft |
 | [UI_Timing_Bar](Hud/UI_Timing_Bar.md) | When to let go for a good strike | Draft |
 | [UI_Hud_Hints](Hud/UI_Hud_Hints.md) | The button that opens the backpack | Draft |
+| [UI_Treasury](Hud/UI_Treasury.md) | The gold and the reputation of the team | Draft |
+| [UI_Messages](Hud/UI_Messages.md) | What has just happened to the team | Draft |
 | [UI_Player_Name](World/UI_Player_Name.md) | The name above a teammate, in their colour | Draft |
 | [UI_Station_Marker](World/UI_Station_Marker.md) | What a station makes, how far it is, or why it stands still | Draft |
+| [UI_Mailbox_Marker](World/UI_Mailbox_Marker.md) | How many letters wait at the mailbox | Draft |
 | [UI_Weapon_Modifiers](Widgets/UI_Weapon_Modifiers.md) | What a weapon or a component carries, in its details | Draft |
 
 ## Waits for Later Steps
 
 What the flow holds on `master` and this branch does not have yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The screens and displays of later systems** (letters, realm pressure, the void merchant, building menu, technology tree, door forecast, rig state): each with the system it shows.
-- **What the build on `master` shows without a doc** (vitals, the treasury, the objective bar, victory, object markers, messages, the location name, hurt and fade overlays): each with its system, and then with a doc.
+- **The screens and displays of later systems** (realm pressure, the void merchant, building menu, technology tree, door forecast, rig state): each with the system it shows.
+- **What the build on `master` shows without a doc** (vitals, the objective bar, victory, object markers, the location name, hurt and fade overlays): each with its system, and then with a doc.
 - **What a mechanic names without a doc** (the previews of a line and of a placement): with Transport and Building.
 - **The art style of the interface** ([VFX and UI §2](../../Art_Direction/00_Basics/VFX_and_UI.md#2-interface)): the screens are flat panels in the default font until the owner of the game ends the white-block phase.
-
-A test screen, the note of the test board, is no part of the game's flow ([Rebuild_Plan › Step 3](../../Development_Phases/Rebuild_Plan.md#step-3-what-was-left-out)).

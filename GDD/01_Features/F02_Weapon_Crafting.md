@@ -88,7 +88,7 @@ Which phase delivers what: [Development Roadmap](../../Development_Phases/Develo
 
 What the feature links on `master` and this branch does not have yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **What Quality and modifiers are good for:** the clients that ask for them with Orders, the fights with Combat.
+- **What a weapon is good for in a fight:** with Combat. What clients want of it: [F01_Commissions](F01_Commissions.md).
 - **Helpers and lines** that carry a material and work a station ([M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md)): with Transport.
 - **Stations the team builds and arranges itself** ([M_Station_Building](../02_Systems/Processing/M_Station_Building.md)): with Building.
 - **The technology tree** that unlocks stations, works and modifiers ([M_Research](../02_Systems/Progression/M_Research.md)): with Progression.

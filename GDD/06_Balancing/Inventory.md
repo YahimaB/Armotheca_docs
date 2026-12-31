@@ -96,7 +96,6 @@ How many units of an item one stack holds. Take the first row that fits: the ite
 | Helper | 5* |
 | Component | 1 |
 | Weapon | 1 |
-| Letter | 1 |
 | Catalyst | 1 |
 
 ## Mishaps

@@ -1,0 +1,46 @@
+---
+id: M_Currencies
+type: mechanic
+system: Progression
+status: Draft
+---
+
+# Currencies
+
+> **System:** [_Progression_System](_Progression_System.md) · **Technical:** [_Progression_Module › The Treasury](../../../Technical_Design/Progression/_Progression_Module.md#the-treasury)
+
+## Summary
+
+What the team earns with its work: gold, which will buy things, and reputation, which decides who writes.
+
+## The Two Currencies
+
+| Currency | Earned from | Lost by | Good for |
+| --- | --- | --- | --- |
+| **Gold** | Letters that are fulfilled ([M_Letter_Flow › Pay](../Orders/M_Letter_Flow.md#pay)) | Nothing yet | Nothing yet ([Waits for Later Steps](#waits-for-later-steps)) |
+| **Reputation** | Letters that are fulfilled | Letters that are missed, and weapons that a strict client rejects | More clients write ([Orders › Clients](../../06_Balancing/Orders.md#clients)) |
+
+- **Both belong to the team.** There is one treasury, and nobody has gold of their own. A player who joins late shares what is there; one who leaves takes nothing.
+- **Reputation is never spent.** It is a threshold: a client whose threshold is reached begins to write, and stops when the team falls below it.
+- **Neither falls below zero.** So a team that has nothing yet loses nothing by its first mistakes.
+- **A session begins with none of either,** until saving is back.
+
+## UI
+
+- [UI_Treasury](../../05_UI/Hud/UI_Treasury.md): both amounts, on the HUD.
+- [UI_Messages](../../05_UI/Hud/UI_Messages.md): what was earned or lost, and by which letter.
+
+## Used By
+
+- [F01_Commissions](../../01_Features/F01_Commissions.md)
+- [M_Inventory_Player › A Larger Backpack](../Inventory/M_Inventory_Player.md#a-larger-backpack): what the treasury will pay for.
+
+## Waits for Later Steps
+
+What the design of currencies holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
+
+- **What gold buys:** Magic Doors ([M_Door_Purchase](../Exploration/M_Door_Purchase.md)) and void rooms with Exploration, a larger backpack with Progression, the goods of the [Void Merchant](M_Void_Merchant.md) with Endgame and market. Whether building costs gold is decided with Building.
+- **Emergency Tokens,** earned from the SOS Dispatch and spent on instant help in the workshop: with the first thing they can be spent on.
+- **Blueprints and catalysts,** which the Arcane Academy and the Eccentric Collectors give beside their pay: with Progression and with Endgame.
+- **Pattern weapons,** which pay for research: with Progression.
+- **Saving gold and reputation:** with Progression.

@@ -12,7 +12,8 @@ status: Draft
 
 | ID | Feature | Pillar | Priority | Status | Owner | Milestone |
 | --- | --- | --- | --- | --- | --- | --- |
+| [F01_Commissions](F01_Commissions.md) | Letters from clients, answered with weapons for gold and reputation | Dimensional Contract Cycle | Must | Draft |  | Phase 1 |
 | [F02_Weapon_Crafting](F02_Weapon_Crafting.md) | Station chains, 2-piece assembly and modifiers | Modular Craftsmanship, Cooperative Synergy | Must | Draft |  | Phase 1 |
 | [F07_Co_Op](F07_Co_Op.md) | 1–4 player drop-in / drop-out co-op | Cooperative Synergy | Must | Draft |  | Phase 1 |
 
-The other features, `F01` and `F03` to `F06`, are on `master` and return when the systems they link are back ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
+The other features, `F03` to `F06`, are on `master` and return when the systems they link are back ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).

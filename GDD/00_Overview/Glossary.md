@@ -30,7 +30,7 @@ What everything else is made of and kept in. These terms need no other term of t
 
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
-| Item | Anything an inventory can hold: a material, a component, a weapon, a helper, a letter or a catalyst. | [M_Item](../02_Systems/Inventory/M_Item.md#items) |
+| Item | Anything an inventory can hold: a material, a component, a weapon, a helper or a catalyst. | [M_Item](../02_Systems/Inventory/M_Item.md#items) |
 | Unit | One piece of an item, whatever the item is: one ingot, one Blade, one pixie. Recipes and stacks count in units. | [M_Item](../02_Systems/Inventory/M_Item.md#units) |
 | Inventory | A place that holds units: slots with one purpose, a slot count and an item filter. It belongs to one owner, and an owner can have several: a player has the weapon slots and the backpack, a station its input, output and fuel. Every unit is in exactly one. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#inventories) |
 | Stack | A number of equal units that lie together in one slot and share one clock. | [M_Item](../02_Systems/Inventory/M_Item.md#stacks) |
@@ -192,7 +192,7 @@ The places of the team's home.
 | Tower of Void Rooms | The round tower built into the east corner of the workshop hall that holds the doors to void rooms, level above level; also called the East Wing. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
 | Rune Lift | The see-through rune platform that carries players between the levels of the Tower of Void Rooms. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
 | Armoury | The north-east wall of the hall: eight racks where pattern weapons hang for good, and the lectern with the technology tree. | [M_Research](../02_Systems/Progression/M_Research.md) |
-| Mailbox Nexus | Where letters arrive and finished weapons leave the workshop. | [E_Mailbox_Nexus](../03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) |
+| Mailbox Nexus | Where letters arrive, are read on the board, and finished weapons leave the workshop. | [E_Mailbox_Nexus](../03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) |
 
 ## Expeditions
 
@@ -215,14 +215,17 @@ A run into a realm. Built on the workshop, weapons and combat.
 
 ## Orders
 
-What clients ask for. Built on weapons and expeditions.
+What clients ask for. Built on weapons.
 
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
-| Commission / Letter | An order from a client, with criteria, deadline, reward and penalty. | [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md) |
-| Client Archetype | The faction behind a letter, which shapes its demands and stakes. | [_Client_Roster](../03_Entities/NPCs/Clients/_Client_Roster.md) |
-| Letter Guarantee | What an active letter needs appears in a realm that can provide it. | [M_Node_Spawning](../02_Systems/Exploration/M_Node_Spawning.md), [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md) |
-| Emergency Token | Currency earned from SOS letters. | [M_Currencies](../02_Systems/Progression/M_Currencies.md) |
+| Client | A faction that writes letters. It decides what they ask for, how long they wait, what they pay and what a failure costs. Until 2026-12-31 it was called a client archetype. | [_Client_Roster](../03_Entities/NPCs/Clients/_Client_Roster.md) |
+| Letter / Commission | An order from a client, with criteria, a deadline and pay. It stands on the board and is no item. | [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md) |
+| Criterion | One thing a letter asks of a weapon: its kind, its Quality tier, a modifier, a material. | [M_Commission_Criteria](../02_Systems/Orders/M_Commission_Criteria.md) |
+| Piece | One of the weapons that a letter asks for. | [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md#several-pieces) |
+| Missed letter | One whose deadline passed before all its pieces arrived. | [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md#a-missed-letter) |
+| Rejected weapon | One that was sent and does not fit its letter. It stays in the backpack. Not the raw of Scrap that the Slime Vat takes. | [M_Letter_Flow](../02_Systems/Orders/M_Letter_Flow.md#sending-a-weapon) |
+| Letter Guarantee | What a letter on the board needs appears in a realm that can give it. | [M_Node_Spawning](../02_Systems/Exploration/M_Node_Spawning.md), [M_Mob_Spawning](../02_Systems/Exploration/M_Mob_Spawning.md) |
 
 ## Progression
 
@@ -230,6 +233,9 @@ How the team grows. Built on stations, weapons and orders.
 
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
+| Treasury | The gold and the reputation of the team. There is one, and it belongs to everybody. | [M_Currencies](../02_Systems/Progression/M_Currencies.md) |
+| Reputation | How well the team is known. It is never spent, and decides which clients write. | [M_Currencies](../02_Systems/Progression/M_Currencies.md) |
+| Emergency Token | A currency earned from the SOS Dispatch, for instant help in the workshop. Not in the game yet. | [M_Currencies](../02_Systems/Progression/M_Currencies.md#waits-for-later-steps) |
 | Technology Tree | The eight tiers of stations and modifiers the team researches. | [M_Research](../02_Systems/Progression/M_Research.md) |
 | Tier | A level of the technology tree, I to VIII. Not a Quality Tier and not a Pixie tier. | [M_Research](../02_Systems/Progression/M_Research.md) |
 | Open, reached, complete tier | The team can pay for the tier's research; has done one of them; has done all of them. | [M_Research](../02_Systems/Progression/M_Research.md) |

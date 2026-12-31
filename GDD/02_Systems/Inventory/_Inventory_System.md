@@ -23,7 +23,7 @@ Design goals:
 
 | Concept | What it is | Told in |
 | --- | --- | --- |
-| Item | Anything an inventory can hold: a material, a component, a weapon, a helper, a letter or a catalyst | [M_Item › Items](M_Item.md#items) |
+| Item | Anything an inventory can hold: a material, a component, a weapon, a helper or a catalyst | [M_Item › Items](M_Item.md#items) |
 | Unit | One piece of an item, whatever the item is: one ingot, one Blade, one pixie. Recipes and stacks count in units | [M_Item › Units](M_Item.md#units) |
 | Stack | A number of equal units that lie together in one slot, up to the stack size of their item | [M_Item › Stacks](M_Item.md#stacks) |
 | Material State | What a material is. A state is Shaped or Shapeless, and Flame is neither | [M_Item › Material States](M_Item.md#material-states) |
@@ -84,4 +84,4 @@ What the system holds on `master` and this branch does not have yet ([Rebuild_Pl
 
 ## Open Questions
 
-- Six props hold units, and their docs do not say yet which inventories each has: the Assembly Bench, the Weapon Rack, the receiving baskets beside the doors, the shelves of the hall, the Outgoing Tube of the mailbox and the Aether Chute. Each is answered when its prop returns.
+- Five props hold units, and their docs do not say yet which inventories each has: the Assembly Bench, the Weapon Rack, the receiving baskets beside the doors, the shelves of the hall and the Aether Chute. Each is answered when its prop returns.

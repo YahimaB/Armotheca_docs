@@ -22,7 +22,7 @@ UI design docs (`GDD/05_UI/<Category>/`) are sorted by category. A doc goes into
 
 | Category | Root element types | Contains |
 |---|---|---|
-| `Hud` | Hud, Prompt | The always-on in-game overlay and its Panels; interaction prompts |
+| `Hud` | Hud, Prompt, Toast | The always-on in-game overlay and its Panels; interaction prompts; messages |
 | `Screens` | Screen | Full-screen states: main menu, lobby, settings, pause |
 | `Windows` | Window | Framed, closable boxes over a Screen or the HUD |
 | `Popups` | Popup | Modal boxes that need an answer |
@@ -37,7 +37,7 @@ UI design docs (`GDD/05_UI/<Category>/`) are sorted by category. A doc goes into
 | `MainMenu`, `Pause` | One screen each |
 | `Lobby` | Joining, the lobby, names above teammates |
 | `Settings` | Settings and controls |
-| `Letters` | The board, the pinned letter, the mailbox label |
+| `Letters` | The board, the pinned letter, the mailbox label, the words about letters |
 | `Progression` | The ledger, the treasury, the tier barrier label |
 | `Ritual` | The victory screen, ritual messages and station labels |
 | `Realms` | The realm's pressure and messages, the door label |
@@ -125,7 +125,7 @@ From largest to smallest.
 | **Tooltip** | Hover/focus information next to an element; no interaction. | `Item_Tooltip` |
 | **Toast** | A short, auto-dismissing notification that does not block input. | `LetterArrived_Toast` |
 | **Prompt** | The interaction hint shown for the current target (`[E] Pick up Iron Ore`, see [M_Targeting](../GDD/02_Systems/Interaction/M_Targeting.md)). | `Interact_Prompt` |
-| **WorldUI** | Root of a World Space canvas that hosts a **full interface on a 3D object** (Letter Board, Assembly Bench hologram). Inside it, the normal structure applies (Header, Panels, Widgets…). | `LetterBoard_WorldUI`, `AssemblyBench_WorldUI` |
+| **WorldUI** | Root of a World Space canvas that hosts a **full interface on a 3D object**. None is built. Inside it, the normal structure applies (Header, Panels, Widgets…). | `RealmMap_WorldUI` |
 | **Marker** | A small world-space indicator above a 3D object or character: nameplate, health above mobs, door price plaque, expedition member list. | `PlayerName_Marker`, `DoorPrice_Marker` |
 | **Overlay** | A full-screen non-interactive effect layer (fades, vignettes, loading curtain). | `Fade_Overlay` |
 
@@ -133,7 +133,7 @@ From largest to smallest.
 
 ## 7. Layers and Sort Order
 
-Each layer is a root Screen Space Canvas with a fixed sort order. World Space canvases (Markers, the Letter Board, the Assembly Bench hologram) live on their 3D objects and are not part of this stack.
+Each layer is a root Screen Space Canvas with a fixed sort order. World Space canvases (Markers) live on their 3D objects and are not part of this stack.
 
 | Layer | Sort order | Contains |
 |---|---|---|
@@ -148,51 +148,42 @@ Each layer is a root Screen Space Canvas with a fixed sort order. World Space ca
 
 ## 8. Example Hierarchy
 
-The Letter Commission Board ([UI_Letter_Commission_Board](../GDD/05_UI/World/UI_Letter_Commission_Board.md)):
+The Letter Commission Board ([UI_Letter_Commission_Board](../GDD/05_UI/Screens/UI_Letter_Commission_Board.md)):
 
 ```
-LetterBoard_WorldUI                      (World Space canvas on the board)
-├── Header
-│   ├── Title                            "Nexus Dispatch Mailbox"
-│   ├── Reputation_Label                 "Reputation"
-│   └── Reputation_Value                 "340"
-├── Body
-│   ├── LetterQueue_Panel
-│   │   ├── Title                        "Pending Letters"
-│   │   └── Letters_ScrollView
-│   │       └── Viewport
-│   │           └── Content
-│   │               └── Letter_Widget    (PF_UI_Letter_Widget, spawned per letter)
-│   │                   ├── Faction_Frame
-│   │                   ├── WeaponType_Icon
-│   │                   ├── Element_Icon
-│   │                   ├── Title        "Guild: Iron Sword"
-│   │                   ├── Timer_Value  "03:15"
-│   │                   ├── Urgency_Bar
-│   │                   │   └── Fill
-│   │                   └── Batch_Badge  "1/3"
-│   └── Dossier_Panel
-│       ├── Title                        "Active Commission"
-│       ├── Flavor_Text
-│       ├── Requirements_Section
-│       │   ├── Title
-│       │   └── Requirements_Container
-│       │       └── Requirement_Row      (spawned per criterion)
-│       │           ├── Label
-│       │           └── Value
-│       └── Rewards_Section
-│           ├── Title
-│           └── Rewards_Container
-└── Footer
-    └── Actions_Container
-        ├── PinToHud_Button
-        │   └── Label
-        └── Dispatch_Button
-            └── Label
+LetterBoard_Screen
+├── Background
+└── Body
+    ├── Header
+    │   ├── Title                        "Mailbox Nexus"
+    │   └── Reputation_Value             "Reputation 74"
+    ├── Panels_Container
+    │   ├── Letters_Panel
+    │   │   ├── Title                    "Letters"
+    │   │   └── Letters_Container
+    │   │       └── Letter_Widget        (PF_UI_Letter_Widget, one per letter)
+    │   │           ├── Title            "Adventurers Guild"
+    │   │           ├── Weapon_Value     "Sword"
+    │   │           ├── Pieces_Value     "1/3"
+    │   │           └── Timer_Value      "03:15"
+    │   ├── Letter_Panel
+    │   │   ├── Title
+    │   │   ├── Flavour_Text
+    │   │   ├── Criteria_Value
+    │   │   └── Pay_Value
+    │   └── Backpack_Panel
+    │       ├── Title                    "Backpack"
+    │       ├── Slots_Container
+    │       │   └── Backpack_Slot_01     (PF_UI_Item_Slot, one per slot)
+    │       ├── Details_Value
+    │       └── Send_Button
+    └── Footer
+        ├── Result_Value
+        └── Close_Button
 ```
 
 ---
 
 ## 9. Open Questions
 
-- Toasts, Tooltips and Overlays have no category of their own (§2); decide where their prefabs and docs go when the first one is designed.
+- Tooltips and Overlays have no category of their own (§2); decide where their prefabs and docs go when the first one is designed.

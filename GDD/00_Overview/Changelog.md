@@ -10,6 +10,13 @@ status: Draft
 
 Newest first. Required when a rule or number changes in an `Approved` or `Implemented` doc.
 
+- 2026-12-31 — [_Orders_System](../02_Systems/Orders/_Orders_System.md) — **Letters are answered at the board, and the player picks the weapon.**
+  - **A press at the mailbox opens the letters beside the backpack.** There a player picks the letter and the weapon. The game does not say whether the two fit: a weapon that does not is rejected with the reason, and the Arcane Academy takes reputation for it ([M_Letter_Flow › Sending a Weapon](../02_Systems/Orders/M_Letter_Flow.md#sending-a-weapon)). Until now the tube took the first weapon of the right kind. The tube is no target of its own any more.
+  - **A letter is no item.** It stands on the board only ([M_Letter_Flow › On the Board](../02_Systems/Orders/M_Letter_Flow.md#on-the-board)), and the Letter left the item list.
+  - **How many letters the board holds depends on the number of players,** and the first letter of a session is an easy one with a long deadline ([M_Letter_Flow › Arrival](../02_Systems/Orders/M_Letter_Flow.md#arrival)). Until now it was five for every team.
+  - **The Flawless bonus is paid only where the letter asked for less,** and with several pieces only if every one is Flawless ([M_Letter_Flow › Pay](../02_Systems/Orders/M_Letter_Flow.md#pay)). The pieces need not be equal to each other.
+  - **The Academy and the Collectors write much earlier,** and the Collectors pay more gold as long as they have nothing else to give ([Orders › Clients](../06_Balancing/Orders.md#clients)).
+  - **A letter never names a Base Damage,** which answers an open question ([M_Commission_Criteria](../02_Systems/Orders/M_Commission_Criteria.md#the-criteria)).
 - 2026-12-31 — [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#using-a-station) — **The stations that make components have a window.** In it a player picks which Blade or weapon goes in and takes one back. Until now a press gave the first one, and it came out only when the station was set to another work.
 - 2026-12-31 — [_Crafting_System](../02_Systems/Crafting/_Crafting_System.md) — **Crafting without hands and sockets.**
   - **Letting go is the strike.** A component is made in three strikes: holding raises the hammer, letting go in the marked zone strikes. Whoever keeps holding skips it and gets a Standard component. It is the same at all three stations; "holding the spirit" of the Core is gone, and so is a setting for skipping ([M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.md)).

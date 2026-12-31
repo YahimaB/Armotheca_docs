@@ -37,7 +37,7 @@ A storage does no work: it only keeps what is put into it. It belongs to the who
 
 - **What a unit is now decides,** not what it was: a lump of a paste goes into a Rack and not into a Lidded Pot, and so does a frozen liquid.
 - **Nothing stores a molten metal.** It goes straight into its next job, or it sets.
-- **An ember and loose smoke have no storage,** and neither has anything that is no material: a weapon, a component, a helper, a letter, a catalyst.
+- **An ember and loose smoke have no storage,** and neither has anything that is no material: a weapon, a component, a helper, a catalyst.
 
 ## What a Storage Holds
 

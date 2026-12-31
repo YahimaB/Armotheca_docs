@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Interaction_System](../../GDD/02_Systems/Interaction/_Interaction_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Targeting](#targeting) · [The Three Inputs](#the-three-inputs) · [Holds](#holds) · [Struck Holds](#struck-holds) · [Moving Units](#moving-units) · [Storages](#storages) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Adding a Target](#adding-a-target) · [Test Targets](#test-targets) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Targeting](#targeting) · [The Three Inputs](#the-three-inputs) · [Holds](#holds) · [Struck Holds](#struck-holds) · [Moving Units](#moving-units) · [Storages](#storages) · [Handing Over](#handing-over) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Adding a Target](#adding-a-target) · [Test Targets](#test-targets) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -189,12 +189,26 @@ Design: [M_Material_Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.m
 
 ---
 
+## Handing Over
+
+A target can have a screen in which a player picks a unit of the backpack and says what it is for: at the mailbox a weapon and the letter it answers ([_Orders_Module › Delivery](../Orders/_Orders_Module.md#delivery)).
+
+- **Such a target is an `IHandOverTarget`.** Its screen opens with a local option, and `PlayerInteractor.HandOver` sends what was picked: the slot of the backpack, the unit the player saw there, and a number that says what it is for. Only the target knows what the number means.
+- **The host checks** the reach, as for any intent, and that the slot still holds units equal to the one that was seen. Then the target gets it (`HandOver`) and uses the unit up, or leaves it where it is.
+
+**Key decisions**
+- An intent of its own and no option, for the same reason as a [move in a window](#storages).
+- One contract and not an RPC of the mailbox: reach and the unit that was seen are checked in one place, and the next target of this kind is known already, the lectern that takes pattern weapons for research.
+
+---
+
 ## Networking
 
 | Message | From → to | When | Carries |
 | --- | --- | --- | --- |
 | `InteractionExecutor.RequestUse` | Owner → host | The player uses an option | Target, option ID |
 | `InteractionExecutor.RequestMove` | Owner → host | A click in the window of a storage | Storage, and the fields of the `SlotMove` |
+| `InteractionExecutor.RequestHandOver` | Owner → host | A unit was picked in the screen of a target that takes it for something | Target, slot, the unit that was seen, what it is for |
 | `InteractionExecutor.RequestStopHold` | Owner → host | The button is released, a roll, a screen | How high the bar of a struck hold stood when the button was let go |
 
 - **Authority:** the host. It looks the option up in the target's list again and carries it out only if it is there, available and not local, and if the target is in reach. An option that is held begins the player's hold; any other is done at once.
@@ -226,7 +240,7 @@ Runtime state: the target and the prompt of the local player, on their machine; 
 | --- | --- | --- |
 | `PlayerInteractor.OnPromptChanged` | The local player's prompt or list of options is another one than before | The interaction prompt ([_UI_Module](../UI/_UI_Module.md#interaction-prompt)) and the list of options ([Options](../UI/_UI_Module.md#options)) |
 | `PlayerInteractor.OnListRequested` | The options button went down at a target with several options | `GameScreens`, which opens the list ([_UI_Module › Navigation](../UI/_UI_Module.md#navigation)) |
-| `PlayerInteractor.OnLocalOption` | The local player chose a local option | Whoever opens the interface of that target: `GameScreens` for a storage ([_UI_Module › Navigation](../UI/_UI_Module.md#navigation)), `TestNoteOpener` for the test board |
+| `PlayerInteractor.OnLocalOption` | The local player chose a local option | Whoever opens the interface of that target: `GameScreens` ([_UI_Module › Navigation](../UI/_UI_Module.md#navigation)) |
 
 ---
 
@@ -245,13 +259,14 @@ Runtime state: the target and the prompt of the local player, on their machine; 
 
 ## Test Targets
 
-Three targets of white blocks stand in the `Workshop` scene under `Test_Targets`, so that every part of this module that moves no items can be tried before the game's own targets return ([Rebuild_Plan › Step 3](../../Development_Phases/Rebuild_Plan.md#step-3-what-was-left-out)). Their code is in `Armotheca.DevTools`, which a release build does not have: before one is made the targets leave the scene, and `UiInstaller` points to `PF_UI_Game` in place of its test variant ([_UI_Module › The Prefabs](../UI/_UI_Module.md#the-prefabs)).
+Two targets of white blocks stand in the `Workshop` scene under `Test_Targets`, so that every part of this module that moves no items can be tried before the game's own targets return ([Rebuild_Plan › Step 3](../../Development_Phases/Rebuild_Plan.md#step-3-what-was-left-out)). Their code is in `Armotheca.DevTools`, which a release build does not have: before one is made the targets leave the scene.
 
 | Target | Offers | Shows |
 | --- | --- | --- |
 | `Test_Gate` (`TestGate`) | Press: `Open` or `Close`, for everyone. Option: `Lock` while closed, `Unlock` while locked. A locked gate blocks `Open` with `Locked` | An instant use that is replicated, a blocked press, an option that is done at once |
 | `Test_Crank` (`TestCrank`) | Hold: `Turn`, for two players at once; each round counts a turn. Held option: `Unwind`, for one player, while it has turns and nobody holds | A hold that repeats, players holding together, `Busy`, kept progress, a held option |
-| `Test_Board` (`TestBoard`) | Press: `Read`, local | A local option: the note opens for the reader only. The board is a plain component, not on the network |
+
+A third one, a board whose press opened a note, went with step 9: the mailbox stands in its place.
 
 When each goes: [Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#step-3-what-was-left-out). The loose stacks around the targets are real targets on test content.
 
@@ -562,6 +577,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `Interaction/Domain/HoldTerms.cs` | How a hold is held: how long, for how many players, whether it repeats |
 | `Interaction/Runtime/LooseStackTarget.cs` | The target of a loose stack and what it offers: taking one unit, taking the stack, sweeping up a pile |
 | `Interaction/Runtime/MaterialStorage.cs` | The target of a storage, with its inventory and its hold |
+| `Interaction/Domain/IHandOverTarget.cs` | A target that takes a unit a player picks in its screen ([Handing Over](#handing-over)) |
 | `Interaction/Domain/SlotMove.cs`, `ISlotWindow.cs` | What a player asks for in the window of a target, and the slots that window shows |
 | `Interaction/Runtime/IStruckInteractable.cs` | A target that is told of a strike |
 | `Interaction/InteractionPlayerInstaller.cs` | Registers in the local player scope: the `PlayerInteractor`, and hands it the character's `InteractionExecutor` |
@@ -573,8 +589,7 @@ The test content, in `Armotheca.DevTools`:
 
 | File | What it holds |
 | --- | --- |
-| `DevTools/Targets/TestGate.cs`, `TestCrank.cs`, `TestBoard.cs` | The [test targets](#test-targets) |
-| `DevTools/Targets/TestNoteScreen.cs`, `TestNoteOpener.cs` | The board's screen, and the component of `PF_UI_Game_Test` that opens it on `OnLocalOption` |
+| `DevTools/Targets/TestGate.cs`, `TestCrank.cs` | The [test targets](#test-targets) |
 
 ---
 

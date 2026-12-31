@@ -205,7 +205,7 @@ Trust model: sessions are private, between invited players, and PvE. Validation 
 
 ## Waits for Later Steps
 
-- **Authority over every gameplay state** in §2 (health, stations, letters, progression, doors, mobs): with its system.
+- **Authority over every gameplay state** in §2 (health, progression beyond the treasury, doors, mobs): with its system.
 - **Private scenes per realm** in §5, and what the host then pays: with Exploration.
 - **The horde's share of the upload budget** (on `master` it raised the total to 384 kbit/s): with the horde.
 

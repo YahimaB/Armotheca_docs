@@ -29,9 +29,8 @@ The two that every weapon has, and what its parts carry: [M_Assembly › The Wea
 
 ## Appears In
 
-- [F02_Weapon_Crafting](../../../../01_Features/F02_Weapon_Crafting.md)
+- [F02_Weapon_Crafting](../../../../01_Features/F02_Weapon_Crafting.md), [F01_Commissions](../../../../01_Features/F01_Commissions.md)
 
 ## Waits for Later Steps
 
 - **Its attack:** [M_Sword_Swing](../../../../02_Systems/Combat/M_Sword_Swing.md), by itself from its weapon slot ([M_Auto_Attack](../../../../02_Systems/Combat/M_Auto_Attack.md)). With Combat.
-- **Delivering it to a client:** with Orders.

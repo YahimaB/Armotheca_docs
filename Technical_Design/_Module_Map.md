@@ -23,11 +23,13 @@ On the `rebuild` branch a module is listed here when it is back ([Rebuild_Plan](
 | Inventory | `Armotheca.Inventory` | [Inventory](../GDD/02_Systems/Inventory/_Inventory_System.md) | [_Inventory_Module](Inventory/_Inventory_Module.md) with its topic [Items](Inventory/Items.md) | Core |
 | Crafting | `Armotheca.Crafting` | [Crafting](../GDD/02_Systems/Crafting/_Crafting_System.md) | [_Crafting_Module](Crafting/_Crafting_Module.md) | Core, Inventory |
 | Processing | `Armotheca.Processing` | [Processing](../GDD/02_Systems/Processing/_Processing_System.md) | [_Processing_Module](Processing/_Processing_Module.md) | Core, Inventory, Interaction, Crafting |
-| UI | `Armotheca.UI` | — ([_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | [_UI_Module](UI/_UI_Module.md) | Core, Networking, Movement, Interaction, Inventory, Crafting, Processing |
+| Progression | `Armotheca.Progression` | [Progression](../GDD/02_Systems/Progression/_Progression_System.md) | [_Progression_Module](Progression/_Progression_Module.md) | Core |
+| Orders | `Armotheca.Orders` | [Orders](../GDD/02_Systems/Orders/_Orders_System.md) | [_Orders_Module](Orders/_Orders_Module.md) | Core, Inventory, Interaction, Crafting, Processing, Progression |
+| UI | `Armotheca.UI` | — ([_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | [_UI_Module](UI/_UI_Module.md) | Core, Networking, Movement, Interaction, Inventory, Crafting, Processing, Progression, Orders |
 
 `Depends on` lists the modules each assembly references. Layers, ports and the rules for adding a dependency: [Module_Architecture](Architectures/Module_Architecture.md#2-module-layers). The steps for a new module: [Adding a Module](Architectures/Module_Architecture.md#adding-a-module).
 
-Not back: Combat, Progression, Automation, Orders, Market, Exploration, Endgame, Feedback. A row returns with its module.
+Not back: Combat, Automation, Market, Exploration, Endgame, Feedback. A row returns with its module.
 
 ## Entities and UI
 
@@ -47,6 +49,10 @@ Where each GDD entity, location and screen is implemented.
 | [UI_Weapon_Modifiers](../GDD/05_UI/Widgets/UI_Weapon_Modifiers.md) | Crafting (the modifiers), UI (the words) | [_Crafting_Module › Modifiers](Crafting/_Crafting_Module.md#modifiers), [_UI_Module › Names of Units](UI/_UI_Module.md#names-of-units) |
 | [UI_Storage](../GDD/05_UI/Screens/UI_Storage.md) | Interaction (the storage and its moves), UI (view) | [_Interaction_Module › Storages](Interaction/_Interaction_Module.md#storages), [_UI_Module › Storage](UI/_UI_Module.md#storage) |
 | [UI_Options](../GDD/05_UI/Screens/UI_Options.md) | Interaction (the options), UI (view) | [_Interaction_Module › The Three Inputs](Interaction/_Interaction_Module.md#the-three-inputs), [_UI_Module › Options](UI/_UI_Module.md#options) |
+| Clients ([_Client_Roster](../GDD/03_Entities/NPCs/Clients/_Client_Roster.md): [E_Adventurers_Guild](../GDD/03_Entities/NPCs/Clients/E_Adventurers_Guild/E_Adventurers_Guild.md), [E_City_Garrison](../GDD/03_Entities/NPCs/Clients/E_City_Garrison/E_City_Garrison.md), [E_SOS_Dispatch](../GDD/03_Entities/NPCs/Clients/E_SOS_Dispatch/E_SOS_Dispatch.md), [E_Arcane_Academy](../GDD/03_Entities/NPCs/Clients/E_Arcane_Academy/E_Arcane_Academy.md), [E_Eccentric_Collectors](../GDD/03_Entities/NPCs/Clients/E_Eccentric_Collectors/E_Eccentric_Collectors.md)) | Orders | [_Orders_Module › Data](Orders/_Orders_Module.md#data) |
+| [E_Mailbox_Nexus](../GDD/03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) | Orders | [_Orders_Module › The Mailbox](Orders/_Orders_Module.md#the-mailbox) |
+| [UI_Letter_Commission_Board](../GDD/05_UI/Screens/UI_Letter_Commission_Board.md), [UI_Mailbox_Marker](../GDD/05_UI/World/UI_Mailbox_Marker.md), [UI_Messages](../GDD/05_UI/Hud/UI_Messages.md) | Orders (the letters), UI (views) | [_Orders_Module › Events](Orders/_Orders_Module.md#events), [_UI_Module › Letter Board](UI/_UI_Module.md#letter-board), [Mailbox Marker](UI/_UI_Module.md#mailbox-marker), [Messages](UI/_UI_Module.md#messages) |
+| [UI_Treasury](../GDD/05_UI/Hud/UI_Treasury.md) | Progression (the numbers), UI (view) | [_Progression_Module › The Treasury](Progression/_Progression_Module.md#the-treasury), [_UI_Module › Treasury](UI/_UI_Module.md#treasury) |
 | All other `UI_` docs ([_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | UI | [_UI_Module](UI/_UI_Module.md) |
 
 Not back: every other entity, every location and the screens of later systems. A row returns with its doc.
@@ -55,5 +61,6 @@ Not back: every other entity, every location and the screens of later systems. A
 
 | Feature | Modules |
 | --- | --- |
+| [F01_Commissions](../GDD/01_Features/F01_Commissions.md) | Orders (the letters), Progression (the treasury), Processing (what can be made), Interaction (handing a weapon over), UI |
 | [F02_Weapon_Crafting](../GDD/01_Features/F02_Weapon_Crafting.md) | Crafting (the rules of parts, weapons and modifiers), Processing (the stations and the bench), Inventory and Interaction (carrying and using), UI |
 | [F07_Co_Op](../GDD/01_Features/F07_Co_Op.md) | Networking (the session and the lobby), UI (their screens), and every module's Networking section |

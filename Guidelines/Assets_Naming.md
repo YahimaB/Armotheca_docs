@@ -77,7 +77,7 @@ Assets/
 │   │   ├── Crafting/                           # Stock_, Modifier_, WeaponType_
 │   │   ├── Processing/                         # Station_, Step_
 │   │   ├── Automation/                         # Link_, Storage_
-│   │   ├── Orders/                             # Archetype_
+│   │   ├── Orders/                             # Client_
 │   │   ├── Progression/                        # Research_
 │   │   ├── Realms/                             # Realm_, Door_, NodeTable_, MobTable_, Grid_
 │   │   ├── Nodes/                              # Node_
@@ -226,7 +226,7 @@ Data asset names start with the short type name, followed by the identity. The i
 | Settings of one process step | `Step_<Station>_` | `Step_RuneAnvil_Strike` |
 | `StorageDefinition` / `LinkDefinition` | `Storage_` / `Link_` | `Storage_Rack`, `Link_Pipe` |
 | `ResearchDefinition` | `Research_` | `Research_SpiritStand` |
-| `ClientArchetypeDefinition` | `Archetype_` | `Archetype_ArcaneAcademy` |
+| `ClientDefinition` | `Client_` | `Client_ArcaneAcademy` |
 | `DoorDefinition` | `Door_` | `Door_PyroclasticTrench` |
 | `RealmDefinition` | `Realm_` | `Realm_PyroclasticTrench` |
 | `NodeSpawnTable` / `MobSpawnTable` / `RealmGrid` | `NodeTable_` / `MobTable_` / `Grid_` | `NodeTable_PyroclasticTrench` |

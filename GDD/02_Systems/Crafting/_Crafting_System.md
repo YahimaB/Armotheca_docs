@@ -33,7 +33,7 @@ How a component is made at a station belongs to [_Processing_System](../Processi
 
 ## Interactions
 
-A component comes off its station with its stock and its Quality. [M_Assembly](M_Assembly.md) says which two make a weapon, [M_Quality](M_Quality.md) what the weapon's stats are, and [M_Weapon_Naming](M_Weapon_Naming.md) names it. [M_Weapon_Modifiers](M_Weapon_Modifiers.md) says what a component and a weapon carry. A finished weapon is an item like any other until a player puts it into a weapon slot ([M_Inventory_Player › Weapon Slots](../Inventory/M_Inventory_Player.md#weapon-slots)).
+A component comes off its station with its stock and its Quality. [M_Assembly](M_Assembly.md) says which two make a weapon, [M_Quality](M_Quality.md) what the weapon's stats are, and [M_Weapon_Naming](M_Weapon_Naming.md) names it. [M_Weapon_Modifiers](M_Weapon_Modifiers.md) says what a component and a weapon carry. A finished weapon is an item like any other until a player puts it into a weapon slot ([M_Inventory_Player › Weapon Slots](../Inventory/M_Inventory_Player.md#weapon-slots)) or sends it to a client ([M_Letter_Flow](../Orders/M_Letter_Flow.md#sending-a-weapon)).
 
 ## Shared State
 
@@ -48,4 +48,4 @@ A component comes off its station with its stock and its Quality. [M_Assembly](M
 
 What the system holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)). What each mechanic waits for is in its own doc.
 
-- **Who reads the result:** letters ([M_Commission_Criteria](../Orders/M_Commission_Criteria.md)) with Orders, the attacks ([M_Attack_Modifiers](../Combat/M_Attack_Modifiers.md), [M_Element_Effects](../Combat/M_Element_Effects.md)) with Combat, the forecast of a door ([M_Horde_Forecast](../Exploration/M_Horde_Forecast.md)) with Exploration.
+- **Who reads the result besides the letters:** the attacks ([M_Attack_Modifiers](../Combat/M_Attack_Modifiers.md), [M_Element_Effects](../Combat/M_Element_Effects.md)) with Combat, the forecast of a door ([M_Horde_Forecast](../Exploration/M_Horde_Forecast.md)) with Exploration.

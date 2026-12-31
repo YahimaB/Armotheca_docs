@@ -365,6 +365,7 @@ Until the art returns a unit is shown as white primitives ([Rebuild_Plan](../../
 - The tick in `ClockEndsAt` is the host's. Every peer counts down from it, so a clock needs no messages while it runs.
 - **What a unit was made from** follows it where its item keeps that ([_Crafting_Module › Networking](../Crafting/_Crafting_Module.md#networking)).
 - **An item crosses the network as its place in the catalog,** a small number (`ItemStackPacker`). It means the same item on both sides because a joiner whose catalog has another hash is refused ([Network_Architecture §7](../Architectures/Network_Architecture.md#7-session-lifecycle)). PurrNet's packers are static and get no services, so the packer holds the one static link to the catalog, which `CoreInstaller` sets.
+- **An item and a modifier can also be sent by themselves,** or none of either: a letter does that ([_Orders_Module › Networking](../Orders/_Orders_Module.md#networking)).
 - **What is saved keeps the ID as text:** the place of an item changes when the list does.
 
 ---
@@ -736,8 +737,7 @@ namespace Armotheca.Core
         Component = 2,
         Weapon = 3,
         Helper = 4,
-        Letter = 5,
-        Catalyst = 6
+        Catalyst = 6 // 5 was in use once
     }
 }
 ```
@@ -880,6 +880,5 @@ The other files of items:
 What `master` holds of items and this branch does not ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **The tier of a helper,** and whether its unit carries more than that: with Transport.
-- **What a letter's unit says:** with Orders.
 - **What sets a unit off and for how long:** with Building (a lit fire beside the unit).
 - **The tier, the colour and the icon of an item:** with Research, and with the art.

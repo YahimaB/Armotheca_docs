@@ -4,7 +4,7 @@
 
 **Focus:** Bring the game and its docs back one system at a time, simple systems first, so that every system that is back has a design doc, a technical doc and code that agree.
 
-**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Step 4: What Was Left Out](#step-4-what-was-left-out) · [Step 5: What Was Left Out](#step-5-what-was-left-out) · [Step 6: What Was Left Out](#step-6-what-was-left-out) · [Step 7: What Was Left Out](#step-7-what-was-left-out) · [Step 8: What Was Left Out](#step-8-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
+**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Step 4: What Was Left Out](#step-4-what-was-left-out) · [Step 5: What Was Left Out](#step-5-what-was-left-out) · [Step 6: What Was Left Out](#step-6-what-was-left-out) · [Step 7: What Was Left Out](#step-7-what-was-left-out) · [Step 8: What Was Left Out](#step-8-what-was-left-out) · [Step 9: What Was Left Out](#step-9-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
 
 ---
 
@@ -70,12 +70,12 @@ A system depends only on systems that are back. Where its docs or its code on `m
 | 6 | Storage | The five storages and their inventory; since step 7 also the window in which a player picks what to take and give | Back, 2026-12-31. What was left out: [below](#step-6-what-was-left-out) |
 | 7 | Stations | What a station does with what lies on it: works, recipes, fires, stands and circles, worked by a player or by itself. Without building and transport | Back, 2026-12-31. What was left out: [below](#step-7-what-was-left-out) |
 | 8 | Crafting | Components with a stock and a Quality, made in strikes; the assembly of two into a weapon, and its name; modifiers. With it the three stations a Core needs | Back, 2026-12-31. What was left out: [below](#step-8-what-was-left-out) |
-| 9 | Orders | Clients, letters, delivery and gold: the way from a raw to a weapon to a client can be played | Not started |
+| 9 | Orders | Clients, letters, delivery, and the treasury of the team with gold and reputation: the way from a raw to a weapon to a client can be played | In work |
 | 10 | Building | The grid, and placing, moving and taking down stations and storages | Not started |
 | 11 | Transport | Pixies with their wisps, nixies with their streams, imps and the Spirit Stand that makes them | Not started |
 | 12 | Combat | The weapons in the slots, and what a player can be hit by | Not started |
 | 13 | Exploration | Realms, nodes, mobs and void rooms. Until then the raws lie in the workshop as test content | Not started |
-| 14 | Progression | Research, what gold buys, and saving | Not started |
+| 14 | Progression | Research, what gold buys, and saving. The treasury came back with step 9 | Not started |
 | 15 | Endgame and market | The Uber Weapon and the Void Merchant | Not started |
 
 UI comes back with the system it shows: the prompt with Interaction, the backpack screen with Inventory. The screens of Networking are the exception: they need the UI base, which comes with Interaction, so they return in step 3.
@@ -139,7 +139,7 @@ What stayed on `master`, and what it waits for. Each doc says itself what it wai
 
 **The interface is written by a kept editor script,** unlike the content above, because every later step adds screens to it: [_UI_Module › The Prefabs](../Technical_Design/UI/_UI_Module.md#the-prefabs).
 
-**The three targets in the workshop are test content** ([_Interaction_Module › Test Targets](../Technical_Design/Interaction/_Interaction_Module.md#test-targets)). They stand in for the game's targets and go when the first real ones can be tried in their place: the gate with the workshop's gates, the crank with the first station that is worked, the board with the mailbox's board.
+**The three targets in the workshop are test content** ([_Interaction_Module › Test Targets](../Technical_Design/Interaction/_Interaction_Module.md#test-targets)). They stand in for the game's targets and go when the first real ones can be tried in their place: the gate with the workshop's gates, the crank with the first station that is worked, the board with the mailbox's board. The board went with step 9.
 
 What the build on `master` did differently, each told where it is built:
 
@@ -342,6 +342,47 @@ Changed besides Crafting:
 - **Items:** a Turned Shaft keeps the timber it was made from, so shafts of two timbers no longer stack ([M_Item › Equal Units](../GDD/02_Systems/Inventory/M_Item.md#equal-units)).
 - **Interaction:** a hold can strike when it is let go ([_Interaction_Module › Struck Holds](../Technical_Design/Interaction/_Interaction_Module.md#struck-holds)), and an option carries the unit it is about.
 - **Processing:** an ingredient can ask for a condition its material has no name for.
+
+### Step 9: What Was Left Out
+
+Step 9 brought back what the workshop works for: the hub [_Orders_System](../GDD/02_Systems/Orders/_Orders_System.md) with [M_Letter_Flow](../GDD/02_Systems/Orders/M_Letter_Flow.md) and [M_Commission_Criteria](../GDD/02_Systems/Orders/M_Commission_Criteria.md), the feature [F01_Commissions](../GDD/01_Features/F01_Commissions.md), five clients with their [roster](../GDD/03_Entities/NPCs/Clients/_Client_Roster.md), the [mailbox](../GDD/03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md), five interfaces and the [balancing sheet](../GDD/06_Balancing/Orders.md); and of Progression its hub with [M_Currencies](../GDD/02_Systems/Progression/M_Currencies.md). On the technical side the [Orders module](../Technical_Design/Orders/_Orders_Module.md) is back and the [Progression module](../Technical_Design/Progression/_Progression_Module.md) with the treasury, and Processing, Interaction and UI got their parts of it. In the game letters arrive at a mailbox of white blocks; a player reads them, makes a weapon, sends it, and the team is paid.
+
+What stayed on `master`, and what it waits for. Each doc says itself what it waits for; this table links it, and holds what no doc owns:
+
+| Left out | Waits for |
+| --- | --- |
+| Letters during an expedition, the letter guarantee, contracts, raws only from the doors the team owns, a treatment that has run out | [_Orders_System](../GDD/02_Systems/Orders/_Orders_System.md#waits-for-later-steps), [M_Letter_Flow](../GDD/02_Systems/Orders/M_Letter_Flow.md#waits-for-later-steps), [M_Commission_Criteria](../GDD/02_Systems/Orders/M_Commission_Criteria.md#waits-for-later-steps) |
+| The Celestial Court | [_Client_Roster › Waits](../GDD/03_Entities/NPCs/Clients/_Client_Roster.md#waits-for-later-steps) |
+| What gold buys, Emergency Tokens, blueprints and catalysts, saving | [M_Currencies › Waits](../GDD/02_Systems/Progression/M_Currencies.md#waits-for-later-steps) |
+| Research and the rest of Progression, with the feature F05 | [_Progression_System › Waits](../GDD/02_Systems/Progression/_Progression_System.md#waits-for-later-steps) |
+| In the code of both modules | [_Orders_Module › Waits](../Technical_Design/Orders/_Orders_Module.md#waits-for-later-steps), [_Progression_Module › Waits](../Technical_Design/Progression/_Progression_Module.md#waits-for-later-steps) |
+| The greybox generator. The mailbox, its place in `Workshop`, the object with the letters and the treasury, and `Settings_Orders` were made once by an editor script that is not kept; the clients are written by one that is | The first step whose content it writes |
+
+What the build on `master` did differently, each told where it is built:
+
+- **A letter had a list of criteria,** each a kind and a number ([_Orders_Module › Architecture](../Technical_Design/Orders/_Orders_Module.md#architecture--implementation-approaches)).
+- **What the team can make** was written into every stock and modifier by the generator, as lists of raws and researches. It is worked out from the stations ([_Processing_Module › What Can Be Made](../Technical_Design/Processing/_Processing_Module.md#what-can-be-made)).
+- **The weapon was the one in the hands,** and the mailbox had a request of its own ([_Interaction_Module › Handing Over](../Technical_Design/Interaction/_Interaction_Module.md#handing-over)).
+- **The treasury** was one job of a manager that had four ([_Progression_Module › Architecture](../Technical_Design/Progression/_Progression_Module.md#architecture--implementation-approaches)).
+
+The owner's decisions of 2026-12-31 in this step, each told in its doc:
+
+- **Two parts** that can each be played: the letters with all their clients, and the pinned letter.
+- **The player picks the weapon, and the game does not warn** ([M_Letter_Flow › Sending a Weapon](../GDD/02_Systems/Orders/M_Letter_Flow.md#sending-a-weapon)). Weapons in the weapon slots are not offered.
+- **A letter is no item** ([M_Letter_Flow › On the Board](../GDD/02_Systems/Orders/M_Letter_Flow.md#on-the-board)). It had become one with step 4.
+- **Letters by the size of the team, and an easy first letter** ([M_Letter_Flow › Arrival](../GDD/02_Systems/Orders/M_Letter_Flow.md#arrival)). Deadlines and penalties are on from the start.
+- **Five clients, two of them from a low reputation on** ([Orders › Clients](../GDD/06_Balancing/Orders.md#clients)).
+- **A letter asks for all the stations can make, from the start,** and for no Base Damage ([M_Commission_Criteria](../GDD/02_Systems/Orders/M_Commission_Criteria.md)).
+- **Pieces need not be alike, and the Flawless bonus is for more than was asked** ([M_Letter_Flow › Pay](../GDD/02_Systems/Orders/M_Letter_Flow.md#pay)).
+- **Gold and reputation are counted and shown, and buy nothing yet;** clients pay nothing else ([M_Currencies](../GDD/02_Systems/Progression/M_Currencies.md)).
+- **Progression came back early** with the treasury alone.
+
+Changed besides Orders and Progression:
+
+- **A screen that belongs to a target** closes in one place when the target is lost ([_UI_Module › Navigation](../Technical_Design/UI/_UI_Module.md#navigation)). The window of a storage did it for itself.
+- **Interaction** has an intent for a unit that a player picks for something ([_Interaction_Module › Handing Over](../Technical_Design/Interaction/_Interaction_Module.md#handing-over)).
+- **Messages** have an interface ([UI_Messages](../GDD/05_UI/Hud/UI_Messages.md)), which waited for the first system with something to tell.
+- **The test board** with its note is gone.
 
 ## Open Points for Later Steps
 

@@ -11,7 +11,7 @@ status: Draft
 
 ## Purpose
 
-Reminds players in the top right corner which button opens the backpack.
+Reminds players in the top right corner, left of the treasury ([UI_Treasury](UI_Treasury.md)), which button opens the backpack.
 
 ## Elements
 
@@ -34,4 +34,3 @@ Display only.
 ## Waits for Later Steps
 
 - **The hint of the building menu:** with Building.
-- **Its place left of the treasury:** with the treasury, in Market.

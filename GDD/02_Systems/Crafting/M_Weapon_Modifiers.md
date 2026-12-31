@@ -105,6 +105,7 @@ Values: [Crafting › Foundation Timber](../../06_Balancing/Crafting.md#foundati
 ## Used By
 
 - [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md)
+- [M_Commission_Criteria](../Orders/M_Commission_Criteria.md): the modifiers a letter names.
 
 ## Waits for Later Steps
 
@@ -116,7 +117,6 @@ What the design of modifiers holds on `master` and this branch does not have yet
 - **A door that forecasts** which treatments the horde is hardened against and weak to, so that no treatment is the best one for long: with Exploration.
 - **Research:** each modifier is a research of its own. With Progression; until then the team can make every modifier that is in the game. The tier of each comes back with it.
 - **An imp that works a modifier in:** with Transport.
-- **A weapon that is delivered** leaves with the modifiers it carries at that moment, and on a client's weapon nothing fades: with Orders.
 - **How a modifier looks on a weapon:** its shape for Basic and Shape, a glow for the Element, a fitting for the Action. With the art.
 
 ## Open Questions

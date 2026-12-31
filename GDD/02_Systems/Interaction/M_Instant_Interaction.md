@@ -19,7 +19,7 @@ An instant interaction has no progress and cannot be interrupted: it has happene
 
 - **The target decides what its use is.** A gate opens or closes, a board is read.
 - **A use can change the target for everyone:** a gate that one player opens is open for all, and a player who joins later finds it open.
-- **A use can also be for the acting player alone:** a board opens its screen only for the player who read it, and a storage its window ([M_Material_Storage › The Window](../Inventory/M_Material_Storage.md#the-window)). Nobody else sees or waits for it.
+- **A use can also be for the acting player alone:** a board opens its screen only for the player who read it, the mailbox its letters ([E_Mailbox_Nexus](../../03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md)) and a storage its window ([M_Material_Storage › The Window](../Inventory/M_Material_Storage.md#the-window)). Nobody else sees or waits for it.
 - **When two players use a target at the same moment,** the second press does not undo the first: two players who open a gate at once find it open.
 
 ### Presses That Move a Unit
@@ -32,8 +32,4 @@ A press at a target that holds items takes one unit or gives one: [M_Targeting �
 
 ## Used By
 
-- [F07_Co_Op](../../01_Features/F07_Co_Op.md)
-
-## Waits for Later Steps
-
-- **Dispatch** of a weapon at the mail tube: with Orders.
+- [F07_Co_Op](../../01_Features/F07_Co_Op.md), [F01_Commissions](../../01_Features/F01_Commissions.md)
