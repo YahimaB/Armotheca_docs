@@ -257,8 +257,8 @@ What the window shows and does: [UI_Storage](../../GDD/05_UI/Screens/UI_Storage.
 What the window shows and does: [UI_Station_Window](../../GDD/05_UI/Screens/UI_Station_Window.md), and at the bench [UI_Assembly_Bench](../../GDD/05_UI/Screens/UI_Assembly_Bench.md).
 
 - **`StationScreen`** is the one window for every station that has one ([_Processing_Module › Windows](../Processing/_Processing_Module.md#windows)). It is the window of a storage with other slots on the left: both screens derive from `AbstractExchangeScreen`, and share `SlotExchange`, `ExchangePanel` and `MoveHint` ([Storage](#storage)). `StationPanel` is an `ExchangePanel` that says over each slot what it is for, in the words of `StationWords.KindOf`.
-- **The filter of a station follows its work,** and no slot tells when that changes. `StationScreen` compares the work, and whether a job runs, once per frame, and has `SlotExchange` tell its panels and the hint (`OnFilterChanged`).
-- **`StationPreview`** writes the unit of `Workstation.Preview`, or why the modifier does not go in. It compares once per frame, as the marker does: the end of a job changes no slot that is shown.
+- **What a station takes follows its work.** Its input tells when that changes ([_Processing_Module › Windows](../Processing/_Processing_Module.md#windows)), and the panels, the hint and the preview listen to it as they do to the slots.
+- **`StationPreview`** writes the unit of `Workstation.Preview`, or why the modifier does not go in.
 
 ## Station Marker
 
@@ -400,9 +400,10 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Stations/World/StationMarker.cs`, `UI/Stations/StationWords.cs` | The label above a station, and the words about stations and works |
 | `UI/Common/AbstractMarker.cs` | The base of a label in the world, which faces the viewer |
 | `UI/Options/OptionsScreen.cs`, `OptionWidget.cs`, `OptionWords.cs` | The list of options, one row of it, and the words of an option |
-| `UI/Storage/StorageScreen.cs`, `ExchangePanel.cs`, `MoveHint.cs` | The window of a storage, one side of it, and what the buttons would do |
-| `UI/Storage/SlotExchange.cs` | The target whose window is open, and the moves between it and the backpack |
-| `UI/Storage/AbstractExchangeScreen.cs` | What the window of a storage and that of a station have in common |
+| `UI/Exchange/AbstractExchangeScreen.cs` | What the window of a storage and that of a station have in common |
+| `UI/Exchange/ExchangePanel.cs`, `MoveHint.cs` | One side of such a window, and what the buttons would do |
+| `UI/Exchange/SlotExchange.cs` | The target whose window is open, and the moves between it and the backpack |
+| `UI/Storage/StorageScreen.cs` | The window of a storage |
 | `UI/Stations/StationScreen.cs`, `StationPanel.cs`, `StationPreview.cs` | The window of a station, its slots with what each is for, and what the work would make of them |
 | `UI/Slots/ItemWords.cs` | The words about a unit or a stack |
 | `UI/Armotheca.UI.asmdef` | The assembly of the module; references Core, Networking, Movement, Interaction, Inventory, Processing, PurrNet, VContainer, UniTask, TextMeshPro, uGUI and the Input System |

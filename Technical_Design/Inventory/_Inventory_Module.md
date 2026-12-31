@@ -48,6 +48,7 @@ classDiagram
         <<Domain>>
         NoSlot : int
         OnSlotChanged : event int
+        OnFilterChanged : event
         SlotCount : int
         HeldClocks : ClockKind
         IsEmpty : bool
@@ -318,6 +319,7 @@ classDiagram
 - **A filter by item takes a material under any condition,** because a unit points at its plain material ([Items › Items and Units](Items.md#items-and-units)).
 - **Keeping to the first material** (`KeepsToFirst`) stands beside the filter: once something lies in such an inventory, `Accepts` opens its slots only to units of the same item as the first filled slot, whatever their conditions. `SlotInventory` asks this and not the filter, because it knows what it holds; a filter stays a question about a unit alone.
 - **`OnSlotChanged`** is raised from the replicated list, so it comes once per change on every peer, the host included. PurrNet tells a change a second time; `NetworkInventory` leaves out a change to the stack that lies there already.
+- **`OnFilterChanged`** is raised by whoever is the filter (`RaiseFilterChanged`), because only that knows. A filter that is data never changes.
 
 Who has which inventories: [_Inventory_System › Every Inventory](../../GDD/02_Systems/Inventory/_Inventory_System.md#every-inventory). Built are those of a player ([Player Inventory](#player-inventory)), of the scene ([The Scene Inventory](#the-scene-inventory)), of the storages ([_Interaction_Module › Storages](../Interaction/_Interaction_Module.md#storages)) and of the stations ([_Processing_Module › Stations](../Processing/_Processing_Module.md#stations)).
 
@@ -428,6 +430,7 @@ Runtime state:
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
 | `SlotInventory.OnSlotChanged` | Another stack lies in a slot, or its count or clock is another one; on every peer | The backpack screen and the weapon slots ([_UI_Module](../UI/_UI_Module.md#backpack)), `SlotsView` |
+| `SlotInventory.OnFilterChanged` | The filter goes by something besides the slots, and that has changed; on every peer | The window of a station ([_UI_Module › Station Window](../UI/_UI_Module.md#station-window)) |
 | `LooseStack.OnStackChanged` | The stack of a loose stack is another one; on every peer | `LooseStackView` |
 | `InventoryClock.OnSlidOff` | Host: a stack is no longer what its place takes, and has left it; carries the stack and where | `SceneInventory`, which lands it |
 | `InventoryClock.OnBurst` | Host: a stack burst; carries where | `SceneInventory`, which throws what lies around it |

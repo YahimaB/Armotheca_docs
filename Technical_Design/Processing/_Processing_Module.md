@@ -35,7 +35,7 @@ classDiagram
     class Workstation {
         <<networked component, Runtime>>
         Definition : StationDefinition
-        Work : StationWork
+        Work : AbstractStationWork
         IsWorking : bool
         Input : SlotInventory
         Output : SlotInventory
@@ -64,7 +64,7 @@ classDiagram
     }
     class StationJobs {
         <<network module, Runtime>>
-        Work : StationWork
+        Work : AbstractStationWork
         IsWorking : bool
         Stall : BlockedReason
         Progress01 : float
@@ -90,7 +90,7 @@ classDiagram
         <<static, Runtime>>
         Write(station, backpack, accepts, isBusy, ember, buffer) int
         TryFindOtherWork(station, backpack, out slot, out work) bool
-        FindWork(station, optionId) StationWork
+        FindWork(station, optionId) AbstractStationWork
     }
     class StationDefinition {
         <<asset, Data>>
@@ -98,36 +98,56 @@ classDiagram
         VerbKey : string
         MaxPlayers : int
         Fire : StationFire
-        Works : StationWork[]
+        Works : AbstractStationWork[]
         WorksAlone : bool
         IsBench : bool
         HasWindow : bool
         InputSlotCount : int
         TryFindWorkFor(unit, input, out work) bool
-        FindWorkFor(parts) StationWork
+        FindWorkFor(parts) AbstractStationWork
     }
-    class StationWork {
-        <<Data>>
+    class AbstractStationWork {
+        <<abstract, Data>>
         Ingredients : StationIngredient[]
-        Product : ItemDefinition
-        Lays : MaterialConditions
         Leftover : ItemDefinition
         Seconds : float
-        Modifiers : ModifierDefinition[]
-        IntoPayload : bool
         NameKey : string
+        MakeKey : string
+        MakesKey : string
         IsStruck : bool
-        Joins : bool
-        FitsModifiers : bool
         HasPreview : bool
+        SlotKeyOf(slot) string
         Accepts(unit, slot) bool
         Accepts(unit, slot, input) bool
+        AcceptsAll(input) bool
         HasUnits(input) bool
-        HasRoom(input, output) bool
-        FindModifier(input) ModifierDefinition
         RefusalFor(input) BlockedReason
         Make(input, quality) ItemValue
         PreviewOf(input) ItemValue
+        HasRoom(input, output) bool
+    }
+    class AbstractProductWork {
+        <<abstract, Data>>
+        Product : ItemDefinition
+    }
+    class MaterialWork {
+        <<Data>>
+    }
+    class ComponentWork {
+        <<Data>>
+    }
+    class WeaponWork {
+        <<Data>>
+    }
+    class ConditionWork {
+        <<Data>>
+        Lays : MaterialConditions
+    }
+    class ModifierWork {
+        <<Data>>
+        Modifiers : ModifierDefinition[]
+        IntoPayload : bool
+        FindModifier(input) ModifierDefinition
     }
     class StationIngredient {
         <<Data>>
@@ -168,8 +188,15 @@ classDiagram
     IItemFilter <|.. StationJobs : implements, for the input
     IItemFilter <|.. Hearth : implements, for its fuel
 
-    StationDefinition o-- StationWork : holds many
-    StationWork o-- StationIngredient : holds many
+    AbstractStationWork <|-- AbstractProductWork : derives
+    AbstractProductWork <|-- MaterialWork : derives
+    AbstractProductWork <|-- ComponentWork : derives
+    AbstractProductWork <|-- WeaponWork : derives
+    AbstractStationWork <|-- ConditionWork : derives
+    AbstractStationWork <|-- ModifierWork : derives
+
+    StationDefinition o-- AbstractStationWork : holds many
+    AbstractStationWork o-- StationIngredient : holds many
     Workstation *-- StationDefinition : contains
     Workstation *-- NetworkInventory : contains the input and the output
     Workstation *-- NetworkHold : contains
@@ -181,8 +208,9 @@ classDiagram
     Workstation ..> StationOptions : uses
     Workstation ..> StrikeRules : uses
     StationJobs ..> StrikeRules : uses
-    StationWork ..> WeaponRules : uses
-    StationWork ..> ModifierRules : uses
+    AbstractProductWork ..> WeaponRules : uses
+    WeaponWork ..> WeaponRules : uses
+    ModifierWork ..> ModifierRules : uses
     Workstation ..> InventoryTransfer : uses
     StationJobs ..> InventoryTransfer : uses
     StationJobs ..> Hearth : asks for fire, burns one job
@@ -208,7 +236,7 @@ classDiagram
 
 **Key statements**
 - `Workstation` is the one class for all stations. What they differ in is a `StationDefinition` with its works, and the prefab.
-- A `StationWork` is a recipe: its ingredients, its product or the conditions it lays, its leftover and its time. A station is set to one of them, by its place in the list.
+- A work is a recipe: its ingredients, its leftover, its time and what it gives. `AbstractStationWork` is what all works share, and each kind of work is a small class with its own data and rules. A station is set to one of them, by its place in the list.
 - The kind of a station is a rule for the design of its recipes and its look. No code asks for it.
 - Everything a peer has to know follows from the definition, the work, the job and the replicated slots.
 - A station has three inventories, each a `NetworkInventory`, and a leftover tray that is a `MaterialStorage` on a child object.
@@ -220,16 +248,18 @@ classDiagram
 - A job uses its units up as it begins and remembers only what it gives. So nothing in it can set or fade, and no slots are needed for a running job.
 - The tray is a storage that only gives, so what a player does there is written already.
 - Softening a lump is a work whose ingredient is a lump, so it needs no rule of its own.
+- What differs between the works stands in the class of the kind, and the station asks every work the same questions. So a new kind is a class and a method of the table, and no other kind changes.
 - Joining two parts and working a modifier in are works too: something goes in, a player holds, one thing comes out. What they give is a rule of Crafting ([_Crafting_Module](../Crafting/_Crafting_Module.md)), and a station needs no second class for them.
 
 ### Rejected
 
 - **Approach A — A state machine class per station:** dozens of classes that repeat loading, output and replication.
-- **Approach B — One behaviour class per kind:** Maker, Mixer and Circle would be the same class three times, and a Stand differs only in what its recipe gives.
+- **Approach B — One behaviour class per kind of station:** Maker, Mixer and Circle would be the same class three times, and a Stand differs only in what its recipe gives.
 - **Approach C — One input socket and recipes from one item to one item** (the first build): cannot hold two units, a condition or a leftover.
 - **Approach D — One workstation with a component each for its hands, its intake, its jobs, its tray and its steps** (the build on `master`): nine classes passed one state around; replicated slots and holds that are fields now do most of what they did. `StationJobs` is no way back to it: the state of the job is its own, and nothing else writes it.
 - **Approach F — An `AssemblyBench` of its own** (the build on `master`): it had sockets, a strike and an output that a station has as its input, its hold and its output, and it wrote its options a second time.
 - **Approach G — One work for each modifier:** 24 rows in a list that has room for 16 options, and a player would name what the material in their backpack says already.
+- **Approach H — One class for all kinds of work,** told apart by which of its fields are filled: every method asked again which kind it was, and each new kind would have touched them all.
 
 ---
 
@@ -251,19 +281,22 @@ classDiagram
 
 ## Works
 
-- `StationWork.Accepts(unit, slot)` and `StationIngredient.Matches(unit)` are pure. A unit fits an ingredient that names its material under exactly its conditions ([Items › Material Conditions](../Inventory/Items.md#material-conditions)), and is a lump exactly where the ingredient asks for one. A condition is asked for by the name of the material that has it, such as the Glowing Ingot.
-- **What a job gives** follows from the work, and `Make(input, quality)` works it out from what lies in the input:
+- `AbstractStationWork.Accepts(unit, slot)` and `StationIngredient.Matches(unit)` are pure. A unit fits an ingredient that names its material under exactly its conditions ([Items › Material Conditions](../Inventory/Items.md#material-conditions)), and is a lump exactly where the ingredient asks for one. A condition is asked for by the name of the material that has it, such as the Glowing Ingot.
+- **The kinds of work.** `Make(input, quality)` works out what a job gives from what lies in the input:
 
-  | The work | Gives |
+  | Class | Gives |
   | --- | --- |
-  | Has a product that keeps nothing | A fresh unit of it |
-  | Has a product that comes in stocks: a Turned Shaft, a component | A unit of it with the stock of the first ingredient ([_Crafting_Module › Parts](../Crafting/_Crafting_Module.md#parts)), and for a component the Quality of the job ([Strikes](#strikes)) |
-  | Has a weapon as its product | The weapon joined from both ingredients ([The Bench](#the-bench)) |
-  | Lays conditions | The unit of the first ingredient with them |
-  | Works a modifier in | The unit of the first ingredient with the modifier that the material of the second one gives ([_Crafting_Module › Modifiers](../Crafting/_Crafting_Module.md#modifiers)) |
-- **The work that works modifiers in** has a list of `ModifierDefinition`s and knows which part of a weapon the station means (`IntoPayload`). Its first ingredient is the components the station makes and every weapon that has one, its second the materials of its modifiers. Its input takes a material only while a component or a weapon lies there (`Accepts(unit, slot, input)`), so an ingot in the backpack does not turn an empty anvil to modifiers.
+  | `MaterialWork` | A fresh unit of its product; of one that comes in stocks, as a Turned Shaft does, a unit with the stock of the first ingredient ([_Crafting_Module › Parts](../Crafting/_Crafting_Module.md#parts)). Softening a lump is one too |
+  | `ComponentWork` | A component with the stock of the first ingredient and the Quality of the job ([Strikes](#strikes)) |
+  | `WeaponWork` | The weapon joined from both ingredients ([The Bench](#the-bench)) |
+  | `ConditionWork` | The unit of the first ingredient with the conditions it lays |
+  | `ModifierWork` | The unit of the first ingredient with the modifier that the material of the second one gives ([_Crafting_Module › Modifiers](../Crafting/_Crafting_Module.md#modifiers)) |
+
+- **Whoever asks a work** does not ask for its kind: what only some kinds have (`IsStruck`, `HasPreview`, `SlotKeyOf`, `RefusalFor`) has a plain answer in the base. The kind itself is asked for where one kind alone is meant: whether a station is a bench, and by the words and the marker for the modifier.
+- **`ModifierWork`** has a list of `ModifierDefinition`s and knows which part of a weapon the station means (`IntoPayload`). Its first ingredient is the components the station makes and every weapon that has one. The second is not stored: it follows from the materials of the modifiers. Its input takes a material only while a component or a weapon lies there (`Accepts(unit, slot, input)`), so an ingot in the backpack does not turn an empty anvil to modifiers.
 - **Why a modifier does not go in** is a reason to stand still like the others: `PartFull` and `CarriesIt`.
 - **The verb of a work is its own** (`MakeKey`, `MakesKey`), because a modifier is worked in and not made.
+- **What a work builds on first use** (a text key, the second ingredient of `ModifierWork`) it forgets in `ForgetBuilt`, which `StationDefinition.OnValidate` calls: Unity keeps the object of a work when its data changes.
 - `HasUnits(input)` tells whether all units of one job lie there.
 - `HasRoom(input, output)` tells whether the output takes what a job gives. It is asked every frame, so it compares and makes no unit.
 - **What a work goes by** (`NameKey`) is its product, the condition that it lays, or "a modifier".
@@ -290,7 +323,7 @@ classDiagram
 
 Design: [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mini_Game.md).
 
-- **A work is struck when its product is a component** (`StationWork.IsStruck`). Its time is shared among the strikes, so one bar of the hold is one strike.
+- **A work is struck when it makes a component** (`IsStruck` of `ComponentWork`). Its time is shared among the strikes, so one bar of the hold is one strike.
 - **The hold tells the station of a strike** in one of two ways ([_Interaction_Module › Struck Holds](../Interaction/_Interaction_Module.md#struck-holds)): the player let go at some height of the bar, or the bar was full.
 - **`StrikeRules.Judge(height, settings)`** says what letting go was: `None` before the hammer is up, else `OffBeat`, `Good` or `Perfect`. A full bar is `Plain`. `StrikeRules.ChangeOf` is what each does to the Quality.
 - **`StationJobs.Strike(result)`** counts the strike and changes the Quality of the product that the job has stored already. The last one finishes the job as a full bar does elsewhere. `BarSeconds` and `CompleteBar` say how long one bar of the work is and what a full one does, so whoever works a station without a hold needs no more than these.
@@ -308,7 +341,7 @@ Design: [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md).
 - **Its parts say its work,** so it is worked out and not stored: the first work that takes all that lies there (`StationDefinition.FindWorkFor`), or while a job runs the one that gives its product. Every peer does so from the slots. The input takes what goes together with what lies there for any of its works, so that a Core can become a wand or a staff, and during a job only what the running work needs.
 - **Two parts with modifiers of one group** do not go together (`WeaponRules.CanJoin`). The filter of the input asks it, so such a part is never on the bench.
 - **Its options button opens its window** at once ([Windows](#windows)), in place of every other option.
-- **Which two parts go together** says one method, `StationWork.Accepts(unit, slot, input)`: whether a slot takes a unit beside what lies there. The filter of every station asks it.
+- **Which two parts go together** says one method, `WeaponWork.Accepts(unit, slot, input)`: whether a slot takes a part beside what lies there. The filter of every station asks its work this way.
 
 ## Windows
 
@@ -317,6 +350,7 @@ Design: [UI_Station_Window](../../GDD/05_UI/Screens/UI_Station_Window.md).
 - **`StationDefinition.HasWindow`** says which stations have one: the bench, and every station with a work that works modifiers in. It follows from the works and is no data of its own.
 - **`StationOptions.OpenOption`** opens it, a local option. At the bench it is the only one on the options button, elsewhere a row of the list, whatever the work.
 - **A move in the window** goes the way of one at a storage ([_Interaction_Module › Storages](../Interaction/_Interaction_Module.md#storages)): the station is an `ISlotWindow` over its input. At a station without a window there are no slots to show, and the host refuses a move there.
+- **The filter follows the work,** and no slot tells when that changes. So `StationJobs` has the input tell it (`SlotInventory.OnFilterChanged`): on every peer, when the work is another one and when a job begins or ends. A strike changes the product of the job too, but not what the input takes, and tells nothing.
 - **The window sets no work.** What goes in is what the filter of the input takes. If a click could set another work, a click on the wrong stack could throw out what lies in the station.
 - **`Workstation.Preview`** is what the work would make of the input: the weapon of two parts, or the component or weapon with its modifier. While such a job runs it is the unit that is being made. Every peer works it out when it is asked for, once for each change of the input or the work. The marker asks for it at the bench only.
 
@@ -340,9 +374,9 @@ Design: [UI_Station_Window](../../GDD/05_UI/Screens/UI_Station_Window.md).
 | `StationDefinition` of the bench | Its works and their time | [M_Assembly › Foundation and Payload](../../GDD/02_Systems/Crafting/M_Assembly.md#foundation-and-payload), [Crafting › Assembly](../../GDD/06_Balancing/Crafting.md#assembly) |
 | `StationDefinition` | `StationId`, which works it has | [_Prop_List › Stations](../../GDD/03_Entities/Props/_Prop_List.md#stations) |
 | `StationDefinition` | `VerbKey`, `MaxPlayers`, `Fire`, `Seconds` of its works | [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations), [Lumps](../../GDD/06_Balancing/Processing.md#lumps) |
-| `StationWork` | `Ingredients`, `Product`, `Leftover` | [_Item_List › Made Materials](../../GDD/03_Entities/Items/_Item_List.md#made-materials) |
-| `StationWork` of a component | `Ingredients`, `Product` | [_Item_List › Components](../../GDD/03_Entities/Items/_Item_List.md#components) |
-| `StationWork` | `Lays` | [M_Material_Processing › Which Stand Lays What](../../GDD/02_Systems/Processing/M_Material_Processing.md#which-stand-lays-what); what the Ember Stand takes: [_Item_List › Blade Metals](../../GDD/03_Entities/Items/_Item_List.md#blade-metals) |
+| A work that makes a material | `Ingredients`, `Product`, `Leftover` | [_Item_List › Made Materials](../../GDD/03_Entities/Items/_Item_List.md#made-materials) |
+| `ComponentWork` | `Ingredients`, `Product` | [_Item_List › Components](../../GDD/03_Entities/Items/_Item_List.md#components) |
+| `ConditionWork` | `Lays` | [M_Material_Processing › Which Stand Lays What](../../GDD/02_Systems/Processing/M_Material_Processing.md#which-stand-lays-what); what the Ember Stand takes: [_Item_List › Blade Metals](../../GDD/03_Entities/Items/_Item_List.md#blade-metals) |
 | `ProcessingSettings` (`Settings_Processing`) | `JobsPerCharcoal`, `GlowSeconds` | [Processing › Fires](../../GDD/06_Balancing/Processing.md#fires) |
 | `ProcessingSettings` | The strikes: their number, the base Quality, what each changes, the zones | [Processing › Strikes](../../GDD/06_Balancing/Processing.md#strikes) |
 | `InventoryDefinition` (`Inventory_Station_Leftovers`) | One slot, with `Filter_AnyItem`: only the station puts anything on the tray | [M_Material_Processing › Leftovers](../../GDD/02_Systems/Processing/M_Material_Processing.md#leftovers) |
@@ -370,7 +404,7 @@ Runtime state: the work, the job and the fire of each station, on the host and r
 
 ## Events
 
-A station raises no events. Its inventories do, and `SlotsView` hears them ([_Inventory_Module › Events](../Inventory/_Inventory_Module.md#events)).
+A station raises no events. Its inventories do: `SlotsView` hears of every slot, and the window also of the filter ([Windows](#windows), [_Inventory_Module › Events](../Inventory/_Inventory_Module.md#events)).
 
 Whoever shows anything else of a station compares it with what is shown, once per frame and without allocating: the marker ([_UI_Module › Station Marker](../UI/_UI_Module.md#station-marker)) and `FireView`, which shows the flame. The reason is the progress of a job that runs alone: it is counted from the clock, so no message tells of it.
 
@@ -392,7 +426,9 @@ No other module implements or derives from a type of this one, so nothing is lis
 | File | What it holds |
 | --- | --- |
 | `Processing/Data/StationDefinition.cs` | What a station is: its ID, its works, who does them, its fire |
-| `Processing/Data/StationWork.cs`, `StationIngredient.cs` | A recipe with its time, and one ingredient of it; which unit fits, and what a job gives |
+| `Processing/Data/AbstractStationWork.cs`, `StationIngredient.cs` | What all works share: a recipe with its time, and which units fit; one ingredient of it |
+| `Processing/Data/AbstractProductWork.cs`, `MaterialWork.cs`, `ComponentWork.cs`, `WeaponWork.cs` | The works that make something new |
+| `Processing/Data/ConditionWork.cs`, `ModifierWork.cs` | The works that change the unit that goes in |
 | `Processing/Data/StationFire.cs` | The four answers to which fire a station has |
 | `Processing/Domain/StrikeRules.cs`, `StrikeResult.cs` | How well a strike was timed, and what it does to the Quality |
 | `Processing/Data/ProcessingSettings.cs` | The type of the asset `Settings_Processing` |
