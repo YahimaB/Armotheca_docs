@@ -68,7 +68,15 @@ A system depends only on systems that are back. Where its docs or its code on `m
 | 4 | Items | What an item, a unit and a stack are; material states, containers and conditions; the item list | Back, 2026-12-30. What was left out: [below](#step-4-what-was-left-out) |
 | 5 | Inventory | The inventory model, the scene inventory and the player inventory; the presses that take and give. A slot holds a stack ([M_Item › Stacks](../GDD/02_Systems/Inventory/M_Item.md#stacks)), in every inventory | Back, 2026-12-30. What was left out: [below](#step-5-what-was-left-out) |
 | 6 | Storage | The five stores and their inventory; taking a whole stack with the options button | Back, 2026-12-31. What was left out: [below](#step-6-what-was-left-out) |
-| 7 | The complex systems | Stations, transport, crafting, orders, exploration, combat, progression, endgame, market. Each is recreated on the systems above; their order is set when step 6 is done | Not started |
+| 7 | Stations | What a station does with what lies on it: works, recipes, fires, stands and circles, worked by a player or by itself. Without building and transport | Not started |
+| 8 | Crafting | Components, Quality, assembly and modifiers | Not started |
+| 9 | Orders | Clients, letters, delivery and gold: the way from a raw to a weapon to a client can be played | Not started |
+| 10 | Building | The grid, and placing, moving and taking down stations and stores | Not started |
+| 11 | Transport | Pixies with their wisps, nixies with their streams, and imps | Not started |
+| 12 | Combat | The weapons in the slots, and what a player can be hit by | Not started |
+| 13 | Exploration | Realms, nodes, mobs and void rooms. Until then the raws lie in the workshop as test content | Not started |
+| 14 | Progression | Research, what gold buys, and saving | Not started |
+| 15 | Endgame and market | The Uber Weapon and the Void Merchant | Not started |
 
 UI comes back with the system it shows: the prompt with Interaction, the backpack screen with Inventory. The screens of Networking are the exception: they need the UI base, which comes with Interaction, so they return in step 3.
 
