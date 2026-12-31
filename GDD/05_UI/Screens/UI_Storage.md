@@ -41,4 +41,4 @@ Shows a storage beside the player's backpack, so that a player can take any stac
 ## Used By
 
 - [M_Material_Storage](../../02_Systems/Inventory/M_Material_Storage.md)
-- [UI_Assembly_Bench](UI_Assembly_Bench.md), which is the same window with the bench in place of the storage.
+- [UI_Station_Window](UI_Station_Window.md), which is the same window with a station in place of the storage.

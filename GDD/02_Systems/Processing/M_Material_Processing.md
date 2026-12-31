@@ -168,11 +168,12 @@ What each input does, by the rule for every target ([M_Targeting › The Three I
 | --- | --- | --- |
 | Press interact | Takes one unit of the product. Where none lies, gives the first unit of the backpack that the station takes: an ingredient, Charcoal, an ember | The same |
 | Hold interact | Works the station | Loads it: gives everything the station takes and has room for |
-| Options button | Take the whole product stack; load everything; choose the work; take an ember from the burning fire | The same, without loading |
+| Options button | Take the whole product stack; load everything; open the window; choose the work; take an ember from the burning fire | The same, without loading and without a window |
 
 - **An option is offered only while it can be done,** and several are chosen from a list ([M_Targeting › Several Options](../Interaction/M_Targeting.md#several-options)).
 - **Loading takes** as much of every stack as fits.
-- **The assembly bench** is used the same way, but its options button opens a window ([M_Assembly › Using the Bench](../Crafting/M_Assembly.md#using-the-bench)).
+- **The stations that make components have a window** ([UI_Station_Window](../../05_UI/Screens/UI_Station_Window.md)). A press gives the first unit that fits; in the window a player picks which one goes in, and takes back what is not used up yet. At other stations one unit is as good as the next, so they have none.
+- **The assembly bench** is used the same way, but its options button opens its window at once ([M_Assembly › Using the Bench](../Crafting/M_Assembly.md#using-the-bench)).
 
 ## Tunable Parameters
 

@@ -28,6 +28,8 @@ flowchart LR
     Storage -->|close, or out of reach| Play
     Play -->|options button at the assembly bench| Bench[UI_Assembly_Bench]
     Bench -->|close, or out of reach| Play
+    Options -->|Open, at a station that makes components| Station[UI_Station_Window]
+    Station -->|close, or out of reach| Play
     Play -->|hold where a component is made| Timing[UI_Timing_Bar]
     Pause -->|resume| Play
     Pause -->|leave| Menu
@@ -54,6 +56,7 @@ One screen is open at a time, and the back button returns to the one before it. 
 | [UI_Backpack](Screens/UI_Backpack.md) | The backpack and the weapon slots; choosing weapons, dropping items | Draft |
 | [UI_Options](Screens/UI_Options.md) | The options of a target that has several: at a station what it makes | Draft |
 | [UI_Storage](Screens/UI_Storage.md) | A storage beside the backpack; taking and giving any stack | Draft |
+| [UI_Station_Window](Screens/UI_Station_Window.md) | What lies in a station beside the backpack; picking the piece that goes in, and taking it back | Draft |
 | [UI_Assembly_Bench](Screens/UI_Assembly_Bench.md) | The parts on the bench beside the backpack, and the weapon they would make | Draft |
 | [UI_Notice](Popups/UI_Notice.md) | A wait that can be cancelled, or why something ended | Draft |
 | [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | The target, what each input does there, hold progress | Draft |

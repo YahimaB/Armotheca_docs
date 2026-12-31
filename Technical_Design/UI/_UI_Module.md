@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_UI_Flow](../../GDD/05_UI/_UI_Flow.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md) · **Composition:** [UI Composition](../../Guidelines/UI_Composition.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Containers](#containers) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Events](#events) · [Main Menu](#main-menu) · [Join and Lobby](#join-and-lobby) · [Settings and Controls](#settings-and-controls) · [Pause](#pause) · [Notice](#notice) · [Interaction Prompt](#interaction-prompt) · [Timing Bar](#timing-bar) · [Names of Units](#names-of-units) · [Backpack](#backpack) · [Weapon Slots](#weapon-slots) · [HUD Hints](#hud-hints) · [Player Name](#player-name) · [Options](#options) · [Storage](#storage) · [Assembly Bench](#assembly-bench) · [Station Marker](#station-marker) · [The Prefabs](#the-prefabs) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Containers](#containers) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Events](#events) · [Main Menu](#main-menu) · [Join and Lobby](#join-and-lobby) · [Settings and Controls](#settings-and-controls) · [Pause](#pause) · [Notice](#notice) · [Interaction Prompt](#interaction-prompt) · [Timing Bar](#timing-bar) · [Names of Units](#names-of-units) · [Backpack](#backpack) · [Weapon Slots](#weapon-slots) · [HUD Hints](#hud-hints) · [Player Name](#player-name) · [Options](#options) · [Storage](#storage) · [Station Window](#station-window) · [Station Marker](#station-marker) · [The Prefabs](#the-prefabs) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -31,7 +31,7 @@ status: Draft
 | [UI_Storage](../../GDD/05_UI/Screens/UI_Storage.md) | [Storage](#storage) |
 | [UI_Station_Marker](../../GDD/05_UI/World/UI_Station_Marker.md) | [Station Marker](#station-marker) |
 | [UI_Timing_Bar](../../GDD/05_UI/Hud/UI_Timing_Bar.md) | [Timing Bar](#timing-bar) |
-| [UI_Assembly_Bench](../../GDD/05_UI/Screens/UI_Assembly_Bench.md) | [Assembly Bench](#assembly-bench) |
+| [UI_Station_Window](../../GDD/05_UI/Screens/UI_Station_Window.md), [UI_Assembly_Bench](../../GDD/05_UI/Screens/UI_Assembly_Bench.md) | [Station Window](#station-window) |
 | [UI_Weapon_Modifiers](../../GDD/05_UI/Widgets/UI_Weapon_Modifiers.md), [M_Weapon_Naming](../../GDD/02_Systems/Crafting/M_Weapon_Naming.md) | [Names of Units](#names-of-units) |
 
 ---
@@ -90,7 +90,7 @@ The shared services, all of `UiScope` but the last two:
 | `SelectionKeeper` | The last selected element; gives the keyboard and the gamepad their selection back |
 | `SessionConnector`, `LobbySearch` | Hosting and joining behind a notice; the lobbies found |
 | `SlotSelection`, of `GameUiScope` | The slot that is selected in the backpack screen or in the window of a storage |
-| `SlotExchange`, of `GameUiScope` | The storage or the bench whose window is open, and what a move between it and the backpack would do |
+| `SlotExchange`, of `GameUiScope` | The storage or the station whose window is open, and what a move between it and the backpack would do |
 
 ---
 
@@ -244,7 +244,7 @@ What the list shows and does: [UI_Options](../../GDD/05_UI/Screens/UI_Options.md
 
 What the window shows and does: [UI_Storage](../../GDD/05_UI/Screens/UI_Storage.md).
 
-- **`StorageScreen`** is a screen of the in-game prefab; what it does is in its base `AbstractExchangeScreen`, which the window of the [assembly bench](#assembly-bench) shares. `GameScreens` hands the storage to `SlotExchange` and opens the screen. It reads the options button, which moves one unit of the selected slot. It closes when that storage is no longer `PlayerInteractor.Target`, which stays the same behind a screen for as long as it is in reach ([_Interaction_Module › The Three Inputs](../Interaction/_Interaction_Module.md#the-three-inputs)).
+- **`StorageScreen`** is a screen of the in-game prefab; what it does is in its base `AbstractExchangeScreen`, which the [window of a station](#station-window) shares. `GameScreens` hands the storage to `SlotExchange` and opens the screen. It reads the options button, which moves one unit of the selected slot. It closes when that storage is no longer `PlayerInteractor.Target`, which stays the same behind a screen for as long as it is in reach ([_Interaction_Module › The Three Inputs](../Interaction/_Interaction_Module.md#the-three-inputs)).
 - **`SlotExchange`** knows the two sides, the slots of the storage and those of the backpack. It answers for a slot of either how many units would go over (`CountFitting`) and why none would (`RefusalFor`), and asks for a move with `PlayerInteractor.Move`. It reads the unit that is sent along at that moment.
 - **`ExchangePanel`** is an `AbstractSlotsPanel` and stands in the window twice, once for each side. A click chooses at once there (`ChoosesAtOnce`), whether the slot was selected or not.
 - **The pointer selects by moving, not by lying there:** the window opens under a pointer that was hidden until then, and it must not take the selection from a player with a gamepad. Unity's input module reports a move when a locked pointer is shown again, so `ItemSlot` asks the device whether it moved.
@@ -252,12 +252,13 @@ What the window shows and does: [UI_Storage](../../GDD/05_UI/Screens/UI_Storage.
 - **`MoveHint`** writes what the two buttons would do with the selected stack, or the reason why nothing moves. It names the options button by `ButtonNames`; the click and the submit button are fixed and stand in `GameTexts`.
 - **`ItemSlot`, `SlotSelection` and `DetailsValue`** are those of the [backpack](#backpack).
 
-## Assembly Bench
+## Station Window
 
-What the window shows and does: [UI_Assembly_Bench](../../GDD/05_UI/Screens/UI_Assembly_Bench.md).
+What the window shows and does: [UI_Station_Window](../../GDD/05_UI/Screens/UI_Station_Window.md), and at the bench [UI_Assembly_Bench](../../GDD/05_UI/Screens/UI_Assembly_Bench.md).
 
-- **`AssemblyBenchScreen`** is the window of a storage with other slots on the left: both screens derive from `AbstractExchangeScreen`, and share `SlotExchange`, `ExchangePanel` and `MoveHint` ([Storage](#storage)). `BenchPanel` is an `ExchangePanel` that says over each slot what it is for.
-- **`WeaponPreview`** writes the weapon of `Workstation.Preview`. It compares once per frame, as the marker does: the end of a job changes no slot that is shown.
+- **`StationScreen`** is the one window for every station that has one ([_Processing_Module › Windows](../Processing/_Processing_Module.md#windows)). It is the window of a storage with other slots on the left: both screens derive from `AbstractExchangeScreen`, and share `SlotExchange`, `ExchangePanel` and `MoveHint` ([Storage](#storage)). `StationPanel` is an `ExchangePanel` that says over each slot what it is for, in the words of `StationWords.KindOf`.
+- **The filter of a station follows its work,** and no slot tells when that changes. `StationScreen` compares the work, and whether a job runs, once per frame, and has `SlotExchange` tell its panels and the hint (`OnFilterChanged`).
+- **`StationPreview`** writes the unit of `Workstation.Preview`, or why the modifier does not go in. It compares once per frame, as the marker does: the end of a job changes no slot that is shown.
 
 ## Station Marker
 
@@ -401,8 +402,8 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Options/OptionsScreen.cs`, `OptionWidget.cs`, `OptionWords.cs` | The list of options, one row of it, and the words of an option |
 | `UI/Storage/StorageScreen.cs`, `ExchangePanel.cs`, `MoveHint.cs` | The window of a storage, one side of it, and what the buttons would do |
 | `UI/Storage/SlotExchange.cs` | The target whose window is open, and the moves between it and the backpack |
-| `UI/Storage/AbstractExchangeScreen.cs` | What the window of a storage and that of the bench have in common |
-| `UI/AssemblyBench/AssemblyBenchScreen.cs`, `BenchPanel.cs`, `WeaponPreview.cs` | The window of the assembly bench, its slots with the part each is for, and the weapon they make |
+| `UI/Storage/AbstractExchangeScreen.cs` | What the window of a storage and that of a station have in common |
+| `UI/Stations/StationScreen.cs`, `StationPanel.cs`, `StationPreview.cs` | The window of a station, its slots with what each is for, and what the work would make of them |
 | `UI/Slots/ItemWords.cs` | The words about a unit or a stack |
 | `UI/Armotheca.UI.asmdef` | The assembly of the module; references Core, Networking, Movement, Interaction, Inventory, Processing, PurrNet, VContainer, UniTask, TextMeshPro, uGUI and the Input System |
 | `Editor/Ui/PlainUiBuilder.cs` | The entry point: which prefabs are written, the two roots, the nesting ([The Prefabs](#the-prefabs)) |

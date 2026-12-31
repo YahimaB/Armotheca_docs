@@ -10,6 +10,7 @@ status: Draft
 
 Newest first. Required when a rule or number changes in an `Approved` or `Implemented` doc.
 
+- 2026-12-31 — [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#using-a-station) — **The stations that make components have a window.** In it a player picks which Blade or weapon goes in and takes one back. Until now a press gave the first one, and it came out only when the station was set to another work.
 - 2026-12-31 — [_Crafting_System](../02_Systems/Crafting/_Crafting_System.md) — **Crafting without hands and sockets.**
   - **Letting go is the strike.** A component is made in three strikes: holding raises the hammer, letting go in the marked zone strikes. Whoever keeps holding skips it and gets a Standard component. It is the same at all three stations; "holding the spirit" of the Core is gone, and so is a setting for skipping ([M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.md)).
   - **The assembly bench is used like a station,** with a window beside the backpack to choose the parts. It takes only what makes a weapon with the part that lies there, so nothing is rejected any more. The sockets and the mallet as targets of their own are gone ([M_Assembly](../02_Systems/Crafting/M_Assembly.md)).

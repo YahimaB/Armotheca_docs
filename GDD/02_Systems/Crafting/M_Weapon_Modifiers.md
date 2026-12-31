@@ -79,6 +79,7 @@ A modifier is worked into a component at the station that makes it ([_Item_List 
 - **A finished weapon goes to the same stations.** The modifier goes into the component that the station makes: a sword at the Rune Anvil gets it into its Blade, at the Carving Spindle into its Hilt.
 - **A new modifier takes the place of the one of its group,** in whichever of the two components the old one sits. The old one is lost.
 - **The station refuses** a component that carries two others already, and a modifier that the item carries already. So no material is wasted.
+- **A player picks the piece in the window** of the station, and can take it back there until the work begins ([M_Material_Processing › Using a Station](../Processing/M_Material_Processing.md#using-a-station)). A press gives the first one of the backpack.
 - **It has no timing** and leaves the Quality as it is.
 
 ## Treatments
@@ -122,4 +123,3 @@ What the design of modifiers holds on `master` and this branch does not have yet
 
 - Is one modifier per group enough to the end, or may a late weapon carry two of one group?
 - Is a modifier of every group on one weapon too much to read on screen with four players?
-- A press at a station gives the first Blade of the backpack. Does a player with several need a window here too, as at the bench, to pick the one that gets the modifier?

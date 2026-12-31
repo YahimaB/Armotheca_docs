@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Processing_System](../../GDD/02_Systems/Processing/_Processing_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Stations](#stations) · [Works](#works) · [Jobs](#jobs) · [Strikes](#strikes) · [The Bench](#the-bench) · [Fires](#fires) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Adding a Station](#adding-a-station) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Stations](#stations) · [Works](#works) · [Jobs](#jobs) · [Strikes](#strikes) · [The Bench](#the-bench) · [Windows](#windows) · [Fires](#fires) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Adding a Station](#adding-a-station) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -101,10 +101,10 @@ classDiagram
         Works : StationWork[]
         WorksAlone : bool
         IsBench : bool
+        HasWindow : bool
         InputSlotCount : int
         TryFindWorkFor(unit, input, out work) bool
         FindWorkFor(parts) StationWork
-        Join(input) ItemValue
     }
     class StationWork {
         <<Data>>
@@ -119,13 +119,15 @@ classDiagram
         IsStruck : bool
         Joins : bool
         FitsModifiers : bool
+        HasPreview : bool
         Accepts(unit, slot) bool
         Accepts(unit, slot, input) bool
         HasUnits(input) bool
         HasRoom(input, output) bool
         FindModifier(input) ModifierDefinition
-        RefusalFor(input) FitRefusal
+        RefusalFor(input) BlockedReason
         Make(input, quality) ItemValue
+        PreviewOf(input) ItemValue
     }
     class StationIngredient {
         <<Data>>
@@ -305,9 +307,18 @@ Design: [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md).
 - **The assembly bench is a `Workstation`** whose works all give a weapon (`StationDefinition.IsBench`): Hilt + Blade, Short Shaft + Core, Long Shaft + Core. Foundation and payload have the same slot in all three.
 - **Its parts say its work,** so it is worked out and not stored: the first work that takes all that lies there (`StationDefinition.FindWorkFor`), or while a job runs the one that gives its product. Every peer does so from the slots. The input takes what goes together with what lies there for any of its works, so that a Core can become a wand or a staff, and during a job only what the running work needs.
 - **Two parts with modifiers of one group** do not go together (`WeaponRules.CanJoin`). The filter of the input asks it, so such a part is never on the bench.
-- **Its options button opens a window** (`StationOptions.OpenOption`, a local option), which stands in place of every other option. A move in the window goes the way of one at a storage ([_Interaction_Module › Storages](../Interaction/_Interaction_Module.md#storages)): the bench is an `ISlotWindow` over its input, so parts can be taken back. Every other station has no slots to show, and the host refuses a move there.
-- **`Workstation.Preview`** is the weapon that the two parts would make, for the window and the marker, or the one that is being made: its parts are used up as the job begins. Every peer works it out, once for each change of a part.
+- **Its options button opens its window** at once ([Windows](#windows)), in place of every other option.
 - **Which two parts go together** says one method, `StationWork.Accepts(unit, slot, input)`: whether a slot takes a unit beside what lies there. The filter of every station asks it.
+
+## Windows
+
+Design: [UI_Station_Window](../../GDD/05_UI/Screens/UI_Station_Window.md).
+
+- **`StationDefinition.HasWindow`** says which stations have one: the bench, and every station with a work that works modifiers in. It follows from the works and is no data of its own.
+- **`StationOptions.OpenOption`** opens it, a local option. At the bench it is the only one on the options button, elsewhere a row of the list, whatever the work.
+- **A move in the window** goes the way of one at a storage ([_Interaction_Module › Storages](../Interaction/_Interaction_Module.md#storages)): the station is an `ISlotWindow` over its input. At a station without a window there are no slots to show, and the host refuses a move there.
+- **The window sets no work.** What goes in is what the filter of the input takes. If a click could set another work, a click on the wrong stack could throw out what lies in the station.
+- **`Workstation.Preview`** is what the work would make of the input: the weapon of two parts, or the component or weapon with its modifier. While such a job runs it is the unit that is being made. Every peer works it out when it is asked for, once for each change of the input or the work. The marker asks for it at the bench only.
 
 ---
 
@@ -411,7 +422,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 - **EditMode (`StationWordsTests`):** what the marker and the list say.
 - **PlayMode (`StationTests`):** a host alone, with real key presses: the chain from ore to a Forged Head; the kiln loaded by a hold, working alone and emptied by the options; a hold that goes on from job to job, and a job that was let go; what cools on the anvil slides off; an empty maw follows what is given, a work chosen from the list, and what then comes out; the work stays while a job has begun; Charcoal shared by recipe and fire, and a full tray; Molten Steel cast in time and a lump melted again; a hearth that went dark, lit with an ember of the forge.
 - **PlayMode (`StrikeTests`):** a Blade in three strikes in the zone, one by just holding, and what is no strike: letting go early, a roll, a screen.
-- **PlayMode (`AssemblyTests`, `AssemblyBenchScreenTests`, `ModifierTests`):** from the raws to a sword in its slot; the window of the bench; a modifier worked into a finished sword.
+- **PlayMode (`AssemblyTests`, `StationScreenTests`, `ModifierTests`):** from the raws to a sword in its slot; the window of the bench; at the anvil the second of two swords picked in the window, taken back and given again, and the preview of its modifier; a modifier worked into a finished sword.
 - **PlayMode, second process (`TwoPlayerInventoryTests`):** a guest makes a Hilt and joins a sword, and the host has the same units; a guest chooses a work from the list and does a job of it; a guest who joins late sees the work, the job, the fire and the slots of every station as the host does.
 - **Not tested:** two players at one station in a running game; a station that is worked while its host's clock and the guest's differ.
 
