@@ -67,7 +67,7 @@ A system depends only on systems that are back. Where its docs or its code on `m
 | 3 | Interaction | Targeting, the three inputs, prompts, and targets that are used and hold no items: a gate that opens, a screen that opens. With it the UI base and navigation, and the first screens: main menu, lobby, join and settings. Moving items came with step 5 | Back, 2026-12-30. What was left out: [below](#step-3-what-was-left-out) |
 | 4 | Items | What an item, a unit and a stack are; material states, containers and conditions; the item list | Back, 2026-12-30. What was left out: [below](#step-4-what-was-left-out) |
 | 5 | Inventory | The inventory model, the scene inventory and the player inventory; the presses that take and give. A slot holds a stack ([M_Item › Stacks](../GDD/02_Systems/Inventory/M_Item.md#stacks)), in every inventory | Back, 2026-12-30. What was left out: [below](#step-5-what-was-left-out) |
-| 6 | Storage | The five storages and their inventory; taking a whole stack with the options button | Back, 2026-12-31. What was left out: [below](#step-6-what-was-left-out) |
+| 6 | Storage | The five storages and their inventory; since step 7 also the window in which a player picks what to take and give | Back, 2026-12-31. What was left out: [below](#step-6-what-was-left-out) |
 | 7 | Stations | What a station does with what lies on it: works, recipes, fires, stands and circles, worked by a player or by itself. Without building and transport | Back, 2026-12-31. What was left out: [below](#step-7-what-was-left-out) |
 | 8 | Crafting | Components, Quality, assembly and modifiers | Not started |
 | 9 | Orders | Clients, letters, delivery and gold: the way from a raw to a weapon to a client can be played | Not started |
@@ -242,13 +242,13 @@ Changed besides Inventory:
 
 ### Step 6: What Was Left Out
 
-Step 6 brought back the storages: the mechanic [M_Material_Storage](../GDD/02_Systems/Inventory/M_Material_Storage.md) and the table [Storage](../GDD/06_Balancing/Inventory.md#storage) of the balancing sheet; on the technical side [_Interaction_Module › Storages](../Technical_Design/Interaction/_Interaction_Module.md#storages), and in [_Inventory_Module](../Technical_Design/Inventory/_Inventory_Module.md#inventories) an inventory that keeps to its first material. In the game a Raw Shelf, a Rack, a Lidded Pot, a Bin and a Tank of white blocks stand in the workshop: a press takes a unit or gives one, a hold fills the storage, the options button takes a whole stack, and what lies in a storage is seen on it.
+Step 6 brought back the storages: the mechanic [M_Material_Storage](../GDD/02_Systems/Inventory/M_Material_Storage.md) and the table [Storage](../GDD/06_Balancing/Inventory.md#storage) of the balancing sheet; on the technical side [_Interaction_Module › Storages](../Technical_Design/Interaction/_Interaction_Module.md#storages), and in [_Inventory_Module](../Technical_Design/Inventory/_Inventory_Module.md#inventories) an inventory that keeps to its first material. In the game a Raw Shelf, a Rack, a Lidded Pot, a Bin and a Tank of white blocks stand in the workshop: a press takes a unit or gives one, a hold fills the storage, and what lies in a storage is seen on it.
 
 What stayed on `master`, and what it waits for. Each doc says itself what it waits for; this table links it, and holds what no doc owns:
 
 | Left out | Waits for |
 | --- | --- |
-| Building, moving and taking down a storage, where storages come from, the helpers and lines at a storage, the shelves of the hall, saving. New, named by the owner on 2026-12-31 for the Raw Shelf and not designed: a window in which a player chooses what to take | [M_Material_Storage › Waits](../GDD/02_Systems/Inventory/M_Material_Storage.md#waits-for-later-steps) |
+| Building, moving and taking down a storage, where storages come from, the helpers and lines at a storage, the shelves of the hall, saving | [M_Material_Storage › Waits](../GDD/02_Systems/Inventory/M_Material_Storage.md#waits-for-later-steps) |
 | In the code of storages | [_Interaction_Module › Waits](../Technical_Design/Interaction/_Interaction_Module.md#waits-for-later-steps) |
 | The greybox generator. The inventory and filter assets of the storages, their prefabs and their place in `Workshop` were made once by an editor script that is not kept | The first step whose content it writes |
 
@@ -259,7 +259,7 @@ What the build on `master` did differently, each told where it is built:
 
 The owner's decisions of 2026-12-31 in this step, each told in its doc:
 
-- **The options button takes a whole stack** ([M_Material_Storage › Filling and Taking](../GDD/02_Systems/Inventory/M_Material_Storage.md#filling-and-taking)).
+- **The options button takes a whole stack.** Changed the same day, after step 7: it opens a window with the storage beside the backpack, at all five storages ([M_Material_Storage › The Window](../GDD/02_Systems/Inventory/M_Material_Storage.md#the-window)). `master` has no such window.
 - **The size of the storages in stacks** ([Inventory › Storage](../GDD/06_Balancing/Inventory.md#storage)).
 - **The Raw Shelf mixes raws,** and a line that starts at it takes what its target needs ([M_Material_Storage › Keeping to One Material](../GDD/02_Systems/Inventory/M_Material_Storage.md#keeping-to-one-material), [Waits](../GDD/02_Systems/Inventory/M_Material_Storage.md#waits-for-later-steps)).
 - **A frozen block that thaws in a Rack is lost** ([M_Material_Storage › Clocks in a Storage](../GDD/02_Systems/Inventory/M_Material_Storage.md#clocks-in-a-storage)).

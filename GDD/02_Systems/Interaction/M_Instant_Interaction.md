@@ -19,7 +19,7 @@ An instant interaction has no progress and cannot be interrupted: it has happene
 
 - **The target decides what its use is.** A gate opens or closes, a board is read.
 - **A use can change the target for everyone:** a gate that one player opens is open for all, and a player who joins later finds it open.
-- **A use can also be for the acting player alone:** a board opens its screen only for the player who read it, and nobody else sees or waits for it.
+- **A use can also be for the acting player alone:** a board opens its screen only for the player who read it, and a storage its window ([M_Material_Storage â€º The Window](../Inventory/M_Material_Storage.md#the-window)). Nobody else sees or waits for it.
 - **When two players use a target at the same moment,** the second press does not undo the first: two players who open a gate at once find it open.
 
 ### Presses That Move a Unit
@@ -28,7 +28,7 @@ A press at a target that holds items takes one unit or gives one: [M_Targeting â
 
 ## UI
 
-- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Backpack](../../05_UI/Screens/UI_Backpack.md)
+- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Backpack](../../05_UI/Screens/UI_Backpack.md), [UI_Storage](../../05_UI/Screens/UI_Storage.md)
 
 ## Used By
 

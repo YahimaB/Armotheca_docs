@@ -40,6 +40,7 @@ Where each GDD entity, location and screen is implemented.
 | [UI_Backpack](../GDD/05_UI/Screens/UI_Backpack.md), [UI_Weapon_Slots](../GDD/05_UI/Hud/UI_Weapon_Slots.md) | Inventory (the slots), UI (views) | [_Inventory_Module › Events](Inventory/_Inventory_Module.md#events), [_UI_Module › Backpack](UI/_UI_Module.md#backpack), [Weapon Slots](UI/_UI_Module.md#weapon-slots) |
 | [_Prop_List › Stations](../GDD/03_Entities/Props/_Prop_List.md#stations) | Processing | [_Processing_Module › Data](Processing/_Processing_Module.md#data) |
 | [UI_Station_Marker](../GDD/05_UI/World/UI_Station_Marker.md) | Processing (the state), UI (view) | [_Processing_Module › Jobs](Processing/_Processing_Module.md#jobs), [_UI_Module › Station Marker](UI/_UI_Module.md#station-marker) |
+| [UI_Storage](../GDD/05_UI/Screens/UI_Storage.md) | Interaction (the storage and its moves), UI (view) | [_Interaction_Module › Storages](Interaction/_Interaction_Module.md#storages), [_UI_Module › Storage](UI/_UI_Module.md#storage) |
 | [UI_Options](../GDD/05_UI/Screens/UI_Options.md) | Interaction (the options), UI (view) | [_Interaction_Module › The Three Inputs](Interaction/_Interaction_Module.md#the-three-inputs), [_UI_Module › Options](UI/_UI_Module.md#options) |
 | All other `UI_` docs ([_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | UI | [_UI_Module](UI/_UI_Module.md) |
 

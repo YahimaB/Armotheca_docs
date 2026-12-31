@@ -24,6 +24,8 @@ flowchart LR
     Backpack -->|close| Play
     Play -->|options button, several options| Options[UI_Options]
     Options -->|a row, or close| Play
+    Play -->|options button at a storage| Storage[UI_Storage]
+    Storage -->|close, or out of reach| Play
     Pause -->|resume| Play
     Pause -->|leave| Menu
     Menu --> Settings[UI_Settings]
@@ -48,6 +50,7 @@ One screen is open at a time, and the back button returns to the one before it. 
 | [UI_Pause](Screens/UI_Pause.md) | Resume, settings and leaving, over the running game | Draft |
 | [UI_Backpack](Screens/UI_Backpack.md) | The backpack and the weapon slots; choosing weapons, dropping items | Draft |
 | [UI_Options](Screens/UI_Options.md) | The options of a target that has several: at a station what it makes | Draft |
+| [UI_Storage](Screens/UI_Storage.md) | A storage beside the backpack; taking and giving any stack | Draft |
 | [UI_Notice](Popups/UI_Notice.md) | A wait that can be cancelled, or why something ended | Draft |
 | [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | The target, what each input does there, hold progress | Draft |
 | [UI_Weapon_Slots](Hud/UI_Weapon_Slots.md) | The two weapons a player keeps ready | Draft |

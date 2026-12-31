@@ -10,6 +10,7 @@ status: Draft
 
 Newest first. Required when a rule or number changes in an `Approved` or `Implemented` doc.
 
+- 2026-12-31 — [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md#the-window) — **The options button opens a storage beside the backpack.** A player takes any stack out of it and gives any stack it accepts, whole or unit by unit ([UI_Storage](../05_UI/Screens/UI_Storage.md)). Until now the button took the whole first stack; at the leftover tray of a station it still does.
 - 2026-12-31 — [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md) — **A store is now called a storage; no rule changes.** "Store" reads like a shop. The inventory of a storage has no name of its own any more.
 - 2026-12-31 — [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md) — **Stations hold stacks, and the options button opens a list where a target has several options.**
   - A station has an input, an output and a fuel inventory, and every slot holds one stack ([What a Station Holds](../02_Systems/Processing/M_Material_Processing.md#what-a-station-holds)).

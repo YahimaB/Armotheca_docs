@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_UI_Flow](../../GDD/05_UI/_UI_Flow.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md) · **Composition:** [UI Composition](../../Guidelines/UI_Composition.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Containers](#containers) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Events](#events) · [Main Menu](#main-menu) · [Join and Lobby](#join-and-lobby) · [Settings and Controls](#settings-and-controls) · [Pause](#pause) · [Notice](#notice) · [Interaction Prompt](#interaction-prompt) · [Backpack](#backpack) · [Weapon Slots](#weapon-slots) · [HUD Hints](#hud-hints) · [Player Name](#player-name) · [Options](#options) · [Station Marker](#station-marker) · [The Prefabs](#the-prefabs) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Containers](#containers) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Events](#events) · [Main Menu](#main-menu) · [Join and Lobby](#join-and-lobby) · [Settings and Controls](#settings-and-controls) · [Pause](#pause) · [Notice](#notice) · [Interaction Prompt](#interaction-prompt) · [Backpack](#backpack) · [Weapon Slots](#weapon-slots) · [HUD Hints](#hud-hints) · [Player Name](#player-name) · [Options](#options) · [Storage](#storage) · [Station Marker](#station-marker) · [The Prefabs](#the-prefabs) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -28,6 +28,7 @@ status: Draft
 | [UI_Hud_Hints](../../GDD/05_UI/Hud/UI_Hud_Hints.md) | [HUD Hints](#hud-hints) |
 | [UI_Player_Name](../../GDD/05_UI/World/UI_Player_Name.md) | [Player Name](#player-name) |
 | [UI_Options](../../GDD/05_UI/Screens/UI_Options.md) | [Options](#options) |
+| [UI_Storage](../../GDD/05_UI/Screens/UI_Storage.md) | [Storage](#storage) |
 | [UI_Station_Marker](../../GDD/05_UI/World/UI_Station_Marker.md) | [Station Marker](#station-marker) |
 
 ---
@@ -77,7 +78,7 @@ What every component and service of the interface keeps to.
 - **A message the player must answer** goes through `NoticeService`.
 - **Text.** A text that code sets comes from `GameTexts` by key; a caption that never changes is written into the prefab ([_Core_Module › Texts](../Core/_Core_Module.md#texts)).
 
-The shared services, all of `UiScope` but the last:
+The shared services, all of `UiScope` but the last two:
 
 | Service | Holds |
 | --- | --- |
@@ -85,7 +86,8 @@ The shared services, all of `UiScope` but the last:
 | `NoticeService` | The notice over everything else |
 | `SelectionKeeper` | The last selected element; gives the keyboard and the gamepad their selection back |
 | `SessionConnector`, `LobbySearch` | Hosting and joining behind a notice; the lobbies found |
-| `SlotSelection`, of `GameUiScope` | The slot that is selected in the backpack screen |
+| `SlotSelection`, of `GameUiScope` | The slot that is selected in the backpack screen or in the window of a storage |
+| `StorageExchange`, of `GameUiScope` | The storage whose window is open, and what a move between it and the backpack would do |
 
 ---
 
@@ -116,9 +118,9 @@ Which screen leads to which is the design's: [_UI_Flow › Flow](../../GDD/05_UI
 - **The navigator sets the input context.** It pushes `Interface` with the first open screen and pops it with the last ([_Core_Module › Input](../Core/_Core_Module.md#input)), so input cannot disagree with what is visible. Behind a screen the character gets no input.
 - **`SessionScreens`** follows the session: `Offline` resets to the main menu unless the menu or the join screen is open, `InLobby` resets to the lobby, `InGame` closes everything. It also shows the reason of `AppFlow.OnNotice` as a notice.
 - **`BackKey`** reads `Interface/Back` and goes one screen back. It does nothing while a notice is shown; while a new button is awaited it only ends the waiting ([_Core_Module › Key Bindings](../Core/_Core_Module.md#key-bindings)); in a text field it first ends the typing.
-- **`GameScreens`** reads `Player/Pause` and `Player/Backpack` and opens the pause screen and the backpack in a running game, and the list of options when `PlayerInteractor` asks for it. It asks nothing else: the map `Player` is off while any screen is open. The button that opened the backpack closes it through `Interface/Backpack`, the action of the same name in the map that is on behind a screen.
+- **`GameScreens`** reads `Player/Pause` and `Player/Backpack` and opens the pause screen and the backpack in a running game, the list of options when `PlayerInteractor` asks for it, and the window of a storage when its local option is chosen. It asks nothing else: the map `Player` is off while any screen is open. The button that opened the backpack closes it through `Interface/Backpack`, the action of the same name in the map that is on behind a screen.
 - **Pausing does not stop the simulation.** A pause screen changes the local input context only; `Time.timeScale` is no gameplay mechanism in a networked game.
-- **The keyboard and the gamepad never lose their place.** Unity drops the selection when a button turns off or the player clicks beside every button. `SelectionKeeper` brings it back with the player's next step in a direction, never by itself: a press meant for the old button must not hit another one. It works only while a screen or a notice is open. A screen selects its first element when it opens.
+- **The keyboard and the gamepad never lose their place.** Unity drops the selection when a button turns off or the player clicks beside every button. `SelectionKeeper` brings it back with the player's next step in a direction, never by itself: a press meant for the old button must not hit another one. It works only while a screen or a notice is open. A screen selects its first element when it opens, also when that was the last one selected before it closed.
 
 ---
 
@@ -144,8 +146,9 @@ Views run on every peer and only read replicated state. Actions go through the o
 | `NoticeService.OnChanged` | A notice is shown, replaced or closed | `NoticePopup` |
 | `LobbySearch.OnChanged` | A search began or ended, or its result was cleared | `LobbyListPanel` |
 | A row's `OnClicked` | The player pressed the row | Its list |
-| `SlotSelection.OnChanged` | Another slot is selected in the backpack, or its stack is another one | `DetailsValue`, `DropButton`, and the panels of slots, which move the frame |
+| `SlotSelection.OnChanged` | Another slot is selected, or its stack is another one | `DetailsValue`, `DropButton`, `MoveHint`, and the panels of slots, which move the frame |
 | `ItemSlot.OnClicked`, `OnSelected` | A slot was clicked or submitted; the keyboard or the gamepad came to it | Its panel |
+| `ItemSlot.OnRightClicked`, `OnPointed` | A slot was clicked with the right button; the pointer moved over it | `ExchangePanel` |
 
 What the interface consumes of other modules is in their Events tables: [_Core_Module](../Core/_Core_Module.md#events), [_Networking_Module](../Networking/_Networking_Module.md#events), [_Interaction_Module](../Interaction/_Interaction_Module.md#events), [_Inventory_Module](../Inventory/_Inventory_Module.md#events).
 
@@ -186,8 +189,8 @@ What the interface consumes of other modules is in their Events tables: [_Core_M
 ## Backpack
 
 - **`BackpackScreen`** is a screen of the in-game prefab. It reads the local player's `PlayerInventory` ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)) and changes nothing itself: every action is an intent, and the screen shows what comes back.
-- **`ItemSlot`** shows one stack ([UI_Backpack › Elements](../../GDD/05_UI/Screens/UI_Backpack.md#elements)). It is a button with a frame of its own for the selected slot, because the selection of uGUI goes on to another button when that is clicked. A slot that cannot be chosen, as on the HUD, has no frame. It does not inject: its panel calls `Show` and hears `OnClicked` and `OnSelected`.
-- **A panel per inventory** (`AbstractSlotsPanel`): it creates one `ItemSlot` for every slot of its `SlotInventory` when the screen first opens, so the number of slots is the inventory's, and refreshes a single one on `SlotInventory.OnSlotChanged`. `BackpackPanel` asks for `EquipWeapon` when a slot is chosen; `WeaponSlotsPanel` asks for `StowWeapon`. The host does nothing where there is nothing to do.
+- **`ItemSlot`** shows one stack ([UI_Backpack › Elements](../../GDD/05_UI/Screens/UI_Backpack.md#elements)). It is a button with a frame of its own for the selected slot, because the selection of uGUI goes on to another button when that is clicked. A slot that cannot be chosen, as on the HUD, has no frame. It does not inject: its panel calls `Show` and hears its events.
+- **A panel per inventory** (`AbstractSlotsPanel`): whenever it appears it shows one `ItemSlot` for every slot of its `SlotInventory`, makes those that are missing and turns off those it does not need, so the number of slots is the inventory's. It refreshes a single one on `SlotInventory.OnSlotChanged`. `BackpackPanel` asks for `EquipWeapon` when a slot is chosen; `WeaponSlotsPanel` asks for `StowWeapon`. The host does nothing where there is nothing to do.
 - **Selecting and choosing** ([UI_Backpack › Input](../../GDD/05_UI/Screens/UI_Backpack.md#input--navigation)) is one rule of the panel for a click and a submit alike: it chooses the slot that is selected already and selects any other. A press of the pointer is not told as a selection, though uGUI selects a button when the pointer goes down on it: the rule needs what was selected before the click.
 - **`SlotSelection`** is the one selected slot, which the panels set and show and the details and the drop read. It is not the selection of uGUI, so it stays while the player is on a button. When the screen opens it is on the first slot of the backpack.
 - **`DetailsValue`** writes what `ItemWords` says about the selected stack. It writes on `SlotSelection.OnChanged`, and while a clock runs whenever another second is left.
@@ -217,6 +220,18 @@ What the list shows and does: [UI_Options](../../GDD/05_UI/Screens/UI_Options.md
 - **The selection follows the ID of the option, not the row.** If that option is gone nothing is selected, so a press that was meant for it does no other.
 - **`OptionWords`** writes the words of an option for the prompt and for the list. What goes into a work of a station stands in the details of its row, from `StationWords`.
 
+## Storage
+
+What the window shows and does: [UI_Storage](../../GDD/05_UI/Screens/UI_Storage.md).
+
+- **`StorageScreen`** is a screen of the in-game prefab. `GameScreens` hands the storage to `StorageExchange` and opens the screen. It reads the options button, which moves one unit of the selected slot. It closes when that storage is no longer `PlayerInteractor.Target`, which stays the same behind a screen for as long as it is in reach ([_Interaction_Module › The Three Inputs](../Interaction/_Interaction_Module.md#the-three-inputs)).
+- **`StorageExchange`** knows the two sides, the slots of the storage and those of the backpack. It answers for a slot of either how many units would go over (`CountFitting`) and why none would (`RefusalFor`), and asks for a move with `PlayerInteractor.Move`. It reads the unit that is sent along at that moment.
+- **`ExchangePanel`** is an `AbstractSlotsPanel` and stands in the window twice, once for each side. A click chooses at once there (`ChoosesAtOnce`), whether the slot was selected or not.
+- **The pointer selects by moving, not by lying there:** the window opens under a pointer that was hidden until then, and it must not take the selection from a player with a gamepad. Unity's input module reports a move when a locked pointer is shown again, so `ItemSlot` asks the device whether it moved.
+- **Whether a stack can move** depends on the room on the other side, so a change there refreshes every slot of the panel, and one on its own side only that slot.
+- **`MoveHint`** writes what the two buttons would do with the selected stack, or the reason why nothing moves. It names the options button by `ButtonNames`; the click and the submit button are fixed and stand in `GameTexts`.
+- **`ItemSlot`, `SlotSelection` and `DetailsValue`** are those of the [backpack](#backpack).
+
 ## Station Marker
 
 - **`StationMarker`** hangs in every station prefab and shows what [UI_Station_Marker](../../GDD/05_UI/World/UI_Station_Marker.md) lists. It compares once per frame and writes only what has changed ([_Processing_Module › Events](../Processing/_Processing_Module.md#events)).
@@ -235,7 +250,7 @@ Every prefab of the interface is written by an editor script, `Scripts/Editor/Ui
 | Prefab | Holds |
 | --- | --- |
 | `Prefabs/UI/PF_UI_Root` | `UiScope`, `UiInstaller`; the event system; `Screen_Layer` with the main menu, join, lobby, settings and controls screens; `Popup_Layer` with the notice. Nested in `PF_RootScope` |
-| `Prefabs/UI/PF_UI_Game` | `GameUiScope`, `GameUiInstaller`; `Hud_Layer` with the interaction prompt, the weapon slots and the backpack hint; `Screen_Layer` with the pause screen, the backpack and the list of options |
+| `Prefabs/UI/PF_UI_Game` | `GameUiScope`, `GameUiInstaller`; `Hud_Layer` with the interaction prompt, the weapon slots and the backpack hint; `Screen_Layer` with the pause screen, the backpack, the list of options and the window of a storage |
 | `Prefabs/Test/PF_UI_Game_Test` | A variant of `PF_UI_Game` with the test board's note and its opener ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)). `UiInstaller` creates this one until the test targets go; then it points to `PF_UI_Game` |
 | One per screen, row and widget, in `Prefabs/UI/<Feature>` | The components of the sections above. Their paths are in `Editor/Ui/UiPaths.cs` |
 | `Prefabs/UI/Lobby/World/PF_UI_PlayerName_Marker` | The name marker, nested in `PF_Player` |
@@ -280,6 +295,7 @@ namespace Armotheca.UI
             gameObject.SetActive(open);
             if (open && EventSystem.current)
             {
+                EventSystem.current.SetSelectedGameObject(null); // else an element that was the last one when the screen closed hears nothing
                 EventSystem.current.SetSelectedGameObject(FirstSelected.gameObject);
             }
         }
@@ -328,11 +344,11 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | --- | --- |
 | `UI/Common/UiScope.cs`, `GameUiScope.cs` | The two containers of the interface; they add nothing to their base |
 | `UI/Common/UiInstaller.cs` | Registers in `UiScope`: the navigator, the notice service, the connector, the lobby search, and the entry points `SessionScreens`, `BackKey`, `SelectionKeeper` and `GameUiOpener` |
-| `UI/Common/GameUiInstaller.cs` | Registers in `GameUiScope`: the entry points `GameScreens` and `SlotSelection` |
+| `UI/Common/GameUiInstaller.cs` | Registers in `GameUiScope`: the entry points `GameScreens` and `SlotSelection`, and `StorageExchange` |
 | `UI/Common/GameUiOpener.cs` | Creates and removes `PF_UI_Game` with the local player's scope |
 | `UI/Common/UiNavigator.cs` | The open screens, the way back, the ground screen, the input context |
 | `UI/Common/SessionScreens.cs` | Opens the screen of the session's state and shows why a session ended |
-| `UI/Common/GameScreens.cs` | The pause button, the backpack button that opens and closes, and the list of options |
+| `UI/Common/GameScreens.cs` | The pause button, the backpack button that opens and closes, the list of options and the window of a storage |
 | `UI/Common/BackKey.cs` | The back button |
 | `UI/Common/SelectionKeeper.cs` | Gives the keyboard and the gamepad their selection back |
 | `UI/Common/Notice.cs`, `NoticeService.cs`, `NoticePopup.cs` | The notice: its data, its holder and its view |
@@ -354,6 +370,8 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Stations/World/StationMarker.cs`, `UI/Stations/StationWords.cs` | The label above a station, and the words about stations and works |
 | `UI/Common/AbstractMarker.cs` | The base of a label in the world, which faces the viewer |
 | `UI/Options/OptionsScreen.cs`, `OptionWidget.cs`, `OptionWords.cs` | The list of options, one row of it, and the words of an option |
+| `UI/Storage/StorageScreen.cs`, `ExchangePanel.cs`, `MoveHint.cs` | The window of a storage, one side of it, and what the buttons would do |
+| `UI/Storage/StorageExchange.cs` | The storage whose window is open, and the moves between it and the backpack |
 | `UI/Backpack/ItemWords.cs` | The words about a unit or a stack |
 | `UI/Armotheca.UI.asmdef` | The assembly of the module; references Core, Networking, Movement, Interaction, Inventory, Processing, PurrNet, VContainer, UniTask, TextMeshPro, uGUI and the Input System |
 | `Editor/Ui/PlainUiBuilder.cs` | The entry point: which prefabs are written, the two roots, the nesting ([The Prefabs](#the-prefabs)) |
@@ -371,11 +389,12 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 - **EditMode (`ItemWordsTests`):** an empty slot has no words; what is no material has a name and a count only; the first line tells how full the stack is; an unknown item goes by its ID; a lump and every condition are told; every clock is told in its own words, and every word has a text.
 - **PlayMode (`BackpackScreenTests`):** a host alone, with real key presses. The backpack button opens and closes the screen, and the character stands still behind it; it does nothing while another screen is open; the slots show what the backpack holds and every change at once; the arrow keys go from slot to slot, to the weapon slots and to the buttons, and the last slot keeps its frame, which never shows on the HUD; the details name the selected stack and follow its clock.
 - **PlayMode (`BackpackActionTests`):** a tap of the drop button drops one unit and a held one the rest, of the selected stack only and only once; the pointer passing over slots keeps the selection, a click selects and a second one chooses, and `Drop_Button` drops one unit of the slot that was clicked, a weapon too, and is off where there is nothing to drop; the submit button chooses a sword at once, and choosing its slot puts it back; a second weapon of the kind changes places with the first; choosing anything else does nothing.
+- **PlayMode (`StorageScreenTests`):** a host alone, by key press and pointer. `F` opens the window and moves nothing; it shows twelve slots at the Raw Shelf and four at the Rack, and closes with its button, the back button and out of reach; `Enter` moves the selected stack and `F` one unit, on either side; a click moves a stack at once and a right click a unit; the hint names the buttons for the keyboard and the gamepad, or the reason; what cannot move is dimmed; with a full backpack only what fits moves; a change from outside shows at once.
 - **PlayMode (`ControlsTests`):** the hint, the backpack and the interaction prompt follow a changed button; the drop button can be changed, swapped and reset; with a gamepad that the test adds, a refused button names its reason, once, the row waits on, nothing is saved, and a good button is taken after it.
 - **The containers** are tested with the others: [Dependency_Injection › Testing Notes](../Core/Dependency_Injection.md#testing-notes).
 - **PlayMode, second process (`TwoPlayerTests`):** the guest's name stands above their character in their colour, and the host's own character shows none.
 - **By hand:** gamepad navigation, rebinding with a real device, and how a screen looks.
-- **Not tested:** the selection after a click beside every button; the backpack on a client; a real gamepad.
+- **Not tested:** the selection after a click beside every button; the backpack on a client; a real gamepad; a pointer that was really locked when the window of a storage opens.
 
 ---
 

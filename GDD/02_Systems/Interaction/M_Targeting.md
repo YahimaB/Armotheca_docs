@@ -34,7 +34,7 @@ A player never has to guess what a button does: the input says which kind of thi
 | --- | --- | --- | --- |
 | Press interact | Moves one unit between the target and the backpack. At a target that holds no items it is the target's one use. Done at once | Take a loose unit, give a unit; open a gate, read a board | [A Press](#a-press), [M_Instant_Interaction](M_Instant_Interaction.md) |
 | Hold interact | The target's own job, the thing it is there for; it takes time | Turn a crank, take a whole loose stack, fill a storage, work a station; later, harvest a node | [A Hold](#a-hold), [M_Continuous_Interaction](M_Continuous_Interaction.md) |
-| Options button | Everything else the target can do | Lock a gate, take a stack out of a storage, choose what a station makes | [Options](#options) |
+| Options button | Everything else the target can do | Lock a gate, look into a storage, choose what a station makes | [Options](#options) |
 
 A target does not have to offer all three.
 

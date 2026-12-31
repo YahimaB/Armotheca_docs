@@ -68,7 +68,7 @@ A unit changes its place in one step, and only to slots that take it.
 
 ### When a Move Happens
 
-How many units a player moves at once is the rule of the buttons: [M_Targeting › A Press](../Interaction/M_Targeting.md#a-press) and [A Hold](../Interaction/M_Targeting.md#a-hold).
+How many units a player moves at once is the rule of the buttons: [M_Targeting › A Press](../Interaction/M_Targeting.md#a-press) and [A Hold](../Interaction/M_Targeting.md#a-hold), and in the window of a storage [M_Material_Storage › The Window](M_Material_Storage.md#the-window).
 
 - **A unit moves only to an inventory whose filter takes it and that has room for it.** Otherwise it stays where it is: nothing is lost because something was full.
 - **A unit taken out of a stack** leaves the rest of the stack where it is.

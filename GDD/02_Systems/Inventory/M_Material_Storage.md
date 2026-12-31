@@ -11,9 +11,9 @@ status: Draft
 
 ## Summary
 
-A storage is a place in the workshop where materials wait until somebody needs them. A player fills it from the backpack and takes units or whole stacks out of it. There are five storages, one for each way a material is kept.
+A storage is a place in the workshop where materials wait until somebody needs them. A player fills it from the backpack, and takes a unit out of it with a press or any stack in its window. There are five storages, one for each way a material is kept.
 
-**Contents:** [Storages](#storages) · [What a Storage Holds](#what-a-storage-holds) · [Filling and Taking](#filling-and-taking)
+**Contents:** [Storages](#storages) · [What a Storage Holds](#what-a-storage-holds) · [Filling and Taking](#filling-and-taking) · [The Window](#the-window)
 
 ## Storages
 
@@ -63,9 +63,20 @@ A storage has all three inputs ([M_Targeting › The Three Inputs](../Interactio
 
 - **A press takes from the first stack** ([M_Targeting › A Press](../Interaction/M_Targeting.md#a-press)).
 - **A hold fills the storage** ([M_Targeting › A Hold](../Interaction/M_Targeting.md#a-hold)). An empty storage that keeps to one material takes the first one in the backpack that it accepts, and leaves the others.
-- **The options button takes a stack:** the whole first stack. If the backpack has not room for all of it, as many units as fit go in, and the rest stays.
+- **The options button opens the window** ([The Window](#the-window)).
 - **Others can take from a storage** while one player fills it.
 - **A full storage says so,** to a player who has something that it would take.
+
+## The Window
+
+A press reaches only the first stack. In the window a player sees every slot of the storage beside the backpack, and picks the stack that moves ([UI_Storage](../../05_UI/Screens/UI_Storage.md)).
+
+- **It works both ways.** A stack of the storage goes into the backpack, a stack of the backpack into the storage. It is the only way to give one chosen stack: a hold gives everything.
+- **Whole stacks or single units,** as the player chooses. What does not fit stays, as in every move ([M_Inventory › When a Move Happens](M_Inventory.md#when-a-move-happens)).
+- **The same rules as outside it.** What the storage does not take, it does not take here either ([Keeping to One Material](#keeping-to-one-material)), and a clock starts or stands still as for any unit that comes or goes.
+- **Every storage has it,** the ones that keep to one material too, so a player learns it once. The leftover tray of a station has none ([M_Material_Processing › Leftovers](../Processing/M_Material_Processing.md#leftovers)).
+- **Several players can have it open** at one storage and see what the others do.
+- **A player moves only what they saw.** If other units have come into the slot meanwhile, nothing moves.
 
 ## Tunable Parameters
 
@@ -82,7 +93,7 @@ What lies in a storage is seen from outside: one unit of each stack, at the plac
 
 ## UI
 
-- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md)
+- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Storage](../../05_UI/Screens/UI_Storage.md)
 
 ## Dependencies
 
@@ -94,7 +105,7 @@ What lies in a storage is seen from outside: one unit of each stack, at the plac
 ## Used By
 
 - [F07_Co_Op](../../01_Features/F07_Co_Op.md)
-- [M_Material_Processing](../Processing/M_Material_Processing.md): where a material waits between two stations; the leftover tray is taken from as a storage is.
+- [M_Material_Processing](../Processing/M_Material_Processing.md): where a material waits between two stations; a press takes from the leftover tray as from a storage.
 
 ## Waits for Later Steps
 
@@ -103,7 +114,6 @@ What the design of storages holds on `master` and this branch does not have yet 
 - **Building a storage, moving it and taking it down:** with Building. A storage stands on the grid like a station and costs nothing, and one that is moved keeps its units.
 - **Where storages come from:** with Research. A storage needs no research of its own: the first station that makes a state brings what stores it.
 - **Pixies, nixies, wisps and streams,** and the perches they sit on: with Transport. A storage then evens out two lines, and many lines can start at one. A line that starts at a Raw Shelf takes from it the raws that its target takes, whatever lies there first.
-- **Choosing what to take:** a window that shows the storage beside the backpack, where a player picks any stack of it. It is meant for the Raw Shelf, where different raws lie side by side. Not designed yet.
 - **The shelves of the hall,** which hold every raw the team has, and what is paid from them: with Building.
 - **Saving what a storage holds:** with the step that brings saving back.
 

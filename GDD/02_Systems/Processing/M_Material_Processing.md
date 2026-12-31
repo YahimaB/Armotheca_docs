@@ -121,7 +121,7 @@ Which is which, how long a job takes and how many players can work it: [Processi
 
 Leftovers are not waste: another station takes them ([_Item_List › Leftovers](../../03_Entities/Items/_Item_List.md#leftovers)).
 
-- **Slag and Taint pile up on the leftover tray,** a small tray beside the station and a target of its own. It holds one stack, a player takes from it as from a storage, and only the station puts something on it.
+- **Slag and Taint pile up on the leftover tray,** a small tray beside the station and a target of its own. It holds one stack: a press takes a unit, the options button the whole stack, and only the station puts something on it.
 - **A full tray stops the station** until somebody takes something off it.
 - **Smoke never stops anything.** It rises with every piece the station finishes and is gone through the open roof ([The Open Sky](#the-open-sky)).
 
