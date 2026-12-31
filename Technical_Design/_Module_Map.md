@@ -25,11 +25,12 @@ On the `rebuild` branch a module is listed here when it is back ([Rebuild_Plan](
 | Processing | `Armotheca.Processing` | [Processing](../GDD/02_Systems/Processing/_Processing_System.md) | [_Processing_Module](Processing/_Processing_Module.md) | Core, Inventory, Interaction, Crafting |
 | Progression | `Armotheca.Progression` | [Progression](../GDD/02_Systems/Progression/_Progression_System.md) | [_Progression_Module](Progression/_Progression_Module.md) | Core |
 | Orders | `Armotheca.Orders` | [Orders](../GDD/02_Systems/Orders/_Orders_System.md) | [_Orders_Module](Orders/_Orders_Module.md) | Core, Inventory, Interaction, Crafting, Processing, Progression |
-| UI | `Armotheca.UI` | — ([_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | [_UI_Module](UI/_UI_Module.md) | Core, Networking, Movement, Interaction, Inventory, Crafting, Processing, Progression, Orders |
+| Building | `Armotheca.Building` | [Building](../GDD/02_Systems/Building/_Building_System.md) | [_Building_Module](Building/_Building_Module.md) | Core, Movement, Inventory, Interaction, Processing, Progression |
+| UI | `Armotheca.UI` | — ([_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | [_UI_Module](UI/_UI_Module.md) | Core, Networking, Movement, Interaction, Inventory, Crafting, Processing, Progression, Orders, Building |
 
 `Depends on` lists the modules each assembly references. Layers, ports and the rules for adding a dependency: [Module_Architecture](Architectures/Module_Architecture.md#2-module-layers). The steps for a new module: [Adding a Module](Architectures/Module_Architecture.md#adding-a-module).
 
-Not back: Combat, Automation, Market, Exploration, Endgame, Feedback. A row returns with its module.
+Not back: Combat, Transport (a part of the Automation of `master`, whose other part is Building), Market, Exploration, Endgame, Feedback. A row returns with its module.
 
 ## Entities and UI
 
@@ -53,6 +54,7 @@ Where each GDD entity, location and screen is implemented.
 | [E_Mailbox_Nexus](../GDD/03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) | Orders | [_Orders_Module › The Mailbox](Orders/_Orders_Module.md#the-mailbox) |
 | [UI_Letter_Commission_Board](../GDD/05_UI/Screens/UI_Letter_Commission_Board.md), [UI_Pinned_Letter](../GDD/05_UI/Hud/UI_Pinned_Letter.md), [UI_Mailbox_Marker](../GDD/05_UI/World/UI_Mailbox_Marker.md), [UI_Messages](../GDD/05_UI/Hud/UI_Messages.md) | Orders (the letters), UI (views) | [_Orders_Module › Events](Orders/_Orders_Module.md#events), [_UI_Module › Letter Board](UI/_UI_Module.md#letter-board), [Pinned Letter](UI/_UI_Module.md#pinned-letter), [Mailbox Marker](UI/_UI_Module.md#mailbox-marker), [Messages](UI/_UI_Module.md#messages) |
 | [UI_Treasury](../GDD/05_UI/Hud/UI_Treasury.md) | Progression (the numbers), UI (view) | [_Progression_Module › The Treasury](Progression/_Progression_Module.md#the-treasury), [_UI_Module › Treasury](UI/_UI_Module.md#treasury) |
+| [UI_Building_Menu](../GDD/05_UI/Screens/UI_Building_Menu.md), [UI_Placement_Preview](../GDD/05_UI/World/UI_Placement_Preview.md) | Building (the pieces, the price, the preview), UI (the menu) | [_UI_Module › Building Menu](UI/_UI_Module.md#building-menu), [_Building_Module › The Preview](Building/_Building_Module.md#the-preview) |
 | All other `UI_` docs ([_UI_Flow](../GDD/05_UI/_UI_Flow.md)) | UI | [_UI_Module](UI/_UI_Module.md) |
 
 Not back: every other entity, every location and the screens of later systems. A row returns with its doc.
@@ -62,5 +64,5 @@ Not back: every other entity, every location and the screens of later systems. A
 | Feature | Modules |
 | --- | --- |
 | [F01_Commissions](../GDD/01_Features/F01_Commissions.md) | Orders (the letters), Progression (the treasury), Processing (what can be made), Interaction (handing a weapon over), UI |
-| [F02_Weapon_Crafting](../GDD/01_Features/F02_Weapon_Crafting.md) | Crafting (the rules of parts, weapons and modifiers), Processing (the stations and the bench), Inventory and Interaction (carrying and using), UI |
+| [F02_Weapon_Crafting](../GDD/01_Features/F02_Weapon_Crafting.md) | Crafting (the rules of parts, weapons and modifiers), Processing (the stations and the bench), Inventory and Interaction (carrying and using), Building (which stations stand, and where), UI |
 | [F07_Co_Op](../GDD/01_Features/F07_Co_Op.md) | Networking (the session and the lobby), UI (their screens), and every module's Networking section |

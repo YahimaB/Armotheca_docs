@@ -11,13 +11,14 @@ status: Draft
 
 ## Purpose
 
-Reminds players in the top right corner, left of the treasury ([UI_Treasury](UI_Treasury.md)), which button opens the backpack.
+Reminds players in the top right corner, left of the treasury ([UI_Treasury](UI_Treasury.md)), which buttons open the backpack and the building menu, and which ones belong to building while they build.
 
 ## Elements
 
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
 | `Backpack_Hint` | Label | The button and what it opens: `[I] Backpack` | The current button of the action ([UI_Controls](../Screens/UI_Controls.md)) |
+| `Building_Hint` | Label | `[B] Build`. While the player rearranges: `[B] Done`. While they place something: `[R] Turn` and `[B] Stop` | The same; [M_Station_Building › Player Input](../../02_Systems/Building/M_Station_Building.md#player-input) |
 
 ## States
 
@@ -29,8 +30,4 @@ Display only.
 
 ## Used By
 
-- [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md)
-
-## Waits for Later Steps
-
-- **The hint of the building menu:** with Building.
+- [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md), [M_Station_Building](../../02_Systems/Building/M_Station_Building.md)

@@ -93,11 +93,22 @@ status: Draft
 
 One intent serves all three: whether an option is done at once or held is a property of the option, which the host reads itself.
 
-- **A local option is not sent.** `PlayerInteractor` raises `OnLocalOption` with the target and the option's ID, and whoever has an interface for that target opens it. The target has nothing to carry out, so it needs no component on the network.
+- **A local option is not sent.** `PlayerInteractor` raises `OnLocalOption` with the target and the option's ID, and whoever knows that target does what it says on this machine only: opens its interface, or goes on building. The target has nothing to carry out, so it needs no component on the network.
 - **An option that is blocked is not sent.**
 - **Several options** ([M_Targeting › Several Options](../../GDD/02_Systems/Interaction/M_Targeting.md#several-options)): a target writes them one after the other, in the order of the rows. `PlayerInteractor.Options` is the list of what can be done now, and says whether there are several. It is read anew with every scan, and `OnPromptChanged` comes for a change of the list too. An option that takes time is never in it; `OptionList.Refresh` asserts that such an option is the only one of its target.
 - **Behind a screen the target is kept** for as long as it is in reach and offers something. So a unit that slides off a station in front of the player does not take the place of the station whose list is open.
 - **A button of a map that is off reads released,** so a screen that opens ends a hold without knowing of it.
+
+---
+
+## Focus
+
+A mode of the game can give the three inputs other targets for a while. Building is the one that does ([_Building_Module › Placing](../Building/_Building_Module.md#placing)).
+
+- **`PlayerInteractor.Focus`** takes an `InteractionFocus`: the targets on another physics layer, or one target that does not stand in the world. Null brings back the targets around the player.
+- **Every other rule stays:** the scan and its score on another layer, only on the ground, the target that is kept during a hold and behind a screen. A target of a focus writes its options like any other, so the prompt and the host's check need nothing new.
+- **A hold that runs ends,** because it belongs to what was the target before.
+- **A target that stands in the world only for a mode** is on a child object with a layer of its own: the finder takes the one `IInteractable` on the object of a collider.
 
 ---
 
@@ -179,7 +190,7 @@ Design: [M_Material_Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.m
 - What lies in it is shown by Inventory's `SlotsView`: one unit of each stack at the place of its slot. The storage opens it with its slots and the presenter in `OnInjected`, on every spawn. The prefab has one place for each slot.
 - A storage can only give (`OnlyGives`, set on the prefab): then it has no fill and takes nothing from a player, and something else puts units in, as a station does with its tray.
 - The hold of one player blocks only the hold: a press and the window work meanwhile, and several players may have the window open. The host does not know who has.
-- The storages are the prefabs `PF_Shop_RawShelf`, `PF_Shop_Rack`, `PF_Shop_LiddedPot`, `PF_Shop_Bin` and `PF_Shop_Tank`, of white blocks that are told apart by their outline. One of each stands in the `Workshop` scene under `Storages` until storages are built.
+- The storages are the prefabs `PF_Shop_RawShelf`, `PF_Shop_Rack`, `PF_Shop_LiddedPot`, `PF_Shop_Bin` and `PF_Shop_Tank`, of white blocks that are told apart by their outline. They stand where the team builds them ([_Building_Module](../Building/_Building_Module.md#pieces)).
 
 **Key decisions**
 - The storage is Interaction's, though its design stands with the inventories: it is a target, and Inventory knows no targets.
@@ -240,7 +251,7 @@ Runtime state: the target and the prompt of the local player, on their machine; 
 | --- | --- | --- |
 | `PlayerInteractor.OnPromptChanged` | The local player's prompt or list of options is another one than before | The interaction prompt ([_UI_Module](../UI/_UI_Module.md#interaction-prompt)) and the list of options ([Options](../UI/_UI_Module.md#options)) |
 | `PlayerInteractor.OnListRequested` | The options button went down at a target with several options | `GameScreens`, which opens the list ([_UI_Module › Navigation](../UI/_UI_Module.md#navigation)) |
-| `PlayerInteractor.OnLocalOption` | The local player chose a local option | Whoever opens the interface of that target: `GameScreens` ([_UI_Module › Navigation](../UI/_UI_Module.md#navigation)) |
+| `PlayerInteractor.OnLocalOption` | The local player chose a local option | `GameScreens`, which opens the interface of that target ([_UI_Module › Navigation](../UI/_UI_Module.md#navigation)); `PiecePlacer` ([_Building_Module › Placing](../Building/_Building_Module.md#placing)) |
 
 ---
 
@@ -363,7 +374,7 @@ namespace Armotheca.Interaction
         public readonly string VerbKey; // text key: "verb.open"
         public readonly BlockedReason Blocked;
 
-        /// <summary>It opens an interface for the acting player only. The host has no part in it.</summary>
+        /// <summary>It is done on the machine of the acting player only, as opening a window is. The host has no part in it.</summary>
         public readonly bool IsLocal;
 
         /// <summary>It runs while its button is held: every hold, and an option of the options button that takes time.</summary>
@@ -488,7 +499,12 @@ namespace Armotheca.Interaction
         TrayFull = 8, // the one for leftovers
         NoFire = 9,
         PartFull = 10, // the component there carries two other modifiers
-        CarriesIt = 11 // it carries this modifier already
+        CarriesIt = 11, // it carries this modifier already
+        NoRoom = 12, // this one and the next four: why a station or a storage cannot be set down
+        SomebodyThere = 13,
+        BlocksTheWay = 14, // the cell in front of it or of another one, or it cuts something off
+        TooFarAway = 15,
+        PriceMissing = 16
     }
 }
 ```
@@ -566,6 +582,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `Interaction/Runtime/InteractionLayers.cs` | The layer `Interactable` and its mask |
 | `Interaction/Runtime/PlayerInteractor.cs` | The local player's side: passes on the target and the prompt, sends the intents, follows a hold, roots the character |
 | `Interaction/Runtime/TargetFinder.cs` | The target of the local player and its prompt: the physics query, the score of a candidate, when to scan, and whether the prompt is another one |
+| `Interaction/Runtime/InteractionFocus.cs` | What the inputs act on in place of the targets around the player ([Focus](#focus)) |
 | `Interaction/Runtime/InteractionButtons.cs` | The two buttons and the names of their actions: which option they choose, and whether a button is pressed or held |
 | `Interaction/Runtime/InteractionExecutor.cs` | The host's side: the check of an intent, the running hold, the lease |
 | `Interaction/Runtime/UnitOptions.cs` | What a target offers that moves units: the press, the fill and the taking of a stack; carries it out on the host |

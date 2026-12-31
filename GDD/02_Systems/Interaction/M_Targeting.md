@@ -24,6 +24,7 @@ The target is the one object an input would reach right now. A player always see
 - **The state of the target changes the verb.** A closed gate shows `Open`, an open one `Close`.
 - **What the backpack holds changes it too.** Something that takes items shows `Give Iron Ingot` to a player with an Iron Ingot in the backpack, and `Take Iron Ingot` once it holds one.
 - **An action that cannot be done now shows a short reason** instead of failing silently. Where two reasons hold, the one about the player's own backpack is shown.
+- **While a player places or rearranges,** the inputs act on that and not on the targets of the workshop ([M_Station_Building](../Building/M_Station_Building.md#player-input)).
 - **Only a player on the ground has a target.** What each movement state allows: [_Movement_System › Interactions](../Movement/_Movement_System.md#interactions).
 
 ## The Three Inputs

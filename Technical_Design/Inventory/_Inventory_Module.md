@@ -188,6 +188,8 @@ classDiagram
         Tick() void
         SettleDue(place) void
         Arrive(stack, heldClocks) ItemStack
+        SetOff(place, index, seconds) void
+        Defuse(place, index) void
         RaiseBurst(position) void
     }
     class SceneInventory {
@@ -196,6 +198,7 @@ classDiagram
         IndexOf(loose) int
         Land(stack, position) LooseStack
         Lay(stack, position) LooseStack
+        PushOut(from, to) void
     }
     class LooseStack {
         <<Runtime, pooled>>
@@ -334,7 +337,7 @@ Every method of `InventoryTransfer` runs on the host. Each returns how many unit
 - **The count `InventoryTransfer.AsManyAsFit`** makes a move take all there is room for: a press and a hold use the same methods.
 - **`Move`** takes units of one slot. Which stack of a backpack goes where is said by whoever moves it ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
 - **`Swap`** lets two whole stacks change places where each slot takes the other's stack. One of the two may be free, which makes it a move into a named slot: a weapon into its weapon slot.
-- **`Create`** makes units in an inventory; what does not fit is not made. **`UseUp`** takes units of one slot out for good, as they lie there: it settles nothing first, so whoever has just seen that they are what it needs uses those very units.
+- **`Create`** makes units in an inventory; what does not fit is not made. New Blasting Powder joins powder there that is set off, with its clock: the product of a job that began before would be lost otherwise. **`UseUp`** takes units of one slot out for good, as they lie there: it settles nothing first, so whoever has just seen that they are what it needs uses those very units.
 - **`Pick`** takes units of a loose stack into an inventory, and **`Drop`** lands units of a slot in the scene ([The Scene Inventory](#the-scene-inventory)).
 - **Two at once:** the host carries out intents in the order they arrive. The second finds the stack gone or the room taken and moves nothing.
 - **From a press to a settled stack:** Interaction → `InventoryTransfer.Pick` → `InventoryClock.Arrive` starts the clock → later `InventoryClock.Tick` → `ClockRules.Settle` → `SlotInventory.Set`.
@@ -351,6 +354,7 @@ The rules of a clock are pure and told with the items ([Items › Clocks](Items.
 - **Ending:** `InventoryClock` goes through every `IClockedPlace` it watches and settles what is due with `ClockRules.Settle`. The place gets what is left; where nothing is left a slot is free and a loose stack is gone.
 - **What a place no longer takes** ([M_Item_Conditions › What Leaves Its Place](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#what-leaves-its-place)): when a clock has ended, `SettleDue` asks the place whether it keeps what is left (`IClockedPlace.Keeps`). A `SlotInventory` answers whether the slot accepts it: a backpack accepts everything, a Rack no liquid, the input of a station nothing that its work does not name. `SceneInventory` keeps everything but a liquid. Where the answer is no the slot is emptied; of a thawed block nothing is left, and anything else is told with `OnSlidOff`, which `SceneInventory` hears and lands. `Set` is a plain write and asks nothing.
 - **A burst** is a stack whose clock ended as `ClockKind.Bursting`, once for the stack: `InventoryClock.OnBurst` tells where. A stack that bursts on landing goes off the same way, without ever lying loose (`RaiseBurst`).
+- **What sets a stack off** in its place calls `SetOff`, and `Defuse` when the danger is over ([_Building_Module › Neighbours](../Building/_Building_Module.md#neighbours)).
 - **Why a service:** a stack that changed only when somebody looked at it would look different on a client that shows it than on the host that owns it.
 
 ---
@@ -367,6 +371,7 @@ The rules of a clock are pure and told with the items ([Items › Clocks](Items.
 - **A burst throws** every loose stack within `BurstReach` straight away from it by `BurstThrow` (`LooseRules.TryThrow`), onto the ground there ([M_Item_Conditions › A Burst](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#a-burst)).
 - **`Lay`** puts a stack exactly at a position as it is, joining nothing. `Land` ends in it. A stack laid without a running clock lies as if this were the place that made it, and gets its clock started when a unit lands on it or a player takes it.
 - **Pooled:** `PF_LooseStack` is pooled in `Settings_NetworkPrefabs`. PurrNet empties the replicated values of a pooled object and their events when it despawns, so `LooseStack` and its view subscribe on every spawn and never in `Awake`.
+- **`PushOut`** moves the loose stacks of one area of the floor into another, each as it is, when something is set down on them ([_Building_Module › Building](../Building/_Building_Module.md#building)).
 - **`LooseStackView`** shows the unit that lies there through a `ShownUnit`, which builds the look with `WhiteBlockItemPresenter` and again only when the unit is another one to look at. However many units a stack holds, one is seen.
 
 ---
@@ -455,7 +460,7 @@ Until stations make units and realms give them, the `Workshop` scene holds loose
 
 - **`Test_LooseItems`** under `Test_Items` (`TestLooseItems`) lays loose stacks on the host. It replicates nothing itself: every stack is a `LooseStack`.
 - **One unit of every item of the catalog** lies in rows behind the spawn points, in the catalog's order, as it was made: laid with `SceneInventory.Lay` without a running clock, so none runs until a player takes it.
-- **A few stacks** lie along one edge of the floor, as they were made, a pile among them, and **live stacks** along the other, laid with `SceneInventory.Land`, so their clocks run from the start: one for each way a clock ends, and a stack of several units. `TestLooseItem` lists both.
+- **A few stacks** lie on one side of the spawn points, as they were made, a pile among them, and **live stacks** on the other, laid with `SceneInventory.Land`, so their clocks run from the start: one for each way a clock ends, and a stack of several units. `TestLooseItem` lists both. Among the stacks are the raws that buildings cost, until realms give them.
 - **A place is laid anew** some seconds after its stack is gone or has become something else, so the content stays there to try. What the stack has become is taken away first. This and the laying as made are the one place that changes the scene inventory without a landing or a pick.
 - **No two places lie within the joining distance** of each other, so what is laid stays apart.
 
@@ -616,13 +621,14 @@ The other files of the module, with their path from `Assets/_Project/Scripts`; t
 | File | What it holds |
 | --- | --- |
 | `Inventory/Domain/SlotInventory.cs` | One inventory with slots: reading it, the room and the refusal for a unit, adding and setting stacks |
-| `Inventory/Domain/LooseRules.cs` | What is special about a stack that lies loose: a pile, and where a burst throws |
+| `Inventory/Domain/LooseRules.cs` | What is special about a stack that lies loose: a pile, where a burst throws, and how several share an area |
+| `Inventory/Domain/IInventoryOwner.cs` | Something in the scene that units lie in, for whoever takes it away |
 | `Inventory/Data/InventoryDefinition.cs` | The type of an inventory asset: slot count, filter, the clocks it holds up, whether it keeps to its first material |
 | `Inventory/Data/ItemFilterDefinition.cs` | The filter that is data: by category, state or item, every raw, or one filter per slot |
 | `Inventory/Data/InventorySettings.cs` | The type of the asset `Settings_Inventory` |
 | `Inventory/Runtime/InventoryTransfer.cs` | Host: every move, in one order |
 | `Inventory/Runtime/InventoryClock.cs` | Host: ends the clocks of what it watches, tells a burst, and says what a stack is once it has moved to a place: its clock started or held up as the place says |
-| `Inventory/Runtime/SceneInventory.cs` | Host: the loose stacks of the scene, landing, the ground, throwing |
+| `Inventory/Runtime/SceneInventory.cs` | Host: the loose stacks of the scene, landing, the ground, throwing, making room |
 | `Inventory/Runtime/LooseStack.cs` | One loose stack on the network |
 | `Inventory/Runtime/PlayerInventory.cs` | The two inventories of a player and the owner's three intents |
 | `Inventory/Runtime/PlayerInventories.cs` | Every player's inventory by player ID |

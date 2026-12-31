@@ -50,7 +50,7 @@ status: Draft
 - A letter asks for at most one thing of each kind, so a list of criteria would only allow what the design does not have.
 - What is replicated is as small as what is on the letter, and points at items and modifiers as every unit does.
 - The words of a letter are the interface's: a rule gives a reason as a code and never a text.
-- The letters are apart from the mailbox because the HUD shows them wherever the player is, and the mailbox may be moved once Building is back.
+- The letters are apart from the mailbox because the HUD shows them wherever the player is.
 
 ### Rejected
 
@@ -75,7 +75,7 @@ Design: [M_Commission_Criteria](../../GDD/02_Systems/Orders/M_Commission_Criteri
 Design: [M_Commission_Criteria › Only What the Team Can Make](../../GDD/02_Systems/Orders/M_Commission_Criteria.md#only-what-the-team-can-make).
 
 - **`MakeableUnits`** of Processing works it out from raws and stations: [_Processing_Module › What Can Be Made](../Processing/_Processing_Module.md#what-can-be-made). It gives every weapon by its two stocks, and every modifier.
-- **The host makes one when the session begins,** from every raw of the item catalog and every station of the station catalog. Nothing changes that in a running session yet. What will (a door, a station that is built, a research) makes it anew from fewer raws and stations. A research can also unlock a single work of a station or a single modifier; `MakeableUnits` then takes works in place of stations.
+- **`LetterWriter` asks `WorkshopStations` for it** with each letter, so what a letter asks for follows what the team has built until then. Letters that lie on the board are never looked at again. A door will leave out raws, and a research can also unlock a single work of a station or a single modifier; `MakeableUnits` then takes works in place of stations.
 
 ---
 

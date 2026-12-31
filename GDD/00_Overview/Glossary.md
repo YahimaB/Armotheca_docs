@@ -104,7 +104,7 @@ What a unit of material is. Built on items.
 | Clock | The time a unit has left before it fades, sets, thins out or dies. A material has one, and it runs or is held up by the inventory the unit lies in. | [M_Item_Conditions › Clocks](../02_Systems/Inventory/M_Item_Conditions.md#clocks) |
 | Lump | A paste or a molten metal that has set. | [M_Item_Conditions › Mishaps](../02_Systems/Inventory/M_Item_Conditions.md#mishaps) |
 | Pile | A powder that lies loose: it is out of its Sack, and it is swept up with a hold. | [M_Item_Conditions › A Pile](../02_Systems/Inventory/M_Item_Conditions.md#a-pile) |
-| Burst | What Blasting Powder does when it is dropped: nothing is left of it, and the loose units around it are thrown back. | [M_Item_Conditions › A Burst](../02_Systems/Inventory/M_Item_Conditions.md#a-burst) |
+| Burst | What Blasting Powder does when it is dropped or lies beside a fire: nothing is left of it, and the loose units around it are thrown back. | [M_Item_Conditions › A Burst](../02_Systems/Inventory/M_Item_Conditions.md#a-burst) |
 | Ember | The one piece of Flame that is carried: taken from a fire that burns, kept in an Ember Pot, and dead when its clock runs out. | [M_Item › Flame](../02_Systems/Inventory/M_Item.md#flame) |
 | Raw | A material that comes from a realm: no station makes it. | [_Item_List](../03_Entities/Items/_Item_List.md#raw-materials) |
 | Essence core | What a mob drops: a solid raw with an essence inside it. The Essence Extractor draws the essence out. | [_Item_List](../03_Entities/Items/_Item_List.md#raw-materials) |
@@ -123,6 +123,9 @@ What works materials. Built on materials and inventories.
 | Recipe | What a work takes, gives and leaves over, in whole units. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#recipes) |
 | Job | One run of a work. It uses its units up as it begins. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#a-job) |
 | Works alone | Said of a station that begins its jobs by itself. The others want hands: a player holds. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#alone-or-by-hand) |
+| Building floor | The grid of cells on which the team sets up its stations and storages. | [M_Station_Building](../02_Systems/Building/M_Station_Building.md#the-grid) |
+| Rearranging | The state in which a player moves and takes down what stands on the building floor, in place of using it. | [M_Station_Building](../02_Systems/Building/M_Station_Building.md#rearranging) |
+| Neighbours | Two stations or storages whose cells share an edge. | [M_Station_Building](../02_Systems/Building/M_Station_Building.md#neighbours) |
 | Operation | One thing a station can do to a material, e.g. Smelt or Distil. | [Operation_Pool](Operation_Pool.md) |
 | Input | The inventory of a station where units wait for its next jobs: one slot for each ingredient. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#what-a-station-holds) |
 | Output | The inventory of a station where its products lie. No clock runs there. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#product) |

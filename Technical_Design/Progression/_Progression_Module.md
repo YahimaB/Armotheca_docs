@@ -12,7 +12,7 @@ status: Draft
 
 **Contents:** [Scope](#scope) · [Architecture](#architecture--implementation-approaches) · [The Treasury](#the-treasury) · [Networking](#networking) · [Events](#events) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
-The module came back early, by the owner's decision of 2026-12-31, with one thing in it: the treasury, which Orders pays into.
+The module came back early, by the owner's decision of 2026-12-31, with one thing in it: the treasury, which Orders pays into. Since step 10 Building takes from it.
 
 ## Scope
 
@@ -45,7 +45,7 @@ The module came back early, by the owner's decision of 2026-12-31, with one thin
 ## The Treasury
 
 - **`Gold` and `Reputation`** are read by every peer.
-- **`Earn(gold, reputation)`** is for the host, and so is **`LoseReputation(reputation)`**, which takes no more than there is and says how much that was. Gold has no way down yet.
+- **`Earn(gold, reputation)`** is for the host, and so is **`LoseReputation(reputation)`**, which takes no more than there is and says how much that was. **`TrySpend(gold)`** takes gold where there is enough and says whether it did; what is given back is earned again.
 - **It is registered** in the session scope by `ProgressionSessionInstaller`, as an object that is placed in the scene ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)). It stands in `Workshop` on the object `Team`, beside the letters.
 
 ---
@@ -87,6 +87,5 @@ No other module implements or derives from a type of this one, so nothing is lis
 
 What `master` holds of the module and this branch does not ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **Taking gold out:** a price, and whether the team can pay it. With the first thing that costs gold.
 - **Research and the armoury, the catalysts, saving:** with step 14.
 - **Statistics of the campaign:** with Endgame, which shows them.

@@ -114,6 +114,7 @@ A powder that lies loose is a pile: it is out of its Sack. A stack that is dropp
 Blasting Powder is the one material that bursts.
 
 - **It bursts when it is dropped.** It never lies loose: what was dropped is gone at once.
+- **It bursts beside a fire,** in a station or a storage, after a few seconds ([M_Station_Building › Blasting Powder Beside a Fire](../Building/M_Station_Building.md#blasting-powder-beside-a-fire)).
 - **A stack that bursts is one burst,** whatever number of units it holds.
 - **A burst throws back the loose units around it,** and it hurts nobody. A stack that is thrown joins no other, and one that would come down where there is no ground stays where it lies.
 
@@ -151,7 +152,6 @@ A material that is about to set, fade or thaw shows it before it happens: a past
 
 What the design of conditions, clocks and mishaps holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **A lit fire beside Blasting Powder** sets it off, and taking it away in time saves it: with Building, which says what stands beside what.
 - **A burst that throws players back:** with the first step that lets something push a character ([_Movement_System](../Movement/_Movement_System.md)).
 - **What else asks for a condition:** when the team gets each condition with Research; the modifiers that are made from a material with a condition, each with its station ([M_Weapon_Modifiers › Waits](../Crafting/M_Weapon_Modifiers.md#waits-for-later-steps)).
 - **How a condition and a clock that is about to run out look:** with the art.

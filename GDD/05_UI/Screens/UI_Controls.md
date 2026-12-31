@@ -18,7 +18,7 @@ Shows which button does what, and lets a player give every action of the game an
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
 | `Title` | Title | "Controls" | |
-| `Binding_Widget` | Row | One action of the game: its name, a button with its key or mouse button, and a button with its gamepad button. Walking has a row per direction, for the keyboard only | The actions of [_Movement_System](../../02_Systems/Movement/_Movement_System.md), of [M_Targeting](../../02_Systems/Interaction/M_Targeting.md#player-input) and of [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md#player-input) |
+| `Binding_Widget` | Row | One action of the game: its name, a button with its key or mouse button, and a button with its gamepad button. Walking has a row per direction, for the keyboard only | The actions of [_Movement_System](../../02_Systems/Movement/_Movement_System.md), of [M_Targeting](../../02_Systems/Interaction/M_Targeting.md#player-input), of [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md#player-input) and of [M_Station_Building](../../02_Systems/Building/M_Station_Building.md#player-input) |
 | `Hint_Text` | Text | What to do now, or why a button was not accepted | |
 | `Reset_Button` | Button | Gives every action the button it had at first | |
 | `Back_Button` | Button | Returns to [UI_Settings](UI_Settings.md) | |
@@ -39,4 +39,4 @@ Shows which button does what, and lets a player give every action of the game an
 
 ## Used By
 
-- [_Movement_System](../../02_Systems/Movement/_Movement_System.md), [_Interaction_System](../../02_Systems/Interaction/_Interaction_System.md), [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md): the actions that can be changed.
+- [_Movement_System](../../02_Systems/Movement/_Movement_System.md), [_Interaction_System](../../02_Systems/Interaction/_Interaction_System.md), [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md), [M_Station_Building](../../02_Systems/Building/M_Station_Building.md): the actions that can be changed.

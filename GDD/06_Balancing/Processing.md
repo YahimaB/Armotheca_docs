@@ -94,6 +94,5 @@ Owner: [M_Material_Processing › Fires](../02_Systems/Processing/M_Material_Pro
 
 What the sheet holds on `master` and this branch does not have yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **Station building** (what a station costs, the grid and the size of each station) and **how long Blasting Powder holds out beside a lit fire:** with Building.
 - **Transport:** the perches of a station and a storage, the pace of an imp, the speed and the reach of a line, merging helpers.
 - **How long the Spirit Stand takes for a helper,** which it makes without hands (8 s*): with Transport.

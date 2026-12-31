@@ -27,7 +27,7 @@ The props with a doc of their own.
 
 What the four kinds are, and what all stations have in common: [M_Material_Processing](../../02_Systems/Processing/M_Material_Processing.md#station-kinds). What each product is made from: [_Item_List › Materials](../Items/_Item_List.md#materials) and [Components](../Items/_Item_List.md#components). The three that make components also work modifiers into them ([M_Weapon_Modifiers › Working One In](../../02_Systems/Crafting/M_Weapon_Modifiers.md#working-one-in)). How long each takes, who works it and its fire: [Processing › Stations](../../06_Balancing/Processing.md#stations). Their look: [L00_Props › Stations of the Technology Tree](../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#stations-of-the-technology-tree). None needs a doc of its own yet.
 
-"In the game" says whether the station stands in the workshop on this branch. One that does makes everything its row names, and nothing else yet ([Waits for Later Steps](#waits-for-later-steps)).
+"In the game" says whether the team can build the station on this branch ([M_Station_Building](../../02_Systems/Building/M_Station_Building.md)). One that is in the game makes everything its row names, and nothing else yet ([Waits for Later Steps](#waits-for-later-steps)).
 
 | Station | Kind | What it does | Makes | In the game |
 | --- | --- | --- | --- | --- |

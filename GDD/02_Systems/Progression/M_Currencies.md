@@ -11,18 +11,18 @@ status: Draft
 
 ## Summary
 
-What the team earns with its work: gold, which will buy things, and reputation, which decides who writes.
+What the team earns with its work: gold, which buys stations, and reputation, which decides who writes.
 
 ## The Two Currencies
 
 | Currency | Earned from | Lost by | Good for |
 | --- | --- | --- | --- |
-| **Gold** | Letters that are fulfilled ([M_Letter_Flow › Pay](../Orders/M_Letter_Flow.md#pay)) | Nothing yet | Nothing yet ([Waits for Later Steps](#waits-for-later-steps)) |
+| **Gold** | Letters that are fulfilled ([M_Letter_Flow › Pay](../Orders/M_Letter_Flow.md#pay)) | What is built; taking it down gives it back | Stations ([M_Station_Building › What Building Costs](../Building/M_Station_Building.md#what-building-costs)) |
 | **Reputation** | Letters that are fulfilled | Letters that are missed, and weapons that a strict client rejects | More clients write ([Orders › Clients](../../06_Balancing/Orders.md#clients)) |
 
 - **Both belong to the team.** There is one treasury, and nobody has gold of their own. A player who joins late shares what is there; one who leaves takes nothing.
 - **Reputation is never spent.** It is a threshold: which clients write by it is told in [M_Letter_Flow › Arrival](../Orders/M_Letter_Flow.md#arrival).
-- **Neither falls below zero.** So a team that has nothing yet loses nothing by its first mistakes.
+- **Neither falls below zero.** What costs more gold than there is cannot be bought, and a team that has no reputation yet loses nothing by its first mistakes.
 - **A session begins with none of either,** until saving is back.
 
 ## UI
@@ -33,13 +33,14 @@ What the team earns with its work: gold, which will buy things, and reputation, 
 ## Used By
 
 - [F01_Commissions](../../01_Features/F01_Commissions.md)
+- [M_Station_Building](../Building/M_Station_Building.md): most stations cost gold.
 - [M_Inventory_Player › A Larger Backpack](../Inventory/M_Inventory_Player.md#a-larger-backpack): what the treasury will pay for.
 
 ## Waits for Later Steps
 
 What the design of currencies holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **What gold buys:** Magic Doors ([M_Door_Purchase](../Exploration/M_Door_Purchase.md)) and void rooms with Exploration, a larger backpack with Progression, the goods of the [Void Merchant](M_Void_Merchant.md) with Endgame and market. Whether building costs gold is decided with Building.
+- **What else gold buys:** Magic Doors ([M_Door_Purchase](../Exploration/M_Door_Purchase.md)) and void rooms with Exploration, a larger backpack with Progression, the goods of the [Void Merchant](M_Void_Merchant.md) with Endgame and market.
 - **Emergency Tokens,** earned from the SOS Dispatch and spent on instant help in the workshop: with the first thing they can be spent on.
 - **Blueprints and catalysts,** which the Arcane Academy and the Eccentric Collectors give beside their pay: with Progression and with Endgame.
 - **Pattern weapons,** which pay for research: with Progression.

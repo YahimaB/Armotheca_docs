@@ -10,7 +10,7 @@ status: Draft
 
 ## Overview
 
-What the team earns together, and what that opens up. On this branch it is the shared treasury only: Orders pays into it, and the systems that sell something will take from it.
+What the team earns together, and what that opens up. On this branch it is the shared treasury only: Orders pays into it, and Building takes from it.
 
 ## Mechanics
 
@@ -32,5 +32,5 @@ What the system holds on `master` and this branch does not have yet ([Rebuild_Pl
 
 - **Research** ([M_Research](M_Research.md)): the technology tree that unlocks stations and modifiers. With step 14.
 - **The feature** [F05_Shop_Progression](../../01_Features/F05_Shop_Progression.md), which says what progression is for: with research.
-- **What gold buys, and saving:** what [M_Currencies](M_Currencies.md#waits-for-later-steps) waits for.
+- **What else gold buys, and saving:** what [M_Currencies](M_Currencies.md#waits-for-later-steps) waits for.
 - **The Void Merchant** ([M_Void_Merchant](M_Void_Merchant.md)): with step 15.

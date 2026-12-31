@@ -24,6 +24,9 @@ A storage does no work: it only keeps what is put into it. It belongs to the who
 - **A storage evens the work out.** One player brings more than the next step needs, another takes it when it is needed, and neither has to wait for the other.
 - **A storage frees the backpack.** What a trip brings home does not have to be carried until it is used.
 - **A storage shows what the team has:** what lies in it can be seen from outside.
+- **A storage pays for buildings:** the raws of a price are taken from the storages too, so nobody has to fetch them ([M_Station_Building › Where It Is Taken From](../Building/M_Station_Building.md#where-it-is-taken-from)).
+
+The team builds its storages, moves them with what lies in them and takes them down as it does its stations ([M_Station_Building](../Building/M_Station_Building.md)).
 
 ### The Five Storages
 
@@ -105,18 +108,13 @@ What lies in a storage is seen from outside: one unit of each stack, at the plac
 ## Used By
 
 - [F07_Co_Op](../../01_Features/F07_Co_Op.md)
+- [M_Station_Building](../Building/M_Station_Building.md): the storages that are built, and what they pay.
 - [M_Material_Processing](../Processing/M_Material_Processing.md): where a material waits between two stations; a press takes from the leftover tray as from a storage.
 
 ## Waits for Later Steps
 
-What the design of storages holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)). Until storages are built by the team, one of each stands in the workshop.
+What the design of storages holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **Building a storage, moving it and taking it down:** with Building. A storage stands on the grid like a station and costs nothing, and one that is moved keeps its units.
 - **Where storages come from:** with Research. A storage needs no research of its own: the first station that makes a state brings what stores it.
 - **Pixies, nixies, wisps and streams,** and the perches they sit on: with Transport. A storage then evens out two lines, and many lines can start at one. A line that starts at a Raw Shelf takes from it the raws that its target takes, whatever lies there first.
-- **The shelves of the hall,** which hold every raw the team has, and what is paid from them: with Building.
 - **Saving what a storage holds:** with the step that brings saving back.
-
-## Open Questions
-
-- A storage that is taken down while it holds units: do they drop to the floor, or is it refused until the storage is empty?

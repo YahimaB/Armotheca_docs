@@ -323,7 +323,7 @@ What `Settle` answers, as the `ClockKind` that ended and the unit that remains:
 | A clock that was not the unit's own, on a unit that does not burst | `None` | The unit as it is, without the clock |
 
 - **A lump is put right by its maker:** `MaterialRules.Soften(unit)` makes it the paste or the molten metal it was, and touches nothing else of the unit.
-- **A unit that bursts** is the mark `Bursts` of the item. It has no clock of its own. `ClockRules.SetOff(unit, endsAt)` gives it the short one, and does nothing to any other unit; nothing sets a unit off that way yet ([Waits](#waits-for-later-steps)). It goes off at once when it is dropped ([_Inventory_Module › Clocks](_Inventory_Module.md#clocks)).
+- **A unit that bursts** is the mark `Bursts` of the item. It has no clock of its own. `ClockRules.SetOff(unit, endsAt)` gives it the short one, and does nothing to any other unit. The fire of a neighbour does so ([_Building_Module › Neighbours](../Building/_Building_Module.md#neighbours)). It goes off at once when it is dropped ([_Inventory_Module › Clocks](_Inventory_Module.md#clocks)).
 
 ---
 
@@ -880,5 +880,4 @@ The other files of items:
 What `master` holds of items and this branch does not ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **The tier of a helper,** and whether its unit carries more than that: with Transport.
-- **What sets a unit off and for how long:** with Building (a lit fire beside the unit).
 - **The tier, the colour and the icon of an item:** with Research, and with the art.

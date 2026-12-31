@@ -212,19 +212,14 @@ Values: [Processing › Stations](../../06_Balancing/Processing.md#stations), [L
 - [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md)
 - [M_Assembly](../Crafting/M_Assembly.md), [M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md): the bench is used like a station, and a modifier is a work of one.
 - [F07_Co_Op](../../01_Features/F07_Co_Op.md)
+- [M_Station_Building](../Building/M_Station_Building.md): how a station comes onto the floor, and what its fire does to a neighbour.
 
 ## Waits for Later Steps
 
-What the design of stations holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)). Until stations are built by the team, one of each of the first ones stands in the workshop.
+What the design of stations holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **The other stations.** Those that are not in the game yet are marked in [_Prop_List › Stations](../../03_Entities/Props/_Prop_List.md#stations).
-- **Stations as something that is built:** their price, the grid, moving and taking them down, and what becomes of the units in them then. With Building.
-- **Neighbours,** which the grid decides: Blasting Powder beside a lit fire bursts after a few seconds, and moving either of the two away in time saves it; a Smoke Snare beside a station catches its Smoke. With Building.
 - **Helpers:** the imp that works a station that wants hands, set and taken off with the options; the perches on the outputs, where pixies and nixies sit; what a line brings and when. A line never sets a station to another work, and it does not send a unit whose clock would run in the input until the job can begin. With Transport.
 - **Which stations and works the team has:** with Research, in Progression.
 - **Where the raws come from:** with Exploration. Until then they lie in the workshop as test content.
 - **Saving what lies in a station,** its work and its fire: with the step that brings saving back.
-
-## Open Questions
-
-- Play decides whether Blasting Powder beside a fire is a puzzle or a nuisance.

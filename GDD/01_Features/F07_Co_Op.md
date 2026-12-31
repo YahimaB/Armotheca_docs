@@ -41,6 +41,7 @@ A session is one team's shared game: one player hosts it and up to three guests 
 - [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md): a use that changes an object for everyone.
 - [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#dropping): players pass items to one another by dropping them.
 - [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md): what one player puts into a storage, another takes out.
+- [M_Station_Building](../02_Systems/Building/M_Station_Building.md): anybody builds and moves, and nobody is stopped in their work by it.
 - [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md): one loads a station and another works it, and some are worked faster by two.
 
 ## Entities

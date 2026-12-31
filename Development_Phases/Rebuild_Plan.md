@@ -4,7 +4,7 @@
 
 **Focus:** Bring the game and its docs back one system at a time, simple systems first, so that every system that is back has a design doc, a technical doc and code that agree.
 
-**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Step 4: What Was Left Out](#step-4-what-was-left-out) · [Step 5: What Was Left Out](#step-5-what-was-left-out) · [Step 6: What Was Left Out](#step-6-what-was-left-out) · [Step 7: What Was Left Out](#step-7-what-was-left-out) · [Step 8: What Was Left Out](#step-8-what-was-left-out) · [Step 9: What Was Left Out](#step-9-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
+**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Step 4: What Was Left Out](#step-4-what-was-left-out) · [Step 5: What Was Left Out](#step-5-what-was-left-out) · [Step 6: What Was Left Out](#step-6-what-was-left-out) · [Step 7: What Was Left Out](#step-7-what-was-left-out) · [Step 8: What Was Left Out](#step-8-what-was-left-out) · [Step 9: What Was Left Out](#step-9-what-was-left-out) · [Step 10: What Was Left Out](#step-10-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
 
 ---
 
@@ -71,7 +71,7 @@ A system depends only on systems that are back. Where its docs or its code on `m
 | 7 | Stations | What a station does with what lies on it: works, recipes, fires, stands and circles, worked by a player or by itself. Without building and transport | Back, 2026-12-31. What was left out: [below](#step-7-what-was-left-out) |
 | 8 | Crafting | Components with a stock and a Quality, made in strikes; the assembly of two into a weapon, and its name; modifiers. With it the three stations a Core needs | Back, 2026-12-31. What was left out: [below](#step-8-what-was-left-out) |
 | 9 | Orders | Clients, letters, delivery, and the treasury of the team with gold and reputation: the way from a raw to a weapon to a client can be played | Back, 2026-12-31. What was left out: [below](#step-9-what-was-left-out) |
-| 10 | Building | The grid, and placing, moving and taking down stations and storages | Not started |
+| 10 | Building | The grid, and placing, moving and taking down stations and storages, for raws and gold; Blasting Powder beside a fire | Back, 2027-01-01. What was left out: [below](#step-10-what-was-left-out) |
 | 11 | Transport | Pixies with their wisps, nixies with their streams, imps and the Spirit Stand that makes them | Not started |
 | 12 | Combat | The weapons in the slots, and what a player can be hit by | Not started |
 | 13 | Exploration | Realms, nodes, mobs and void rooms. Until then the raws lie in the workshop as test content | Not started |
@@ -206,7 +206,7 @@ What stayed on `master`, and what it waits for. Each doc says itself what it wai
 | The inventories of mobs, nodes, stations and helpers. Those of the storages returned with step 6 | [_Inventory_System › Waits](../GDD/02_Systems/Inventory/_Inventory_System.md#waits-for-later-steps), [M_Inventory › Waits](../GDD/02_Systems/Inventory/M_Inventory.md#waits-for-later-steps) |
 | In the inventories of a player: what a weapon in a slot does, what a player who bleeds out drops, loose units collected by walking over them, emptying the backpack, buying a larger one | [M_Inventory_Player › Waits](../GDD/02_Systems/Inventory/M_Inventory_Player.md#waits-for-later-steps) |
 | A lit fire that sets Blasting Powder off, the stations that hold a clock up, a burst that throws players | [M_Item_Conditions › Waits](../GDD/02_Systems/Inventory/M_Item_Conditions.md#waits-for-later-steps) |
-| On the weapon slots of the HUD: modifiers and the time to the next attack. Of the HUD hints: the building menu | [UI_Weapon_Slots › Waits](../GDD/05_UI/Hud/UI_Weapon_Slots.md#waits-for-later-steps), [UI_Hud_Hints › Waits](../GDD/05_UI/Hud/UI_Hud_Hints.md#waits-for-later-steps) |
+| On the weapon slots of the HUD: modifiers and the time to the next attack. The HUD hint of the building menu returned with step 10 | [UI_Weapon_Slots › Waits](../GDD/05_UI/Hud/UI_Weapon_Slots.md#waits-for-later-steps) |
 | In the code of inventories | [_Inventory_Module › Waits for Later Steps](../Technical_Design/Inventory/_Inventory_Module.md#waits-for-later-steps) |
 | Saving what an inventory holds | The step that brings saving back |
 | The greybox generator. `Settings_Inventory`, the inventory and filter assets, the prefab of a loose stack and the test items with their place in `Workshop`, and what `PF_Player` and the session's scope gained were made once by an editor script that is not kept | The first step whose content it writes |
@@ -383,6 +383,44 @@ Changed besides Orders and Progression:
 - **Interaction** has an intent for a unit that a player picks for something ([_Interaction_Module › Handing Over](../Technical_Design/Interaction/_Interaction_Module.md#handing-over)).
 - **Messages** have an interface ([UI_Messages](../GDD/05_UI/Hud/UI_Messages.md)), which waited for the first system with something to tell.
 - **The test board** with its note is gone.
+
+### Step 10: What Was Left Out
+
+Step 10 brought back how stations and storages come onto the floor: the hub [_Building_System](../GDD/02_Systems/Building/_Building_System.md) with [M_Station_Building](../GDD/02_Systems/Building/M_Station_Building.md), its [balancing sheet](../GDD/06_Balancing/Building.md), the interfaces [UI_Building_Menu](../GDD/05_UI/Screens/UI_Building_Menu.md) and [UI_Placement_Preview](../GDD/05_UI/World/UI_Placement_Preview.md), and the hint and the messages of building. On the technical side the [Building module](../Technical_Design/Building/_Building_Module.md) is new, and Processing, Orders, Interaction, Inventory, Progression and UI got their parts of it. In the game five stations and a Raw Shelf stand around the assembly bench at the start; a player builds every other station and storage out of the menu, moves what stands and takes it down, and the letters follow what stands.
+
+What stayed on `master`, and what it waits for. Each doc says itself what it waits for; this table links it, and holds what no doc owns:
+
+| Left out | Waits for |
+| --- | --- |
+| Void rooms with floors of their own, what is researched, what sits on a piece and leads to it, saving | [M_Station_Building › Waits](../GDD/02_Systems/Building/M_Station_Building.md#waits-for-later-steps), [_Building_Module › Waits](../Technical_Design/Building/_Building_Module.md#waits-for-later-steps) |
+| The price and the size of the stations that are not in the game yet. `master` has a price for each tier of the technology tree | Each with its station |
+| The rest of `Automation`: imps, links and their stops, the ways that imps walk, the labs | Step 11 |
+| The workshop as a place ([L00_Workshop](../GDD/04_Locations/L00_Workshop/L00_Workshop.md)): the hall, its walls and exits. The building floor has the lanes of the hall already, between exits that are not there | Exploration |
+| The greybox generator. The pieces and their targets on the prefabs, the floor and the starting layout in `Workshop`, `Settings_Building` and the prefabs of the preview were made once by an editor script that is not kept; the definitions of the pieces are written by one that is | The first step whose content it writes |
+
+What the build on `master` did differently, each told where it is built:
+
+- **Building was one half of a module `Automation`** without a system in the design. It is a module and a system of its own ([_Building_Module › Architecture](../Technical_Design/Building/_Building_Module.md#architecture--implementation-approaches)).
+- **A piece was lifted and carried,** by a grip on its corner, and only when nothing lay on it. It stays and works until it is set down in its new place.
+- **The raws were paid from shelves of the hall** that held every raw as a number (`WorkshopStorage`). There are none: the storages that stand pay, and before them the backpack.
+- **What the team can make** was asked of every station of the game until this step. It is asked of those that stand ([_Processing_Module › What Can Be Made](../Technical_Design/Processing/_Processing_Module.md#what-can-be-made)).
+
+The owner's decisions of 2027-01-01 in this step, each told in its doc:
+
+- **Raws and gold:** the five stations of the start cost raws only, all others gold too, and taking down gives both back ([What Building Costs](../GDD/02_Systems/Building/M_Station_Building.md#what-building-costs)).
+- **The backpack pays first, then the storages** ([Where It Is Taken From](../GDD/02_Systems/Building/M_Station_Building.md#where-it-is-taken-from)).
+- **Five stations and a Raw Shelf at the start,** and everything can be built from the start ([The Start](../GDD/02_Systems/Building/M_Station_Building.md#the-start)).
+- **Moving and taking down are never refused** for what lies in a station or a storage ([Rearranging](../GDD/02_Systems/Building/M_Station_Building.md#rearranging)).
+- **Rearranging is a state that begins in the menu,** and no grip and no option of the station.
+- **Letters on the board stay** when a station they need goes ([M_Commission_Criteria](../GDD/02_Systems/Orders/M_Commission_Criteria.md#only-what-the-team-can-make)).
+- **Two parts:** the floor with building, moving and taking down; then Blasting Powder beside a fire ([Neighbours](../GDD/02_Systems/Building/M_Station_Building.md#neighbours)).
+
+Changed besides Building:
+
+- **The inputs can be given other targets for a while** ([_Interaction_Module › Focus](../Technical_Design/Interaction/_Interaction_Module.md#focus)).
+- **A button of the game and the one of the same name behind a screen** are one only on the devices where both have one ([_Core_Module › Key Bindings](../Technical_Design/Core/_Core_Module.md#key-bindings)).
+- **What slides off a station** lands in the free cell in front of it.
+- **The scene:** the stations and storages that stood in rows are gone, the bench stands in the middle of the building floor, and the mailbox at its near edge. The test items have stacks of the raws that buildings cost.
 
 ## Open Points for Later Steps
 

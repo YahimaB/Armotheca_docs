@@ -27,7 +27,7 @@ Names the action before it happens, for whatever the player is facing ([M_Target
 
 - **No target:** nothing is shown.
 - **One line per input.** A target that has nothing for an input has no line for it.
-- **Cannot be done now:** the line of a press or a hold is dimmed, has no button and ends with the reason: `Open: Locked`, `Turn: Busy`, `Take Iron Ingot: Backpack full`, `Give: Nothing to give`, `Fill: Full`, and at a station what the job waits for: `Pump: Units missing`, `Stir: Fire is out`.
+- **Cannot be done now:** the line of a press or a hold is dimmed, has no button and ends with the reason: `Open: Locked`, `Turn: Busy`, `Take Iron Ingot: Backpack full`, `Give: Nothing to give`, `Fill: Full`, and at a station what the job waits for: `Pump: Units missing`, `Stir: Fire is out`. While a player places a station or a storage, it says why the place is not allowed: `Set down: No room`.
 - **Progress:** the bar shows while the target has progress, also when it is kept progress nobody holds at the moment.
 - **Button names** are those the player chose, for the device they used last. They change as soon as the player takes the other device or changes a button ([UI_Controls](../Screens/UI_Controls.md)).
 

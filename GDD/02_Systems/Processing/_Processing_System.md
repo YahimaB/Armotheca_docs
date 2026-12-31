@@ -42,7 +42,7 @@ What a unit of material is, its state, its conditions and its clock, what an inv
 
 ## Interactions
 
-A material comes to a station out of a player's backpack, and the product goes back into it ([M_Inventory_Player](../Inventory/M_Inventory_Player.md)), and waits in a storage between two stations ([M_Material_Storage](../Inventory/M_Material_Storage.md)). Its clock says how far it can go ([M_Item_Conditions](../Inventory/M_Item_Conditions.md)). A station is used with the three inputs of every target, and working one is a hold ([_Interaction_System](../Interaction/_Interaction_System.md)). The chains end in components, which become weapons, and in the materials of modifiers ([_Crafting_System](../Crafting/_Crafting_System.md)).
+A material comes to a station out of a player's backpack, and the product goes back into it ([M_Inventory_Player](../Inventory/M_Inventory_Player.md)), and waits in a storage between two stations ([M_Material_Storage](../Inventory/M_Material_Storage.md)). Its clock says how far it can go ([M_Item_Conditions](../Inventory/M_Item_Conditions.md)). A station is used with the three inputs of every target, and working one is a hold ([_Interaction_System](../Interaction/_Interaction_System.md)). Which stations stand, and where, is the team's choice ([M_Station_Building](../Building/M_Station_Building.md)). The chains end in components, which become weapons, and in the materials of modifiers ([_Crafting_System](../Crafting/_Crafting_System.md)).
 
 ### When Something Stops
 
@@ -73,5 +73,4 @@ A unit that lies on the floor beside a station has set or faded while it waited 
 
 What the system holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)). What the stations wait for: [M_Material_Processing › Waits](M_Material_Processing.md#waits-for-later-steps).
 
-- **`M_Station_Building`:** how the team builds and arranges its floor on a grid. With Building.
 - **`M_Material_Transport`:** how a unit gets from one place to another without a player, by pixies with their wisps and nixies with their streams. With Transport.

@@ -28,6 +28,8 @@ Tells every player in a short line what has just happened to the team, wherever 
 | A letter was paid | `Adventurers Guild: +130 gold, +11 reputation` | Good |
 | A weapon was rejected | `Arcane Academy rejects the weapon: −20 reputation` | Bad |
 | A letter was missed | `City Garrison: letter missed, −8 reputation` | Bad |
+| Powder beside a fire begins to give way ([M_Station_Building › Neighbours](../../02_Systems/Building/M_Station_Building.md#neighbours)) | `Blasting Powder beside a fire: Bin` | Bad |
+| The host did not build or move what this player set down. Only this player is told | `Not built: No room` | Bad |
 
 The reputation stands there only where some is lost. What each means: [M_Letter_Flow](../../02_Systems/Orders/M_Letter_Flow.md).
 
@@ -43,4 +45,4 @@ Display only.
 
 ## Used By
 
-- [M_Letter_Flow](../../02_Systems/Orders/M_Letter_Flow.md), [M_Currencies](../../02_Systems/Progression/M_Currencies.md)
+- [M_Letter_Flow](../../02_Systems/Orders/M_Letter_Flow.md), [M_Currencies](../../02_Systems/Progression/M_Currencies.md), [M_Station_Building](../../02_Systems/Building/M_Station_Building.md)

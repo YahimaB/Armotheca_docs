@@ -117,7 +117,7 @@ What the design of a player's inventories holds on `master` and this branch does
 - **A player who bleeds out in a realm** drops the backpack and keeps the weapon slots: with Combat.
 - **Loose units that go into the backpack of a player who walks over them:** with the first thing that drops such units, in Exploration.
 - **Buying a larger backpack:** the treasury, the place where it is bought and the backpack that grows in a running game. With Progression.
-- **Emptying the backpack** into the Aether Chute and the supply hatch of a void room with Exploration, onto the shelves of the hall with Building. Into a storage it is back ([M_Material_Storage › Filling and Taking](M_Material_Storage.md#filling-and-taking)).
+- **Emptying the backpack** into the Aether Chute and the supply hatch of a void room: with Exploration. Into a storage it is back ([M_Material_Storage › Filling and Taking](M_Material_Storage.md#filling-and-taking)).
 
 ## Open Questions
 

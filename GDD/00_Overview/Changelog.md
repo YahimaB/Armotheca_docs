@@ -10,6 +10,13 @@ status: Draft
 
 Newest first. Required when a rule or number changes in an `Approved` or `Implemented` doc.
 
+- 2027-01-01 — [M_Station_Building](../02_Systems/Building/M_Station_Building.md) — **Building is a system of its own, and most stations cost gold.** The doc moved from Processing to [Building](../02_Systems/Building/_Building_System.md).
+  - **Stations cost raws, and all but the five that stand at the start cost gold too** ([What Building Costs](../02_Systems/Building/M_Station_Building.md#what-building-costs)). Until now gold bought no stations.
+  - **The raws come out of the backpack and then out of any storage** ([Where It Is Taken From](../02_Systems/Building/M_Station_Building.md#where-it-is-taken-from)). The shelves of the hall, which held every raw of the team, are gone.
+  - **What is moved stays where it is and works on until it is set down,** and nothing has to be empty for it. Until now a station was lifted, and only when it was empty ([Moving](../02_Systems/Building/M_Station_Building.md#moving)).
+  - **Taking down is never refused:** what lay in a station or a storage falls to the floor ([Taking Down](../02_Systems/Building/M_Station_Building.md#taking-down)). This answers the open question of the storages.
+  - **Rearranging is a state that begins in the building menu** ([Rearranging](../02_Systems/Building/M_Station_Building.md#rearranging)). The grip on the corner of a station is gone.
+  - **Letters ask only for what the stations that stand can make,** and stay when one of them goes ([M_Commission_Criteria](../02_Systems/Orders/M_Commission_Criteria.md#only-what-the-team-can-make)).
 - 2026-12-31 — [_Orders_System](../02_Systems/Orders/_Orders_System.md) — **Letters are answered at the board, and the player picks the weapon.**
   - **A press at the mailbox opens the letters beside the backpack.** There a player picks the letter and the weapon. The game does not say whether the two fit: a weapon that does not is rejected with the reason, and the Arcane Academy takes reputation for it ([M_Letter_Flow › Sending a Weapon](../02_Systems/Orders/M_Letter_Flow.md#sending-a-weapon)). Until now the tube took the first weapon of the right kind. The tube is no target of its own any more.
   - **A letter is no item.** It stands on the board only ([M_Letter_Flow › On the Board](../02_Systems/Orders/M_Letter_Flow.md#on-the-board)), and the Letter left the item list.
@@ -49,7 +56,7 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
   - Whatever a player takes goes into the backpack, and what takes an item gets the first one in the backpack that it accepts. The backpack takes every item, also a material in its vessel.
   - Gone with the hands: drawing a weapon with keys `1`–`2`, the hand-over between players, the drop key, the carrying multiplier and roll blocked while carrying ([_Movement_System](../02_Systems/Movement/_Movement_System.md#interactions), [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md)).
   - A weapon gets into its slot in the backpack screen, where an item is dropped as well ([UI_Backpack](../05_UI/Screens/UI_Backpack.md)).
-  - Building and lifting a station no longer ask for empty hands ([M_Station_Building](../02_Systems/Processing/M_Station_Building.md)).
+  - Building and lifting a station no longer ask for empty hands ([M_Station_Building](../02_Systems/Building/M_Station_Building.md)).
   - Every target is used with three inputs that each mean one thing: a press moves one item and takes before it gives, a hold does the target's own job, and a new options button does the rest, such as choosing a station's work, planting a rig and taking a helper off ([M_Targeting](../02_Systems/Interaction/M_Targeting.md#the-three-inputs)).
 - 2026-12-29 — [_Inventory_System](../02_Systems/Inventory/_Inventory_System.md) — **Inventory is the base system; no rule changes.** Its docs need no other system, and the others point down to it.
   - The system has four mechanics, and two of them are renamed. [M_Item](../02_Systems/Inventory/M_Item.md) says what an item is, with units, states, containers and vessels. [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md) holds the conditions, the clocks and the mishaps; the two were `M_Material_States`. [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md) was `M_Carry_Model`.
@@ -63,7 +70,7 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
 - 2026-12-29 — [_Processing_System](../02_Systems/Processing/_Processing_System.md) — **The Processing docs are restructured; no rule changes.** Each doc has one job now.
   - Fires and input buffers moved from Material Transport to [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#fires).
   - Clocks, neighbours and mishaps moved from Material Transport to [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md#clocks), where the two tables of conditions became one.
-  - The rules of the building grid moved from the prototype plan into [M_Station_Building](../02_Systems/Processing/M_Station_Building.md#the-grid).
+  - The rules of the building grid moved from the prototype plan into [M_Station_Building](../02_Systems/Building/M_Station_Building.md#the-grid).
   - `M_Operations` left the Processing system: it is the idea pool [Operation_Pool](Operation_Pool.md) now, not a mechanic.
 
 - 2026-12-29 — [_Inventory_System](../02_Systems/Inventory/_Inventory_System.md) — **A new system, Inventory, owns what an item is and where it can be.** Designed, not built.
@@ -76,7 +83,7 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
 
 - 2026-12-29 — [_Processing_System](../02_Systems/Processing/_Processing_System.md) — **Five open points of the Processing docs are settled, and the docs are tidied.** Designed, not built.
   - A station starts its next job only when the product of the last one has been taken ([Product and Tray](../02_Systems/Processing/M_Material_Processing.md#product-and-tray)).
-  - A station that is moved carries its leftover tray, its imp and its pixies and nixies along ([What Can Be Lifted](../02_Systems/Processing/M_Station_Building.md#what-can-be-lifted)).
+  - A station that is moved carries its leftover tray, its imp and its pixies and nixies along ([What Can Be Lifted](../02_Systems/Building/M_Station_Building.md#moving)).
   - Nothing ends a seal ([Material Conditions](../02_Systems/Inventory/M_Item_Conditions.md#material-conditions)).
   - On the floor a clock runs as it does in the hands ([Clocks](../02_Systems/Inventory/M_Item_Conditions.md#clocks)).
   - A player may put a unit that can set or fade into a buffer; a wisp or a stream may not ([Buffers](../02_Systems/Processing/M_Material_Processing.md#buffers)).
@@ -136,7 +143,7 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
   - Letters ask only for what the team can make. They may name an Element, and Collectors and the Celestial Court also a Shape or an Action, which raises the pay ([M_Commission_Criteria](../02_Systems/Orders/M_Commission_Criteria.md)).
 
   **Stations and materials**
-  - Stations are built from raws, never for gold, as many of a kind as the team wants, on the hall's floor and in void rooms; taking one down gives everything back ([M_Station_Building](../02_Systems/Processing/M_Station_Building.md)).
+  - Stations are built from raws, never for gold, as many of a kind as the team wants, on the hall's floor and in void rooms; taking one down gives everything back ([M_Station_Building](../02_Systems/Building/M_Station_Building.md)).
   - A station is set to one product and takes only what that needs. A job takes up to three units and gives one. Mixers and Circles have ratios now: Molten Steel takes two Iron Ingots, a Circle always takes two for one ([_Item_List](../03_Entities/Items/_Item_List.md#made-materials)).
   - Half of the stations run alone; the others want hands or a Bound Tool, which works at half pace. The Bound Tool replaces the prototype's rune engines ([M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#hands-and-helpers)).
   - Slag and Taint pile up on a small tray, and a full tray stops the station. Quenching and folding want Cast Steel that is Hot.
@@ -202,7 +209,7 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
 - 2026-12-26 — [Style](../../Art_Direction/00_Basics/Style.md#2-target-look) — The target look is now soft stylised: clean surfaces on every tier, in physically based light. The tiers keep their thickness and bevel values and now set shape only. Artisans are about five and a half heads tall. Prompts are built as labelled sections ([Prompting §3](../../Art_Direction/00_Basics/Prompting.md#3-building-a-prompt)). The workshop's materials and the Player model were made for the previous look and need a pass.
 - 2026-12-23 — [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md#layout) — Layout rewritten to the Anvil Island of the plan, which the white-block build already follows: the hall on a giant anvil, walls on the north and north-east only, the Mailbox Nexus on a post at the open south side, the tower built into the east corner on the heel, the Crucible Hall on the broken tip of the horn with no bridge, the forge-heart in the anvil's waist.
 - 2026-12-23 — [Style](../../Art_Direction/00_Basics/Style.md#2-target-look) — The target look is now stylised realism, with three art tiers (World, Set, Hand). The look of entities and locations moved out of the GDD into `Art_Direction/`; entity docs link it from Art & Audio References, location docs from Mood & Lighting.
-- 2026-12-15 — [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md) — Four weapon slots (two swords, two wands) on keys 1–4 replace the one weapon slot and the Equip key; attacks use the weapon in the hands. The backpack grows to 24 slots for any item and opens as a screen. New: [M_Station_Building](../02_Systems/Processing/M_Station_Building.md), a building menu that only shows stations and costs for now.
+- 2026-12-15 — [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md) — Four weapon slots (two swords, two wands) on keys 1–4 replace the one weapon slot and the Equip key; attacks use the weapon in the hands. The backpack grows to 24 slots for any item and opens as a screen. New: [M_Station_Building](../02_Systems/Building/M_Station_Building.md), a building menu that only shows stations and costs for now.
 - 2026-12-14 — [M_Void_Merchant](../02_Systems/Progression/M_Void_Merchant.md) — New mechanic: a stall in the workshop sells a few changing goods for gold.
 - 2026-12-14 — [Vision](Vision.md#locked-constraints) — Locked constraint 3 changed from "no automation at launch" to "hands make quality, factories make quantity", because the workshop tiers gave too little depth. The [Void Factory prototype](../../Development_Phases/Prototype_Void_Factory.md) tests it first.
 - 2026-12-13 — [UI_Pinned_Letter](../05_UI/Hud/UI_Pinned_Letter.md) — Pinning rules taken from the white-block build: one letter per player. Settled by the build: one shared reputation number without levels, and a prompt with one line for a press and one for a hold.

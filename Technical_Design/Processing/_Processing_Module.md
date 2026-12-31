@@ -374,6 +374,7 @@ Design: [M_Commission_Criteria › Only What the Team Can Make](../../GDD/02_Sys
 - **`MakeableUnits`** works out what comes of some raws at some stations, step by step, until nothing new comes. Orders asks it for the weapons and the modifiers ([_Orders_Module › What the Team Can Make](../Orders/_Orders_Module.md#what-the-team-can-make)).
 - **It asks the works themselves:** it lays the units it has into an input and has the work make its product, as a job would. So a new recipe or a new kind of work needs nothing here, and conditions, stocks and leftovers are right by themselves.
 - **Modifiers are not combined:** a work that works one in adds its modifier to what can be made, where its material can be, and no unit that carries it. Every component takes every modifier ([M_Weapon_Modifiers › Carrying Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md#carrying-modifiers)).
+- **`WorkshopStations`** knows which stations stand: each `Workstation` adds itself as it spawns and takes itself off as it goes, on every peer. It has the `MakeableUnits` of those stations and of every raw of the item catalog. It works them out when somebody asks, and anew only when other kinds of stations stand than the last time, because it takes some milliseconds.
 - **Fires and clocks do not count:** it takes for granted that a hearth is lit and that nobody lets a material fade.
 
 ---
@@ -393,7 +394,6 @@ Design: [M_Commission_Criteria › Only What the Team Can Make](../../GDD/02_Sys
 | `InventoryDefinition` (`Inventory_Station_Leftovers`) | One slot, with `Filter_AnyItem`: only the station puts anything on the tray | [M_Material_Processing › Leftovers](../../GDD/02_Systems/Processing/M_Material_Processing.md#leftovers) |
 
 - **The station definitions are written by a script** (`Scripts/Editor/Stations/StationBuilder.cs`, menu **Armotheca › Build › Stations**) from the table `StationTable.cs`, as the items are ([Items › Data](../Inventory/Items.md#data)). A station is changed in the table and in the docs, never in an asset. `StationListTests` hold the two together.
-- **`StationCatalog`** (`Catalog_Stations`) lists every station that is in the game. The same script writes it, and `ProcessingSessionInstaller` registers it. No replicated state refers to it, so it has no hash.
 - **The ID of a station,** in code and in asset names, is its name in PascalCase without spaces: `CinderKiln`, `EmberheartForge`.
 - **The name of a station** is the text of the key `station.<StationId>`. The builder writes the names of the table as `Texts_Stations.txt` ([_Core_Module › Texts](../Core/_Core_Module.md#texts)).
 - **The input, the output and the fuel have no asset:** their slots, filters and held clocks follow from the works and from the design, and none of them is a value to tune.
@@ -427,7 +427,8 @@ Whoever shows anything else of a station compares it with what is shown, once pe
 1. **Its rows in the docs:** kind and products, recipes, time, work and fire ([Data](#data)).
 2. **Its row in `StationTable.cs`,** then **Armotheca › Build › Stations**, which writes its name too.
 3. **Its prefab** `PF_Station_<StationId>`: the body, a collider on the layer `Interactable` on the object of the `Workstation`, one place for each slot of the input, the output and the fuel, the point beside it, the marker, a flame where the station has a fire, and a leftover tray where a work leaves something.
-4. **Generate** on `Settings_NetworkPrefabs`, and its place in the scene.
+4. **Make it a piece** ([_Building_Module › Data](../Building/_Building_Module.md#data)). The point beside it lies in the cell in front that is kept free, so that nothing is built on what slides off.
+5. **Generate** on `Settings_NetworkPrefabs`.
 
 ---
 
@@ -438,7 +439,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 | File | What it holds |
 | --- | --- |
 | `Processing/Data/StationDefinition.cs` | What a station is: its ID, its works, who does them, its fire |
-| `Processing/Data/StationCatalog.cs` | Every station that is in the game |
+| `Processing/Runtime/WorkshopStations.cs` | The stations that stand, and what the team can make with them |
 | `Processing/Domain/MakeableUnits.cs` | What can be made of some raws at some stations |
 | `Processing/Data/AbstractStationWork.cs`, `StationIngredient.cs` | What all works share: a recipe with its time, and which units fit; one ingredient of it |
 | `Processing/Data/AbstractProductWork.cs`, `MaterialWork.cs`, `ComponentWork.cs`, `WeaponWork.cs` | The works that make something new |
@@ -451,7 +452,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Processing/Runtime/StationOptions.cs` | What a station offers a player, and the IDs of its own options |
 | `Processing/Runtime/Hearth.cs` | The fire that burns Charcoal: the fuel, the jobs that are left, the glow |
 | `Processing/View/FireView.cs` | The flame that shows while a fire burns |
-| `Processing/ProcessingSessionInstaller.cs` | Registers in the session scope: `ProcessingSettings` and `StationCatalog` |
+| `Processing/ProcessingSessionInstaller.cs` | Registers in the session scope: `ProcessingSettings` and `WorkshopStations` |
 | `Processing/AssemblyInfo.cs` | Lets the EditMode tests refresh a hearth |
 | `Processing/Armotheca.Processing.asmdef` | The assembly of the module; references Core, Inventory, Interaction, Crafting, PurrNet and VContainer |
 | `Editor/Stations/StationTable.cs` | Every station that is in the game, as a table |
@@ -469,7 +470,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 - **EditMode (`HearthTests`),** without a network: a dark hearth takes Charcoal and waits for an ember; an ember alone makes it glow; what fuel it takes and when; a piece lasts for its jobs and the next one follows; one that runs empty glows for its time.
 - **EditMode (`StationJobsTests`),** without a network: of several reasons to stand still the first in the order of the design; a job uses its units up as it begins and remembers what it gives; one that is done gives product and leftover and burns in the hearth; none begins while one has begun; what another work does not take lands beside the station.
 - **EditMode (`StationListTests`):** the definitions against the design, read from the docs: which stations are in the game, their products, recipes, times, hands and fires, the blade metals, the values of a fire. Works that share an ingredient have it in the same slot, and none lays a fading condition on a unit that has one. Skipped where the docs do not lie beside the game.
-- **EditMode (`StationContentTests`):** every definition has one prefab, which stands in the `Workshop` once, with a place for every slot, a point beside it on the floor, a flame exactly where it has a fire, and a tray exactly where something is left over; its words have texts, and its options fit into the list.
+- **EditMode (`StationContentTests`):** every definition has one prefab, with a place for every slot, the point beside it in the free cell in front, a flame exactly where it has a fire, and a tray exactly where something is left over; its words have texts, and its options fit into the list.
 - **EditMode (`StationWordsTests`):** what the marker and the list say.
 - **PlayMode (`StationTests`):** a host alone, with real key presses: the chain from ore to a Forged Head; the kiln loaded by a hold, working alone and emptied by the options; a hold that goes on from job to job, and a job that was let go; what cools on the anvil slides off; an empty maw follows what is given, a work chosen from the list, and what then comes out; the work stays while a job has begun; Charcoal shared by recipe and fire, and a full tray; Molten Steel cast in time and a lump melted again; a hearth that went dark, lit with an ember of the forge.
 - **PlayMode (`StrikeTests`):** a Blade in three strikes in the zone, one by just holding, and what is no strike: letting go early, a roll, a screen.
@@ -484,7 +485,6 @@ No other module implements or derives from a type of this one, so nothing is lis
 What the module holds on `master` and not here ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)); what the design waits for: [M_Material_Processing › Waits](../../GDD/02_Systems/Processing/M_Material_Processing.md#waits-for-later-steps).
 
 - **An ingredient that names a class** (any liquid, whatever fades, any frozen liquid): with the Frost Stand, the Ward Stand and the Thaw Font. **A modifier of two materials,** which needs a third slot: with the first station that makes such a material.
-- **The catalog of stations** for the building menu, with their kind, their price and their size: with Building.
 - **What a line asks a station:** whether it takes a unit now. With Transport.
 - **Which works are researched:** with Progression. Until then a station has all of its works.
 - **`Tech_Tree_Data`:** the doc of the one table behind stations, recipes, modifiers and researches. Items and stations have a table each here; the doc returns with the researches that join them.
