@@ -178,7 +178,7 @@ What the interface consumes of other modules is in their Events tables: [_Core_M
 ## Interaction Prompt
 
 - **`InteractPrompt`** reads `PlayerInteractor.Prompt` ([_Interaction_Module › Targeting](../Interaction/_Interaction_Module.md#targeting)) and writes its lines on two events only: `OnPromptChanged`, and `ButtonNames.OnChanged` for a changed button or another device ([_Core_Module › Key Bindings](../Core/_Core_Module.md#key-bindings)). The formats, verbs and reasons are keys of `GameTexts`.
-- **A line names what its option is about:** the item after the verb, and behind it the number of units where a hold would take more than one ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
+- **A line names what its option is about:** the item after the verb, and behind it the number of units where a hold or the options button would take more than one ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
 - **`ProgressBar`** reads `PlayerInteractor.Progress01`, the replicated progress of the target, and sets its fill only when the value differs from the one shown. It has a canvas of its own inside the HUD's. A guest's bar moves in the steps the progress is sent in.
 
 ## Backpack

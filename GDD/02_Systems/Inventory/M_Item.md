@@ -122,13 +122,14 @@ What a material container holds is seen from outside, on the floor and in the pi
 
 - [M_Item_Conditions](M_Item_Conditions.md): the conditions that lie on a unit, its clock and its mishaps.
 - [M_Inventory_Player](M_Inventory_Player.md): a slot of the backpack holds a stack, every unit in its material container.
+- [M_Material_Storage](M_Material_Storage.md): the state of a material says which store takes it.
 
 ## Waits for Later Steps
 
 What the design of items holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **A helper that is set on a station or a perch** is part of it while it sits there, and an item again when a player takes it off: with Processing.
-- **The systems that use items:** the stores with Storage; the stations and the helpers that carry with Processing; when the team gets each state with Research.
+- **The systems that use items:** the stations and the helpers that carry with Processing; when the team gets each state with Research.
 - **What makes two components, two weapons or two letters equal.** What a piece is made of or says will belong to its unit; until Crafting and Orders say what that is, their stack size of one keeps them apart.
 - **How a unit and what its container holds look:** with the art.
 

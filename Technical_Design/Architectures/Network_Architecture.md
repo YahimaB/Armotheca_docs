@@ -125,7 +125,7 @@ flowchart TD
 - **Derive instead of sending** when the function is pure: a countdown from an absolute tick.
 - **Replicate the cause, present the effect.** Peers receive what happened and when; each plays its own animation, VFX and audio.
 - **Change detection belongs to the model.** State is written only when the value changes.
-- **Collections replicate as deltas** (`SyncList` operations), never by re-sending the list by hand. PurrNet's `SyncList` itself sends a change and, a tick later, the whole list once more, so a list stays short: one per owner, never one for everything of a kind.
+- **Collections replicate as deltas** (`SyncList` operations), never by re-sending the list by hand. PurrNet's `SyncList` itself sends a change twice and then the whole list once more, so a list stays short: one per owner, never one for everything of a kind.
 
 ---
 

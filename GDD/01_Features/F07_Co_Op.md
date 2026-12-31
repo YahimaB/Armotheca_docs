@@ -40,6 +40,7 @@ A session is one team's shared game: one player hosts it and up to three guests 
 - [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md): jobs that several players hold together, and jobs for one player at a time.
 - [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md): a use that changes an object for everyone.
 - [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#dropping): players pass items to one another by dropping them.
+- [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md): what one player puts into a store, another takes out.
 
 ## Entities
 
@@ -67,7 +68,7 @@ Which phase delivers what: [Development Roadmap](../../Development_Phases/Develo
 
 What the feature holds on `master` and this branch does not have yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **Hand-offs through things that hold items:** the stores with Storage; the stations, the racks and the drop-chute each with its system.
+- **Hand-offs through things that hold items:** the stations, the weapon racks and the drop-chute, each with its system. Stores are back.
 - **Revives:** with Combat.
 - **Expedition membership and re-entry:** with Exploration.
 - **The forging ritual that scales to the number of players:** with Endgame.

@@ -11,7 +11,7 @@ status: Draft
 
 The presentation view: how UI, input, animation, VFX, audio and camera are attached to the simulation without becoming part of it.
 
-The game presents little yet: characters, loose stacks and test targets of white blocks, a camera, the first screens, the backpack and the interaction prompt as flat panels, and no sound ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)). The principle, the place of presentation code and input are fixed here; most rules for animation, VFX and audio wait.
+The game presents little yet: characters, loose stacks, stores and test targets of white blocks, a camera, the first screens, the backpack and the interaction prompt as flat panels, and no sound ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)). The principle, the place of presentation code and input are fixed here; most rules for animation, VFX and audio wait.
 
 **Contents:** [1. Principle](#1-principle) · [2. Where Presentation Code Lives](#2-where-presentation-code-lives) · [3. Input](#3-input) · [4. Animation, VFX and Audio](#4-animation-vfx-and-audio)
 

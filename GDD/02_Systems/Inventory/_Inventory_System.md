@@ -45,29 +45,31 @@ In the order to read them.
 | [M_Item_Conditions](M_Item_Conditions.md) | The four material conditions, the clock of what does not last and of a stack, and the mishaps | Draft |
 | [M_Inventory](M_Inventory.md) | What an inventory is: its slots and item filter, the scene inventory, and how a unit moves | Draft |
 | [M_Inventory_Player](M_Inventory_Player.md) | The two inventories of a player, the weapon slots and the backpack, and how units get in and out | Draft |
+| [M_Material_Storage](M_Material_Storage.md) | The five stores where materials wait in the workshop: what each takes, and how it is filled and emptied | Draft |
 
 ## Interactions
 
-A unit of an item ([M_Item](M_Item.md)) is always in one inventory ([M_Inventory](M_Inventory.md)), alone or in a stack. The clock of a stack ([M_Item_Conditions](M_Item_Conditions.md)) runs or stops by the inventory it lies in, and the material state of a unit decides what it sits in there ([M_Inventory_Player](M_Inventory_Player.md)). What is left when a clock runs out can be in another state: a paste that set is a lump, and a frozen block that thawed is a liquid again.
+A unit of an item ([M_Item](M_Item.md)) is always in one inventory ([M_Inventory](M_Inventory.md)), alone or in a stack. The clock of a stack ([M_Item_Conditions](M_Item_Conditions.md)) runs or stops by the inventory it lies in, and the material state of a unit decides what it sits in there ([M_Inventory_Player](M_Inventory_Player.md)) and which store takes it ([M_Material_Storage](M_Material_Storage.md)). What is left when a clock runs out can be in another state: a paste that set is a lump, and a frozen block that thawed is a liquid again.
 
 ## Shared State
 
 - **State, conditions and clock of every unit** (owned by [M_Item](M_Item.md) and [M_Item_Conditions](M_Item_Conditions.md)), read by everything that takes a unit and by every inventory it lies in.
 - **Where every unit is** (owned by [M_Inventory](M_Inventory.md)), read by everything that moves a unit.
 - **Backpack and weapon slots** (owned by [M_Inventory_Player](M_Inventory_Player.md)), read by everything that takes a unit from a player or gives one.
+- **What lies in a store** (owned by [M_Material_Storage](M_Material_Storage.md)), read by every player who stands in front of it.
 
 ## Every Inventory
 
-An inventory works the same wherever it is ([M_Inventory › Inventories](M_Inventory.md#inventories)). What differs is who has which. Each is described by the doc of its owner: its slot count, its item filter and what the owner adds. This list only shows where. The inventories of a scene and of a player are back; each of the others returns with the system that owns it ([Waits for Later Steps](#waits-for-later-steps)).
+An inventory works the same wherever it is ([M_Inventory › Inventories](M_Inventory.md#inventories)). What differs is who has which. Each is described by the doc of its owner: its slot count, its item filter and what the owner adds. This list only shows where. The inventories of a scene, of a player and of a store are back; each of the others returns with the system that owns it ([Waits for Later Steps](#waits-for-later-steps)).
 
 | Owner | Its inventories | Described in |
 | --- | --- | --- |
 | A scene: the hall, a void room, a realm | The scene inventory, which has no slots: it takes any unit and is never full | [M_Inventory › The Scene Inventory](M_Inventory.md#the-scene-inventory) |
 | A player | Weapon slots, backpack | [M_Inventory_Player](M_Inventory_Player.md) |
+| A store | Storage | [M_Material_Storage](M_Material_Storage.md) |
 | A mob | Loot: what the mob drops when it dies | Waits for Combat: [_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md) |
 | A resource node | Yield: what the node gives while it is harvested | Waits for Exploration: [M_Harvesting](../Exploration/M_Harvesting.md) |
 | A station | Input, output, fuel | Waits for Processing: [M_Material_Processing](../Processing/M_Material_Processing.md) |
-| A store | Storage | Waits for Storage: [M_Material_Storage](../Processing/M_Material_Storage.md) |
 | A pixie or a nixie | Cargo: what is on its way | Waits for Processing: [M_Material_Transport](../Processing/M_Material_Transport.md) |
 
 ## UI
@@ -78,7 +80,7 @@ An inventory works the same wherever it is ([M_Inventory › Inventories](M_Inve
 
 What the system holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)). What each mechanic waits for is in its own doc.
 
-- **The inventories of mobs, nodes, stations, stores and helpers,** each with the system the table of [Every Inventory](#every-inventory) names. Their slot counts on `master` were set for one unit in a slot and get new values when they return.
+- **The inventories of mobs, nodes, stations and helpers,** each with the system the table of [Every Inventory](#every-inventory) names. Their slot counts on `master` were set for one unit in a slot and get new values when they return.
 
 ## Open Questions
 

@@ -10,6 +10,11 @@ status: Draft
 
 Newest first. Required when a rule or number changes in an `Approved` or `Implemented` doc.
 
+- 2026-12-31 — [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md) — **Stores hold stacks, and the Raw Shelf mixes raws.** The doc moved from Processing to Inventory.
+  - Each store has a number of slots that hold a stack each, in place of a number of units ([Inventory › Storage](../06_Balancing/Inventory.md#storage)).
+  - Different raws may lie on a Raw Shelf side by side. The other four stores still keep to the material that was put in first.
+  - The options button takes a whole stack out of a store, and a store that is full says so ([Filling and Taking](../02_Systems/Inventory/M_Material_Storage.md#filling-and-taking)).
+  - A frozen block that thaws in a Rack is lost, as on the floor ([Clocks in a Store](../02_Systems/Inventory/M_Material_Storage.md#clocks-in-a-store)).
 - 2026-12-31 — [M_Inventory](../02_Systems/Inventory/M_Inventory.md#inventories) — **An inventory is a number of slots with one purpose, and an owner can have several.** It replaces the seven named inventories and their groups of slots: a player has two inventories, a station has three. What a player sees and does stays the same. Who has which: [_Inventory_System](../02_Systems/Inventory/_Inventory_System.md#every-inventory).
 - 2026-12-29 — [_Inventory_System](../02_Systems/Inventory/_Inventory_System.md#every-inventory) — **The game has seven named inventories.** Scene, player, mob, node, workstation, storage and transport inventory; each is made of groups of slots with a slot count and an item filter.
   - The floor of a room is the scene inventory ([M_Inventory](../02_Systems/Inventory/M_Inventory.md#the-scene-inventory)).
@@ -28,7 +33,7 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
   - A unit is one piece of any item, not only of a material, and the three material concepts carry their full names: Material State, Material Container (a vessel is one kind of it) and Material Condition ([M_Item](../02_Systems/Inventory/M_Item.md#units)).
   - An inventory is a number of slots with an item filter, and a slot holds one unit: slot count and item filter are the two values of every inventory ([M_Inventory](../02_Systems/Inventory/M_Inventory.md#inventories)).
   - [M_Inventory](../02_Systems/Inventory/M_Inventory.md) keeps the rules all inventories share. Each owner says what its inventory holds, how much, whether a clock runs in it and who puts in and takes out; the list of all of them is in the [hub](../02_Systems/Inventory/_Inventory_System.md#every-inventory).
-  - [M_Material_Storage](../02_Systems/Processing/M_Material_Storage.md) is back in Processing, with its numbers in [Processing › Storage](../06_Balancing/Processing.md#storage).
+  - [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md) is back in Processing, with its numbers in [Processing › Storage](../06_Balancing/Processing.md#storage).
   - Blasting Powder beside a fire moved to [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#blasting-powder-beside-a-fire); the burst itself stays in [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md#mishaps), with its numbers in [Inventory › Mishaps](../06_Balancing/Inventory.md#mishaps).
   - Vessels are told with the states now ([M_Item › Vessels](../02_Systems/Inventory/M_Item.md#vessels)), and powder on the floor is always a pile, whether it was spilled or dropped.
   - The [Glossary](Glossary.md) is split into smaller sections, from the terms that need no other term to the terms built on them. An item is what an inventory can hold.
@@ -39,7 +44,7 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
   - `M_Operations` left the Processing system: it is the idea pool [Operation_Pool](Operation_Pool.md) now, not a mechanic.
 
 - 2026-12-29 — [_Inventory_System](../02_Systems/Inventory/_Inventory_System.md) — **A new system, Inventory, owns what an item is and where it can be.** Designed, not built.
-  - [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md) and [M_Material_Storage](../02_Systems/Processing/M_Material_Storage.md) moved in from Processing, and [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md) from Interaction. Their IDs are unchanged.
+  - [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md) and [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md) moved in from Processing, and [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md) from Interaction. Their IDs are unchanged.
   - The new [M_Inventory](../02_Systems/Inventory/M_Inventory.md) defines an item and an inventory and lists every inventory: hands, weapon slots, backpack, a station's buffers and outputs, stores, wisps, streams and the floor. Every item is in exactly one.
   - The floor of a room is an inventory: it holds what lies loose, only hands take from it, and a clock runs there as in the hands.
   - What an inventory held is never lost with it: it drops beside where the inventory was, or travels with it.
@@ -60,11 +65,11 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
   - A [Stand](../02_Systems/Processing/M_Material_Processing.md#stands) changes whatever is put on it: four stands lay a condition, the other works of stands make a new material.
   - [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md) is rewritten in sections, without tiers and numbered rules.
 
-- 2026-12-29 — [M_Material_Storage](../02_Systems/Processing/M_Material_Storage.md) — **Stores have their own doc, imps work the stations, and a stream pours without a pause.** Designed, not built.
-  - Stores moved from Material Transport into the new [M_Material_Storage](../02_Systems/Processing/M_Material_Storage.md). Containers (Pot, Sack, Jar) are described with the states, in [M_Item](../02_Systems/Inventory/M_Item.md#containers).
+- 2026-12-29 — [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md) — **Stores have their own doc, imps work the stations, and a stream pours without a pause.** Designed, not built.
+  - Stores moved from Material Transport into the new [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md). Containers (Pot, Sack, Jar) are described with the states, in [M_Item](../02_Systems/Inventory/M_Item.md#containers).
   - [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md) is rewritten around states and conditions, without tiers and numbered rules. Which stand lays which condition moved to [M_Material_Processing › Stands](../02_Systems/Processing/M_Material_Processing.md#stands).
   - The [imp](../02_Systems/Processing/M_Material_Processing.md#hands-and-helpers) replaces the Bound Tool: same recipe, three tiers by merging, a higher tier works faster, always Standard.
-  - The slots of an output are a matter of the [station](../02_Systems/Processing/M_Material_Processing.md#outputs) or of the [store](../02_Systems/Processing/M_Material_Storage.md#stores), no longer of transport.
+  - The slots of an output are a matter of the [station](../02_Systems/Processing/M_Material_Processing.md#outputs) or of the [store](../02_Systems/Inventory/M_Material_Storage.md#stores), no longer of transport.
   - A nixie's [stream](../02_Systems/Processing/M_Material_Transport.md#the-stream) fills its target without a pause between units, and nothing sets or fades in it.
 
 - 2026-12-29 — [M_Item](../02_Systems/Inventory/M_Item.md) — **States are Shaped or Shapeless, mobs drop essence cores, and the Channel is set aside.** Designed, not built.

@@ -30,9 +30,10 @@ Every unit is in exactly one inventory at any moment: never in two, and never no
 ### Item Filter
 
 - **The filter says which items an inventory takes,** and it refuses every other.
-- **A filter picks by what an item is:** its kind, such as a weapon or a helper; its material state, such as a paste; or the very item, such as a sword. A unit of a material is the same material whatever its conditions.
+- **A filter picks by what an item is:** its kind, such as a weapon or a helper; its material state, such as a paste; whether it is a raw; or the very item, such as a sword. A unit of a material is the same material whatever its conditions.
 - **A filter may differ from slot to slot,** so one inventory can keep a slot for each kind it takes.
 - **A filter that takes anything** is a filter too: an inventory may take every item.
+- **An inventory may keep to its first material** besides: the material that is put in first is all it takes, whatever its conditions, until it is empty again (an example: [M_Material_Storage › Keeping to One Material](M_Material_Storage.md#keeping-to-one-material)).
 
 ### What Its Owner Adds
 
@@ -84,7 +85,7 @@ What becomes of the units of an inventory that goes is decided by its owner, in 
 
 ## Tunable Parameters
 
-Every inventory with slots has the first two. Values: [Inventory › Player Inventory](../../06_Balancing/Inventory.md#player-inventory) for a player; for every other one, the sheet of its owner. The scene inventory has the others: [Inventory › Scene Inventory](../../06_Balancing/Inventory.md#scene-inventory).
+Every inventory with slots has the first two. Values: [Inventory › Player Inventory](../../06_Balancing/Inventory.md#player-inventory) for a player, [Storage](../../06_Balancing/Inventory.md#storage) for a store; for every other one, the sheet of its owner. The scene inventory has the others: [Inventory › Scene Inventory](../../06_Balancing/Inventory.md#scene-inventory).
 
 | Parameter | Meaning |
 | --- | --- |
@@ -105,13 +106,13 @@ Every inventory with slots has the first two. Values: [Inventory › Player Inve
 ## Used By
 
 - [M_Inventory_Player](M_Inventory_Player.md): the inventories of a player.
+- [M_Material_Storage](M_Material_Storage.md): the inventory of a store.
 - [M_Targeting](../Interaction/M_Targeting.md): the press and the hold that move units at a target.
 
 ## Waits for Later Steps
 
 What the design of inventories holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **A filter that depends on what the inventory holds already:** a store takes any material of a state and then keeps to the one that was put in first. With Storage.
 - **A helper that moves units** from the inventory it is set on to another: with Processing.
 - **The scenes besides the workshop** (a void room, a realm), and that what lay loose in a realm is gone with it: with Exploration.
 - **Loose units that come out of something:** what a mob drops, what a node gives and what a station cannot keep, each with its system.

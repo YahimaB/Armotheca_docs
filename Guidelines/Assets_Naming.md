@@ -220,7 +220,7 @@ Data asset names start with the short type name, followed by the identity. The i
 | `ModifierDefinition` / `AttackModifierDefinition` | `Modifier_` / `AttackModifier_` | `Modifier_Forked` |
 | `WeaponTypeDefinition` | `WeaponType_` | `WeaponType_Sword` |
 | `ItemDefinition` | `Item_` | `Item_IronOre` |
-| `InventoryDefinition` | `Inventory_` | `Inventory_Player_Backpack` |
+| `InventoryDefinition` | `Inventory_` | `Inventory_Player_Backpack`, `Inventory_Store_Rack` |
 | `ItemFilterDefinition` | `Filter_` | `Filter_WandOrStaff` |
 | `StationDefinition` | `Station_` | `Station_RuneAnvil` |
 | `ProcessingRecipe` | `Recipe_<Station>_`, `Recipe_Fit_` | `Recipe_RuneAnvil_Blade`, `Recipe_FrostStand_FreezeLiquid`, `Recipe_Fit_Forked` |

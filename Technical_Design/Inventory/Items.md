@@ -132,7 +132,7 @@ classDiagram
     class MaterialRules {
         <<static, Inventory>>
         ShapeOf(unit) MaterialShape
-        ContainerOf(unit, loose) MaterialContainer
+        ContainerOf(unit) MaterialContainer
         Matches(unit, item, conditions) bool
         Lay(unit, laid) ItemValue
         Soften(unit) ItemValue
@@ -202,7 +202,7 @@ classDiagram
 **Key decisions**
 - A condition can be laid on many materials, so conditions are data on the unit and not part of an ID.
 - The design allows one timed thing per material, so one field for the clock is enough, and which property it ends follows from the unit.
-- State and material container follow from the item, its conditions and where the unit is, so storing them would only allow them to be wrong.
+- State and material container follow from the rest of the unit, so storing them would only allow them to be wrong.
 - Only a material has a state, conditions and a clock, so the value itself refuses them on every other unit: no caller can make a Hot helper.
 
 ### Rejected
@@ -253,7 +253,7 @@ Design: [M_Item › Stacks](../../GDD/02_Systems/Inventory/M_Item.md#stacks) and
 
 ## Material Containers
 
-- **`MaterialRules.ContainerOf(unit, loose)`** gives what a unit is kept or carried in. A container of its own follows from the state alone. A vessel is given only when `loose` is true: the unit is carried or lies loose in a scene.
+- **`MaterialRules.ContainerOf(unit)`** gives the container of its own or the vessel a unit is carried in. It follows from the unit alone and does not ask where the unit is.
 - **A view asks for the container when it shows a unit,** and no code creates, moves or removes one.
 
 ---
@@ -286,7 +286,7 @@ What `Settle` answers, as the `ClockKind` that ended and the unit that remains:
 
 | What ended | `ClockKind` | What `Settle` gives back |
 | --- | --- | --- |
-| A fading condition | `Fading` | The unit without that condition. A frozen liquid is a liquid again |
+| A fading condition | `Fading` | The unit without that condition. A frozen liquid is a liquid again, and the place it lies in decides whether that stays ([_Inventory_Module › Clocks](_Inventory_Module.md#clocks)) |
 | A paste or a molten metal set | `Setting` | The unit as a lump: a solid |
 | Bound smoke thinned out, an ember died | `Thinning`, `Dying` | No unit |
 | A unit that bursts, with a clock running | `Bursting` | No unit |
@@ -321,7 +321,7 @@ What `Settle` answers, as the `ClockKind` that ended and the unit that remains:
 Until the art returns a unit is shown as white primitives ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#rules-for-the-work)).
 
 - **`WhiteBlockItemPresenter.CreateLying(unit, place, loose)`** builds the look of a unit under a place, without colliders, and lays it down there: its middle above the place and its lowest point on it. It only decides which look applies: the blocks of every look are a table, `WhiteBlockLooks`, and `WhiteBlockSettings.AddBlock` turns one `WhiteBlock` into an object.
-- **One look per container,** asked from `MaterialRules.ContainerOf`.
+- **One look per container and per vessel,** asked from `MaterialRules.ContainerOf`. A unit is shown in its vessel wherever it is, also in a store, where it stands open by the design: a white block has no look for a liquid by itself.
 - **One look per `ItemLook`** for what has no container: the look is a field of the definition.
 - **A lump is a chunk, a frozen liquid a block, a material that drifts a puff, and a powder that lies loose a pile** ([_Inventory_Module › The Scene Inventory](_Inventory_Module.md#the-scene-inventory)).
 - **Everything is white.** The meshes and the one material come from the asset `Settings_WhiteBlockShapes`. A condition does not show, and neither does a clock that is about to run out.
@@ -716,13 +716,13 @@ The other files of items:
 
 ## Testing Notes
 
-- **EditMode (`MaterialStateTests`):** shape and container of every state, kept and loose; a lump and a frozen liquid are solids without a container, and only a liquid freezes; a material that drifts; the clock of every state and that a condition takes it over; a running clock is the unit's own unless the unit bursts; one condition fades at a time and none under a seal; what is no material has no state, shape, container, condition, lump or clock, whatever is called on it; a fresh unit of every category.
+- **EditMode (`MaterialStateTests`):** shape and container or vessel of every state; a lump and a frozen liquid are solids without a container, and only a liquid freezes; a material that drifts; the clock of every state and that a condition takes it over; a running clock is the unit's own unless the unit bursts; one condition fades at a time and none under a seal; what is no material has no state, shape, container, condition, lump or clock, whatever is called on it; a fresh unit of every category.
 - **EditMode (`MaterialTests`):** Hot against Cold, the other conditions together, a seal that stays; what a recipe matches; a clock starts at its full length and one that runs goes on; the lengths are those of the balancing sheet, read from the doc; a clock that is not the unit's own; only what bursts can be set off; every outcome of `Settle`, two fading conditions one after the other, a frozen liquid that thaws; `Soften`.
 - **EditMode (`ItemStackTests`):** there is no stack of no unit or of no units; which units are equal, and that the clock does not count; two stacks are equal when the unit with its clock and the count are, and comparing them makes no garbage; an empty, a single and a large stack and a unit with conditions, a lump and a clock come back from PurrNet's packer as they went in; an empty stack is one byte, and the ID of an item is not sent.
 - **EditMode (`ItemStackJoinTests`):** the size of every kind; joining with equal and unequal numbers of units on each side, the rounding, ticks near the end of the range, one side or neither with a clock that runs, units that do not fit and keep their own clock, joining onto nothing, units that are not equal, among them Blasting Powder that is set off and powder that is not; taking some, all, more than there are and none; settling for every outcome with the count kept; no rule gives a stack over its size or loses a unit; the stack sizes are those of the balancing sheet.
 - **EditMode (`ItemTests`):** two units are equal when everything about them is, and comparing them makes no garbage; the name a unit goes by; the hash is fixed, equal for equal content and different for any other definition or one more item; every item has an ID of its own, a category and a name; every name for a material with a condition stands for a plain material, and a plain one knows its names, the one with the most conditions first.
 - **EditMode (`ItemListTests`):** the list of the design and the catalog say the same, in both directions ([Data](#data)). It and the test of the sheet are skipped where the docs do not lie beside the game; `DocsTables` reads the tables of a doc for both.
-- **EditMode (`WhiteBlockTests`):** every item is built of white blocks without colliders; every container, a lump, a frozen liquid, a material that drifts, a pile and every look are their own; a vessel is seen only while the unit is loose.
+- **EditMode (`WhiteBlockTests`):** every item is built of white blocks without colliders; every container, a lump, a frozen liquid, a material that drifts, a pile and every look are their own; only a powder looks different while it is loose.
 - **In a running game** items are tested with the inventories that hold them: [_Inventory_Module › Testing Notes](_Inventory_Module.md#testing-notes). The denial for other items: [_Networking_Module › Testing Notes](../Networking/_Networking_Module.md#testing-notes).
 
 ---

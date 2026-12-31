@@ -41,6 +41,8 @@ What everything else is made of and kept in. These terms need no other term of t
 | Backpack | The inventory of a player for everything but the two weapons they fight with. Whatever a player takes goes into it; nothing is carried in the hands. | [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#the-backpack) |
 | Weapon slot | One of the two slots for the weapons a player fights with: one for a sword, one for a wand or a staff. | [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#weapon-slots) |
 | Loose stack | A unit, or several equal units together, that lie in a scene inventory. A unit that lands joins a loose stack of equal units close by. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#the-scene-inventory) |
+| Store | A place in the workshop where materials wait: a Raw Shelf, Rack, Lidded Pot, Bin or Tank. Each takes one kind of material. | [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md#stores) |
+| Storage | The inventory of a store. | [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md#what-a-store-holds) |
 | Vessel | A material container that is only for carrying: what a player carries a unit in that has no container of its own, and what such a unit lies in on the floor. A Ladle, a Phial or an Ember Pot. | [M_Item › Vessels](../02_Systems/Inventory/M_Item.md#vessels) |
 
 ## Movement
@@ -125,7 +127,6 @@ What works materials. Built on materials and inventories.
 | Leftover | What a station leaves over besides its product, and another station takes: Smoke, Slag, Taint. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#leftovers) |
 | Leftover tray | The output slots of a station that hold its Slag or Taint: a small tray beside it. Full, it stops the station. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#leftovers) |
 | Hearth | The fire of a station that burns Charcoal on the side. Its pieces lie in the fuel slots of the workstation inventory. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#fires) |
-| Store | Where units of one material wait: Raw Shelf, Rack, Lidded Pot, Bin or Tank. | [M_Material_Storage](../02_Systems/Processing/M_Material_Storage.md#stores) |
 | Stock | What a component is made from, where there is a choice: a blade metal, an essence or a timber. It sets one constant of the weapon. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#components) |
 | Component | One of the two parts of a weapon: a Blade, Hilt, Short Shaft, Long Shaft or Core. Made at a station; a modifier's materials are worked into it there. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#components) |
 

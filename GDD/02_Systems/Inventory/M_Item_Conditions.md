@@ -66,7 +66,7 @@ A material that bursts is the one exception. It has no clock until something set
 
 The clock starts when the material leaves the place that made it so: for as long as it lies there, nothing runs. A Glowing Ingot stays Hot where it was heated; it starts to cool when a player takes it, goes on cooling in the backpack and loose in the scene, and is a plain Iron Ingot when its time is up. From then on it runs in every inventory, a backpack and the floor among them, with two exceptions:
 
-- **An inventory that holds it up.** The owner of the inventory says which clock it holds up ([M_Inventory › What Its Owner Adds](M_Inventory.md#what-its-owner-adds)). A clock that was held up starts anew when the material is taken out.
+- **An inventory that holds it up.** The owner of the inventory says which clock it holds up ([M_Inventory › What Its Owner Adds](M_Inventory.md#what-its-owner-adds)); for a store: [M_Material_Storage › Clocks in a Store](M_Material_Storage.md#clocks-in-a-store). A clock that was held up starts anew, at full length, when the material is taken out.
 - **Anything Sealed.**
 
 ### The Clock of a Stack
@@ -91,7 +91,7 @@ A mishap costs time, not rare things. Only what the workshop can always make aga
 | Bound smoke thinned out | Nothing | Not at all: smoke is free |
 | Blasting Powder burst | Nothing | A new unit is made |
 | An ember died | Nothing | A new one is taken from a fire that burns |
-| A frozen block thawed | Its liquid, in a Phial where a player carried it; nothing if it lay on the floor | The liquid is frozen again |
+| A frozen block thawed | Its liquid, in a Phial, where a player carried it; nothing on the floor and in an inventory that takes no liquid, such as a Rack | The liquid is frozen again; what ran away is made anew |
 
 ### A Pile
 
@@ -135,12 +135,13 @@ A material that is about to set, fade or thaw shows it before it happens: a past
 ## Used By
 
 - [M_Inventory_Player](M_Inventory_Player.md): every clock runs in the backpack, and a dropped powder is a pile.
+- [M_Material_Storage](M_Material_Storage.md): which clock a store holds up.
 
 ## Waits for Later Steps
 
 What the design of conditions, clocks and mishaps holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The inventories that hold a clock up:** the stores with Storage, the stations with Processing. And a clock stops for good in a material that is being used to make something: with Processing.
+- **The stations that hold a clock up:** with Processing. And a clock stops for good in a material that is being used to make something: with Processing.
 - **A lit fire beside Blasting Powder** sets it off, and taking it away in time saves it: with Processing.
 - **A burst that throws players back:** with the first step that lets something push a character ([_Movement_System](../Movement/_Movement_System.md)).
 - **What lays each condition and what asks for one:** the stations and their recipes with Processing, when the team gets each condition with Research, the weapon modifiers made from a material with a condition with Crafting.
