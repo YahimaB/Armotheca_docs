@@ -42,13 +42,11 @@ The bench is a station that wants hands, and it is used like one ([M_Material_Pr
 
 | Input | What it does |
 | --- | --- |
-| Press interact | Takes the finished weapon. Where none lies, gives the first component of the backpack that fits |
-| Hold interact | Hammers the two parts together |
+| Press, hold | As at a station: take the weapon or give the first part that fits; hammer the two together |
 | Options button | Opens the window ([UI_Assembly_Bench](../../05_UI/Screens/UI_Assembly_Bench.md)): the parts on the bench beside the backpack, and the weapon they would make. Here a player picks which Blade goes in, and takes a part back |
 
 - **A weapon is always joined by a player:** no helper and no other station does it.
 - **It has no timing.** The Quality was decided when the parts were made.
-- **The weapon in the output has to be taken** before the next one can be made.
 - **The bench stands from the start** and needs no research.
 
 ## The Weapon

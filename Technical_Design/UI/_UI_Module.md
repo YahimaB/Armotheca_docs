@@ -257,7 +257,7 @@ What the window shows and does: [UI_Storage](../../GDD/05_UI/Screens/UI_Storage.
 What the window shows and does: [UI_Assembly_Bench](../../GDD/05_UI/Screens/UI_Assembly_Bench.md).
 
 - **`AssemblyBenchScreen`** is the window of a storage with other slots on the left: both screens derive from `AbstractExchangeScreen`, and share `SlotExchange`, `ExchangePanel` and `MoveHint` ([Storage](#storage)). `BenchPanel` is an `ExchangePanel` that says over each slot what it is for.
-- **`WeaponPreview`** writes the weapon of `Workstation.TryPreview`. It compares once per frame, as the marker does: the end of a job changes no slot that is shown.
+- **`WeaponPreview`** writes the weapon of `Workstation.Preview`. It compares once per frame, as the marker does: the end of a job changes no slot that is shown.
 
 ## Station Marker
 

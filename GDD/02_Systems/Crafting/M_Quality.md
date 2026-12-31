@@ -32,7 +32,7 @@ A stock is the material a component is made of: a metal for a Blade, an essence 
 - **The stock is a property of the component,** not another item: a Blade of Star-steel and a Blade of iron are both Blades.
 - **A stock sets one constant of the weapon and nothing else.** That of the payload sets Base Damage, that of the foundation how long the weapon's treatments last ([M_Weapon_Modifiers › Treatments](M_Weapon_Modifiers.md#treatments)).
 - **A Turned Shaft has its stock already:** it remembers the timber it was turned from and hands it on to the Hilt or the shaft. Wherever a recipe asks for a Turned Shaft, one of any timber does.
-- **A different substance makes a different thing.** A treated metal such as Quenched or Hexed Steel makes a modifier, never a component.
+- **A different substance makes a different thing.** Quenched or Hexed Steel is a material of its own: it makes a modifier, never a component.
 
 ### Equal Units
 
@@ -42,13 +42,11 @@ Two components or two weapons are equal only when everything they are made of is
 
 Quality tiers are named bands of the one Quality stat: **Crude**, **Standard**, **Masterwork** and **Flawless**. They add no hidden bonus.
 
-- **Standard** is what a skipped timing gives.
-- **Crude** is a botched one, **Masterwork** a good one, and **Flawless** needs nearly every strike to be perfect.
+Which strikes lead to which tier: [M_Processing_Mini_Game › What a Strike Gives](../Processing/M_Processing_Mini_Game.md#what-a-strike-gives).
 
 ## What Is No Stat
 
-- **A stock** is an identity: the name and the look follow it ([M_Weapon_Naming](M_Weapon_Naming.md)).
-- **A modifier** has a constant strength of its own that Quality does not change ([M_Weapon_Modifiers](M_Weapon_Modifiers.md)).
+Neither a stock, which only names the weapon and sets its constant, nor a modifier, which has a strength of its own ([M_Weapon_Modifiers › Groups](M_Weapon_Modifiers.md#groups)).
 
 ## Tunable Parameters
 

@@ -69,7 +69,7 @@ A system depends only on systems that are back. Where its docs or its code on `m
 | 5 | Inventory | The inventory model, the scene inventory and the player inventory; the presses that take and give. A slot holds a stack ([M_Item › Stacks](../GDD/02_Systems/Inventory/M_Item.md#stacks)), in every inventory | Back, 2026-12-30. What was left out: [below](#step-5-what-was-left-out) |
 | 6 | Storage | The five storages and their inventory; since step 7 also the window in which a player picks what to take and give | Back, 2026-12-31. What was left out: [below](#step-6-what-was-left-out) |
 | 7 | Stations | What a station does with what lies on it: works, recipes, fires, stands and circles, worked by a player or by itself. Without building and transport | Back, 2026-12-31. What was left out: [below](#step-7-what-was-left-out) |
-| 8 | Crafting | Components with a stock and a Quality, made in strikes; the assembly of two into a weapon, and its name; modifiers. With it the three stations a Core needs | In work since 2026-12-31 |
+| 8 | Crafting | Components with a stock and a Quality, made in strikes; the assembly of two into a weapon, and its name; modifiers. With it the three stations a Core needs | Back, 2026-12-31. What was left out: [below](#step-8-what-was-left-out) |
 | 9 | Orders | Clients, letters, delivery and gold: the way from a raw to a weapon to a client can be played | Not started |
 | 10 | Building | The grid, and placing, moving and taking down stations and storages | Not started |
 | 11 | Transport | Pixies with their wisps, nixies with their streams, imps and the Spirit Stand that makes them | Not started |

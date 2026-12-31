@@ -548,7 +548,7 @@ namespace Armotheca.Core
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Part, Payload);
+            return HashCode.Combine(Part, Payload.GetValueOrDefault()); // a nullable one would be boxed
         }
     }
 }

@@ -106,7 +106,7 @@ One intent serves all three: whether an option is done at once or held is a prop
 **Key statements**
 - `HoldProgress` is the count of one hold: the players at it, the progress in seconds of one player's work, and the time since the last player let go. It is plain C#.
 - `NetworkHold` runs it. It is a field of the target, opened in `OnInjected`, and there is one hold at a target at a time. It replicates the progress, who holds and how many may, and on the host it advances itself on the host tick for as long as somebody holds or progress is kept.
-- The target says the rest, through `IContinuousInteractable`: `BeginHold(optionId)` is called when a hold begins at an empty bar. The target may begin its job there, and answers how long the hold takes, for how many players it is, and whether it goes on with the next round (`HoldTerms.Once`, `HoldTerms.Repeating`). `CompleteHold(optionId, playerId)` is what a full bar does. A hold that does not repeat has ended by then, and nothing follows the call: a pooled object may despawn itself in it. A target whose repeating hold has nothing more to do calls `NetworkHold.EndAll` there, and everybody lets go.
+- The target says the rest, through `IContinuousInteractable`: `TermsOf(optionId)` answers on every peer how long the hold takes, for how many players it is, and whether it goes on with the next round (`HoldTerms.Once`, `HoldTerms.Repeating`, and `HoldTerms.Struck` for [Struck Holds](#struck-holds)). `BeginHold(optionId)` is called when a hold begins at an empty bar, for a target that begins a job with it. `CompleteHold(optionId, playerId)` is what a full bar does. A hold that does not repeat has ended by then, and nothing follows the call: a pooled object may despawn itself in it. A target whose repeating hold has nothing more to do calls `NetworkHold.EndAll` there, and everybody lets go.
 - Beginning another option while somebody holds the first is refused, and progress that was kept for another option is lost.
 - `IsBusyFor(playerId)` is true when every place is taken and the player has none of them. A target writes `Busy` from it.
 - Each further player adds `ExtraPlayerSpeedBonus` of one player's speed. `Join` refuses when all places are taken.
@@ -130,10 +130,10 @@ Design: [M_Continuous_Interaction › Holds That Strike](../../GDD/02_Systems/In
 
 **Key statements**
 - `HoldTerms.Struck(seconds)` is a hold for one player whose bar begins anew while the button is down, and which keeps nothing once it is let go.
-- **Letting go with the button** is told to the target: `InteractionExecutor.RequestStopHold` carries how high the bar stood for the player, and the host calls `IStruckInteractable.Strike(optionId, playerId, height)` after it has ended the hold. A roll, a screen, a way out of reach end the hold without a height, and the target hears nothing.
+- **Letting go with the button** is told to the target: `InteractionExecutor.RequestStopHold` carries how high the bar stood for the player, and the host calls `IStruckInteractable.Strike(height)` after it has ended the hold. A roll, a screen, a way out of reach end the hold without a height, and the target hears nothing.
 - **A full bar** is `CompleteHold`, as in every repeating hold.
 - **Letting go when the bar was just full** is dropped (`NetworkHold.EndAt`): the two bars can differ by a tick, and the host has then made that strike already.
-- **The bar the player sees is their own.** `PlayerInteractor.StrikeHeight01` counts on the player's machine from the moment the button became a hold; how long one bar takes the target says there too (`IStruckInteractable.FindStrikeSeconds`). It is null until the host has begun the hold, so one that is refused never shows, and again when the host has ended it. The replicated progress comes ten times a second and a round trip late, which is too coarse for a moment, so a struck hold replicates none.
+- **The bar the player sees is their own.** `PlayerInteractor.StrikeHeight01` counts on the player's machine from the moment the button became a hold; how long one bar takes the target says there too (`TermsOf`). It is null until the host has begun the hold, so one that is refused never shows, and again when the host has ended it. The replicated progress comes ten times a second and a round trip late, which is too coarse for a moment, so a struck hold replicates none.
 
 **Key decisions**
 - The bar starts on the client before the host knows of it, and letting go reaches the host as late as the start did, so both ends of the hold are off by the same time and both bars are of one length.
@@ -173,8 +173,8 @@ Design: [M_Material_Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.m
 **Key statements**
 - `MaterialStorage` is the one class for all five storages, and for the leftover tray of a station: a target with one `NetworkInventory` and one `NetworkHold`. It moves nothing itself: its press and its fill are those of `UnitOptions` ([Moving Units](#moving-units)), and `InventoryTransfer` carries them out.
 - **Its option is a local one** (`OpenOption`), always offered: the interface opens the window ([_UI_Module › Storage](../UI/_UI_Module.md#storage)). A storage that only gives has none and offers `WriteTakeStack` in its place.
-- **What has such a window** is an `ISlotWindow`: its name, the slots it shows, and `Move`. The storages are one, and the assembly bench is the other ([_Processing_Module › The Bench](../Processing/_Processing_Module.md#the-bench)).
-- **A move in the window** is a `SlotMove`: the direction, the slot, the unit the player saw there, and whether the whole stack goes. `PlayerInteractor.Move` asks for it. The host checks the reach as for any intent, and moves nothing if the slot holds units that are not equal to the one that was seen (`ItemValue.StacksWith`). Filter, room and clocks are those of every move.
+- **What has such a window** is an `ISlotWindow`: it has the slots to show, or null where the target has no window. The storages are one, and the assembly bench is the other ([_Processing_Module › The Bench](../Processing/_Processing_Module.md#the-bench)).
+- **A move in the window** is a `SlotMove`: the direction, the slot, the unit the player saw there, and whether the whole stack goes. `PlayerInteractor.Move` asks for it. The host checks the reach as for any intent (`InteractionExecutor`), has `UnitOptions` carry the move out, and moves nothing if the slot holds units that are not equal to the one that was seen (`ItemValue.StacksWith`). Filter, room and clocks are those of every move.
 - What the storages differ in is data: the `InventoryDefinition` with its slot count, its filter, the clock it holds up and whether it keeps to its first material ([_Inventory_Module › Data](../Inventory/_Inventory_Module.md#data)); a name key; and the prefab.
 - What lies in it is shown by Inventory's `SlotsView`: one unit of each stack at the place of its slot. The storage opens it with its slots and the presenter in `OnInjected`, on every spawn. The prefab has one place for each slot.
 - A storage can only give (`OnlyGives`, set on the prefab): then it has no fill and takes nothing from a player, and something else puts units in, as a station does with its tray.
@@ -301,8 +301,8 @@ namespace Armotheca.Interaction
 namespace Armotheca.Interaction
 {
     /// <summary>
-    /// Has options that are held. The target says how each is held, and does what begins with it and what a full bar does; everything else about it, such as who holds
-    /// and how far it is, the NetworkHold knows, which the target declares as a field.
+    /// Has options that are held. The target says how each is held, and does what begins with it and what a full bar does; everything else
+    /// about it, such as who holds and how far it is, the NetworkHold knows, which the target declares as a field.
     /// </summary>
     public interface IContinuousInteractable : IInteractable
     {
@@ -310,10 +310,15 @@ namespace Armotheca.Interaction
         NetworkHold GetHold();
 
         /// <summary>
-        /// Host: a hold of this option begins at an empty bar. The target begins its job, if it has one that starts with the hold, and says
-        /// how it is held: the answer may differ from one time to the next.
+        /// On every peer: how a hold of this option is held that begins now. Reads replicated state only and changes nothing; the answer may
+        /// differ from one time to the next.
         /// </summary>
-        HoldTerms BeginHold(byte optionId);
+        HoldTerms TermsOf(byte optionId);
+
+        /// <summary>Host: a hold of this option begins at an empty bar. For a target with a job that starts with the hold.</summary>
+        void BeginHold(byte optionId)
+        {
+        }
 
         /// <summary>
         /// Host. The bar is full, and a hold that does not repeat has ended already: the object may despawn itself in here. One that repeats
@@ -411,7 +416,9 @@ namespace Armotheca.Interaction
             return new InteractionOption(Id, Trigger, VerbKey, Blocked, IsLocal, IsHeld, unit.WithClock(0), null, count);
         }
 
-        /// <summary>The same option, and what it is about that is no unit, such as the work of a station. Null where only the number is told.</summary>
+        /// <summary>
+        /// The same option, and what it is about that is no unit, such as the work of a station. Null where only the number is told.
+        /// </summary>
         public InteractionOption About(string objectKey, int count = 0)
         {
             return new InteractionOption(Id, Trigger, VerbKey, Blocked, IsLocal, IsHeld, ItemValue.None, objectKey, count);
@@ -555,7 +562,8 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `Interaction/Domain/HoldTerms.cs` | How a hold is held: how long, for how many players, whether it repeats |
 | `Interaction/Runtime/LooseStackTarget.cs` | The target of a loose stack and what it offers: taking one unit, taking the stack, sweeping up a pile |
 | `Interaction/Runtime/MaterialStorage.cs` | The target of a storage, with its inventory and its hold |
-| `Interaction/Domain/SlotMove.cs` | What a player asks for in the window of a storage |
+| `Interaction/Domain/SlotMove.cs`, `ISlotWindow.cs` | What a player asks for in the window of a target, and the slots that window shows |
+| `Interaction/Runtime/IStruckInteractable.cs` | A target that is told of a strike |
 | `Interaction/InteractionPlayerInstaller.cs` | Registers in the local player scope: the `PlayerInteractor`, and hands it the character's `InteractionExecutor` |
 | `Interaction/InteractionSessionInstaller.cs` | Registers in the session scope: `InteractionSettings` |
 | `Interaction/AssemblyInfo.cs` | Lets the EditMode tests advance a hold, read the options of a loose stack and carry out a picked move |

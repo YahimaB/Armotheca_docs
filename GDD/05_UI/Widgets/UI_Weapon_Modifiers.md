@@ -18,11 +18,11 @@ Says which modifiers a weapon or a component carries, wherever its details are s
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
 | Modifiers | One line of the details | Every modifier with its group, in the order Basic, Shape, Element, Action: `Heavy (Basic), Burn (Element)` | [M_Weapon_Modifiers › Groups](../../02_Systems/Crafting/M_Weapon_Modifiers.md#groups) |
-| Life | One more line, only for a weapon with a treatment | How many expeditions its treatments last: `Treatments last 4 expeditions` | [M_Weapon_Modifiers › Treatments](../../02_Systems/Crafting/M_Weapon_Modifiers.md#treatments) |
+| Life | One more line, for a weapon with a treatment and for a loose Hilt or shaft | How many expeditions treatments last on it: `Treatments last 4 expeditions` | [M_Weapon_Modifiers › Treatments](../../02_Systems/Crafting/M_Weapon_Modifiers.md#treatments) |
 
 ## States
 
-- **Nothing carried:** no line.
+- **Nothing carried:** no line of modifiers.
 - **Over a weapon slot of the HUD** only the names stand, without groups and without life ([UI_Weapon_Slots](../Hud/UI_Weapon_Slots.md)).
 
 ## Input & Navigation

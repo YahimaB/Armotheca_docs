@@ -65,8 +65,8 @@ Owner: [M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.
 | Parameter | Value | Notes |
 | --- | --- | --- |
 | Strikes per component | 3* | The time of the job is shared equally among them |
-| Base Quality | 60* | So three plain strikes give a Standard component |
-| Perfect strike | +13 Quality* | Three of them give a Flawless one |
+| Base Quality | 60* |  |
+| Perfect strike | +13 Quality* |  |
 | Good strike | +5 Quality* |  |
 | Off-beat strike | −8 Quality* |  |
 | Perfect zone | 70–85% of the bar* |  |

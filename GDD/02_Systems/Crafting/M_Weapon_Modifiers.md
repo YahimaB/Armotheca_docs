@@ -26,7 +26,7 @@ What makes one weapon fight differently from another is the modifiers it carries
 
 What each modifier does in a fight: [M_Attack_Modifiers](../Combat/M_Attack_Modifiers.md) for Basic, Shape and Action, [M_Element_Effects](../Combat/M_Element_Effects.md) for Element.
 
-**A modifier's strength is a constant of the modifier,** not a stat of the weapon ([M_Quality › What Is No Stat](M_Quality.md#what-is-no-stat)).
+**A modifier's strength is a constant of the modifier,** not a stat of the weapon, and Quality does not change it.
 
 ## The Modifiers
 
@@ -72,7 +72,7 @@ The material explains the effect: an ingot's weight makes a weapon Heavy, a wire
 
 ## Working One In
 
-A modifier is worked into a component at the station that makes it: into a Blade at the Rune Anvil, into a Hilt or a shaft at the Carving Spindle, into a Core at the Spirit Stand. So these three stations stay busy however long the chains grow.
+A modifier is worked into a component at the station that makes it ([_Item_List › Components](../../03_Entities/Items/_Item_List.md#components)). So these three stations stay busy however long the chains grow.
 
 - **It is one work of the station,** "Work in a modifier", however many modifiers there are ([M_Material_Processing › One Work at a Time](../Processing/M_Material_Processing.md#one-work-at-a-time)).
 - **The material decides which modifier it is.** The component goes in first; then the station takes the material of any modifier, and one unit of it is used up. What is left of the material stays for the next component, and comes out when the station is set to another work.
@@ -85,17 +85,12 @@ A modifier is worked into a component at the station that makes it: into a Blade
 
 Basic and Shape modifiers are part of the weapon. Element and Action modifiers are treatments, and treatments fade.
 
-- **A treatment lasts a few expeditions,** the same number for an Element and an Action.
-- **How many depends on the timber of the weapon's foundation** ([Crafting › Foundation Timber](../../06_Balancing/Crafting.md#foundation-timber)). So a treatment on a loose component has no life yet: a stock of treated Blades keeps for ever.
+- **How many expeditions a treatment lasts is set by the timber of the weapon's foundation** ([Crafting › Foundation Timber](../../06_Balancing/Crafting.md#foundation-timber)), the same for an Element and an Action. So on a loose component a treatment has no life yet: treated Blades keep for ever.
 - **Until expeditions are back nothing fades** ([Waits for Later Steps](#waits-for-later-steps)). The details of a weapon say how many expeditions its treatments will last.
 
 ## Tunable Parameters
 
 Values: [Crafting › Foundation Timber](../../06_Balancing/Crafting.md#foundation-timber); how long working one in takes: [Processing › Stations](../../06_Balancing/Processing.md#stations)
-
-| Parameter | Meaning |
-| --- | --- |
-| Treatment life | How many expeditions an Element or an Action lasts, per timber of the foundation |
 
 ## UI
 

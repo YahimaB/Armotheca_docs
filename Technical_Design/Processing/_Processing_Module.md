@@ -45,11 +45,11 @@ classDiagram
         Progress01 : float
         GetOptions(playerId, buffer) int
         Interact(optionId, playerId) void
-        BeginHold(optionId) HoldTerms
+        TermsOf(optionId) HoldTerms
+        BeginHold(optionId) void
         CompleteHold(optionId, playerId) void
-        Strike(optionId, playerId, height) void
-        TryPreview(out weapon) bool
-        Move(move, playerId) void
+        Strike(height) void
+        Preview : ItemValue
     }
     class StrikeRules {
         <<static, Domain>>
@@ -73,9 +73,10 @@ classDiagram
         StrikesMade : int
         LastStrike : StrikeResult
         SetWork(work) void
+        BarSeconds : float
         TryBegin() bool
+        CompleteBar() void
         Strike(result) void
-        Finish() void
     }
     class Hearth {
         <<network module, Runtime>>
@@ -102,6 +103,7 @@ classDiagram
         IsBench : bool
         InputSlotCount : int
         TryFindWorkFor(unit, input, out work) bool
+        FindWorkFor(parts) StationWork
         Join(input) ItemValue
     }
     class StationWork {
@@ -118,8 +120,7 @@ classDiagram
         Joins : bool
         FitsModifiers : bool
         Accepts(unit, slot) bool
-        AcceptsNow(unit, slot, input) bool
-        AcceptsPart(part, slot, input) bool
+        Accepts(unit, slot, input) bool
         HasUnits(input) bool
         HasRoom(input, output) bool
         FindModifier(input) ModifierDefinition
@@ -241,7 +242,7 @@ classDiagram
 - **The press that sets the work** stands in place of a press that is blocked: where the input is empty and no job has begun, `StationOptions` looks for the first stack of the backpack that another work takes. The press then names that unit, and the host sets the work and gives it.
 - **The hold** is the work, for as many players as the definition says, or at a station that works alone the loading.
 - **The options,** in this order: take the product stack, load everything (only where the hold is the work), one for each work, take an ember. A station with one work has none for it.
-- **Setting the work** (`StationJobs.SetWork`) is refused while a job has begun. Whatever the new work does not take in the same slot is dropped beside the station. Works that share an ingredient have it in the same place, so that it stays; a test checks it. Only the materials of modifiers do not: they lie in the second slot, and come out where the new work has no use for them there. Setting the work that is set already changes nothing.
+- **Setting the work** (`StationJobs.SetWork`, never at the bench) is refused while a job has begun. Whatever the new work does not take in the same slot is dropped beside the station. Works that share an ingredient have it in the same place, so that it stays; a test checks it. Only the materials of modifiers do not: they lie in the second slot, and come out where the new work has no use for them there. Setting the work that is set already changes nothing.
 - **Beside the station** is a point on the prefab, in front of it. What slides off its input lands there too, because it is the place its inventories name for their slots.
 
 ---
@@ -258,7 +259,7 @@ classDiagram
   | Has a weapon as its product | The weapon joined from both ingredients ([The Bench](#the-bench)) |
   | Lays conditions | The unit of the first ingredient with them |
   | Works a modifier in | The unit of the first ingredient with the modifier that the material of the second one gives ([_Crafting_Module › Modifiers](../Crafting/_Crafting_Module.md#modifiers)) |
-- **The work that works modifiers in** has a list of `ModifierDefinition`s and knows which part of a weapon the station means (`IntoPayload`). Its first ingredient is the components the station makes and every weapon that has one, its second the materials of its modifiers. Its input takes a material only while a component or a weapon lies there (`AcceptsNow`), so an ingot in the backpack does not turn an empty anvil to modifiers.
+- **The work that works modifiers in** has a list of `ModifierDefinition`s and knows which part of a weapon the station means (`IntoPayload`). Its first ingredient is the components the station makes and every weapon that has one, its second the materials of its modifiers. Its input takes a material only while a component or a weapon lies there (`Accepts(unit, slot, input)`), so an ingot in the backpack does not turn an empty anvil to modifiers.
 - **Why a modifier does not go in** is a reason to stand still like the others: `PartFull` and `CarriesIt`.
 - **The verb of a work is its own** (`MakeKey`, `MakesKey`), because a modifier is worked in and not made.
 - `HasUnits(input)` tells whether all units of one job lie there.
@@ -278,7 +279,7 @@ classDiagram
 - **Finishing:** the leftover goes onto the tray and the product into the output with `InventoryTransfer.Create`, the hearth burns one job, and only then the stored product is cleared and the next job looked for.
 - **A leftover that drifts** is not in the data: smoke is gone as it rises.
 - **Alone,** where the `MaxPlayers` of the definition is 0: the job has the tick at which it ends, and the host ticks until then. A next job is looked for whenever a slot of the input, the output, the fuel or the tray changes.
-- **By hand:** `BeginHold` begins the job, if none has begun. At a full bar `CompleteHold` finishes it and begins the next one, and where none can begin the station ends the hold for everybody (`NetworkHold.EndAll`). Both are calls into `StationJobs`; the hold stays with the station.
+- **By hand:** `BeginHold` begins the job, if none has begun. At a full bar `CompleteHold` calls `StationJobs.CompleteBar`, which finishes it, and begins the next one, and where none can begin the station ends the hold for everybody (`NetworkHold.EndAll`). Both are calls into `StationJobs`; the hold stays with the station.
 - **`Progress01`** of the station is that of the hold, or for a job that runs alone the share of its time that has passed, which every peer counts from the tick at which it ends.
 
 ---
@@ -290,7 +291,7 @@ Design: [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mi
 - **A work is struck when its product is a component** (`StationWork.IsStruck`). Its time is shared among the strikes, so one bar of the hold is one strike.
 - **The hold tells the station of a strike** in one of two ways ([_Interaction_Module › Struck Holds](../Interaction/_Interaction_Module.md#struck-holds)): the player let go at some height of the bar, or the bar was full.
 - **`StrikeRules.Judge(height, settings)`** says what letting go was: `None` before the hammer is up, else `OffBeat`, `Good` or `Perfect`. A full bar is `Plain`. `StrikeRules.ChangeOf` is what each does to the Quality.
-- **`StationJobs.Strike(result)`** counts the strike and changes the Quality of the product that the job has stored already. The last one finishes the job as a full bar does elsewhere.
+- **`StationJobs.Strike(result)`** counts the strike and changes the Quality of the product that the job has stored already. The last one finishes the job as a full bar does elsewhere. `BarSeconds` and `CompleteBar` say how long one bar of the work is and what a full one does, so whoever works a station without a hold needs no more than these.
 - **Replicated** besides the product are the number of strikes made and the last result, for the bar and for a player who goes on with the job of another.
 - **`Progress01`** of the station is the share of the strikes that are made, because the bar of the hold begins anew with each.
 - **The host trusts the height** a client sends: it is what the player saw. The host does not check a character's movement either ([_Movement_Module › Networking](../Movement/_Movement_Module.md#networking)).
@@ -302,11 +303,11 @@ Design: [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mi
 Design: [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md).
 
 - **The assembly bench is a `Workstation`** whose works all give a weapon (`StationDefinition.IsBench`): Hilt + Blade, Short Shaft + Core, Long Shaft + Core. Foundation and payload have the same slot in all three.
-- **It follows its parts.** Elsewhere the input takes what the set work needs; at the bench it takes what any work needs that goes together with what lies there, so that a Core can become a wand or a staff. After every change of its input the host sets it to the first work that takes all of it. While a job has begun it keeps its work and takes only what that needs.
+- **Its parts say its work,** so it is worked out and not stored: the first work that takes all that lies there (`StationDefinition.FindWorkFor`), or while a job runs the one that gives its product. Every peer does so from the slots. The input takes what goes together with what lies there for any of its works, so that a Core can become a wand or a staff, and during a job only what the running work needs.
 - **Two parts with modifiers of one group** do not go together (`WeaponRules.CanJoin`). The filter of the input asks it, so such a part is never on the bench.
-- **Its options button opens a window** (`StationOptions.OpenOption`, a local option), which stands in place of every other option. A move in the window goes the way of one at a storage ([_Interaction_Module › Storages](../Interaction/_Interaction_Module.md#storages)): the bench is an `ISlotWindow` over its input, so parts can be taken back.
-- **`Workstation.TryPreview(out weapon)`** is the weapon that the two parts would make, for the window and the marker, or the one that is being made: its parts are used up as the job begins. Every peer works it out, once for each change of a part.
-- **Which two parts go together** says one method, `StationWork.AcceptsPart`: the filter, the choice of the work and the preview follow from it.
+- **Its options button opens a window** (`StationOptions.OpenOption`, a local option), which stands in place of every other option. A move in the window goes the way of one at a storage ([_Interaction_Module › Storages](../Interaction/_Interaction_Module.md#storages)): the bench is an `ISlotWindow` over its input, so parts can be taken back. Every other station has no slots to show, and the host refuses a move there.
+- **`Workstation.Preview`** is the weapon that the two parts would make, for the window and the marker, or the one that is being made: its parts are used up as the job begins. Every peer works it out, once for each change of a part.
+- **Which two parts go together** says one method, `StationWork.Accepts(unit, slot, input)`: whether a slot takes a unit beside what lies there. The filter of every station asks it.
 
 ---
 

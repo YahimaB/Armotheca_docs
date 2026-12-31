@@ -29,7 +29,6 @@ status: Draft
 
 - **Dependencies:** `Armotheca.Crafting` references Core and Inventory. Processing, which makes the components, stands above it.
 - **The module is rules and one settings asset.** It has no component, no network object and no tick: what is made is made by a station.
-- **A plain unit costs nothing more on the network** ([Networking](#networking)), and one reference more in memory.
 
 ---
 
@@ -66,7 +65,7 @@ status: Draft
 - **`ItemMake.Of(part)`** is for a component and a Turned Shaft, **`ItemMake.Of(foundation, payload)`** for a weapon.
 - **A Turned Shaft** has a part with a stock and nothing else: no Quality, no modifiers.
 - **`StacksWith`** of two units compares their makes too, so Turned Shafts of two timbers lie in two stacks.
-- **The stock of a new part** is handed on: from a unit that has a stock that stock, from any other unit the item itself. So the timber goes from the log into the Turned Shaft and from there into the Hilt.
+- **The stock of a new part** is handed on (`WeaponRules.StockOf`): from a unit that has a stock that stock, from any other unit the item itself. So the timber goes from the log into the Turned Shaft and from there into the Hilt.
 
 ---
 
@@ -74,7 +73,7 @@ status: Draft
 
 Design: [M_Quality](../../GDD/02_Systems/Crafting/M_Quality.md).
 
-- **`WeaponRules.QualityOf(unit)`** is the Quality of a component, or the average of both parts of a weapon with a half rounded up. `BaseDamageOf(unit)` and `TreatmentLifeOf(unit)` read the stock of the payload and of the foundation; of a loose component only the one it has.
+- **`WeaponRules.QualityOf(unit)`** is the Quality of a component, or the average of both parts of a weapon ([M_Quality › The Two Stats](../../GDD/02_Systems/Crafting/M_Quality.md#the-two-stats)). `BaseDamageOf(unit)` and `TreatmentLifeOf(unit)` read the stock of the payload and of the foundation; of a loose component only the one it has.
 - **`QualityRules`** has the range, which is part of the locked stat model and no balancing value, and gives the `QualityTier` of a Quality from the bands of `CraftingSettings`.
 - **How a component gets its Quality** is the job of the station: [_Processing_Module › Strikes](../Processing/_Processing_Module.md#strikes).
 
@@ -97,6 +96,7 @@ Design: [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md
 - **`ModifierRules.RefusalFor(unit, modifier, intoPayload)`** says why it cannot be worked in: the part holds two of other groups, or the unit carries it already. `intoPayload` tells which part of a weapon is meant; of a component there is only one.
 - **`ModifierRules.Fit(unit, modifier, intoPayload)`** gives the unit with it: the modifier of the same group goes, wherever it sits, and then the new one goes into the part that is meant. It puts the two of a part in the order of their groups, so units with the same modifiers are equal in whatever order they were worked in.
 - **`ModifierRules.Find(unit, group)`** is what a unit carries of a group, from either part. The name, the details and later Combat ask it.
+- **`ModifierRules.IsTreatment(group)`** says which groups fade.
 - **Which material gives which modifier** is a field of the definition. No two modifiers of one station share a material; a test checks it.
 
 ---
@@ -122,7 +122,6 @@ Runtime state: none of its own. A make lives in its unit, wherever that lies.
 
 - **A make goes with its unit** (`ItemStackPacker`, [Items › Networking](../Inventory/Items.md#networking)). Whether one follows is known from the item, which is sent first, so a plain unit does not say so and stays as small as it was.
 - **A part** is the place of its stock in the catalog, its Quality and two modifiers, each as its place in the catalog plus one, 0 for none. A weapon is its two parts one after the other.
-- **The stats and the name are not sent:** every peer works them out from the parts.
 - **At a join** the hash of the catalog covers the stocks' constants and the modifiers, so two peers with different ones do not play together.
 
 ---

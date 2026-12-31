@@ -15,7 +15,7 @@ A one-handed weapon, joined from a [Hilt](../../Components/E_Hilt/E_Hilt.md) (fo
 
 ## Stats
 
-Quality and Base Damage only ([M_Quality](../../../../02_Systems/Crafting/M_Quality.md)). It carries up to four modifiers, one of each group ([M_Weapon_Modifiers](../../../../02_Systems/Crafting/M_Weapon_Modifiers.md)).
+The two that every weapon has, and what its parts carry: [M_Assembly › The Weapon](../../../../02_Systems/Crafting/M_Assembly.md#the-weapon).
 
 ## Mechanics
 

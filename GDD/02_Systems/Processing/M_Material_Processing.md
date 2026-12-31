@@ -153,7 +153,7 @@ A hearth that runs empty glows on for a while, and Charcoal that arrives in time
 
 ## Components
 
-The five components of the weapons are made at three stations like any material: the Blade at the Rune Anvil, the Hilt and the shafts at the Carving Spindle, the Core at the Spirit Stand ([_Item_List › Components](../../03_Entities/Items/_Item_List.md#components)). What is different about them:
+The five components of the weapons are made at three stations like any material ([_Item_List › Components](../../03_Entities/Items/_Item_List.md#components)). What is different about them:
 
 - **A component keeps what it was made from** as its stock, and so does a Turned Shaft ([M_Quality › Stocks](../Crafting/M_Quality.md#stocks)).
 - **It has a Quality,** set by the strikes of the player who makes it ([M_Processing_Mini_Game](M_Processing_Mini_Game.md)).

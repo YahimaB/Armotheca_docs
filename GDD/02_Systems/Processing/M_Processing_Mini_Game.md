@@ -37,12 +37,12 @@ Every component starts at the same Quality, and each strike changes it.
 | Plain | Not let go at all: the bar fills and the hammer falls by itself | Stays as it is |
 
 - **Letting go early is no strike.** Until the hammer is up, the player just puts it down again, and nothing is lost.
-- **Playing it well** leads to Masterwork and Flawless ([M_Quality › Quality Tiers](../Crafting/M_Quality.md#quality-tiers)).
-- **A botched strike never destroys material.** The worst that comes out is a Crude component.
+- **Which tier comes out** ([M_Quality › Quality Tiers](../Crafting/M_Quality.md#quality-tiers)): Standard with plain strikes only, Masterwork with good ones, Flawless when every strike is perfect, and Crude when every one is off-beat.
+- **A botched strike never destroys material.**
 
 ## Skipping It
 
-A player who keeps the button down skips the timing: the plain strikes follow one another by themselves, and the component is a Standard one. So nobody has to play it, and it needs no setting.
+Keeping the button down is the skip: the plain strikes follow one another by themselves. So nobody has to play the timing, and it needs no setting.
 
 ## Interruptions
 

@@ -16,8 +16,7 @@ The payload of a sword ([M_Assembly](../../../../02_Systems/Crafting/M_Assembly.
 ## Mechanics
 
 - **Made** at the Rune Anvil, from a Hot blade metal ([_Item_List › Components](../../_Item_List.md#components)).
-- **Its Quality** comes from the strikes of the player who makes it ([M_Processing_Mini_Game](../../../../02_Systems/Processing/M_Processing_Mini_Game.md)).
-- **It carries up to two modifiers,** worked in at the same station ([M_Weapon_Modifiers](../../../../02_Systems/Crafting/M_Weapon_Modifiers.md)).
+- **Its stock, its Quality and its modifiers:** as every component has them ([M_Material_Processing › Components](../../../../02_Systems/Processing/M_Material_Processing.md#components)).
 
 ## UI
 

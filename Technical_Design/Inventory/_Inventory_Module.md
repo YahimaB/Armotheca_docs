@@ -463,6 +463,7 @@ Until stations make units and realms give them, the `Workshop` scene holds loose
 | `DevTools/Items/TestLoosePlace.cs` | Host: one place, what was laid there last, and when it is laid anew |
 | `DevTools/Items/TestLooseLayout.cs` | Where each place lies |
 | `DevTools/Items/LooseStacks.cs` | Finds the loose stacks of the loaded scenes on any peer, for tests and the bot |
+| `DevTools/Items/TestUnits.cs` | A unit of any item for the places and for tests: what keeps what it was made from is made of iron, verdant essence or Ironwood |
 | `DevTools/Items/StackLines.cs` | Every loose stack and every filled slot of the players and the storages as a line of text, the same on the host and on a client for the same state |
 
 

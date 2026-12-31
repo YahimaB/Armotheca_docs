@@ -52,8 +52,6 @@ Owner: [M_Quality](../02_Systems/Crafting/M_Quality.md#stocks)
 
 Owner: [M_Weapon_Modifiers › Treatments](../02_Systems/Crafting/M_Weapon_Modifiers.md#treatments)
 
-The timber of a Hilt or a shaft sets how many expeditions a treatment lasts, the same for an Element and an Action.
-
 | Timber | Treatment life | Notes |
 | --- | --- | --- |
 | Ironwood | 2 expeditions* |  |
