@@ -463,10 +463,12 @@ namespace Armotheca.Interaction
         BackpackFull = 3, // the target has something to take, and the backpack no room for it
         NothingToGive = 4, // no stack in the backpack is accepted here
         TargetFull = 5, // one is accepted, and the target has no room for it
-        UnitsMissing = 6, // this one and the next three: why a station cannot begin its job
+        UnitsMissing = 6, // this one and the next five: why a station cannot begin its job
         OutputFull = 7,
         TrayFull = 8, // the one for leftovers
-        NoFire = 9
+        NoFire = 9,
+        PartFull = 10, // the component there carries two other modifiers
+        CarriesIt = 11 // it carries this modifier already
     }
 }
 ```

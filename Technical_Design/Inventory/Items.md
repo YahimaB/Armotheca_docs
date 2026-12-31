@@ -585,6 +585,12 @@ namespace Armotheca.Core
             return new ItemPart(Stock, quality, FirstModifier, SecondModifier);
         }
 
+        /// <summary>In the order of their groups, and one alone is the first: two parts are equal only if both stand in the same place.</summary>
+        public ItemPart WithModifiers(ModifierDefinition firstModifier, ModifierDefinition secondModifier = null)
+        {
+            return new ItemPart(Stock, Quality, firstModifier, secondModifier);
+        }
+
         public bool Equals(ItemPart other)
         {
             return ReferenceEquals(Stock, other.Stock) && Quality == other.Quality && ReferenceEquals(FirstModifier, other.FirstModifier) &&
@@ -847,6 +853,7 @@ The other files of items:
 | `Inventory/Data/WhiteBlock.cs` | One block of a look: its shape, place, size and turn |
 | `Inventory/View/WhiteBlockLooks.cs` | The blocks every look is made of, as a table |
 | `Inventory/View/WhiteBlockItemPresenter.cs` | Decides which look a unit has and builds it |
+| `Editor/Items/ModifierTable.cs`, `ModifierRow.cs` | The table of the modifiers that are in the game ([_Crafting_Module › Data](../Crafting/_Crafting_Module.md#data)) |
 | `Editor/Items/ItemTable.cs` | The one table of every item, in the order of the list; a name takes from its plain material what its row leaves out |
 | `Editor/Items/ItemRow.cs` | A row of the table, and the short ways to write one, with the stack size by kind |
 | `Editor/Items/ItemBuilder.cs` | Writes the definitions, the catalog and the names from the table |

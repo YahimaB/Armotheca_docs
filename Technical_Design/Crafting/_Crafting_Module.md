@@ -95,7 +95,7 @@ Design: [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md
 
 - **`ModifierDefinition`** says what a modifier is: its ID, its group and its material. What it does in a fight will be Combat's.
 - **`ModifierRules.RefusalFor(unit, modifier, intoPayload)`** says why it cannot be worked in: the part holds two of other groups, or the unit carries it already. `intoPayload` tells which part of a weapon is meant; of a component there is only one.
-- **`ModifierRules.Fit(unit, modifier, intoPayload)`** gives the unit with it: the modifier of the same group goes, wherever it sits, and then the new one goes into the part that is meant.
+- **`ModifierRules.Fit(unit, modifier, intoPayload)`** gives the unit with it: the modifier of the same group goes, wherever it sits, and then the new one goes into the part that is meant. It puts the two of a part in the order of their groups, so units with the same modifiers are equal in whatever order they were worked in.
 - **`ModifierRules.Find(unit, group)`** is what a unit carries of a group, from either part. The name, the details and later Combat ask it.
 - **Which material gives which modifier** is a field of the definition. No two modifiers of one station share a material; a test checks it.
 
@@ -145,7 +145,8 @@ No other module implements or derives from a type of this one, so nothing is lis
 
 ## Testing Notes
 
-- **EditMode (`CraftingTests`),** with the items of the game: the average of two Qualities and its rounding; the tier at each border; Base Damage and treatment life from the right part; what a weapon keeps of its parts; two parts with modifiers of one group; a modifier that replaces the one of its group in the other part; a part that is full; one that is there already.
+- **EditMode (`CraftingTests`),** with the items of the game: the average of two Qualities and its rounding; the tier at each border; Base Damage and treatment life from the right part; what a weapon keeps of its parts.
+- **EditMode (`ModifierRulesTests`):** a modifier that replaces the one of its group, also in the other part; a part that is full; one that is there already; that the order does not matter; which parts can be joined.
 - **EditMode (`CraftingSheetTests`):** the modifiers, the stocks and their constants, the words and the tiers against the docs.
 - **EditMode (`ItemMakeTests`):** units with equal makes are equal, and stack where their item does; a unit goes through the packer and comes back the same, plain and crafted; the catalog's hash changes with a constant and with a modifier.
 - **In a running game** the module is tested with the stations that use it: [_Processing_Module › Testing Notes](../Processing/_Processing_Module.md#testing-notes).

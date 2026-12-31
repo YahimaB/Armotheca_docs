@@ -204,7 +204,7 @@ What they are: [M_Weapon_Naming](../../GDD/02_Systems/Crafting/M_Weapon_Naming.m
 - **`ItemWords.NameOf(unit)`** is the one place that names a unit. A plain unit has its text; a component and a Turned Shaft put the word of their stock before it; a weapon puts both stocks before it, the word of its Element at the front and its Action at the end. The formats are texts.
 - **Whoever names a unit has the unit,** not a key: an option of a target carries it ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
 - **`ItemWords.DetailsOf`** adds for a component and a weapon the Quality with its tier, the Base Damage, the modifiers with their groups, and for a weapon with a treatment how long it lasts. The numbers come from Crafting's rules.
-- **`ItemWords.ModifiersOf(unit)`** is the short list over a weapon slot of the HUD.
+- **`ItemWords.ModifiersOf(unit)`** is the short list under the weapon in its slot, on the HUD and in the backpack.
 
 ## Backpack
 

@@ -47,6 +47,20 @@ classDiagram
         Interact(optionId, playerId) void
         BeginHold(optionId) HoldTerms
         CompleteHold(optionId, playerId) void
+        Strike(optionId, playerId, height) void
+        TryPreview(out weapon) bool
+        Move(move, playerId) void
+    }
+    class StrikeRules {
+        <<static, Domain>>
+        Judge(height, settings) StrikeResult
+        ChangeOf(result, settings) int
+    }
+    class WeaponRules {
+        <<static, Crafting>>
+    }
+    class ModifierRules {
+        <<static, Crafting>>
     }
     class StationJobs {
         <<network module, Runtime>>
@@ -56,8 +70,11 @@ classDiagram
         Progress01 : float
         Open(definition, input, output, findTray, findHearth) void
         Accepts(unit, slot) bool
+        StrikesMade : int
+        LastStrike : StrikeResult
         SetWork(work) void
         TryBegin() bool
+        Strike(result) void
         Finish() void
     }
     class Hearth {
@@ -82,8 +99,10 @@ classDiagram
         Fire : StationFire
         Works : StationWork[]
         WorksAlone : bool
+        IsBench : bool
         InputSlotCount : int
-        TryFindWorkFor(unit, out work) bool
+        TryFindWorkFor(unit, input, out work) bool
+        Join(input) ItemValue
     }
     class StationWork {
         <<Data>>
@@ -92,14 +111,25 @@ classDiagram
         Lays : MaterialConditions
         Leftover : ItemDefinition
         Seconds : float
+        Modifiers : ModifierDefinition[]
+        IntoPayload : bool
         NameKey : string
+        IsStruck : bool
+        Joins : bool
+        FitsModifiers : bool
         Accepts(unit, slot) bool
+        AcceptsNow(unit, slot, input) bool
+        AcceptsPart(part, slot, input) bool
         HasUnits(input) bool
-        Make(unit) ItemValue
+        HasRoom(input, output) bool
+        FindModifier(input) ModifierDefinition
+        RefusalFor(input) FitRefusal
+        Make(input, quality) ItemValue
     }
     class StationIngredient {
         <<Data>>
         Items : ItemDefinition[]
+        Conditions : MaterialConditions
         IsLump : bool
         Count : int
         Matches(unit) bool
@@ -108,6 +138,10 @@ classDiagram
         <<asset, Data>>
         JobsPerCharcoal : int
         GlowSeconds : float
+        StrikesPerComponent : int
+        BaseQuality : int
+        PerfectZone, GoodZone : Vector2
+        StrikeFrom : float
         Charcoal : ItemDefinition
         Ember : ItemDefinition
     }
@@ -142,6 +176,10 @@ classDiagram
     Hearth *-- NetworkInventory : contains the fuel
 
     Workstation ..> StationOptions : uses
+    Workstation ..> StrikeRules : uses
+    StationJobs ..> StrikeRules : uses
+    StationWork ..> WeaponRules : uses
+    StationWork ..> ModifierRules : uses
     Workstation ..> InventoryTransfer : uses
     StationJobs ..> InventoryTransfer : uses
     StationJobs ..> Hearth : asks for fire, burns one job
@@ -149,7 +187,7 @@ classDiagram
     Hearth ..> ProcessingSettings : uses
 ```
 
-`NetworkInventory`, `InventoryTransfer` and `IItemFilter` belong to [_Inventory_Module](../Inventory/_Inventory_Module.md), `NetworkHold` and `MaterialStorage` to [_Interaction_Module](../Interaction/_Interaction_Module.md).
+`NetworkInventory`, `InventoryTransfer` and `IItemFilter` belong to [_Inventory_Module](../Inventory/_Inventory_Module.md), `NetworkHold` and `MaterialStorage` to [_Interaction_Module](../Interaction/_Interaction_Module.md), `WeaponRules` and `ModifierRules` to [_Crafting_Module](../Crafting/_Crafting_Module.md).
 
 ---
 
@@ -203,7 +241,7 @@ classDiagram
 - **The press that sets the work** stands in place of a press that is blocked: where the input is empty and no job has begun, `StationOptions` looks for the first stack of the backpack that another work takes. The press then names that unit, and the host sets the work and gives it.
 - **The hold** is the work, for as many players as the definition says, or at a station that works alone the loading.
 - **The options,** in this order: take the product stack, load everything (only where the hold is the work), one for each work, take an ember. A station with one work has none for it.
-- **Setting the work** (`StationJobs.SetWork`) is refused while a job has begun. Whatever the new work does not take in the same slot is dropped beside the station. Works that share an ingredient have it in the same place, so that it stays; a test checks it.
+- **Setting the work** (`StationJobs.SetWork`) is refused while a job has begun. Whatever the new work does not take in the same slot is dropped beside the station. Works that share an ingredient have it in the same place, so that it stays; a test checks it. Only the materials of modifiers do not: they lie in the second slot, and come out where the new work has no use for them there. Setting the work that is set already changes nothing.
 - **Beside the station** is a point on the prefab, in front of it. What slides off its input lands there too, because it is the place its inventories name for their slots.
 
 ---
@@ -220,8 +258,9 @@ classDiagram
   | Has a weapon as its product | The weapon joined from both ingredients ([The Bench](#the-bench)) |
   | Lays conditions | The unit of the first ingredient with them |
   | Works a modifier in | The unit of the first ingredient with the modifier that the material of the second one gives ([_Crafting_Module › Modifiers](../Crafting/_Crafting_Module.md#modifiers)) |
-- **The work that works modifiers in** has a list of `ModifierDefinition`s and knows which part of a weapon the station means (`IntoPayload`). Its first ingredient is the components the station makes and every weapon that has one, its second the materials of its modifiers. Its input takes a material only while a component or a weapon lies there, so an ingot in the backpack does not turn an empty anvil to modifiers.
+- **The work that works modifiers in** has a list of `ModifierDefinition`s and knows which part of a weapon the station means (`IntoPayload`). Its first ingredient is the components the station makes and every weapon that has one, its second the materials of its modifiers. Its input takes a material only while a component or a weapon lies there (`AcceptsNow`), so an ingot in the backpack does not turn an empty anvil to modifiers.
 - **Why a modifier does not go in** is a reason to stand still like the others: `PartFull` and `CarriesIt`.
+- **The verb of a work is its own** (`MakeKey`, `MakesKey`), because a modifier is worked in and not made.
 - `HasUnits(input)` tells whether all units of one job lie there.
 - `HasRoom(input, output)` tells whether the output takes what a job gives. It is asked every frame, so it compares and makes no unit.
 - **What a work goes by** (`NameKey`) is its product, the condition that it lays, or "a modifier".
@@ -362,13 +401,17 @@ No other module implements or derives from a type of this one, so nothing is lis
 ## Testing Notes
 
 - **EditMode (`StationWorkTests`),** with the stations of the game: a slot takes its own ingredient only, under exactly the conditions of its name; a seal does not matter; a choice; a lump only where one is asked for; when all units of a job are there; what a job gives, also where a condition is laid; the first work that takes a unit.
+- **EditMode (`StrikeRulesTests`):** what letting go is at each border of the zones, and what each strike does.
+- **EditMode (`BenchTests`):** what the bench takes with each part on it, and with a modifier of the same group; that it follows its parts, also those put in during a job; a part taken back.
 - **EditMode (`HearthTests`),** without a network: a dark hearth takes Charcoal and waits for an ember; an ember alone makes it glow; what fuel it takes and when; a piece lasts for its jobs and the next one follows; one that runs empty glows for its time.
 - **EditMode (`StationJobsTests`),** without a network: of several reasons to stand still the first in the order of the design; a job uses its units up as it begins and remembers what it gives; one that is done gives product and leftover and burns in the hearth; none begins while one has begun; what another work does not take lands beside the station.
 - **EditMode (`StationListTests`):** the definitions against the design, read from the docs: which stations are in the game, their products, recipes, times, hands and fires, the blade metals, the values of a fire. Works that share an ingredient have it in the same slot, and none lays a fading condition on a unit that has one. Skipped where the docs do not lie beside the game.
 - **EditMode (`StationContentTests`):** every definition has one prefab, which stands in the `Workshop` once, with a place for every slot, a point beside it on the floor, a flame exactly where it has a fire, and a tray exactly where something is left over; its words have texts, and its options fit into the list.
 - **EditMode (`StationWordsTests`):** what the marker and the list say.
 - **PlayMode (`StationTests`):** a host alone, with real key presses: the chain from ore to a Forged Head; the kiln loaded by a hold, working alone and emptied by the options; a hold that goes on from job to job, and a job that was let go; what cools on the anvil slides off; an empty maw follows what is given, a work chosen from the list, and what then comes out; the work stays while a job has begun; Charcoal shared by recipe and fire, and a full tray; Molten Steel cast in time and a lump melted again; a hearth that went dark, lit with an ember of the forge.
-- **PlayMode, second process (`TwoPlayerInventoryTests`):** a guest chooses a work from the list and does a job of it; a guest who joins late sees the work, the job, the fire and the slots of every station as the host does.
+- **PlayMode (`StrikeTests`):** a Blade in three strikes in the zone, one by just holding, and what is no strike: letting go early, a roll, a screen.
+- **PlayMode (`AssemblyTests`, `AssemblyBenchScreenTests`, `ModifierTests`):** from the raws to a sword in its slot; the window of the bench; a modifier worked into a finished sword.
+- **PlayMode, second process (`TwoPlayerInventoryTests`):** a guest makes a Hilt and joins a sword, and the host has the same units; a guest chooses a work from the list and does a job of it; a guest who joins late sees the work, the job, the fire and the slots of every station as the host does.
 - **Not tested:** two players at one station in a running game; a station that is worked while its host's clock and the guest's differ.
 
 ---
