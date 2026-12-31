@@ -159,5 +159,5 @@ What `master` holds of the module and this branch does not ([Rebuild_Plan](../..
 - **How much of a treatment is used up:** an `ItemPart` then needs for each modifier the number of expeditions it has been on, and the number of the last one that counted (`ModifierMark` of `master`). With Exploration.
 - **What a modifier does:** `AttackModifierDefinition` of Combat, one for each `ModifierDefinition`.
 - **A modifier of two materials:** `Material` becomes a list, and the work gets a third slot. With the first station that makes such a material.
-- **Tier, ★ and what has to be researched before:** with Progression. What the team can make is worked out from the stations and is no data of a stock or a modifier ([_Processing_Module › What Can Be Made](../Processing/_Processing_Module.md#what-can-be-made)).
+- **Tier, ★ and what has to be researched before:** with Progression.
 - **Saving a make:** with the step that brings saving back.

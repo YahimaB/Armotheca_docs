@@ -54,13 +54,11 @@ Owner: [M_Commission_Criteria](../02_Systems/Orders/M_Commission_Criteria.md)
 | [E_Arcane_Academy](../03_Entities/NPCs/Clients/E_Arcane_Academy/E_Arcane_Academy.md) | Wand, Staff | Masterwork–Flawless | 100%* | 0%* | 20%* |
 | [E_Eccentric_Collectors](../03_Entities/NPCs/Clients/E_Eccentric_Collectors/E_Eccentric_Collectors.md) | Sword, Wand, Staff | Standard–Masterwork | 50%* | 50%* | 100%* |
 
-Each of the three chances is drawn by itself. A named material is that of the foundation or of the payload, equally often; a Shape is named as often as an Action.
-
 ## Pay
 
 Owner: [M_Letter_Flow › Pay](../02_Systems/Orders/M_Letter_Flow.md#pay)
 
-The gold of a letter is the gold per piece of its client, times the pieces, times all of these, rounded to 5.
+Gold is rounded to 5.
 
 | Parameter | Value | Notes |
 | --- | --- | --- |
@@ -68,9 +66,9 @@ The gold of a letter is the gold per piece of its client, times the pieces, time
 | Multiplier of the tier it asks for: Standard | 1* |  |
 | Multiplier of the tier it asks for: Masterwork | 1.6* |  |
 | Multiplier of the tier it asks for: Flawless | 2.4* |  |
-| Base Damage that pays the plain price | 20* | A letter that names the material of the payload pays its [Base Damage](Crafting.md#payload-damage) divided by this, and never less than the plain price. A named timber pays nothing extra |
+| Base Damage that pays the plain price | 20* | The price is multiplied by the [Base Damage](Crafting.md#payload-damage) of the named material divided by this |
 | Added for each named modifier | +25%* | Element, Shape and Action alike |
-| Bonus for Flawless work | +50% | Of the gold of the letter, rounded to 5 as well |
+| Bonus for Flawless work | +50% | Of the gold of the letter |
 
 ## UI Thresholds
 
@@ -82,7 +80,6 @@ Owner: [UI_Letter_Commission_Board](../05_UI/Screens/UI_Letter_Commission_Board.
 
 ## Waits for Later Steps
 
-- **The Celestial Court** and what prestige adds to the pay: with Endgame.
-- **Emergency Tokens of the SOS Dispatch:** with the first thing they can be spent on.
+- **The row of the Celestial Court,** and what prestige adds to the pay: with Endgame.
 - **More pay for a modifier of a higher tier of the technology tree:** with Research, which brings the tiers.
 - **How many letters lead to which tier,** measured by a test on `master`: with Research.

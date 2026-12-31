@@ -25,7 +25,7 @@ Each module is one assembly ([_Module_Map](../_Module_Map.md)). The assembly gra
 | `Armotheca.Tests.EditMode` | `Tests/EditMode/` | The modules it tests, PurrNet, VContainer, NUnit | Rules, the registrations of the installers and the checks of §6; no session |
 | `Armotheca.Tests.PlayMode` | `Tests/PlayMode/` | The modules it tests, PurrNet, VContainer, UniTask | A hosted session, alone and with a second process |
 | `Armotheca.Editor` | `Scripts/Editor/` | Any module | Editor-only tooling; never referenced by runtime assemblies. Built: `Build/TestClientBuilder.cs`, `Ui/PlainUiBuilder.cs` with the files beside it ([_UI_Module › The Prefabs](../UI/_UI_Module.md#the-prefabs)), `Items/ItemBuilder.cs` with its table ([Items › Data](../Inventory/Items.md#data)), `Stations/StationBuilder.cs` with its table ([_Processing_Module › Data](../Processing/_Processing_Module.md#data)), and `Orders/ClientBuilder.cs` with its table ([_Orders_Module › Data](../Orders/_Orders_Module.md#data)) |
-| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game; compiled in the Editor and in development builds only, and referenced only by the PlayMode tests and by the editor scripts, which write the prefabs of its test content. `ContentTests` holds every assembly under `Scripts` to its layer and fails for one that its table does not name. Built: the game driver and the client bot ([_Movement_Module](../Movement/_Movement_Module.md#unity-c-reference-code)), the test targets ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)), and the test items ([_Inventory_Module › Test Content](../Inventory/_Inventory_Module.md#test-content)) |
+| `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game; compiled in the Editor and in development builds only, and referenced only by the test assemblies. `ContentTests` holds every assembly under `Scripts` to its layer and fails for one that its table does not name. Built: the game driver and the client bot ([_Movement_Module](../Movement/_Movement_Module.md#unity-c-reference-code)), the test targets ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)), and the test items ([_Inventory_Module › Test Content](../Inventory/_Inventory_Module.md#test-content)) |
 
 - No code lives in `Assembly-CSharp`. A script outside an `.asmdef` folder has no boundaries and slows compilation; it fails review.
 - Third-party code keeps its own assemblies (`Assets/ThirdParty`) and is referenced only by the modules that need it.
@@ -39,9 +39,9 @@ Modules are grouped into five layers. A layer is a ranking for dependencies, not
 | Layer | Modules that are back | Role |
 | --- | --- | --- |
 | L0 Foundation | Core, Networking | Dependency-injection base, contracts (ports), rule-free local services; session, lobby and transport |
-| L1 Mechanics | Movement, Interaction, Inventory | What a player character and an item can do, independent of the workshop loop. Interaction references Movement and Inventory |
+| L1 Mechanics | Movement, Interaction, Inventory, Crafting | What a player character and an item can do, independent of the workshop loop. Interaction references Movement and Inventory, and Crafting, the rules of what a weapon is, Inventory |
 | L2 Team state | Progression | The team's persistent state |
-| L3 Features | Crafting, Processing, Orders. Processing references Crafting, and Orders both | The game loop built from mechanics and team state |
+| L3 Features | Processing, Orders. Orders references Processing | The game loop built from mechanics and team state |
 | L4 Presentation | UI | Views, sounds, music and particles of every module; nothing depends on them |
 
 Every module may reference Core, and L4 may reference every module below it. Which module references which, and which modules are not back: [_Module_Map](../_Module_Map.md#modules). A module that comes back or is new gets its layer here ([Adding a Module](#adding-a-module)).

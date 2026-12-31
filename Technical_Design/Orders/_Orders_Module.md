@@ -20,7 +20,7 @@ status: Draft
 | [M_Commission_Criteria](../../GDD/02_Systems/Orders/M_Commission_Criteria.md) | [What a Letter Asks For](#what-a-letter-asks-for), [What the Team Can Make](#what-the-team-can-make) |
 | Clients ([_Client_Roster](../../GDD/03_Entities/NPCs/Clients/_Client_Roster.md): [E_Adventurers_Guild](../../GDD/03_Entities/NPCs/Clients/E_Adventurers_Guild/E_Adventurers_Guild.md), [E_City_Garrison](../../GDD/03_Entities/NPCs/Clients/E_City_Garrison/E_City_Garrison.md), [E_SOS_Dispatch](../../GDD/03_Entities/NPCs/Clients/E_SOS_Dispatch/E_SOS_Dispatch.md), [E_Arcane_Academy](../../GDD/03_Entities/NPCs/Clients/E_Arcane_Academy/E_Arcane_Academy.md), [E_Eccentric_Collectors](../../GDD/03_Entities/NPCs/Clients/E_Eccentric_Collectors/E_Eccentric_Collectors.md)) | [Data](#data) |
 | [E_Mailbox_Nexus](../../GDD/03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) | [The Mailbox](#the-mailbox) |
-| [UI_Letter_Commission_Board](../../GDD/05_UI/Screens/UI_Letter_Commission_Board.md), [UI_Mailbox_Marker](../../GDD/05_UI/World/UI_Mailbox_Marker.md), [UI_Messages](../../GDD/05_UI/Hud/UI_Messages.md) | The [Events](#events) here; the views in [_UI_Module › Letter Board](../UI/_UI_Module.md#letter-board), [Mailbox Marker](../UI/_UI_Module.md#mailbox-marker), [Messages](../UI/_UI_Module.md#messages) |
+| [UI_Letter_Commission_Board](../../GDD/05_UI/Screens/UI_Letter_Commission_Board.md), [UI_Pinned_Letter](../../GDD/05_UI/Hud/UI_Pinned_Letter.md), [UI_Mailbox_Marker](../../GDD/05_UI/World/UI_Mailbox_Marker.md), [UI_Messages](../../GDD/05_UI/Hud/UI_Messages.md) | The [Events](#events) here; the views in [_UI_Module › Letter Board](../UI/_UI_Module.md#letter-board), [Pinned Letter](../UI/_UI_Module.md#pinned-letter), [Mailbox Marker](../UI/_UI_Module.md#mailbox-marker), [Messages](../UI/_UI_Module.md#messages) |
 
 ---
 
@@ -75,7 +75,7 @@ Design: [M_Commission_Criteria](../../GDD/02_Systems/Orders/M_Commission_Criteri
 Design: [M_Commission_Criteria › Only What the Team Can Make](../../GDD/02_Systems/Orders/M_Commission_Criteria.md#only-what-the-team-can-make).
 
 - **`MakeableUnits`** of Processing works it out from raws and stations: [_Processing_Module › What Can Be Made](../Processing/_Processing_Module.md#what-can-be-made). It gives every weapon by its two stocks, and every modifier.
-- **The host makes one when the session begins,** from every raw of the item catalog and every station of the station catalog. Nothing changes that in a running session yet. What will (a door, a station that is built, a research) hands in fewer of the one or the other, and makes it anew.
+- **The host makes one when the session begins,** from every raw of the item catalog and every station of the station catalog. Nothing changes that in a running session yet. What will (a door, a station that is built, a research) makes it anew from fewer raws and stations. A research can also unlock a single work of a station or a single modifier; `MakeableUnits` then takes works in place of stations.
 
 ---
 
@@ -154,7 +154,7 @@ Runtime state: the letters on every peer; on the host the number of the last let
 
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
-| `LetterBoard.OnChanged` | The list of the letters is another one, on every peer | The letter board and the mailbox marker ([_UI_Module](../UI/_UI_Module.md#letter-board)) |
+| `LetterBoard.OnChanged` | The list of the letters is another one, on every peer | The letter board, the pinned letter and the mailbox marker ([_UI_Module](../UI/_UI_Module.md#letter-board)) |
 | `LetterBoard.OnOutcome` | A letter has arrived, a piece was taken, a letter was paid, a weapon was rejected, a letter was missed; on every peer | The messages, and the board for the player who sent the weapon |
 
 ---

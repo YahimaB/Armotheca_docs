@@ -27,7 +27,8 @@ A letter asks for a weapon by a few criteria, and a weapon fits only if it meets
 - **A weapon is judged in this order,** and the first criterion it fails is the reason the player is told.
 - **More than was asked is fine:** a better tier, a modifier or a material that the letter does not name never spoils a weapon.
 - **A letter names no Base Damage.** It follows from the metal or the essence alone ([M_Quality › The Two Stats](../Crafting/M_Quality.md#the-two-stats)), so a letter names that instead.
-- **Which criteria a letter uses, and how often,** depends on its client ([Orders › Demands](../../06_Balancing/Orders.md#demands)).
+- **Which criteria a letter uses, and how often,** depends on its client ([Orders › Demands](../../06_Balancing/Orders.md#demands)). Whether it names an Element, a Shape or an Action, and a material is drawn each by itself.
+- **A named material** is that of the foundation as often as that of the payload, and a Shape is named as often as an Action.
 
 ## Only What the Team Can Make
 

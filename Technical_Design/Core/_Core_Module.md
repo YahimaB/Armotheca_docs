@@ -153,7 +153,7 @@ The interface itself is steered by uGUI's own actions (navigate, submit, click),
 - Keys are grouped by who shows them, with a prefix each. A text with `{0}` is a format string: `lobby.name` takes the host's name. A key that is put together at run time, such as `blocked.<reason>` and `input.<action>`, has an entry for every value.
 - A caption that never changes is written into its prefab and has no key.
 - It is a static class with a constant table. What replaces the body of `Get` later is an open decision ([Overview §5](../Technical_Overview.md#5-open-technical-decisions)); no caller changes with it.
-- Names that an editor script writes are loaded beside the table with `Load`, from text assets of `key=text` lines. These are the names of the items ([Items › Data](../Inventory/Items.md#data)) and of the stations ([_Processing_Module › Data](../Processing/_Processing_Module.md#data)). `CoreInstaller` has the list of these assets and loads them before anything is registered.
+- Names that an editor script writes are loaded beside the table with `Load`, from text assets of `key=text` lines. These are the names of the items ([Items › Data](../Inventory/Items.md#data)) and of the stations ([_Processing_Module › Data](../Processing/_Processing_Module.md#data)), and the names and texts of the clients ([_Orders_Module › Data](../Orders/_Orders_Module.md#data)). `CoreInstaller` has the list of these assets and loads them before anything is registered.
 
 The third-party `StatesController` answers its localisation calls from `GameTexts` too (`Assets/ThirdParty/README.md`).
 

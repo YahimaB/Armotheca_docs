@@ -30,6 +30,7 @@ Shows the letters of the [E_Mailbox_Nexus](../../03_Entities/Props/Interactive/E
 | | City Garrison      | | With Burn                 |                                |
 | | Sword    1/3  08:00| | Pays 325 gold, 22 rep.    |                                |
 | +--------------------+ | Failure costs 20 rep.     | [Send]                         |
+|                        | [Pin]                     |                                |
 +------------------------+---------------------------+--------------------------------+
 | Rejected: not good enough, at least Masterwork wanted. -20 reputation       [Close] |
 +-------------------------------------------------------------------------------------+
@@ -43,8 +44,9 @@ Values in the mockup are illustrative.
 | --- | --- | --- | --- |
 | `Reputation_Value` | Value, in the header | The team's reputation | [M_Currencies](../../02_Systems/Progression/M_Currencies.md) |
 | `Letters_Panel` | Panel, on the left, with one `Letter_Widget` for each letter, the oldest first | The letters on the board | [M_Letter_Flow › On the Board](../../02_Systems/Orders/M_Letter_Flow.md#on-the-board) |
-| `Letter_Widget` | Widget | The client in its colour, the weapon it wants, the time left, and with several pieces how many have arrived: `1/3` | [_Client_Roster](../../03_Entities/NPCs/Clients/_Client_Roster.md) |
+| `Letter_Widget` | Widget | The client in its colour, the weapon it wants, the time left, with several pieces how many have arrived: `1/3`, and a mark on the one that this player has pinned | [_Client_Roster](../../03_Entities/NPCs/Clients/_Client_Roster.md) |
 | `Letter_Panel` | Panel, in the middle | The selected letter: the client, its text, every criterion in a line of its own, what it pays, and what a missed letter and a rejected weapon cost where they cost something | [M_Commission_Criteria](../../02_Systems/Orders/M_Commission_Criteria.md#the-criteria), [Orders](../../06_Balancing/Orders.md) |
+| `Pin_Button` | Button, under the letter | Pins the selected letter to the HUD of this player, or takes it off again: `[F] Pin`, `[F] Unpin` | [UI_Pinned_Letter](../Hud/UI_Pinned_Letter.md) |
 | `Backpack_Panel` | Panel, on the right, with one `Backpack_Slot` for each slot of the backpack | The stack in each slot, as in [UI_Backpack](UI_Backpack.md#elements). What is no weapon is dimmed | [M_Inventory_Player › The Backpack](../../02_Systems/Inventory/M_Inventory_Player.md#the-backpack) |
 | `Details_Value` | Value, under the slots | The selected weapon: its name, Quality with its tier, and modifiers, as in [UI_Backpack](UI_Backpack.md#elements) | [M_Quality](../../02_Systems/Crafting/M_Quality.md), [UI_Weapon_Modifiers](../Widgets/UI_Weapon_Modifiers.md) |
 | `Send_Button` | Button | Sends the selected weapon in answer to the selected letter | [M_Letter_Flow › Sending a Weapon](../../02_Systems/Orders/M_Letter_Flow.md#sending-a-weapon) |
@@ -66,6 +68,7 @@ Values in the mockup are illustrative.
 - **Selecting a letter:** a click, or moving to it with the keyboard or the gamepad.
 - **Selecting a weapon:** a click, or moving to its slot.
 - **Sending:** `Send_Button`, and nothing else. The submit button (`Enter`, South button) on a weapon goes on to it, so pressing it twice sends the weapon.
+- **Pinning:** `Pin_Button`, or the options button (`F`, North button), from anywhere on the board.
 - **Closing:** the back button and `Close_Button`. The board also closes by itself when the mailbox is out of reach.
 
 ## Feedback

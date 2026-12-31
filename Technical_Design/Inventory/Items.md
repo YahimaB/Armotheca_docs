@@ -857,7 +857,7 @@ The other files of items:
 | `Editor/Items/ItemTable.cs` | The one table of every item, in the order of the list; a name takes from its plain material what its row leaves out |
 | `Editor/Items/ItemRow.cs` | A row of the table, and the short ways to write one, with the stack size by kind |
 | `Editor/Items/ItemBuilder.cs` | Writes the definitions, the catalog and the names from the table |
-| `Editor/DefinitionAssets.cs` | What the builders of items and of stations share: finding or making an asset, its fields, and deleting what has no row |
+| `Editor/DefinitionAssets.cs` | What the builders of definitions share: finding or making an asset, its fields, the catalog, and deleting what has no row |
 | `Editor/Items/IsExternalInit.cs` | What the compiler needs for the records of the table |
 
 ---

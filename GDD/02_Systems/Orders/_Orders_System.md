@@ -29,7 +29,7 @@ The client decides what a letter asks for, how long it waits, what it pays and w
 
 ## UI
 
-- [UI_Letter_Commission_Board](../../05_UI/Screens/UI_Letter_Commission_Board.md), [UI_Mailbox_Marker](../../05_UI/World/UI_Mailbox_Marker.md), [UI_Messages](../../05_UI/Hud/UI_Messages.md)
+- [UI_Letter_Commission_Board](../../05_UI/Screens/UI_Letter_Commission_Board.md), [UI_Mailbox_Marker](../../05_UI/World/UI_Mailbox_Marker.md), [UI_Pinned_Letter](../../05_UI/Hud/UI_Pinned_Letter.md), [UI_Messages](../../05_UI/Hud/UI_Messages.md)
 
 ## Waits for Later Steps
 

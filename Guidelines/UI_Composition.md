@@ -123,7 +123,7 @@ From largest to smallest.
 | Element type | Definition | Example |
 |---|---|---|
 | **Tooltip** | Hover/focus information next to an element; no interaction. | `Item_Tooltip` |
-| **Toast** | A short, auto-dismissing notification that does not block input. | `LetterArrived_Toast` |
+| **Toast** | A short, auto-dismissing notification that does not block input. | `Message_Toast` |
 | **Prompt** | The interaction hint shown for the current target (`[E] Pick up Iron Ore`, see [M_Targeting](../GDD/02_Systems/Interaction/M_Targeting.md)). | `Interact_Prompt` |
 | **WorldUI** | Root of a World Space canvas that hosts a **full interface on a 3D object**. None is built. Inside it, the normal structure applies (Header, Panels, Widgets…). | `RealmMap_WorldUI` |
 | **Marker** | A small world-space indicator above a 3D object or character: nameplate, health above mobs, door price plaque, expedition member list. | `PlayerName_Marker`, `DoorPrice_Marker` |
@@ -170,7 +170,8 @@ LetterBoard_Screen
     │   │   ├── Title
     │   │   ├── Flavour_Text
     │   │   ├── Criteria_Value
-    │   │   └── Pay_Value
+    │   │   ├── Pay_Value
+    │   │   └── Pin_Button
     │   └── Backpack_Panel
     │       ├── Title                    "Backpack"
     │       ├── Slots_Container

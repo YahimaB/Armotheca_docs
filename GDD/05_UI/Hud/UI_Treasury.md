@@ -20,8 +20,6 @@ Shows in the top right corner what the team has earned, so that everybody sees a
 | `Gold_Value` | Value, with a label | The gold of the team | [M_Currencies](../../02_Systems/Progression/M_Currencies.md) |
 | `Reputation_Value` | Value, with a label | The reputation of the team | [M_Currencies](../../02_Systems/Progression/M_Currencies.md) |
 
-The backpack hint stands left of it ([UI_Hud_Hints](UI_Hud_Hints.md)).
-
 ## Input & Navigation
 
 Display only.

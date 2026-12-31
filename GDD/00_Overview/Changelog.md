@@ -129,7 +129,7 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
   - Pattern weapons: any sword for Tiers I and II, from Tier III on a weapon with a modifier of the tier before. Standard is worth 1 point, Masterwork 2, Flawless 4, Crude nothing. The whole tree costs 300 points ([values](../06_Balancing/Progression.md#research)).
   - The Armoury is eight racks on the north-east wall, one per tier, with as many places as the tier costs points; delivered weapons hang there for good. The team chooses one research at a time; its points stay when the choice changes, and points beyond the cost are lost ([The Armoury](../02_Systems/Progression/M_Research.md#the-armoury)).
   - A tier is *open*, *reached* or *complete*. Tiers I and II are open from the start, any other with the first modifier of the tier before; there is no order inside a tier.
-  - Reputation decides which clients write: the Academy from 200, the Collectors from 800, the others from the start ([values](../06_Balancing/Orders.md#client-archetypes)).
+  - Reputation decides which clients write: the Academy from 200, the Collectors from 800, the others from the start ([values](../06_Balancing/Orders.md#clients)).
   - The Spirit Stand opens the Tower of Void Rooms, with a first room for free and two imps in it; three more rooms cost gold and bring one imp each. The first station of Tier VIII brings the Crucible Hall back. The ritual needs the four catalysts and nothing else.
   - Apex Arenas open with a complete tier: III, V, VI and VIII.
   - The Void Merchant sells raws of the tiers reached, plain parts of the first stocks, and imps ([values](../06_Balancing/Progression.md#goods)).

@@ -43,7 +43,7 @@ Good gold and reputation.
 
 ## Waits for Later Steps
 
-- **Blueprints and catalysts for the Uber-Weapon** beside the gold, which make their letters milestones of the campaign; until then they pay more gold ([M_Currencies › Waits](../../../../02_Systems/Progression/M_Currencies.md#waits-for-later-steps)).
+- **Blueprints and catalysts for the Uber-Weapon** beside the gold, which make their letters milestones of the campaign ([M_Currencies › Waits](../../../../02_Systems/Progression/M_Currencies.md#waits-for-later-steps)).
 - **Rare mob parts and unusual materials** in what they ask for: with the realms that give them.
 
 ## Open Questions

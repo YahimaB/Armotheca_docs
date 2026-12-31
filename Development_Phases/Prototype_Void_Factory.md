@@ -127,7 +127,7 @@ All values are first guesses.
 | Cells of everything else | 2 × 1 |
 | Distance from which the door shows the room | 32 m, from the middle of the workshop hall |
 
-- **Pay:** about half of what the [City Garrison](../GDD/06_Balancing/Orders.md#client-archetypes) pays per piece, so one contract doesn't pay for a whole workshop tier.
+- **Pay:** about half of what the [City Garrison](../GDD/06_Balancing/Orders.md#clients) pays per piece, so one contract doesn't pay for a whole workshop tier.
 - **Measured speed** (EditMode test in the real room, eight imps, material on the shelves): one sword every 18.3 s in the starting layout and every 12.1 s in a good one. A contract takes 4.5 minutes in the starting layout, plus the supply runs. The longest trip sets the pace, until the engines do.
 
 ---

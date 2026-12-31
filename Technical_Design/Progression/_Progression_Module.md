@@ -45,7 +45,7 @@ The module came back early, by the owner's decision of 2026-12-31, with one thin
 ## The Treasury
 
 - **`Gold` and `Reputation`** are read by every peer.
-- **`Add(gold, reputation)`** is for the host: what was earned, or lost with a negative number. Neither falls below zero.
+- **`Earn(gold, reputation)`** is for the host, and so is **`LoseReputation(reputation)`**, which takes no more than there is and says how much that was. Gold has no way down yet.
 - **It is registered** in the session scope by `ProgressionSessionInstaller`, as an object that is placed in the scene ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)). It stands in `Workshop` on the object `Team`, beside the letters.
 
 ---

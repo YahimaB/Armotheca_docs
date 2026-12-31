@@ -21,7 +21,7 @@ What the team earns with its work: gold, which will buy things, and reputation, 
 | **Reputation** | Letters that are fulfilled | Letters that are missed, and weapons that a strict client rejects | More clients write ([Orders › Clients](../../06_Balancing/Orders.md#clients)) |
 
 - **Both belong to the team.** There is one treasury, and nobody has gold of their own. A player who joins late shares what is there; one who leaves takes nothing.
-- **Reputation is never spent.** It is a threshold: a client whose threshold is reached begins to write, and stops when the team falls below it.
+- **Reputation is never spent.** It is a threshold: which clients write by it is told in [M_Letter_Flow › Arrival](../Orders/M_Letter_Flow.md#arrival).
 - **Neither falls below zero.** So a team that has nothing yet loses nothing by its first mistakes.
 - **A session begins with none of either,** until saving is back.
 

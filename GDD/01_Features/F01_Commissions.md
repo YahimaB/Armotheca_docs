@@ -48,6 +48,7 @@ Commissions are the commercial pulse and narrative context of *Armotheca*. Inste
 ## UI
 
 - [UI_Letter_Commission_Board](../05_UI/Screens/UI_Letter_Commission_Board.md): reading the letters and sending a weapon.
+- [UI_Pinned_Letter](../05_UI/Hud/UI_Pinned_Letter.md): one letter on the HUD, at the forge.
 - [UI_Mailbox_Marker](../05_UI/World/UI_Mailbox_Marker.md): how many letters wait, seen from afar.
 - [UI_Messages](../05_UI/Hud/UI_Messages.md): what becomes of the letters.
 - [UI_Treasury](../05_UI/Hud/UI_Treasury.md): what the team has earned.
@@ -65,6 +66,6 @@ Which phase delivers what: [Development Roadmap](../../Development_Phases/Develo
 
 What the feature holds on `master` and this branch does not have yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The Celestial Court,** which writes after the campaign: with Endgame.
+- **One more client:** [_Client_Roster › Waits](../03_Entities/NPCs/Clients/_Client_Roster.md#waits-for-later-steps).
 - **Rewards besides gold and reputation:** [M_Currencies › Waits](../02_Systems/Progression/M_Currencies.md#waits-for-later-steps).
-- **The place of the mailbox in the workshop** ([L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md)): with the doc of the location.
+- **Letters and expeditions, and contracts:** [_Orders_System › Waits](../02_Systems/Orders/_Orders_System.md#waits-for-later-steps).

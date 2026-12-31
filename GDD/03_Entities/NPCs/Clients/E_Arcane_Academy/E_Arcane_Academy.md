@@ -17,7 +17,7 @@ Elitist scholars and archmages researching planar anomalies. Plenty of time, but
 
 - **Demand:** a wand or a staff of high Quality, always with an Element, now and then of a named material.
 - **Timing:** enough to work carefully.
-- **Failure:** no tolerance. A weapon that is not what the letter says costs as much reputation as a missed letter.
+- **Failure:** no tolerance. A weapon that is not what the letter says costs reputation, as a missed letter does.
 
 ### Voice
 

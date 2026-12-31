@@ -66,6 +66,7 @@ One screen is open at a time, and the back button returns to the one before it. 
 | [UI_Weapon_Slots](Hud/UI_Weapon_Slots.md) | The two weapons a player keeps ready | Draft |
 | [UI_Timing_Bar](Hud/UI_Timing_Bar.md) | When to let go for a good strike | Draft |
 | [UI_Hud_Hints](Hud/UI_Hud_Hints.md) | The button that opens the backpack | Draft |
+| [UI_Pinned_Letter](Hud/UI_Pinned_Letter.md) | The letter a player has pinned | Draft |
 | [UI_Treasury](Hud/UI_Treasury.md) | The gold and the reputation of the team | Draft |
 | [UI_Messages](Hud/UI_Messages.md) | What has just happened to the team | Draft |
 | [UI_Player_Name](World/UI_Player_Name.md) | The name above a teammate, in their colour | Draft |

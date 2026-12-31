@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_UI_Flow](../../GDD/05_UI/_UI_Flow.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md) · **Composition:** [UI Composition](../../Guidelines/UI_Composition.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Containers](#containers) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Events](#events) · [Main Menu](#main-menu) · [Join and Lobby](#join-and-lobby) · [Settings and Controls](#settings-and-controls) · [Pause](#pause) · [Notice](#notice) · [Interaction Prompt](#interaction-prompt) · [Timing Bar](#timing-bar) · [Names of Units](#names-of-units) · [Backpack](#backpack) · [Weapon Slots](#weapon-slots) · [HUD Hints](#hud-hints) · [Player Name](#player-name) · [Options](#options) · [Storage](#storage) · [Station Window](#station-window) · [Station Marker](#station-marker) · [Letter Board](#letter-board) · [Mailbox Marker](#mailbox-marker) · [Treasury](#treasury) · [Messages](#messages) · [The Prefabs](#the-prefabs) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Containers](#containers) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Events](#events) · [Main Menu](#main-menu) · [Join and Lobby](#join-and-lobby) · [Settings and Controls](#settings-and-controls) · [Pause](#pause) · [Notice](#notice) · [Interaction Prompt](#interaction-prompt) · [Timing Bar](#timing-bar) · [Names of Units](#names-of-units) · [Backpack](#backpack) · [Weapon Slots](#weapon-slots) · [HUD Hints](#hud-hints) · [Player Name](#player-name) · [Options](#options) · [Storage](#storage) · [Station Window](#station-window) · [Station Marker](#station-marker) · [Letter Board](#letter-board) · [Pinned Letter](#pinned-letter) · [Mailbox Marker](#mailbox-marker) · [Treasury](#treasury) · [Messages](#messages) · [The Prefabs](#the-prefabs) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -33,6 +33,7 @@ status: Draft
 | [UI_Timing_Bar](../../GDD/05_UI/Hud/UI_Timing_Bar.md) | [Timing Bar](#timing-bar) |
 | [UI_Station_Window](../../GDD/05_UI/Screens/UI_Station_Window.md), [UI_Assembly_Bench](../../GDD/05_UI/Screens/UI_Assembly_Bench.md) | [Station Window](#station-window) |
 | [UI_Letter_Commission_Board](../../GDD/05_UI/Screens/UI_Letter_Commission_Board.md) | [Letter Board](#letter-board) |
+| [UI_Pinned_Letter](../../GDD/05_UI/Hud/UI_Pinned_Letter.md) | [Pinned Letter](#pinned-letter) |
 | [UI_Mailbox_Marker](../../GDD/05_UI/World/UI_Mailbox_Marker.md) | [Mailbox Marker](#mailbox-marker) |
 | [UI_Treasury](../../GDD/05_UI/Hud/UI_Treasury.md) | [Treasury](#treasury) |
 | [UI_Messages](../../GDD/05_UI/Hud/UI_Messages.md) | [Messages](#messages) |
@@ -96,6 +97,7 @@ The shared services, those of `UiScope` first:
 | `SlotSelection`, of `GameUiScope` | The slot that is selected in the backpack screen, in the window of a target or on the letter board |
 | `SlotExchange`, of `GameUiScope` | The storage or the station whose window is open, and what a move between it and the backpack would do |
 | `LetterDesk`, of `GameUiScope` | The letter that is selected, and sending the selected weapon in answer to it |
+| `PinnedLetter`, of `GameUiScope` | The letter this player has pinned |
 | `MessageFeed`, of `GameUiScope` | The messages that are shown now |
 
 ---
@@ -156,11 +158,14 @@ Views run on every peer and only read replicated state. Actions go through the o
 | `NoticeService.OnChanged` | A notice is shown, replaced or closed | `NoticePopup` |
 | `LobbySearch.OnChanged` | A search began or ended, or its result was cleared | `LobbyListPanel` |
 | A row's `OnClicked` | The player pressed the row | Its list |
-| `SlotSelection.OnChanged` | Another slot is selected, or its stack is another one | `DetailsValue`, `DropButton`, `MoveHint`, and the panels of slots, which move the frame |
+| `SlotSelection.OnChanged` | Another slot is selected, or its stack is another one | `DetailsValue`, `DropButton`, `MoveHint`, `LetterDesk`, and the panels of slots, which move the frame |
 | `ItemSlot.OnClicked`, `OnSelected` | A slot was clicked or submitted; the keyboard or the gamepad came to it | Its panel |
 | `ItemSlot.OnRightClicked`, `OnPointed` | A slot was clicked with the right button; the pointer moved over it | `ExchangePanel` |
+| `LetterDesk.OnChanged` | Another letter is selected, the letters are others, or something else would be sent now | The parts of the letter board |
+| `PinnedLetter.OnChanged` | Another letter is pinned or none, or the pinned one has got a piece | `PinnedLetterPanel`, `PinButton`, `LettersPanel` |
+| `MessageFeed.OnChanged` | A message has come or gone | `MessagesPanel` |
 
-What the interface consumes of other modules is in their Events tables: [_Core_Module](../Core/_Core_Module.md#events), [_Networking_Module](../Networking/_Networking_Module.md#events), [_Interaction_Module](../Interaction/_Interaction_Module.md#events), [_Inventory_Module](../Inventory/_Inventory_Module.md#events).
+What the interface consumes of other modules is in their Events tables: [_Core_Module](../Core/_Core_Module.md#events), [_Networking_Module](../Networking/_Networking_Module.md#events), [_Interaction_Module](../Interaction/_Interaction_Module.md#events), [_Inventory_Module](../Inventory/_Inventory_Module.md#events), [_Orders_Module](../Orders/_Orders_Module.md#events), [_Progression_Module](../Progression/_Progression_Module.md#events).
 
 ---
 
@@ -283,13 +288,21 @@ What the screen shows and does: [UI_Letter_Commission_Board](../../GDD/05_UI/Scr
 - **`SendResult`** shows the last `LetterOutcome` that came of a weapon of this player.
 - **`LetterWords`** has every word about a letter, a criterion and an outcome, for the board and for the messages.
 
+## Pinned Letter
+
+What it shows: [UI_Pinned_Letter](../../GDD/05_UI/Hud/UI_Pinned_Letter.md).
+
+- **`PinnedLetter`** is the letter that this player has pinned, or none. It forgets one that has left the board. Nothing of it is sent: it is a note on this machine.
+- **`PinButton`** on the letter board toggles it for the selected letter, by click and with the options button. Its caption names that button, and follows `ButtonNames`.
+- **`PinnedLetterPanel`** shows it on the HUD, with the words of `LetterWords`, and hides its child `Panel` while none is pinned. The time left is that of the list of letters: `LetterTimer` counts and writes it in both places; whoever shows a letter hands it the clock and the settings, because a part of a list row does not inject.
+
 ## Mailbox Marker
 
 - **`MailboxMarker`** is an `AbstractMarker` above the mailbox, and refreshes on `LetterBoard.OnChanged`.
 
 ## Treasury
 
-- **`TreasuryPanel`** shows the gold and the reputation of the `Treasury` ([_Progression_Module](../Progression/_Progression_Module.md#the-treasury)) on the HUD, and refreshes on `Treasury.OnChanged`. `ReputationValue` shows the reputation in the header of the letter board.
+- **`GoldValue`** and **`ReputationValue`** each show one number of the `Treasury` ([_Progression_Module](../Progression/_Progression_Module.md#the-treasury)) and refresh on `Treasury.OnChanged`. Both stand on the HUD, the reputation also in the header of the letter board.
 
 ## Messages
 
@@ -304,12 +317,12 @@ What the screen shows and does: [UI_Letter_Commission_Board](../../GDD/05_UI/Scr
 Every prefab of the interface is written by an editor script, `Scripts/Editor/Ui/PlainUiBuilder.cs` (menu **Armotheca › Build › Plain UI**): flat panels, the default font, no sprites. A prefab is never edited by hand, because the script writes over it.
 
 - **Why a script that is kept,** when the rest of the generator is not back: on `master` the generator only put together screens that were made by hand with art. Here a screen is a few lines, every later step adds its own, and prefabs with this many references cannot be reviewed as files.
-- **It nests anew on every run:** `PF_UI_Root` into `PF_RootScope`, the name marker into `PF_Player` the station marker into every station and the mailbox marker into the mailbox. A prefab that is written again gets new internal IDs.
+- **It nests anew on every run:** `PF_UI_Root` into `PF_RootScope`, the name marker into `PF_Player`, the station marker into every station and the mailbox marker into the mailbox. A prefab that is written again gets new internal IDs.
 
 | Prefab | Holds |
 | --- | --- |
 | `Prefabs/UI/PF_UI_Root` | `UiScope`, `UiInstaller`; the event system; `Screen_Layer` with the main menu, join, lobby, settings and controls screens; `Popup_Layer` with the notice. Nested in `PF_RootScope` |
-| `Prefabs/UI/PF_UI_Game` | `GameUiScope`, `GameUiInstaller`; `Hud_Layer` with the interaction prompt, the timing bar, the weapon slots, the backpack hint and the treasury; `Screen_Layer` with the pause screen, the backpack, the list of options, the windows of a storage and a station, and the letter board; `Notification_Layer` with the messages |
+| `Prefabs/UI/PF_UI_Game` | `GameUiScope`, `GameUiInstaller`; `Hud_Layer` with the interaction prompt, the timing bar, the weapon slots, the backpack hint, the treasury and the pinned letter; `Screen_Layer` with the pause screen, the backpack, the list of options, the windows of a storage and a station, and the letter board; `Notification_Layer` with the messages |
 | One per screen, row and widget, in `Prefabs/UI/<Feature>` | The components of the sections above. Their paths are in `Editor/Ui/UiPaths.cs` |
 | `Prefabs/UI/Lobby/World/PF_UI_PlayerName_Marker` | The name marker, nested in `PF_Player` |
 | `Prefabs/UI/Stations/World/PF_UI_Station_Marker` | The station marker, nested in every prefab of `Prefabs/Stations` |
@@ -403,11 +416,12 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | --- | --- |
 | `UI/Common/UiScope.cs`, `GameUiScope.cs` | The two containers of the interface; they add nothing to their base |
 | `UI/Common/UiInstaller.cs` | Registers in `UiScope`: the navigator, the notice service, the connector, the lobby search, and the entry points `SessionScreens`, `BackKey`, `SelectionKeeper` and `GameUiOpener` |
-| `UI/Common/GameUiInstaller.cs` | Registers in `GameUiScope`: the entry points `GameScreens`, `SlotSelection`, `LetterDesk` and `LetterAnnouncer`, and the services `SlotExchange` and `MessageFeed` |
+| `UI/Common/GameUiInstaller.cs` | Registers in `GameUiScope`: the entry points `GameScreens`, `SlotSelection`, `LetterDesk`, `PinnedLetter`, `MessageFeed` and `LetterAnnouncer`, and the service `SlotExchange` |
 | `UI/Common/GameUiOpener.cs` | Creates and removes `PF_UI_Game` with the local player's scope |
 | `UI/Common/UiNavigator.cs` | The open screens, the way back, the ground screen, the input context |
 | `UI/Common/SessionScreens.cs` | Opens the screen of the session's state and shows why a session ended |
 | `UI/Common/GameScreens.cs` | The pause button, the backpack button that opens and closes, the list of options and the screens of targets |
+| `UI/Common/ListRows.cs` | Makes the rows a list is short of and switches off those it does not need |
 | `UI/Common/MessageFeed.cs`, `Message.cs` | The messages that are shown now, and one of them |
 | `UI/Common/MessagesPanel.cs`, `MessageToast.cs` | Their view, and one row of it |
 | `UI/Common/BackKey.cs` | The back button |
@@ -441,9 +455,11 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Letters/LetterBoardScreen.cs`, `LetterDesk.cs` | The letter board, and what its parts share |
 | `UI/Letters/LettersPanel.cs`, `LetterWidget.cs`, `LetterPanel.cs` | The list of the letters, one row of it, and the selected letter |
 | `UI/Letters/AnswerPanel.cs`, `SendButton.cs`, `SendResult.cs` | The backpack beside the letters, the button that sends, and what came of it |
+| `UI/Letters/PinnedLetter.cs`, `PinButton.cs`, `PinnedLetterPanel.cs` | The letter a player has pinned, the button for it, and its place on the HUD |
+| `UI/Letters/LetterTimer.cs` | The time a letter has left, in the list and on the HUD |
 | `UI/Letters/LetterWords.cs`, `LetterAnnouncer.cs` | The words about letters, and the messages about them |
 | `UI/Letters/World/MailboxMarker.cs` | The label above the mailbox |
-| `UI/Progression/TreasuryPanel.cs`, `ReputationValue.cs` | The treasury on the HUD, and the reputation on the letter board |
+| `UI/Progression/GoldValue.cs`, `ReputationValue.cs` | The two numbers of the treasury |
 | `UI/Slots/ItemWords.cs` | The words about a unit or a stack |
 | `UI/Armotheca.UI.asmdef` | The assembly of the module; references Core, Networking, Movement, Interaction, Inventory, Crafting, Processing, Progression, Orders, PurrNet, VContainer, UniTask, TextMeshPro, uGUI and the Input System |
 | `Editor/Ui/PlainUiBuilder.cs` | The entry point: which prefabs are written, the two roots, the nesting ([The Prefabs](#the-prefabs)) |
@@ -457,6 +473,8 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 ## Testing Notes
 
 - **PlayMode (`LetterTests`):** the letter board, the messages and the treasury ([_Orders_Module › Testing Notes](../Orders/_Orders_Module.md#testing-notes)).
+- **PlayMode (`PinnedLetterTests`):** a letter is pinned by key, by click and with a gamepad, replaced and taken off again; the HUD shows it, follows its pieces, and forgets it when it is paid or missed.
+- **EditMode (`MessageFeedTests`):** the order of the messages, how many are kept, and when each goes.
 - **EditMode (`LetterWordsTests`):** every criterion, pay and outcome has its words.
 - **EditMode (`ContentTests`):** every screen below `PF_UI_Root` and the in-game prefab is in the list of its container, no component of ours in a UI prefab has an empty reference, and `PF_UI_Game` holds nothing of the test tools.
 - **PlayMode (`MenuTests`):** from the main menu through the settings, where the volume slider changes the volume at once, to the join screen and back; hosting leads to the lobby, the start into the game with its HUD; the pause button opens the pause screen and the character does not walk behind it; leaving ends in the main menu. A join by address to a port nobody listens on ends offline, with the notice that tells the reason.

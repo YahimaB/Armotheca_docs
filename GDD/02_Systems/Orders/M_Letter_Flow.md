@@ -28,6 +28,7 @@ Letters come by themselves for as long as the board has room.
 
 - **Every player can read every letter at any time,** at the board of the [E_Mailbox_Nexus](../../03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md). A letter is no item: nobody can take it away or lose it.
 - **Nobody has to accept a letter.** Every letter on the board counts, so leaving one alone is a choice that has its price.
+- **Each player can pin one letter** and see on the way what it asks for ([UI_Pinned_Letter](../../05_UI/Hud/UI_Pinned_Letter.md)). It is a note for that player alone and changes nothing about the letter.
 - **A letter has a deadline from the moment it arrives.** It runs on whatever the team does.
 
 ## Sending a Weapon
@@ -51,7 +52,8 @@ A letter can ask for more than one weapon.
 ## Pay
 
 - **A letter says what it pays from the start,** in gold and in reputation. Both go to the whole team ([M_Currencies](../Progression/M_Currencies.md)).
-- **A letter pays more for what is harder to make:** a higher Quality tier, the named material of a payload that hits harder, and every named modifier.
+- **A letter pays more for what is harder to make:** for a higher Quality tier, for the named material of a payload that hits harder, and for every named modifier. Each of these multiplies the price, and each piece adds to it.
+- **A named material never lowers the price,** and a named timber does not raise it.
 - **Flawless work pays a bonus in gold where the letter asked for less.** With several pieces every one of them has to be Flawless. A letter that asks for Flawless has it in its price already.
 
 ## A Missed Letter
@@ -65,7 +67,7 @@ Values: [Orders › Letter Rules](../../06_Balancing/Orders.md#letter-rules), [C
 | Parameter | Meaning |
 | --- | --- |
 | Letters on the board | For one player, and for each further player |
-| Time to the next letter | From the last one that came or left |
+| Time to the next letter | Drawn anew each time |
 | Deadline of the first letter | In place of the one its client would give |
 | Lifespan, pieces, pay and penalties | Set by the client |
 
@@ -81,7 +83,7 @@ Every player hears what becomes of a letter ([UI_Messages](../../05_UI/Hud/UI_Me
 
 ## UI
 
-- [UI_Letter_Commission_Board](../../05_UI/Screens/UI_Letter_Commission_Board.md), [UI_Mailbox_Marker](../../05_UI/World/UI_Mailbox_Marker.md), [UI_Messages](../../05_UI/Hud/UI_Messages.md), [UI_Treasury](../../05_UI/Hud/UI_Treasury.md)
+- [UI_Letter_Commission_Board](../../05_UI/Screens/UI_Letter_Commission_Board.md), [UI_Mailbox_Marker](../../05_UI/World/UI_Mailbox_Marker.md), [UI_Pinned_Letter](../../05_UI/Hud/UI_Pinned_Letter.md), [UI_Messages](../../05_UI/Hud/UI_Messages.md), [UI_Treasury](../../05_UI/Hud/UI_Treasury.md)
 
 ## Dependencies
 
