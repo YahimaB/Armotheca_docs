@@ -73,7 +73,7 @@ status: Draft
 
 Design: [M_Quality](../../GDD/02_Systems/Crafting/M_Quality.md).
 
-- **`WeaponRules.QualityOf(unit)`** is the Quality of a component, or the average of both parts of a weapon ([M_Quality › The Two Stats](../../GDD/02_Systems/Crafting/M_Quality.md#the-two-stats)). `BaseDamageOf(unit)` and `TreatmentLifeOf(unit)` read the stock of the payload and of the foundation; of a loose component only the one it has.
+- **`WeaponRules.QualityOf(unit)`** is the Quality of a component, or the average of both parts of a weapon ([M_Quality › The Two Stats](../../GDD/02_Systems/Crafting/M_Quality.md#the-two-stats)). `TierOf(unit, settings)` is the tier of that. `BaseDamageOf(unit)` and `TreatmentLifeOf(unit)` read the stock of the payload and of the foundation; of a loose component only the one it has.
 - **`QualityRules`** has the range, which is part of the locked stat model and no balancing value, and gives the `QualityTier` of a Quality from the bands of `CraftingSettings`.
 - **How a component gets its Quality** is the job of the station: [_Processing_Module › Strikes](../Processing/_Processing_Module.md#strikes).
 

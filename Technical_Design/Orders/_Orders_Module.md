@@ -65,7 +65,7 @@ status: Draft
 Design: [M_Commission_Criteria](../../GDD/02_Systems/Orders/M_Commission_Criteria.md).
 
 - **`WeaponDemand`** has the weapon and the lowest Quality tier, and where the letter names them an Element, a Shape or an Action, and a stock.
-- **`LetterRules.Judge(demand, unit, settings)`** gives a `Rejection`, or none for a weapon that fits. What is no weapon is never the right one. It asks Crafting for everything it compares: `WeaponRules.QualityOf`, `QualityRules.TierOf`, `ModifierRules.Find`, and the parts of the make ([_Crafting_Module](../Crafting/_Crafting_Module.md)).
+- **`LetterRules.Judge(demand, unit, settings)`** gives a `Rejection`, or none for a weapon that fits. What is no weapon is never the right one. It asks Crafting for everything it compares: `WeaponRules.TierOf`, `ModifierRules.Find`, and the parts of the make ([_Crafting_Module](../Crafting/_Crafting_Module.md)).
 - **A new criterion** is a field, a comparison in `Judge` at its place in the order, a value of `Rejection` with its text, a chance in `ClientDefinition` that `LetterWriter` draws, and a line in the letter.
 
 ---
@@ -127,7 +127,7 @@ Design: [M_Letter_Flow](../../GDD/02_Systems/Orders/M_Letter_Flow.md).
 - **Authority:** the host. A client asks with the intent of [Delivery](#delivery) and nothing else.
 - **Replicated state:** the letters, as a `SyncList`. A late joiner gets them with the object, with their absolute deadlines, so nobody sends a time that is left.
 - **An outcome is an event and no state:** who joins later has not missed anything that counts.
-- **A letter on the wire** names its client by its ID and its items and modifiers by their place in the catalog, as units do ([Items › Networking](../Inventory/Items.md#networking)). `LetterPacker` writes it by hand, because the packing PurrNet would make goes wrong with types of our other modules: it sends a tier not at all, and a demand by reflection.
+- **A letter points at its client,** as a unit points at its item. On the wire the client is its ID, and `LetterPacker` finds it in the catalog through a static link that `OrdersSessionInstaller` sets. An ID that is not there is read as no client, so that the rest of the message is not lost. Items and modifiers go by their place in the catalog, as units do ([Items › Networking](../Inventory/Items.md#networking)). `LetterPacker` writes all of it by hand, because the packing PurrNet would make goes wrong with types of our other modules: it sends a tier not at all, and a demand by reflection.
 - **An outcome can reach a client a moment before the list changes,** so whoever shows one reads the letter in it and not the list.
 - **Bandwidth:** the list changes a few times a minute.
 
@@ -146,7 +146,7 @@ Design: [M_Letter_Flow](../../GDD/02_Systems/Orders/M_Letter_Flow.md).
 
 - **The clients are written by an editor script** (**Armotheca › Build › Clients**, `ClientBuilder`) from `ClientTable`, one row for each: the definitions, the catalog, and the names and texts in `Texts_Clients.txt`, with the keys `client.<ClientId>` and `client.<ClientId>.text.<number>`. A test holds the table to the docs.
 
-Runtime state: the letters on every peer; on the host the number of the last letter and the time the next one comes. A letter is a plain value that a save can take, but for its deadline, whose ticks begin anew with every session.
+Runtime state: the letters on every peer; on the host the number of the last letter and the time the next one comes. A save can take a letter as it goes over the network, with IDs in place of what it points at, but for its deadline, whose ticks begin anew with every session.
 
 ---
 
@@ -177,7 +177,8 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Orders/Runtime/LetterPacker.cs` | A letter and an outcome on the wire |
 | `Orders/Runtime/LetterOutcome.cs`, `LetterOutcomeKind.cs` | What became of a letter |
 | `Orders/Runtime/Mailbox.cs` | The target in the world |
-| `Orders/OrdersSessionInstaller.cs` | Registers in the session scope: `OrderSettings`, `ClientCatalog`, `LetterFlow` and `LetterBoard` |
+| `Orders/OrdersSessionInstaller.cs` | Registers in the session scope: `OrderSettings`, `ClientCatalog`, `LetterFlow` and `LetterBoard`; links the catalog to `LetterPacker` |
+| `Orders/AssemblyInfo.cs` | Lets the EditMode tests link a catalog to `LetterPacker` |
 | `Orders/Armotheca.Orders.asmdef` | The assembly of the module; references Core, Inventory, Interaction, Crafting, Processing, Progression, PurrNet and VContainer |
 | `DevTools/LetterLines.cs` | What the test client writes into its log of the letters and the treasury it sees |
 | `Editor/Orders/ClientTable.cs`, `ClientRow.cs`, `ClientBuilder.cs` | The table of the clients, one row of it, and what writes the assets from it |
@@ -189,7 +190,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 - **EditMode (`LetterRulesTests`):** every criterion alone, their order, more than was asked, what is no weapon; the pay with each multiplier, and when the bonus is paid.
 - **EditMode (`LetterWriterTests`),** with the clients and stations of the game and many seeds: every letter can be met by a weapon the team can make; the threshold of each client; the first letter; nothing to write when nothing can be made.
 - **EditMode (`LetterFlowTests`),** without a network: how letters come and go, the room for the team, answers, pieces, pay and penalties.
-- **EditMode (`LetterPackerTests`):** a letter, a demand with empty fields and an outcome go through the packer and come back the same.
+- **EditMode (`LetterPackerTests`):** a letter, a demand with empty fields and an outcome go through the packer and come back the same, also as the copy that the host hands itself; a letter of an unknown client comes back without one and otherwise the same.
 - **EditMode (`OrderSheetTests`):** the clients, their demands and the settings against the sheet, their names and texts against their docs.
 - **A letter for a test** is put on the board with `LetterFlow.Add`, which the flow uses for its own letters too. So no test waits for a drawn letter or a real deadline.
 - **PlayMode (`LetterTests`):** a host alone, by key press. The mailbox opens the board; a weapon that fits is gone and paid; one that does not stays, with its reason, and costs what the client says; a letter of several pieces; a letter that is missed; the first letter; room for as many letters as the team may have.
