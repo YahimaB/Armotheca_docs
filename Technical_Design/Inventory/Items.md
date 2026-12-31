@@ -321,7 +321,7 @@ What `Settle` answers, as the `ClockKind` that ended and the unit that remains:
 Until the art returns a unit is shown as white primitives ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#rules-for-the-work)).
 
 - **`WhiteBlockItemPresenter.CreateLying(unit, place, loose)`** builds the look of a unit under a place, without colliders, and lays it down there: its middle above the place and its lowest point on it. It only decides which look applies: the blocks of every look are a table, `WhiteBlockLooks`, and `WhiteBlockSettings.AddBlock` turns one `WhiteBlock` into an object.
-- **One look per container and per vessel,** asked from `MaterialRules.ContainerOf`. A unit is shown in its vessel wherever it is, also in a store, where it stands open by the design: a white block has no look for a liquid by itself.
+- **One look per container and per vessel,** asked from `MaterialRules.ContainerOf`. A unit is shown in its vessel wherever it is, also in a storage, where it stands open by the design: a white block has no look for a liquid by itself.
 - **One look per `ItemLook`** for what has no container: the look is a field of the definition.
 - **A lump is a chunk, a frozen liquid a block, a material that drifts a puff, and a powder that lies loose a pile** ([_Inventory_Module › The Scene Inventory](_Inventory_Module.md#the-scene-inventory)).
 - **Everything is white.** The meshes and the one material come from the asset `Settings_WhiteBlockShapes`. A condition does not show, and neither does a clock that is about to run out.

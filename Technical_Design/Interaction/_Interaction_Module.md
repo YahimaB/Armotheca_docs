@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Interaction_System](../../GDD/02_Systems/Interaction/_Interaction_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Targeting](#targeting) · [The Three Inputs](#the-three-inputs) · [Holds](#holds) · [Moving Units](#moving-units) · [Stores](#stores) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Adding a Target](#adding-a-target) · [Test Targets](#test-targets) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Targeting](#targeting) · [The Three Inputs](#the-three-inputs) · [Holds](#holds) · [Moving Units](#moving-units) · [Storages](#storages) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Adding a Target](#adding-a-target) · [Test Targets](#test-targets) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -20,7 +20,7 @@ status: Draft
 | [M_Targeting](../../GDD/02_Systems/Interaction/M_Targeting.md) | [Targeting](#targeting): the target and its prompt; [The Three Inputs](#the-three-inputs); the press that takes and gives and the hold that moves many: [Moving Units](#moving-units) |
 | [M_Instant_Interaction](../../GDD/02_Systems/Interaction/M_Instant_Interaction.md) | [The Three Inputs](#the-three-inputs): `IInstantInteractable`, and the local option; [Moving Units](#moving-units): `UnitOptions` |
 | [M_Continuous_Interaction](../../GDD/02_Systems/Interaction/M_Continuous_Interaction.md) | [Holds](#holds): `IContinuousInteractable`, `NetworkHold`; the holds that move units: [Moving Units](#moving-units) |
-| [M_Material_Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.md) | [Stores](#stores) |
+| [M_Material_Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.md) | [Storages](#storages) |
 | [UI_Interaction_Prompt](../../GDD/05_UI/Hud/UI_Interaction_Prompt.md) | `InteractionPrompt` here; the view in [_UI_Module › Interaction Prompt](../UI/_UI_Module.md#interaction-prompt) |
 
 ---
@@ -131,7 +131,7 @@ Design: [M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.m
 - A target that moves units gets the acting player's inventory from `PlayerInventories` by the player ID: on a client for the prompt, on the host for the move ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)).
 - `UnitOptions` holds what a target offers that moves units: `WritePress`, `WriteFill`, `WriteFillOption` and `WriteTakeStack`. Each writes options into the target's buffer from inventories and whether another player holds the target, so the rule of taking before giving and the reasons stand in one place and are tested without a scene.
 - `WritePress` asks the inventory the target offers from for its first filled slot, and those it accepts into for the first stack of the backpack that any of them has room for ([M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.md#a-press)). It writes one press, possible or blocked. A target that only offers units and has none gets no press.
-- **Several inventories that accept:** the target hands in an array that it keeps, a station its input and its fuel, a store its one inventory, and a target that only gives an empty one. A unit that several of them take goes where fewer units like it lie, and into the first of them at a tie. Prompt and host ask the same code. A fill moves whole stacks. It goes unit by unit only while several inventories take the unit.
+- **Several inventories that accept:** the target hands in an array that it keeps, a station its input and its fuel, a storage its one inventory, and a target that only gives an empty one. A unit that several of them take goes where fewer units like it lie, and into the first of them at a tie. Prompt and host ask the same code. A fill moves whole stacks. It goes unit by unit only while several inventories take the unit.
 - `WriteTakeStack` is the options button: the first filled slot, as many units as the backpack has room for, and nothing where not one fits.
 - `WriteFill` is the hold that gives as many units as fit. `WriteFillOption` is the same on the options button, done at once, for a target whose hold is another job. A target offers one of the two, so they share an ID.
 - `CarryOut` moves what any of these offered, on the host with `InventoryTransfer`.
@@ -148,21 +148,21 @@ Design: [M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.m
 
 ---
 
-## Stores
+## Storages
 
 Design: [M_Material_Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.md).
 
 **Key statements**
-- `MaterialStore` is the one class for all five stores, and for the leftover tray of a station: a target with one `NetworkInventory` and one `NetworkHold`. It moves nothing itself: its options are those of `UnitOptions` ([Moving Units](#moving-units)), and `InventoryTransfer` carries them out.
-- What the stores differ in is data: the `InventoryDefinition` with its slot count, its filter, the clock it holds up and whether it keeps to its first material ([_Inventory_Module › Data](../Inventory/_Inventory_Module.md#data)); a name key; and the prefab.
-- What lies in it is shown by Inventory's `SlotsView`: one unit of each stack at the place of its slot. The store opens it with its slots and the presenter in `OnInjected`, on every spawn. The prefab has one place for each slot.
-- A store can only give (`OnlyGives`, set on the prefab): then it has no fill and takes nothing from a player, and something else puts units in, as a station does with its tray.
+- `MaterialStorage` is the one class for all five storages, and for the leftover tray of a station: a target with one `NetworkInventory` and one `NetworkHold`. It moves nothing itself: its options are those of `UnitOptions` ([Moving Units](#moving-units)), and `InventoryTransfer` carries them out.
+- What the storages differ in is data: the `InventoryDefinition` with its slot count, its filter, the clock it holds up and whether it keeps to its first material ([_Inventory_Module › Data](../Inventory/_Inventory_Module.md#data)); a name key; and the prefab.
+- What lies in it is shown by Inventory's `SlotsView`: one unit of each stack at the place of its slot. The storage opens it with its slots and the presenter in `OnInjected`, on every spawn. The prefab has one place for each slot.
+- A storage can only give (`OnlyGives`, set on the prefab): then it has no fill and takes nothing from a player, and something else puts units in, as a station does with its tray.
 - The hold of one player blocks only the hold: a press and the options button work meanwhile.
-- The stores are the prefabs `PF_Shop_RawShelf`, `PF_Shop_Rack`, `PF_Shop_LiddedPot`, `PF_Shop_Bin` and `PF_Shop_Tank`, of white blocks that are told apart by their outline. One of each stands in the `Workshop` scene under `Stores` until stores are built.
+- The storages are the prefabs `PF_Shop_RawShelf`, `PF_Shop_Rack`, `PF_Shop_LiddedPot`, `PF_Shop_Bin` and `PF_Shop_Tank`, of white blocks that are told apart by their outline. One of each stands in the `Workshop` scene under `Storages` until storages are built.
 
 **Key decisions**
-- The store is Interaction's, though its design stands with the inventories: it is a target, and Inventory knows no targets.
-- No definition of its own for a kind of store: the two values besides the inventory stand on the prefab, and nothing lists the kinds yet ([Waits](#waits-for-later-steps)).
+- The storage is Interaction's, though its design stands with the inventories: it is a target, and Inventory knows no targets.
+- No definition of its own for a kind of storage: the two values besides the inventory stand on the prefab, and nothing lists the kinds yet ([Waits](#waits-for-later-steps)).
 
 ---
 
@@ -215,7 +215,7 @@ Runtime state: the target and the prompt of the local player, on their machine; 
 5. **Its words:** a name key, verb keys and, for a new reason, a `blocked.<reason>` key in `GameTexts` ([_UI_Module › Interaction Prompt](../UI/_UI_Module.md#interaction-prompt)).
 6. **A networked prefab** needs **Generate** on `Settings_NetworkPrefabs` ([_Networking_Module › Setup](../Networking/_Networking_Module.md#setup)).
 
-`TestGate`, `TestCrank` and `MaterialStore` are the examples.
+`TestGate`, `TestCrank` and `MaterialStorage` are the examples.
 
 ---
 
@@ -516,7 +516,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `Interaction/Domain/OptionList.cs` | What the options button can do at the target, for a list a player chooses from |
 | `Interaction/Domain/HoldTerms.cs` | How a hold is held: how long, for how many players, whether it repeats |
 | `Interaction/Runtime/LooseStackTarget.cs` | The target of a loose stack and what it offers: taking one unit, taking the stack, sweeping up a pile |
-| `Interaction/Runtime/MaterialStore.cs` | The target of a store, with its inventory and its hold |
+| `Interaction/Runtime/MaterialStorage.cs` | The target of a storage, with its inventory and its hold |
 | `Interaction/InteractionPlayerInstaller.cs` | Registers in the local player scope: the `PlayerInteractor`, and hands it the character's `InteractionExecutor` |
 | `Interaction/InteractionSessionInstaller.cs` | Registers in the session scope: `InteractionSettings` |
 | `Interaction/AssemblyInfo.cs` | Lets the EditMode tests advance a hold and read the options of a loose stack |
@@ -541,13 +541,13 @@ The test content, in `Armotheca.DevTools`:
 - **EditMode (`UnitOptionsTests`):** a press takes before it gives; it gives the first stack the target accepts; of two inventories that take a unit the one with fewer of it gets it, and a fill shares by the same rule; a target that only gives offers no giving and no fill; each blocked reason, and when a target is full rather than nothing there to give; the fill and its reasons; the options button takes the first stack or as many units of it as fit, and is not offered where none fits; the host moves what each option offers; every outcome has an ID of its own. `InteractionTests` also check that what an option is about counts when two are compared.
 - **EditMode (`LooseOptionsTests`):** at a loose stack a pile has only the sweeping and a single unit only the press, the hold tells how many units it would take, and `Busy` gives way to the reason of the backpack.
 - **EditMode (`TapOrHoldTests`):** a button that is let go within the tap time was tapped, one still down after it is held, each is told once, and a cancelled one is neither.
-- **EditMode (`ContentTests`):** every target of the `Workshop` has its collider on its own object, on the layer `Interactable`; every store has a name and one place for each of its slots. That the installers are listed and everything is registered is checked with the containers ([Dependency_Injection › Testing Notes](../Core/Dependency_Injection.md#testing-notes)).
+- **EditMode (`ContentTests`):** every target of the `Workshop` has its collider on its own object, on the layer `Interactable`; every storage has a name and one place for each of its slots. That the installers are listed and everything is registered is checked with the containers ([Dependency_Injection › Testing Notes](../Core/Dependency_Injection.md#testing-notes)).
 - **PlayMode (`InteractionTests`):** a host alone, with real key presses. At the gate the prompt shows the press and the option, `E` opens it and the verb changes, a locked gate blocks the press and `E` does nothing. At the board `E` opens the note and `Escape` closes it. In the air and with nothing in reach there is no prompt.
 - **PlayMode (`HoldTests`):** a host alone at the crank, with real key presses. A hold makes progress and roots the character, releasing ends it and keeps the progress, a roll ends it and leaves the character free, a screen that opens ends it, a full hold counts a turn, and holding `F` unwinds.
-- **PlayMode (`LooseStackTests`, `StoreTests`):** a host alone, with real key presses. A press takes one unit of a loose stack and the prompt names it; a tap takes one unit and a held button the whole stack, at a target that offers both; a pile offers only the sweeping; a full backpack blocks with its reason; a stack that was taken whole, dropped and taken again is a pooled object used twice. At the Rack a press gives into it and the next takes back, while the clock of the unit goes on; a hold fills it with the first material only, and once it is full the prompt says so; the options button takes a whole stack, and with little room as many units as fit.
+- **PlayMode (`LooseStackTests`, `StorageTests`):** a host alone, with real key presses. A press takes one unit of a loose stack and the prompt names it; a tap takes one unit and a held button the whole stack, at a target that offers both; a pile offers only the sweeping; a full backpack blocks with its reason; a stack that was taken whole, dropped and taken again is a pooled object used twice. At the Rack a press gives into it and the next takes back, while the clock of the unit goes on; a hold fills it with the first material only, and once it is full the prompt says so; the options button takes a whole stack, and with little room as many units as fit.
 - **PlayMode (`OptionsScreenTests`):** a target of its own with local options, by key press: the options button opens the list and once more does the first row; a row does its option and going back none; a single option is done at once; the selection stays on its option when others come and go, and without it the button does nothing; the list closes when nothing is left, when the target is gone and out of reach, and stays with its target when another one comes closer.
 - **PlayMode, second process (`TwoPlayerTests`):** the test client joins with `-bot gate` and the host sees the gate open; with `-bot hold` the host sees the guest at the crank and rooted, and when the client's process is killed, the place at the crank is free and the member list has shrunk.
-- **Not tested:** `Busy` at a loose stack or a store in a running game, which needs a second player who holds; two players pressing at the same moment; a hold that ends because the player is pushed out of reach, since nothing pushes; latency.
+- **Not tested:** `Busy` at a loose stack or a storage in a running game, which needs a second player who holds; two players pressing at the same moment; a hold that ends because the player is pushed out of reach, since nothing pushes; latency.
 
 ---
 
@@ -556,7 +556,7 @@ The test content, in `Armotheca.DevTools`:
 What `Scripts/Interaction` holds on `master` and does not hold here ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **The targets that hold items:** sockets, weapon racks and the shelves of the hall, each with its system.
-- **In the code of stores:** the definition of a kind of store, for the building menu; the list of all stores, which the supply hatch asks; the label with the name and the number of units. The rest: [M_Material_Storage › Waits](../../GDD/02_Systems/Inventory/M_Material_Storage.md#waits-for-later-steps).
+- **In the code of storages:** the definition of a kind of storage, for the building menu; the list of all storages, which the supply hatch asks; the label with the name and the number of units. The rest: [M_Material_Storage › Waits](../../GDD/02_Systems/Inventory/M_Material_Storage.md#waits-for-later-steps).
 - **Further blocked reasons:** each with the target that gives it.
 - **Presses judged by timing, gauges and holds that play themselves:** with the mini-games of Crafting.
 - **A target that goes before all others:** with the first action that one finishes.

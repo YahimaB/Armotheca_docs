@@ -41,8 +41,7 @@ What everything else is made of and kept in. These terms need no other term of t
 | Backpack | The inventory of a player for everything but the two weapons they fight with. Whatever a player takes goes into it; nothing is carried in the hands. | [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#the-backpack) |
 | Weapon slot | One of the two slots for the weapons a player fights with: one for a sword, one for a wand or a staff. | [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#weapon-slots) |
 | Loose stack | A unit, or several equal units together, that lie in a scene inventory. A unit that lands joins a loose stack of equal units close by. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#the-scene-inventory) |
-| Store | A place in the workshop where materials wait: a Raw Shelf, Rack, Lidded Pot, Bin or Tank. Each takes one kind of material. | [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md#stores) |
-| Storage | The inventory of a store. | [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md#what-a-store-holds) |
+| Storage | A place in the workshop where materials wait: a Raw Shelf, Rack, Lidded Pot, Bin or Tank. Each takes one kind of material. | [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md#storages) |
 | Vessel | A material container that is only for carrying: what a player carries a unit in that has no container of its own, and what such a unit lies in on the floor. A Ladle, a Phial or an Ember Pot. | [M_Item › Vessels](../02_Systems/Inventory/M_Item.md#vessels) |
 
 ## Movement
@@ -128,7 +127,7 @@ What works materials. Built on materials and inventories.
 | Input | The inventory of a station where units wait for its next jobs: one slot for each ingredient. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#what-a-station-holds) |
 | Output | The inventory of a station where its products lie. No clock runs there. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#product) |
 | Fuel | The inventory of a station with a hearth, for Charcoal and an ember. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#what-a-station-holds) |
-| Perch | A place on the output of a station or a store where one pixie or nixie sits. A station and a store each have their own number. Until 2026-12-29 this was called an output slot. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#perches) |
+| Perch | A place on the output of a station or a storage where one pixie or nixie sits. A station and a storage each have their own number. Until 2026-12-29 this was called an output slot. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#perches) |
 | Leftover | What a station leaves over besides its product, and another station takes: Smoke, Slag, Taint. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#leftovers) |
 | Leftover tray | A small tray beside a station that holds its Slag or Taint. A target of its own that a player only takes from; full, it stops the station. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#leftovers) |
 | Hearth | The fire of a station that burns Charcoal on the side. It burns, glows for a while when it runs empty, and is dark after that. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#fires) |

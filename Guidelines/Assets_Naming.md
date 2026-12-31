@@ -76,7 +76,7 @@ Assets/
 │   │   ├── Items/                              # Item_
 │   │   ├── Crafting/                           # Stock_, Modifier_, WeaponType_
 │   │   ├── Processing/                         # Station_, Step_
-│   │   ├── Automation/                         # Link_, Store_
+│   │   ├── Automation/                         # Link_, Storage_
 │   │   ├── Orders/                             # Archetype_
 │   │   ├── Progression/                        # Research_
 │   │   ├── Realms/                             # Realm_, Door_, NodeTable_, MobTable_, Grid_
@@ -220,11 +220,11 @@ Data asset names start with the short type name, followed by the identity. The i
 | `ModifierDefinition` / `AttackModifierDefinition` | `Modifier_` / `AttackModifier_` | `Modifier_Forked` |
 | `WeaponTypeDefinition` | `WeaponType_` | `WeaponType_Sword` |
 | `ItemDefinition` | `Item_` | `Item_IronOre` |
-| `InventoryDefinition` | `Inventory_` | `Inventory_Player_Backpack`, `Inventory_Store_Rack`, `Inventory_Station_Leftovers` |
+| `InventoryDefinition` | `Inventory_` | `Inventory_Player_Backpack`, `Inventory_Storage_Rack`, `Inventory_Station_Leftovers` |
 | `ItemFilterDefinition` | `Filter_` | `Filter_WandOrStaff` |
 | `StationDefinition` | `Station_` | `Station_RuneAnvil` |
 | Settings of one process step | `Step_<Station>_` | `Step_RuneAnvil_Strike` |
-| `StoreDefinition` / `LinkDefinition` | `Store_` / `Link_` | `Store_Rack`, `Link_Pipe` |
+| `StorageDefinition` / `LinkDefinition` | `Storage_` / `Link_` | `Storage_Rack`, `Link_Pipe` |
 | `ResearchDefinition` | `Research_` | `Research_SpiritStand` |
 | `ClientArchetypeDefinition` | `Archetype_` | `Archetype_ArcaneAcademy` |
 | `DoorDefinition` | `Door_` | `Door_PyroclasticTrench` |

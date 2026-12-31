@@ -33,8 +33,8 @@ A player never has to guess what a button does: the input says which kind of thi
 | Input | What it does | Examples | Rules |
 | --- | --- | --- | --- |
 | Press interact | Moves one unit between the target and the backpack. At a target that holds no items it is the target's one use. Done at once | Take a loose unit, give a unit; open a gate, read a board | [A Press](#a-press), [M_Instant_Interaction](M_Instant_Interaction.md) |
-| Hold interact | The target's own job, the thing it is there for; it takes time | Turn a crank, take a whole loose stack, fill a store, work a station; later, harvest a node | [A Hold](#a-hold), [M_Continuous_Interaction](M_Continuous_Interaction.md) |
-| Options button | Everything else the target can do | Lock a gate, take a stack out of a store, choose what a station makes | [Options](#options) |
+| Hold interact | The target's own job, the thing it is there for; it takes time | Turn a crank, take a whole loose stack, fill a storage, work a station; later, harvest a node | [A Hold](#a-hold), [M_Continuous_Interaction](M_Continuous_Interaction.md) |
+| Options button | Everything else the target can do | Lock a gate, take a stack out of a storage, choose what a station makes | [Options](#options) |
 
 A target does not have to offer all three.
 
@@ -51,7 +51,7 @@ A press moves one unit, and it takes before it gives. A player learns it once an
 
 A hold does the one job the target is there for, and that job does not change with what the backpack holds.
 
-- **A hold never gives or takes a single unit.** Where the target's job is to be filled, as with a store ([M_Material_Storage](../Inventory/M_Material_Storage.md#filling-and-taking)), a hold gives as many units as there is room for. A loose stack is there to be taken, so a hold takes as many of its units as the backpack has room for; a loose stack of one unit has only the press.
+- **A hold never gives or takes a single unit.** Where the target's job is to be filled, as with a storage ([M_Material_Storage](../Inventory/M_Material_Storage.md#filling-and-taking)), a hold gives as many units as there is room for. A loose stack is there to be taken, so a hold takes as many of its units as the backpack has room for; a loose stack of one unit has only the press.
 - **A target without a job of its own has no hold.**
 
 ## Press or Hold

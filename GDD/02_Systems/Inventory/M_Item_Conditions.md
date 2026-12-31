@@ -66,7 +66,7 @@ A material that bursts is the one exception. It has no clock until something set
 
 The clock starts when the material leaves the place that made it so: for as long as it lies there, nothing runs. A Glowing Ingot stays Hot where it was heated; it starts to cool when a player takes it, goes on cooling in the backpack and loose in the scene, and is a plain Iron Ingot when its time is up. From then on it runs in every inventory, a backpack, the floor and the input of a station among them, with two exceptions:
 
-- **An inventory that holds it up.** The owner of the inventory says which clock it holds up ([M_Inventory › What Its Owner Adds](M_Inventory.md#what-its-owner-adds)); for a store: [M_Material_Storage › Clocks in a Store](M_Material_Storage.md#clocks-in-a-store); for the output of a station: [M_Material_Processing › Product](../Processing/M_Material_Processing.md#product). A clock that was held up starts anew, at full length, when the material is taken out.
+- **An inventory that holds it up.** The owner of the inventory says which clock it holds up ([M_Inventory › What Its Owner Adds](M_Inventory.md#what-its-owner-adds)); for a storage: [M_Material_Storage › Clocks in a Storage](M_Material_Storage.md#clocks-in-a-storage); for the output of a station: [M_Material_Processing › Product](../Processing/M_Material_Processing.md#product). A clock that was held up starts anew, at full length, when the material is taken out.
 - **Anything Sealed.**
 
 A material that is being made into something has no clock any more: a job uses its units up as it begins ([M_Material_Processing › A Job](../Processing/M_Material_Processing.md#a-job)).
@@ -144,7 +144,7 @@ A material that is about to set, fade or thaw shows it before it happens: a past
 ## Used By
 
 - [M_Inventory_Player](M_Inventory_Player.md): every clock runs in the backpack, and a dropped powder is a pile.
-- [M_Material_Storage](M_Material_Storage.md): which clock a store holds up.
+- [M_Material_Storage](M_Material_Storage.md): which clock a storage holds up.
 - [M_Material_Processing](../Processing/M_Material_Processing.md): the stands that lay a condition, the recipes that ask for one, and the clocks at a station.
 
 ## Waits for Later Steps

@@ -27,7 +27,7 @@ An item is anything an inventory can hold ([_Item_List](../../03_Entities/Items/
 - a letter, which is one item, whatever it says;
 - a catalyst.
 
-What is built is not an item: a station or a store stands in the world, and no inventory holds it.
+What is built is not an item: a station or a storage stands in the world, and no inventory holds it.
 
 ## Units
 
@@ -122,7 +122,7 @@ What a material container holds is seen from outside, on the floor and in the pi
 
 - [M_Item_Conditions](M_Item_Conditions.md): the conditions that lie on a unit, its clock and its mishaps.
 - [M_Inventory_Player](M_Inventory_Player.md): a slot of the backpack holds a stack, every unit in its material container.
-- [M_Material_Storage](M_Material_Storage.md): the state of a material says which store takes it.
+- [M_Material_Storage](M_Material_Storage.md): the state of a material says which storage takes it.
 - [M_Material_Processing](../Processing/M_Material_Processing.md): recipes take and give whole units.
 
 ## Waits for Later Steps

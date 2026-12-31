@@ -129,7 +129,7 @@ Operations that keep the state are in the lists below.
 
 | Operation | What it does | Why it is interesting | Used by |
 | --- | --- | --- | --- |
-| Chill | Makes and keeps something cold | A cold chain from store to station | VII · Frost Stand |
+| Chill | Makes and keeps something cold | A cold chain from storage to station | VII · Frost Stand |
 | Freeze | Liquid → solid | A liquid can be carried as a block | VII · Frost Stand |
 | Thaw | Frozen → liquid, at a set pace | The melt is a product | VII · Thaw Font |
 | Shatter | A frozen part is broken into shards | Crushes what cannot be crushed warm | — |

@@ -10,6 +10,7 @@ status: Draft
 
 Newest first. Required when a rule or number changes in an `Approved` or `Implemented` doc.
 
+- 2026-12-31 — [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md) — **A store is now called a storage; no rule changes.** "Store" reads like a shop. The inventory of a storage has no name of its own any more.
 - 2026-12-31 — [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md) — **Stations hold stacks, and the options button opens a list where a target has several options.**
   - A station has an input, an output and a fuel inventory, and every slot holds one stack ([What a Station Holds](../02_Systems/Processing/M_Material_Processing.md#what-a-station-holds)).
   - A station works on until its product stack is full. Until now the next job waited for every single product to be taken ([Product](../02_Systems/Processing/M_Material_Processing.md#product)).
@@ -22,7 +23,7 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
   - Each store has a number of slots that hold a stack each, in place of a number of units ([Inventory › Storage](../06_Balancing/Inventory.md#storage)).
   - Different raws may lie on a Raw Shelf side by side. The other four stores still keep to the material that was put in first.
   - The options button takes a whole stack out of a store, and a store that is full says so ([Filling and Taking](../02_Systems/Inventory/M_Material_Storage.md#filling-and-taking)).
-  - A frozen block that thaws in a Rack is lost, as on the floor ([Clocks in a Store](../02_Systems/Inventory/M_Material_Storage.md#clocks-in-a-store)).
+  - A frozen block that thaws in a Rack is lost, as on the floor ([Clocks in a Store](../02_Systems/Inventory/M_Material_Storage.md#clocks-in-a-storage)).
 - 2026-12-31 — [M_Inventory](../02_Systems/Inventory/M_Inventory.md#inventories) — **An inventory is a number of slots with one purpose, and an owner can have several.** It replaces the seven named inventories and their groups of slots: a player has two inventories, a station has three. What a player sees and does stays the same. Who has which: [_Inventory_System](../02_Systems/Inventory/_Inventory_System.md#every-inventory).
 - 2026-12-29 — [_Inventory_System](../02_Systems/Inventory/_Inventory_System.md#every-inventory) — **The game has seven named inventories.** Scene, player, mob, node, workstation, storage and transport inventory; each is made of groups of slots with a slot count and an item filter.
   - The floor of a room is the scene inventory ([M_Inventory](../02_Systems/Inventory/M_Inventory.md#the-scene-inventory)).
@@ -77,7 +78,7 @@ Newest first. Required when a rule or number changes in an `Approved` or `Implem
   - Stores moved from Material Transport into the new [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md). Containers (Pot, Sack, Jar) are described with the states, in [M_Item](../02_Systems/Inventory/M_Item.md#containers).
   - [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md) is rewritten around states and conditions, without tiers and numbered rules. Which stand lays which condition moved to [M_Material_Processing › Stands](../02_Systems/Processing/M_Material_Processing.md#stands).
   - The [imp](../02_Systems/Processing/M_Material_Processing.md#hands-and-helpers) replaces the Bound Tool: same recipe, three tiers by merging, a higher tier works faster, always Standard.
-  - The slots of an output are a matter of the [station](../02_Systems/Processing/M_Material_Processing.md#outputs) or of the [store](../02_Systems/Inventory/M_Material_Storage.md#stores), no longer of transport.
+  - The slots of an output are a matter of the [station](../02_Systems/Processing/M_Material_Processing.md#outputs) or of the [store](../02_Systems/Inventory/M_Material_Storage.md#storages), no longer of transport.
   - A nixie's [stream](../02_Systems/Processing/M_Material_Transport.md#the-stream) fills its target without a pause between units, and nothing sets or fades in it.
 
 - 2026-12-29 — [M_Item](../02_Systems/Inventory/M_Item.md) — **States are Shaped or Shapeless, mobs drop essence cores, and the Channel is set aside.** Designed, not built.

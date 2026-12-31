@@ -53,12 +53,12 @@ Owner: [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md)
 
 | Parameter | Value | Notes |
 | --- | --- | --- |
-| Raw Shelf, slot count | 12* | Far more than any other store: it holds several raws |
+| Raw Shelf, slot count | 12* | Far more than any other storage: it holds several raws |
 | Rack, slot count | 4* |  |
 | Lidded Pot, slot count | 4* |  |
 | Bin, slot count | 4* |  |
 | Tank, slot count | 4* |  |
-| Filling a store | 1 s* | The hold that gives everything the store takes and has room for |
+| Filling a storage | 1 s* | The hold that gives everything the storage takes and has room for |
 
 ## Clocks
 

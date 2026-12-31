@@ -114,7 +114,7 @@ classDiagram
     class NetworkHold {
         <<network module, Interaction>>
     }
-    class MaterialStore {
+    class MaterialStorage {
         <<networked component, Interaction>>
     }
     class InventoryTransfer {
@@ -135,7 +135,7 @@ classDiagram
     Workstation *-- NetworkHold : contains
     Workstation *-- StationJobs : contains
     Workstation *-- Hearth : contains
-    Workstation *-- MaterialStore : contains the leftover tray
+    Workstation *-- MaterialStorage : contains the leftover tray
     Hearth *-- NetworkInventory : contains the fuel
 
     Workstation ..> StationOptions : uses
@@ -146,7 +146,7 @@ classDiagram
     Hearth ..> ProcessingSettings : uses
 ```
 
-`NetworkInventory`, `InventoryTransfer` and `IItemFilter` belong to [_Inventory_Module](../Inventory/_Inventory_Module.md), `NetworkHold` and `MaterialStore` to [_Interaction_Module](../Interaction/_Interaction_Module.md).
+`NetworkInventory`, `InventoryTransfer` and `IItemFilter` belong to [_Inventory_Module](../Inventory/_Inventory_Module.md), `NetworkHold` and `MaterialStorage` to [_Interaction_Module](../Interaction/_Interaction_Module.md).
 
 ---
 
@@ -167,14 +167,14 @@ classDiagram
 - A `StationWork` is a recipe: its ingredients, its product or the conditions it lays, its leftover and its time. A station is set to one of them, by its place in the list.
 - The kind of a station is a rule for the design of its recipes and its look. No code asks for it.
 - Everything a peer has to know follows from the definition, the work, the job and the replicated slots.
-- A station has three inventories, each a `NetworkInventory`, and a leftover tray that is a `MaterialStore` on a child object.
+- A station has three inventories, each a `NetworkInventory`, and a leftover tray that is a `MaterialStorage` on a child object.
 - `Workstation` is what a player sees and does there. Two modules, declared as fields, have the rest, each with its own replicated state: `StationJobs` the work and the job, `Hearth` the fuel and the fire.
 - Working is the station's `NetworkHold`. A station that works alone uses the same hold to be loaded.
 
 **Key decisions**
 - Stations differ in what goes in and what comes out, so a table can say it all, and the next station costs a row and a prefab.
 - A job uses its units up as it begins and remembers only what it gives. So nothing in it can set or fade, and no slots are needed for a running job.
-- The tray is a store that only gives, so what a player does there is written already.
+- The tray is a storage that only gives, so what a player does there is written already.
 - Softening a lump is a work whose ingredient is a lump, so it needs no rule of its own.
 
 ### Rejected

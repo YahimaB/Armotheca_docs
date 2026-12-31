@@ -20,7 +20,7 @@ Names the action before it happens, for whatever the player is facing ([M_Target
 | `Title` | Title | The name of the target | [M_Targeting › The Target](../../02_Systems/Interaction/M_Targeting.md#the-target) |
 | `Press_Value` | Value | The button and what a press does: `[E] Open`. A press that moves a unit says whether it takes or gives, and the item: `[E] Take Iron Ingot` | [M_Targeting › A Press](../../02_Systems/Interaction/M_Targeting.md#a-press) |
 | `Hold_Value` | Value | The button and what a hold does: `[Hold E] Turn`. A hold that takes a loose stack names the item and how many units it would take: `[Hold E] Take Iron Ingot ×5` | [M_Targeting › A Hold](../../02_Systems/Interaction/M_Targeting.md#a-hold) |
-| `Option_Value` | Value | The options button and what it does: `[F] Lock`, or `[Hold F] Unwind` for an option that takes time. At a store it says how many units would be taken: `[F] Take a stack ×12`. A target with several options shows `[F] Options` | [M_Targeting › Options](../../02_Systems/Interaction/M_Targeting.md#options) |
+| `Option_Value` | Value | The options button and what it does: `[F] Lock`, or `[Hold F] Unwind` for an option that takes time. At a storage it says how many units would be taken: `[F] Take a stack ×12`. A target with several options shows `[F] Options` | [M_Targeting › Options](../../02_Systems/Interaction/M_Targeting.md#options) |
 | `Progress_Bar` | Bar | How far the work on the target is | [M_Continuous_Interaction › Progress](../../02_Systems/Interaction/M_Continuous_Interaction.md#progress) |
 
 ## States

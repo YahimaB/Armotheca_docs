@@ -46,14 +46,14 @@ A player who holds is rooted until the hold ends. What a rooted character can do
 
 ## Holds That Move Units
 
-Two holds move units: taking a loose stack, which at a pile of powder is the sweeping up ([M_Item_Conditions › A Pile](../Inventory/M_Item_Conditions.md#a-pile)), and filling a store ([M_Material_Storage](../Inventory/M_Material_Storage.md#filling-and-taking)) or a station that works alone ([M_Material_Processing](../Processing/M_Material_Processing.md#using-a-station)). How many units each moves: [M_Targeting › A Hold](M_Targeting.md#a-hold).
+Two holds move units: taking a loose stack, which at a pile of powder is the sweeping up ([M_Item_Conditions › A Pile](../Inventory/M_Item_Conditions.md#a-pile)), and filling a storage ([M_Material_Storage](../Inventory/M_Material_Storage.md#filling-and-taking)) or a station that works alone ([M_Material_Processing](../Processing/M_Material_Processing.md#using-a-station)). How many units each moves: [M_Targeting › A Hold](M_Targeting.md#a-hold).
 
 - **The units move when the bar is full,** all at once.
 - **Each is for one player at a time.**
 
 ## Tunable Parameters
 
-Values: [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction). How long a job takes and how many players can hold it is told with its target; for a loose stack and a pile: [Inventory › Scene Inventory](../../06_Balancing/Inventory.md#scene-inventory) and [Mishaps](../../06_Balancing/Inventory.md#mishaps); for a store: [Storage](../../06_Balancing/Inventory.md#storage); for the work of a station: [Processing › Stations](../../06_Balancing/Processing.md#stations).
+Values: [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction). How long a job takes and how many players can hold it is told with its target; for a loose stack and a pile: [Inventory › Scene Inventory](../../06_Balancing/Inventory.md#scene-inventory) and [Mishaps](../../06_Balancing/Inventory.md#mishaps); for a storage: [Storage](../../06_Balancing/Inventory.md#storage); for the work of a station: [Processing › Stations](../../06_Balancing/Processing.md#stations).
 
 ## UI
 

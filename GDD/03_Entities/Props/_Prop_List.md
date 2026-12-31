@@ -12,7 +12,7 @@ status: Draft
 
 The things of the world that players use. A prop is the same wherever it stands, so its behaviour is told once and a location only lists which props it has.
 
-Back are the stations. The five stores are listed with their mechanic ([M_Material_Storage › The Five Stores](../../02_Systems/Inventory/M_Material_Storage.md#the-five-stores)). Every other prop returns with its system ([Waits for Later Steps](#waits-for-later-steps)).
+Back are the stations. The five storages are listed with their mechanic ([M_Material_Storage › The Five Storages](../../02_Systems/Inventory/M_Material_Storage.md#the-five-storages)). Every other prop returns with its system ([Waits for Later Steps](#waits-for-later-steps)).
 
 ## Stations
 

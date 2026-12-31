@@ -11,7 +11,7 @@ status: Draft
 
 ## Summary
 
-An inventory is a place that holds units of items ([M_Item](M_Item.md)). It has one purpose, a slot count and an item filter, and it belongs to one owner: a scene, a player, a mob, a node, a station, a store, a pixie or a nixie. An owner can have several, and all inventories follow the same rules for moving a unit.
+An inventory is a place that holds units of items ([M_Item](M_Item.md)). It has one purpose, a slot count and an item filter, and it belongs to one owner: a scene, a player, a mob, a node, a station, a storage, a pixie or a nixie. An owner can have several, and all inventories follow the same rules for moving a unit.
 
 **Contents:** [Inventories](#inventories) · [The Scene Inventory](#the-scene-inventory) · [Moving an Item](#moving-an-item) · [When an Inventory Goes Away](#when-an-inventory-goes-away)
 
@@ -85,7 +85,7 @@ What becomes of the units of an inventory that goes is decided by its owner, in 
 
 ## Tunable Parameters
 
-Every inventory with slots has the first two. Values: [Inventory › Player Inventory](../../06_Balancing/Inventory.md#player-inventory) for a player, [Storage](../../06_Balancing/Inventory.md#storage) for a store; for every other one, the sheet of its owner. The scene inventory has the others: [Inventory › Scene Inventory](../../06_Balancing/Inventory.md#scene-inventory).
+Every inventory with slots has the first two. Values: [Inventory › Player Inventory](../../06_Balancing/Inventory.md#player-inventory) for a player, [Storage](../../06_Balancing/Inventory.md#storage) for a storage; for every other one, the sheet of its owner. The scene inventory has the others: [Inventory › Scene Inventory](../../06_Balancing/Inventory.md#scene-inventory).
 
 | Parameter | Meaning |
 | --- | --- |
@@ -106,7 +106,7 @@ Every inventory with slots has the first two. Values: [Inventory › Player Inve
 ## Used By
 
 - [M_Inventory_Player](M_Inventory_Player.md): the inventories of a player.
-- [M_Material_Storage](M_Material_Storage.md): the inventory of a store.
+- [M_Material_Storage](M_Material_Storage.md): the inventory of a storage.
 - [M_Material_Processing](../Processing/M_Material_Processing.md): the inventories of a station.
 - [M_Targeting](../Interaction/M_Targeting.md): the press and the hold that move units at a target.
 

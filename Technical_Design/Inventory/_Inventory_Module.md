@@ -22,7 +22,7 @@ status: Draft
 | [_Item_List](../../GDD/03_Entities/Items/_Item_List.md) | [Items › Data](Items.md#data) |
 | [M_Inventory](../../GDD/02_Systems/Inventory/M_Inventory.md) | [Inventories](#inventories), [Moving](#moving), [The Scene Inventory](#the-scene-inventory) |
 | [M_Inventory_Player](../../GDD/02_Systems/Inventory/M_Inventory_Player.md) | [Player Inventory](#player-inventory) |
-| [M_Material_Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.md) | What a store takes, keeps to and holds up: [Inventories](#inventories), [Data](#data); the store itself: [_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores) |
+| [M_Material_Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.md) | What a storage takes, keeps to and holds up: [Inventories](#inventories), [Data](#data); the storage itself: [_Interaction_Module › Storages](../Interaction/_Interaction_Module.md#storages) |
 | [UI_Backpack](../../GDD/05_UI/Screens/UI_Backpack.md), [UI_Weapon_Slots](../../GDD/05_UI/Hud/UI_Weapon_Slots.md) | State and events here; the views in [_UI_Module › Backpack](../UI/_UI_Module.md#backpack) and [Weapon Slots](../UI/_UI_Module.md#weapon-slots) |
 
 - [Items](Items.md): what a unit and a stack are in code: kinds, material states, containers, conditions, the pure rules of the clock and of stacks, the definitions and how a unit is shown.
@@ -268,7 +268,7 @@ classDiagram
 - **Authority:** the host alone changes a slot or a loose stack. Every peer reads replicated stacks, and a client sends intents.
 - **A move is one host call:** the units leave one place and are in the other when it returns. No state exists in which a unit is in both or in neither.
 - **Clock check:** `InventoryClock` goes through what it watches ten times a second. A stack without a clock that has ended costs one comparison, and a check allocates nothing.
-- **Load today:** up to four player inventories, five stores, and about a hundred loose stacks of test content.
+- **Load today:** up to four player inventories, five storages, and about a hundred loose stacks of test content.
 - **Allocations:** none in a move, in a check of the clocks or in a question a prompt asks (`RoomFor`, `RefusalFor`, `CountOf`). A loose stack that lands takes an object from PurrNet's pool.
 - **Dependencies:** `Armotheca.Inventory` references Core. Interaction, UI and the test tools reference it.
 
@@ -288,7 +288,7 @@ classDiagram
 - The rules stay pure and in `Domain/`: what fits where (`SlotInventory`), what a clock is and does (`ClockRules`), which units are equal (`ItemValue.StacksWith`), what is special about a loose stack (`LooseRules`).
 
 **Key decisions**
-- Every inventory with slots differs only in values that are data, so one class serves them all, and a new kind of store or station needs no inventory code.
+- Every inventory with slots differs only in values that are data, so one class serves them all, and a new kind of storage or station needs no inventory code.
 - An inventory is a field and not a component: PurrNet replicates a `NetworkModule` where it is declared. Nothing has to be added to a prefab or wired there, and the inventories of an object are ready when the object is.
 - The rules and the network are two classes, so the slots of a mob, which never replicate, follow the same rules, and `Domain/` stays free of PurrNet ([Network_Architecture §9](../Architectures/Network_Architecture.md#9-network-boundary)).
 - Moving is where the rules meet: the filter, the room, two players at once, and the clock that starts, goes on or is held up. One service keeps them in one order.
@@ -319,7 +319,7 @@ classDiagram
 - **Keeping to the first material** (`KeepsToFirst`) stands beside the filter: once something lies in such an inventory, `Accepts` opens its slots only to units of the same item as the first filled slot, whatever their conditions. `SlotInventory` asks this and not the filter, because it knows what it holds; a filter stays a question about a unit alone.
 - **`OnSlotChanged`** is raised from the replicated list, so it comes once per change on every peer, the host included. PurrNet tells a change a second time; `NetworkInventory` leaves out a change to the stack that lies there already.
 
-Who has which inventories: [_Inventory_System › Every Inventory](../../GDD/02_Systems/Inventory/_Inventory_System.md#every-inventory). Built are those of a player ([Player Inventory](#player-inventory)), of the scene ([The Scene Inventory](#the-scene-inventory)), of the stores ([_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores)) and of the stations ([_Processing_Module › Stations](../Processing/_Processing_Module.md#stations)).
+Who has which inventories: [_Inventory_System › Every Inventory](../../GDD/02_Systems/Inventory/_Inventory_System.md#every-inventory). Built are those of a player ([Player Inventory](#player-inventory)), of the scene ([The Scene Inventory](#the-scene-inventory)), of the storages ([_Interaction_Module › Storages](../Interaction/_Interaction_Module.md#storages)) and of the stations ([_Processing_Module › Stations](../Processing/_Processing_Module.md#stations)).
 
 ---
 
@@ -386,11 +386,11 @@ The rules of a clock are pure and told with the items ([Items › Clocks](Items.
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
 | `InventoryDefinition` (`Inventory_Player_Backpack`, `Inventory_Player_WeaponSlots`) | `SlotCount`, `Filter` | [Inventory › Player Inventory](../../GDD/06_Balancing/Inventory.md#player-inventory) |
-| `InventoryDefinition` (`Inventory_Store_RawShelf`, `_Rack`, `_LiddedPot`, `_Bin`, `_Tank`) | `SlotCount` | [Inventory › Storage](../../GDD/06_Balancing/Inventory.md#storage) |
+| `InventoryDefinition` (`Inventory_Storage_RawShelf`, `_Rack`, `_LiddedPot`, `_Bin`, `_Tank`) | `SlotCount` | [Inventory › Storage](../../GDD/06_Balancing/Inventory.md#storage) |
 | `InventoryDefinition` (`Inventory_Station_Leftovers`) | All | [_Processing_Module › Data](../Processing/_Processing_Module.md#data) |
-| Those of the stores | `Filter`, `KeepsToFirst` | [M_Material_Storage › The Five Stores](../../GDD/02_Systems/Inventory/M_Material_Storage.md#the-five-stores) |
-| `InventoryDefinition` | `HeldClocks` | The clocks its owner's doc says it holds up: [M_Material_Storage › Clocks in a Store](../../GDD/02_Systems/Inventory/M_Material_Storage.md#clocks-in-a-store); none for a player |
-| `ItemFilterDefinition` (`Filter_AnyItem`, `Filter_Player_WeaponSlots` with `Filter_Sword` and `Filter_WandOrStaff` for its two slots; `Filter_Raws`, `Filter_SolidsAndJars`, `Filter_Pastes`, `Filter_Powders`, `Filter_LiquidsAndEssences` for the stores) | `Categories`, `States`, `Items`, `Raws`, `PerSlot` | The item filter of each inventory in its owner's GDD doc |
+| Those of the storages | `Filter`, `KeepsToFirst` | [M_Material_Storage › The Five Storages](../../GDD/02_Systems/Inventory/M_Material_Storage.md#the-five-storages) |
+| `InventoryDefinition` | `HeldClocks` | The clocks its owner's doc says it holds up: [M_Material_Storage › Clocks in a Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.md#clocks-in-a-storage); none for a player |
+| `ItemFilterDefinition` (`Filter_AnyItem`, `Filter_Player_WeaponSlots` with `Filter_Sword` and `Filter_WandOrStaff` for its two slots; `Filter_Raws`, `Filter_SolidsAndJars`, `Filter_Pastes`, `Filter_Powders`, `Filter_LiquidsAndEssences` for the storages) | `Categories`, `States`, `Items`, `Raws`, `PerSlot` | The item filter of each inventory in its owner's GDD doc |
 | `InventorySettings` (`Settings_Inventory`) | `DropDistance` | [Inventory › Player Inventory](../../GDD/06_Balancing/Inventory.md#player-inventory) |
 | `InventorySettings` | `JoinDistance`, `TakeStackSeconds` | [Inventory › Scene Inventory](../../GDD/06_Balancing/Inventory.md#scene-inventory) |
 | `InventorySettings` | `FillSeconds` | [Inventory › Storage](../../GDD/06_Balancing/Inventory.md#storage) |
@@ -442,7 +442,7 @@ Runtime state:
 4. **When it goes away,** its owner decides: it drops what it holds with `InventoryTransfer.Drop`, or lets it go with the object.
 5. **A networked prefab** needs **Generate** on `Settings_NetworkPrefabs`.
 
-`MaterialStore` is the smallest example ([_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores)).
+`MaterialStorage` is the smallest example ([_Interaction_Module › Storages](../Interaction/_Interaction_Module.md#storages)).
 
 ---
 
@@ -463,7 +463,7 @@ Until stations make units and realms give them, the `Workshop` scene holds loose
 | `DevTools/Items/TestLoosePlace.cs` | Host: one place, what was laid there last, and when it is laid anew |
 | `DevTools/Items/TestLooseLayout.cs` | Where each place lies |
 | `DevTools/Items/LooseStacks.cs` | Finds the loose stacks of the loaded scenes on any peer, for tests and the bot |
-| `DevTools/Items/StackLines.cs` | Every loose stack and every filled slot of the players and the stores as a line of text, the same on the host and on a client for the same state |
+| `DevTools/Items/StackLines.cs` | Every loose stack and every filled slot of the players and the storages as a line of text, the same on the host and on a client for the same state |
 
 
 ---
@@ -639,11 +639,11 @@ The other files of the module, with their path from `Assets/_Project/Scripts`; t
 - **EditMode (`InventoryTransferTests`):** units that join share their time and both parts of a split stack keep the clock; of more units than fit those that fit move; a refused move changes nothing, and the inventory says why; a move within one inventory; filling moves everything that is accepted and leaves the rest, and only one material into what keeps to its first; two stacks change places, and one of the two slots may be free; new units; units that are used up; a clock starts when a unit arrives and what stays does not start; a clock that was held up starts anew at full length; what has ended is settled before it joins, and what is gone by then does not move; taking powder away that is set off saves it.
 - **EditMode (`InventoryClockTests`):** a place holds up the clocks it names and no other; what arrives with a clock that has ended is settled; nothing runs in what is Sealed; a stack changes when its tick is reached and not before, for every outcome; the check runs about ten times a second; the liquid of a thawed block stays only where it is accepted; anything else that is no longer accepted slides off and lies on the ground at its place; a stack that bursts is one burst where it lies; what is no longer watched does not change.
 - **EditMode (`SceneInventoryTests`),** without a network, where a loose stack is a plain object: a dropped unit lies on the ground with its clock; what lands joins the nearest equal stack within the joining distance and shares its time, and what does not fit lies beside it; no clock runs in what lies as it was made until it is taken; as many units are picked up as fit, and whoever comes second gets nothing; a frozen block that thaws on the floor leaves nothing; Blasting Powder never lands and is one burst; a burst throws what lies within its reach straight away, but not to where there is no ground.
-- **EditMode (`InventorySheetTests`):** `Settings_Inventory`, the slot counts and the filters of the player inventory are those of the balancing sheet, read from the doc, and every clock runs in the player inventory; so are those of the stores, each takes of every item of the catalog exactly what the design says, all but the Raw Shelf keep to their first material, and only the Lidded Pot holds a clock up. Skipped where the docs do not lie beside the game.
-- **PlayMode (`LooseStackTests`, `StoreTests`):** a host alone, with real key presses: [_Interaction_Module › Testing Notes](../Interaction/_Interaction_Module.md#testing-notes). Besides what the buttons do they show that a clock stands still in the Lidded Pot and starts anew outside it, and that dropped Blasting Powder leaves nothing and throws the stack beside it.
+- **EditMode (`InventorySheetTests`):** `Settings_Inventory`, the slot counts and the filters of the player inventory are those of the balancing sheet, read from the doc, and every clock runs in the player inventory; so are those of the storages, each takes of every item of the catalog exactly what the design says, all but the Raw Shelf keep to their first material, and only the Lidded Pot holds a clock up. Skipped where the docs do not lie beside the game.
+- **PlayMode (`LooseStackTests`, `StorageTests`):** a host alone, with real key presses: [_Interaction_Module › Testing Notes](../Interaction/_Interaction_Module.md#testing-notes). Besides what the buttons do they show that a clock stands still in the Lidded Pot and starts anew outside it, and that dropped Blasting Powder leaves nothing and throws the stack beside it.
 - **PlayMode (`LooseItemsTests`):** every stack of the test content has a line of its own for the comparison of two processes, and a player can stand at the ends of every row; what was taken or has set is laid anew, and Molten Steel that is taken sets in the backpack at its time. **EditMode (`TestLooseLayoutTests`):** no two places lie within the joining distance of each other.
 - **The backpack screen and the HUD:** [_UI_Module › Testing Notes](../UI/_UI_Module.md#testing-notes).
-- **PlayMode, second process (`TwoPlayerInventoryTests`):** a guest that plays the bot's scenario `take` takes one unit of a loose stack: the host's stack holds one fewer and the guest's backpack, read on the host, holds that unit; when the client's process is killed the guest's inventory is gone and nothing has appeared in the scene. A guest that joins late with the scenario `stacks` writes the same line as the host for every loose stack that is not live and for every filled slot of the host, of a store and of a station, a stack with a running clock among them, and writes the changed lines when the host takes another unit.
+- **PlayMode, second process (`TwoPlayerInventoryTests`):** a guest that plays the bot's scenario `take` takes one unit of a loose stack: the host's stack holds one fewer and the guest's backpack, read on the host, holds that unit; when the client's process is killed the guest's inventory is gone and nothing has appeared in the scene. A guest that joins late with the scenario `stacks` writes the same line as the host for every loose stack that is not live and for every filled slot of the host, of a storage and of a station, a stack with a running clock among them, and writes the changed lines when the host takes another unit.
 - **Not tested:** two players who take the last unit at the same moment; a stack that a burst threw before a guest joined; the three intents of the backpack from a client; how many loose stacks a scene carries.
 
 ---

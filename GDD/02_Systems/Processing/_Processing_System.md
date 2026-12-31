@@ -41,7 +41,7 @@ What a unit of material is, its state, its conditions and its clock, what an inv
 
 ## Interactions
 
-A material comes to a station out of a player's backpack, and the product goes back into it ([M_Inventory_Player](../Inventory/M_Inventory_Player.md)), and waits in a store between two stations ([M_Material_Storage](../Inventory/M_Material_Storage.md)). Its clock says how far it can go ([M_Item_Conditions](../Inventory/M_Item_Conditions.md)). A station is used with the three inputs of every target, and working one is a hold ([_Interaction_System](../Interaction/_Interaction_System.md)).
+A material comes to a station out of a player's backpack, and the product goes back into it ([M_Inventory_Player](../Inventory/M_Inventory_Player.md)), and waits in a storage between two stations ([M_Material_Storage](../Inventory/M_Material_Storage.md)). Its clock says how far it can go ([M_Item_Conditions](../Inventory/M_Item_Conditions.md)). A station is used with the three inputs of every target, and working one is a hold ([_Interaction_System](../Interaction/_Interaction_System.md)).
 
 ### When Something Stops
 
