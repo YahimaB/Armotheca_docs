@@ -195,13 +195,13 @@ What stayed on `master`, and what it waits for. Each doc says itself what it wai
 
 | Left out | Waits for |
 | --- | --- |
-| Five of the seven inventories, and the filter that keeps a store to its first material | [_Inventory_System › Waits](../GDD/02_Systems/Inventory/_Inventory_System.md#waits-for-later-steps), [M_Inventory › Waits](../GDD/02_Systems/Inventory/M_Inventory.md#waits-for-later-steps) |
-| In the player inventory: what a weapon in a slot does, what a player who bleeds out drops, loose units collected by walking over them, emptying the backpack, buying a larger one | [M_Inventory_Player › Waits](../GDD/02_Systems/Inventory/M_Inventory_Player.md#waits-for-later-steps) |
+| The inventories of mobs, nodes, stations, stores and helpers, and the filter that keeps a store to its first material | [_Inventory_System › Waits](../GDD/02_Systems/Inventory/_Inventory_System.md#waits-for-later-steps), [M_Inventory › Waits](../GDD/02_Systems/Inventory/M_Inventory.md#waits-for-later-steps) |
+| In the inventories of a player: what a weapon in a slot does, what a player who bleeds out drops, loose units collected by walking over them, emptying the backpack, buying a larger one | [M_Inventory_Player › Waits](../GDD/02_Systems/Inventory/M_Inventory_Player.md#waits-for-later-steps) |
 | A lit fire that sets Blasting Powder off, the inventories that hold a clock up, a burst that throws players | [M_Item_Conditions › Waits](../GDD/02_Systems/Inventory/M_Item_Conditions.md#waits-for-later-steps) |
 | On the weapon slots of the HUD: modifiers and the time to the next attack. Of the HUD hints: the building menu | [UI_Weapon_Slots › Waits](../GDD/05_UI/Hud/UI_Weapon_Slots.md#waits-for-later-steps), [UI_Hud_Hints › Waits](../GDD/05_UI/Hud/UI_Hud_Hints.md#waits-for-later-steps) |
 | In the code of inventories | [_Inventory_Module › Waits for Later Steps](../Technical_Design/Inventory/_Inventory_Module.md#waits-for-later-steps) |
 | Saving what an inventory holds | The step that brings saving back |
-| The greybox generator. `Settings_Inventory`, the slot group and filter assets, the prefab of a loose stack, the test store and the test items with their place in `Workshop`, and what `PF_Player` and the session's scope gained were made once by an editor script that is not kept | The first step whose content it writes |
+| The greybox generator. `Settings_Inventory`, the inventory and filter assets, the prefab of a loose stack, the test store and the test items with their place in `Workshop`, and what `PF_Player` and the session's scope gained were made once by an editor script that is not kept | The first step whose content it writes |
 
 **The loose units and the store in the workshop are test content** ([_Inventory_Module › Test Content](../Technical_Design/Inventory/_Inventory_Module.md#test-content)). The units stand in for what stations make and realms give, and go as those return. The store, `Test_Store`, stands in for the stores of step 6 and goes with them.
 
@@ -214,6 +214,7 @@ What the build on `master` did differently, each told where it is built:
 
 The owner's decisions of 2026-12-30 and 2026-12-31 in this step, each told in its doc:
 
+- **One kind of inventory for everything with slots,** of which an owner can have several, in place of seven named ones with groups of slots ([M_Inventory › Inventories](../GDD/02_Systems/Inventory/M_Inventory.md#inventories)).
 - **The slot counts** of the backpack and the weapon slots ([Inventory › Player Inventory](../GDD/06_Balancing/Inventory.md#player-inventory)).
 - **Blasting Powder in a stack,** and that nothing a player does while moving spills a powder ([M_Item_Conditions › A Burst](../GDD/02_Systems/Inventory/M_Item_Conditions.md#a-burst), [A Pile](../GDD/02_Systems/Inventory/M_Item_Conditions.md#a-pile)).
 - **Dropping is done in the backpack,** with a button of its own, and a click selects a slot there ([UI_Backpack](../GDD/05_UI/Screens/UI_Backpack.md#input--navigation)).
@@ -228,7 +229,7 @@ Changed besides Inventory:
 - **The test tools:** the game driver has a mouse and a gamepad, and the bot the scenarios `take` and `stacks` in place of `items`.
 - **`PF_UI_Settings_Screen`** was written anew by the builder of the interface with other internal IDs and no other content.
 - **Movement** says in its doc that pushes wait, and that a burst waits for them.
-- **Two asset prefixes** joined [Assets_Naming §5](../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects): `SlotGroup_` and `Filter_`.
+- **Two asset prefixes** joined [Assets_Naming §5](../Guidelines/Assets_Naming.md#5-data-assets-scriptableobjects): `Inventory_` and `Filter_`.
 - **`Armotheca_unity/CLAUDE.md`** has the rules of inventories, of a pooled networked object and of a scene that is open and changed, and the owner's rule of 2026-12-30 on tests: they run at the end of a major step, and between pieces of work the code is only compiled.
 
 ## Open Points for Later Steps
@@ -238,6 +239,7 @@ Changed besides Inventory:
 - **The camera of the workshop needs a mechanic doc,** at the latest when the realm camera returns with Exploration ([_Movement_System › Open Questions](../GDD/02_Systems/Movement/_Movement_System.md#open-questions)).
 - **The test tools have no doc of their own, and it is due.** `Armotheca.DevTools` is described in the Movement module's doc, the first that needed it ([_Movement_Module](../Technical_Design/Movement/_Movement_Module.md#unity-c-reference-code)), since step 3 also in the Interaction module's and since step 4 in the Items topic; the editor scripts are named in the UI, Networking and Items docs. One technical-only doc for both assemblies should take those tables.
 - **Saves of `master` need a conversion when saving returns.** They hold units with fourteen conditions, a lump as a condition, helpers and catalysts as materials, and item IDs of an older tree. Nothing was kept for their sake.
+- **Docs that return from `master` speak of named inventories and groups of slots** (the workstation inventory with its input, output and fuel slots, the mob inventory, the node inventory). Each is rewritten when it returns: a group of slots there is an inventory here.
 - **The slot counts of `master` were balanced for one unit in a slot.** The player inventory has its new values since step 5. A store, the slots of a station and what a helper carries get theirs when they return. The stack sizes themselves are first values ([Inventory › Stack Sizes](../GDD/06_Balancing/Inventory.md#stack-sizes)).
 - **A larger backpack** waits for Progression ([M_Inventory_Player › A Larger Backpack](../GDD/02_Systems/Inventory/M_Inventory_Player.md#a-larger-backpack), and its open question of where it is bought). `M_Currencies` of `master` does not name it among what gold is spent on yet.
 - **Two fading conditions on one material** are not designed ([M_Item_Conditions › Open Questions](../GDD/02_Systems/Inventory/M_Item_Conditions.md#open-questions)). The owner of the game put it off on 2026-12-30: decide with the first station that lays a second one.

@@ -49,7 +49,7 @@ What the shell of every mechanic does:
 | --- | --- |
 | [Movement](../Movement/_Movement_Module.md#architecture--implementation-approaches) | **State** pattern: one class per movement state over a plain motor, and a plain machine that alone changes the state |
 | [Interaction](../Interaction/_Interaction_Module.md#architecture--implementation-approaches) | **Contracts with options:** a target writes what it offers a player now, and one pair of components per character turns a button into an intent and carries it out |
-| [Inventory](../Inventory/_Inventory_Module.md#architecture--implementation-approaches) | **One model, one mover:** every inventory is groups of slots over replicated lists, and one host service carries out every move in one order |
+| [Inventory](../Inventory/_Inventory_Module.md#architecture--implementation-approaches) | **One model, one mover:** every inventory is a number of slots over a replicated list, and one host service carries out every move in one order |
 
 The pattern of every other gameplay module returns with the module.
 

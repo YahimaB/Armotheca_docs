@@ -10,6 +10,7 @@ status: Draft
 
 Newest first. Required when a rule or number changes in an `Approved` or `Implemented` doc.
 
+- 2026-12-31 — [M_Inventory](../02_Systems/Inventory/M_Inventory.md#inventories) — **An inventory is a number of slots with one purpose, and an owner can have several.** It replaces the seven named inventories and their groups of slots: a player has two inventories, a station has three. What a player sees and does stays the same. Who has which: [_Inventory_System](../02_Systems/Inventory/_Inventory_System.md#every-inventory).
 - 2026-12-29 — [_Inventory_System](../02_Systems/Inventory/_Inventory_System.md#every-inventory) — **The game has seven named inventories.** Scene, player, mob, node, workstation, storage and transport inventory; each is made of groups of slots with a slot count and an item filter.
   - The floor of a room is the scene inventory ([M_Inventory](../02_Systems/Inventory/M_Inventory.md#the-scene-inventory)).
   - A station has one workstation inventory with input, output and fuel slots ([M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#the-workstation-inventory)). The place of a pixie or a nixie, until now an output slot, is a perch ([Perches](../02_Systems/Processing/M_Material_Processing.md#perches)). A helper that is set on a station or a perch is part of it, not a unit in an inventory.

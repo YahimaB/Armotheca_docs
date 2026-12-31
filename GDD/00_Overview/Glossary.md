@@ -32,11 +32,11 @@ What everything else is made of and kept in. These terms need no other term of t
 | --- | --- | --- |
 | Item | Anything an inventory can hold: a material, a component, a weapon, a helper, a letter or a catalyst. | [M_Item](../02_Systems/Inventory/M_Item.md#items) |
 | Unit | One piece of an item, whatever the item is: one ingot, one Blade, one pixie. Recipes and stacks count in units. | [M_Item](../02_Systems/Inventory/M_Item.md#units) |
-| Inventory | A place that holds units and belongs to one owner: one or more groups of slots, each with a slot count and an item filter. The game has seven: scene, player, mob, node, workstation, storage and transport inventory. Every unit is in exactly one. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#inventories) |
+| Inventory | A place that holds units: slots with one purpose, a slot count and an item filter. It belongs to one owner, and an owner can have several: a player has the weapon slots and the backpack. Every unit is in exactly one. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#inventories) |
 | Stack | A number of equal units that lie together in one slot and share one clock. | [M_Item](../02_Systems/Inventory/M_Item.md#stacks) |
 | Stack size | How many units of an item one stack holds. Every item has one; with a stack size of one an item does not stack. | [M_Item](../02_Systems/Inventory/M_Item.md#stack-size) |
-| Slot | The place of one stack in an inventory. Slots come in groups, such as the backpack of a player or the input slots of a station; the slot count is how many stacks a group holds. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#slots) |
-| Item filter | Which items a group of slots takes: by kind, by material state or by the very item. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#item-filter) |
+| Slot | The place of one stack in an inventory. The slot count is how many stacks an inventory holds. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#slots) |
+| Item filter | Which items an inventory takes: by kind, by material state or by the very item. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#item-filter) |
 | Scene inventory | The inventory of a scene, which is the hall, a void room or a realm: every unit that lies loose in it. It has no slots. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#the-scene-inventory) |
 | Backpack | The inventory of a player for everything but the two weapons they fight with. Whatever a player takes goes into it; nothing is carried in the hands. | [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#the-backpack) |
 | Weapon slot | One of the two slots for the weapons a player fights with: one for a sword, one for a wand or a staff. | [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md#weapon-slots) |

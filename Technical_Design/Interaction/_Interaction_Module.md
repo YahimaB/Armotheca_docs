@@ -47,7 +47,7 @@ status: Draft
 - The acting player is a player ID. A target that moves units asks for that player's inventory by it ([Moving Units](#moving-units)).
 - Every character has two components. `PlayerInteractor` is the local player's side: it tells what the inputs would do and turns the chosen option into an intent. `InteractionExecutor` is the host's side: it checks an intent and has the target carry it out.
 - `PlayerInteractor` creates two plain classes when its character becomes the local player's. `TargetTracker` finds the target and builds the prompt. `InteractionButtons` reads the two buttons and says which option they choose.
-- The rules are plain C# in `Domain/` and are tested without a scene: `TargetChoice` scores a candidate, `PromptRules` picks what each input reaches, `UnitOptions` writes what a target offers that moves units, `TapOrHold` tells a tap from a hold, `HoldProgress` counts a hold.
+- The rules are plain C# and are tested without a scene: in `Domain/` `TargetChoice` scores a candidate, `PromptRules` picks what each input reaches, `TapOrHold` tells a tap from a hold and `HoldProgress` counts a hold; in `Runtime/` `UnitOptions` writes what a target offers that moves units, and moves them.
 
 **Key decisions**
 - A player must never have to guess what a button does, so the trigger of an option says which kind of thing happens.
@@ -120,8 +120,8 @@ Design: [M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.m
 
 **Key statements**
 - A target that moves units gets the acting player's inventory from `PlayerInventories` by the player ID: on a client for the prompt, on the host for the move ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)).
-- `UnitOptions` holds what a target offers that moves units: `WritePress` and `WriteFill` for one with groups of slots, `WriteLoose` for a loose stack. Each writes options into the target's buffer from slot groups, a stack and whether another player holds the target, so the rule of taking before giving and the reasons stand in one place and are tested without a scene.
-- `WritePress` asks the target's offering group for its first filled slot and its accepting group for the first stack of the backpack it has room for ([M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.md#a-press)). It writes one press: possible, or blocked with `BackpackFull` where there is something to take and `NothingToGive` where there is not. A target that only offers units and has none gets no press. `UnitPress` carries the chosen one out on the host with `InventoryTransfer`, a service, so it is in `Runtime/`.
+- `UnitOptions` holds what a target offers that moves units: `WritePress` and `WriteFill` for one with inventories, `WriteLoose` for a loose stack. Each writes options into the target's buffer from inventories, a stack and whether another player holds the target, so the rule of taking before giving and the reasons stand in one place and are tested without a scene.
+- `WritePress` asks the inventory the target offers from for its first filled slot, and the one it accepts into for the first stack of the backpack it has room for ([M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.md#a-press)). It writes one press: possible, or blocked with `BackpackFull` where there is something to take and `NothingToGive` where there is not. A target that only offers units and has none gets no press. `CarryOutPress` moves what the chosen one offered, on the host with `InventoryTransfer`.
 - `WriteFill` is the hold that gives as many units as fit; the host carries it out with `InventoryTransfer.MoveAll`.
 - The option IDs of taking, giving and filling, and those of a loose stack, are fixed in `UnitOptions`.
 - An option says what it is about: `InteractionOption.About(objectKey, count)` adds the name of the item, and for a hold how many units it would take. The prompt shows both ([_UI_Module › Interaction Prompt](../UI/_UI_Module.md#interaction-prompt)).
@@ -132,7 +132,7 @@ Design: [M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.m
 **Key decisions**
 - The stack is Inventory's and its target is Interaction's, because Interaction references Inventory and never the reverse: Inventory knows no targets.
 - Taking and giving are two options, so that of two players who press at once the second cannot undo the first.
-- The prompt and the host's check ask the same questions of the same replicated slots (`SlotGroup.RoomFor`, `TryFindFirstFor`), so they agree on what a press would move.
+- The prompt and the host's check ask the same questions of the same replicated slots (`SlotInventory.RoomFor`, `TryFindFirstFor`), so they agree on what a press would move.
 
 ---
 
@@ -447,9 +447,8 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `Interaction/Runtime/TargetTracker.cs` | The target of the local player and its prompt: when to scan, and whether the prompt is another one |
 | `Interaction/Runtime/InteractionButtons.cs` | The two buttons and the names of their actions: which option they choose, and whether a button is pressed or held |
 | `Interaction/Runtime/InteractionExecutor.cs` | The host's side: the check of an intent, the running hold, the lease |
-| `Interaction/Domain/UnitOptions.cs` | What a target offers that moves units: the press and the fill at slots, the press and the hold at a loose stack |
+| `Interaction/Runtime/UnitOptions.cs` | What a target offers that moves units: the press and the fill at slots, the press and the hold at a loose stack; carries out the press at slots on the host |
 | `Interaction/Domain/TapOrHold.cs`, `TapDecision.cs` | Whether one button is tapped or held, and the answer |
-| `Interaction/Runtime/UnitPress.cs` | Host: carries out the press that `UnitOptions` wrote for a target with slots |
 | `Interaction/Runtime/AbstractSoloHoldTarget.cs` | The base of a target whose hold is for one player and done once |
 | `Interaction/Runtime/LooseStackTarget.cs` | The target of a loose stack: taking one unit, taking the stack, sweeping up a pile |
 | `Interaction/InteractionPlayerInstaller.cs` | Registers in the local player scope: the character's `PlayerInteractor` |
@@ -461,7 +460,7 @@ The test content, in `Armotheca.DevTools`:
 | File | What it holds |
 | --- | --- |
 | `DevTools/Targets/TestGate.cs`, `TestCrank.cs`, `TestBoard.cs` | Three of the [test targets](#test-targets) |
-| `DevTools/Targets/TestStore.cs`, `TestStoreInventory.cs`, `TestStoreView.cs` | The fourth: the target, its inventory of one group, and the look of what it holds |
+| `DevTools/Targets/TestStore.cs`, `TestStoreView.cs` | The fourth: the target with its inventory, and the look of what it holds |
 | `DevTools/Targets/TestNoteScreen.cs`, `TestNoteOpener.cs` | The board's screen, and the component of `PF_UI_Game_Test` that opens it on `OnLocalOption` |
 
 ---

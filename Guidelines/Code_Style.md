@@ -95,7 +95,7 @@ Where the list leaves a choice:
 ## 3. Size of a Type
 
 - **A type with a second job is split,** and so is one past about 250 lines: `MaterialRules` says what a material is, `ClockRules` what its clock does. Where the parts of a component go: [Gameplay Architecture §1](../Technical_Design/Architectures/Gameplay_Architecture.md#1-the-mechanic-slice) and [§3](../Technical_Design/Architectures/Gameplay_Architecture.md#3-entity-composition).
-- **Values that travel together through several methods become a small struct** (`UnitMaterial`), not a row of `out` parameters.
+- **Values that travel together through several methods become a small struct** (`InteractionPrompt`), not a row of `out` parameters.
 - **Do not extract for its own sake:** no type for three lines with one caller, and no interface with a single implementer, unless it is a port between modules ([Module Architecture §5](../Technical_Design/Architectures/Module_Architecture.md#5-ports)) or a test replaces it.
 
 ## 4. What Is Stored or Sent

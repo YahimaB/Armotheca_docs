@@ -11,33 +11,32 @@ status: Draft
 
 ## Summary
 
-An inventory is a place that holds units of items ([M_Item](M_Item.md)). Every place that holds them is one of the seven inventories of the game, and each belongs to one owner: a scene, a player, a mob, a node, a station, a store, a pixie or a nixie. An inventory is made of groups of slots, each with a slot count and an item filter, and all inventories follow the same rules for moving a unit.
+An inventory is a place that holds units of items ([M_Item](M_Item.md)). It has one purpose, a slot count and an item filter, and it belongs to one owner: a scene, a player, a mob, a node, a station, a store, a pixie or a nixie. An owner can have several, and all inventories follow the same rules for moving a unit.
 
 **Contents:** [Inventories](#inventories) · [The Scene Inventory](#the-scene-inventory) · [Moving an Item](#moving-an-item) · [When an Inventory Goes Away](#when-an-inventory-goes-away)
 
 ## Inventories
 
-An inventory is one or more groups of slots that belong to one owner. A player inventory has two groups, the weapon slots and the backpack. All inventories share this one model, so a player always knows where a thing is, and a rule learned at one of them holds at every other.
+An inventory is a number of slots with one purpose, and its name says it: the backpack of a player, the fuel of a station. Whoever needs more than one purpose has more than one inventory: a player has two, the weapon slots and the backpack. All inventories share this one model, so a player always knows where a thing is, and a rule learned at one of them holds at every other.
 
-Every unit is in exactly one inventory at any moment: never in two, and never nowhere. Which inventories there are, and where each is described: [_Inventory_System › Every Inventory](_Inventory_System.md#every-inventory).
+Every unit is in exactly one inventory at any moment: never in two, and never nowhere. Who has which inventories, and where each is described: [_Inventory_System › Every Inventory](_Inventory_System.md#every-inventory).
 
 ### Slots
 
 - **A slot holds one stack** ([M_Item › Stacks](M_Item.md#stacks)): one unit, or as many equal units as the stack size of their item allows.
-- **A group of slots has one purpose,** and its name says it: the backpack of a player, the weapon slots.
-- **The slot count is how many stacks a group holds.**
-- **A group has room for a unit** while a stack of equal units in it is not full, or a slot is free. A group without room takes nothing more.
+- **The slot count is how many stacks an inventory holds.**
+- **An inventory has room for a unit** while a stack of equal units in it is not full, or a slot is free. Without room it takes nothing more.
 
 ### Item Filter
 
-- **The filter says which items a group takes,** and it refuses every other.
+- **The filter says which items an inventory takes,** and it refuses every other.
 - **A filter picks by what an item is:** its kind, such as a weapon or a helper; its material state, such as a paste; or the very item, such as a sword. A unit of a material is the same material whatever its conditions.
-- **A filter may differ from slot to slot,** so one group can keep a slot for each kind it takes.
-- **A filter that takes anything** is a filter too: a group may take every item.
+- **A filter may differ from slot to slot,** so one inventory can keep a slot for each kind it takes.
+- **A filter that takes anything** is a filter too: an inventory may take every item.
 
 ### What Its Owner Adds
 
-The slot count and the filter are the two values of every group of slots. Whatever owns an inventory gives them in its own doc, and says three more things there:
+The slot count and the filter are the two values of every inventory with slots. Whatever owns an inventory gives them in its own doc, and says three more things there:
 
 | It says | Meaning |
 | --- | --- |
@@ -64,17 +63,17 @@ A unit changes its place in one step, and only to slots that take it.
 ### Who Moves an Item
 
 - **A player,** who takes units into the backpack and gives them out of it ([M_Inventory_Player › Taking and Putting](M_Inventory_Player.md#taking-and-putting)).
-- **The owner of an inventory,** by itself, between its own groups of slots or into the scene inventory.
+- **The owner of an inventory,** by itself, between its own inventories or into the scene inventory.
 
 ### When a Move Happens
 
 How many units a player moves at once is the rule of the buttons: [M_Targeting › A Press](../Interaction/M_Targeting.md#a-press) and [A Hold](../Interaction/M_Targeting.md#a-hold).
 
-- **A unit moves only to a group whose filter takes it and that has room for it.** Otherwise it stays where it is: nothing is lost because something was full.
+- **A unit moves only to an inventory whose filter takes it and that has room for it.** Otherwise it stays where it is: nothing is lost because something was full.
 - **A unit taken out of a stack** leaves the rest of the stack where it is.
 - **It goes onto a stack of equal units first,** and into a free slot only when no such stack has room.
 - **Of several units that move at once, those that fit move.** The rest stay where they were.
-- **Two stacks may change places in one step,** where each group takes the other's stack.
+- **Two stacks may change places in one step,** where each inventory takes the other's stack.
 - **When two reach for the same unit at the same moment,** one gets it, and nothing changes for the other.
 
 What moving does to a clock: [M_Item_Conditions › The Clock of a Stack](M_Item_Conditions.md#the-clock-of-a-stack).
@@ -85,12 +84,12 @@ What becomes of the units of an inventory that goes is decided by its owner, in 
 
 ## Tunable Parameters
 
-Every group of slots has the first two. Values: [Inventory › Player Inventory](../../06_Balancing/Inventory.md#player-inventory) for a player; for every other inventory, the sheet of its owner. The scene inventory has the others: [Inventory › Scene Inventory](../../06_Balancing/Inventory.md#scene-inventory).
+Every inventory with slots has the first two. Values: [Inventory › Player Inventory](../../06_Balancing/Inventory.md#player-inventory) for a player; for every other one, the sheet of its owner. The scene inventory has the others: [Inventory › Scene Inventory](../../06_Balancing/Inventory.md#scene-inventory).
 
 | Parameter | Meaning |
 | --- | --- |
-| Slot count | How many stacks the group holds |
-| Item filter | Which items the group takes |
+| Slot count | How many stacks the inventory holds |
+| Item filter | Which items the inventory takes |
 | Joining distance | How close a loose stack of equal units has to lie for a unit that lands to join it |
 | Taking a loose stack | How long the hold takes that takes a whole loose stack |
 
@@ -105,14 +104,14 @@ Every group of slots has the first two. Values: [Inventory › Player Inventory]
 
 ## Used By
 
-- [M_Inventory_Player](M_Inventory_Player.md): the player inventory.
+- [M_Inventory_Player](M_Inventory_Player.md): the inventories of a player.
 - [M_Targeting](../Interaction/M_Targeting.md): the press and the hold that move units at a target.
 
 ## Waits for Later Steps
 
 What the design of inventories holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **A filter that depends on what the group holds already:** a store takes any material of a state and then keeps to the one that was put in first. With Storage.
+- **A filter that depends on what the inventory holds already:** a store takes any material of a state and then keeps to the one that was put in first. With Storage.
 - **A helper that moves units** from the inventory it is set on to another: with Processing.
 - **The scenes besides the workshop** (a void room, a realm), and that what lay loose in a realm is gone with it: with Exploration.
 - **Loose units that come out of something:** what a mob drops, what a node gives and what a station cannot keep, each with its system.

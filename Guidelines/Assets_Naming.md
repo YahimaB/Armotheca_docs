@@ -72,7 +72,7 @@ Assets/
 │   │   ├── Music/  Ambience/
 │   │   └── SFX/<Zone>/
 │   ├── Data/                                   # ScriptableObject instances (design data)
-│   │   ├── Inventory/                          # SlotGroup_, Filter_
+│   │   ├── Inventory/                          # Inventory_, Filter_
 │   │   ├── Items/                              # Item_
 │   │   ├── Crafting/                           # Stock_, Modifier_, WeaponType_
 │   │   ├── Processing/                         # Station_, Recipe_, Step_
@@ -220,7 +220,7 @@ Data asset names start with the short type name, followed by the identity. The i
 | `ModifierDefinition` / `AttackModifierDefinition` | `Modifier_` / `AttackModifier_` | `Modifier_Forked` |
 | `WeaponTypeDefinition` | `WeaponType_` | `WeaponType_Sword` |
 | `ItemDefinition` | `Item_` | `Item_IronOre` |
-| `SlotGroupDefinition` | `SlotGroup_` | `SlotGroup_Player_Backpack` |
+| `InventoryDefinition` | `Inventory_` | `Inventory_Player_Backpack` |
 | `ItemFilterDefinition` | `Filter_` | `Filter_WandOrStaff` |
 | `StationDefinition` | `Station_` | `Station_RuneAnvil` |
 | `ProcessingRecipe` | `Recipe_<Station>_`, `Recipe_Fit_` | `Recipe_RuneAnvil_Blade`, `Recipe_FrostStand_FreezeLiquid`, `Recipe_Fit_Forked` |

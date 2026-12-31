@@ -154,7 +154,7 @@ The states of one peer are in [Application_Architecture §4](Application_Archite
 | Event | Architectural rule |
 | --- | --- |
 | **Version check** | Peers must run the same build. A connecting client sends `Application.version` in PurrNet's [handshake](../Networking/_Networking_Module.md#the-session); the host denies a different version (`session.version_mismatch`) before the client is a player, and closes the connection. A lobby that is found on the network also advertises its version. |
-| **Content check** | Peers must hold the same definitions, because state names them by ID. The client sends the hash of its item catalog in the same request, and the host denies another one (`session.content_mismatch`). A new catalog of definitions that state refers to joins that hash ([Data §3](Data_Architecture.md#3-identity-and-the-definition-catalog)). |
+| **Content check** | Peers must hold the same definitions, because state names them by their place in the catalog. The client sends the hash of its item catalog in the same request, and the host denies another one (`session.content_mismatch`). A new catalog of definitions that state refers to joins that hash ([Data §3](Data_Architecture.md#3-identity-and-the-definition-catalog)). |
 | **Full session** | The same handshake denies a joiner beyond `NetworkSettings.MaxPlayers` (`session.full`). |
 | **Late join** | Correct by construction when §4 is followed: the joiner receives the member list, the session scene and the spawned objects with their `SyncVar` / `SyncList` contents. A feature that needs a "send state to new player" RPC is using the wrong primitive. |
 | **Disconnect mid-action** | Every host-side claim on a shared resource is a **lease** tied to a player. It is released when that player leaves. A lock that is not a lease is a stuck-state bug. The mechanism: [_Core_Module › Leases](../Core/_Core_Module.md#leases). |
@@ -188,7 +188,7 @@ PurrNet is kept behind a boundary so that upgrading or replacing it is a contain
 | Zone | PurrNet types allowed | Contents |
 | --- | --- | --- |
 | `Domain/`, `Data/` of every module | None, but for the packing of `ItemValue` and `ItemStack` in Core | Rules, models, definitions. Players are identified by a plain `ulong` |
-| `Runtime/` of every module | `NetworkBehaviour`, `SyncVar`, `SyncList`, RPC attributes, `PlayerID`, `RPCInfo` | Thin adapters: guard, call rules, replicate |
+| `Runtime/` of every module | `NetworkBehaviour`, `NetworkModule`, `SyncVar`, `SyncList`, RPC attributes, `PlayerID`, `RPCInfo` | Thin adapters: guard, call rules, replicate |
 | `Armotheca.Networking` | Everything | Session, lobby, transport, version check, the call that releases a leaving player's leases |
 | `Armotheca.Core` | `NetworkBehaviour` (for `AbstractInjectedNetworkBehaviour`), `NetworkManager` (registered by `CoreInstaller`, read by `HostClock`) | Injection hook, host clock |
 

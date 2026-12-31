@@ -11,9 +11,9 @@ status: Draft
 
 ## Summary
 
-A player has a player inventory with two groups of slots: the weapon slots and the backpack ([M_Inventory](M_Inventory.md)). Whatever a player takes goes into the backpack, and whatever a player gives comes out of it. Nothing is carried in the hands.
+A player has two inventories: the weapon slots and the backpack ([M_Inventory](M_Inventory.md)). Whatever a player takes goes into the backpack, and whatever a player gives comes out of it. Nothing is carried in the hands.
 
-| Group of slots | Slot count | Item filter | Clocks |
+| Inventory | Slot count | Item filter | Clocks |
 | --- | --- | --- | --- |
 | Weapon slots | [Inventory › Player Inventory](../../06_Balancing/Inventory.md#player-inventory) | One takes a sword, the other a wand or a staff | A weapon has none |
 | Backpack | [Inventory › Player Inventory](../../06_Balancing/Inventory.md#player-inventory) | Any item | Every clock runs |
@@ -110,7 +110,7 @@ Values: [Inventory › Player Inventory](../../06_Balancing/Inventory.md#player-
 
 ## Waits for Later Steps
 
-What the design of the player inventory holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
+What the design of a player's inventories holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **What a weapon in a slot does:** only the weapons in the slots attack. With Combat.
 - **A player who bleeds out in a realm** drops the backpack and keeps the weapon slots: with Combat.

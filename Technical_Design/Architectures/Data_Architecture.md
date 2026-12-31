@@ -45,13 +45,14 @@ Categories with different owners, lifetimes and mutability. Most data bugs come 
 
 ## 3. Identity and the Definition Catalog
 
-Everything that crosses a boundary (network, module) is referred to by ID, never by object reference.
+Everything that crosses the network, or is saved, is referred to by ID or by its place in a catalog, never by object reference. In memory a value points at the definition itself where the module graph allows it: a unit at its item.
 
 | Identity | Form | Scope | Used in |
 | --- | --- | --- | --- |
 | Player | PurrNet `PlayerID` in the shell; a plain `ulong` in rules and in what is sent (`LobbyMember.PlayerId`) | One session, and the same after a rejoin while the player's process lives | The member list, leases |
 | Nobody | `PlayerBindings.Nobody` (`ulong.MaxValue`) | — | A lease nobody holds |
-| Definition ID | A string, the identity part of the asset name (`IronIngot` from `Item_IronIngot`) | Stable across builds | `ItemValue.ItemId`, references between definitions, logs |
+| Definition ID | A string, the identity part of the asset name (`IronIngot` from `Item_IronIngot`) | Stable across builds | `ItemDefinition.ItemId`, saves, logs |
+| Place in a catalog | A small number, sent in place of the ID | The peers of one session, whose catalogs have the same hash; never saved | A unit on the wire ([Items › Networking](../Inventory/Items.md#networking)) |
 | Text | A key such as `session.full`, resolved by `GameTexts.Get` | Stable | Reasons a session gives; rules never hold display text |
 
 **A catalog** holds every definition of one type. The item catalog is the first ([Items › Data](../Inventory/Items.md#data)):
@@ -60,7 +61,7 @@ Everything that crosses a boundary (network, module) is referred to by ID, never
 - **It answers by ID,** and a missing ID is a `false`, never an exception.
 - **A catalog that replicated state refers to has a hash,** which is part of the join check ([Network_Architecture §7](Network_Architecture.md#7-session-lifecycle)).
 
-One catalog for every type of definition, with typed lookups and 16-bit wire IDs in place of strings on the wire, is not built ([Proposal 9](_Architecture_Map.md#waits-for-later-steps)).
+One catalog for every type of definition, with typed lookups, is not built ([Proposal 9](_Architecture_Map.md#waits-for-later-steps)).
 
 ---
 
