@@ -75,7 +75,7 @@ Assets/
 │   │   ├── Inventory/                          # Inventory_, Filter_
 │   │   ├── Items/                              # Item_
 │   │   ├── Crafting/                           # Stock_, Modifier_, WeaponType_
-│   │   ├── Processing/                         # Station_, Recipe_, Step_
+│   │   ├── Processing/                         # Station_, Step_
 │   │   ├── Automation/                         # Link_, Store_
 │   │   ├── Orders/                             # Archetype_
 │   │   ├── Progression/                        # Research_
@@ -220,10 +220,9 @@ Data asset names start with the short type name, followed by the identity. The i
 | `ModifierDefinition` / `AttackModifierDefinition` | `Modifier_` / `AttackModifier_` | `Modifier_Forked` |
 | `WeaponTypeDefinition` | `WeaponType_` | `WeaponType_Sword` |
 | `ItemDefinition` | `Item_` | `Item_IronOre` |
-| `InventoryDefinition` | `Inventory_` | `Inventory_Player_Backpack`, `Inventory_Store_Rack` |
+| `InventoryDefinition` | `Inventory_` | `Inventory_Player_Backpack`, `Inventory_Store_Rack`, `Inventory_Station_Leftovers` |
 | `ItemFilterDefinition` | `Filter_` | `Filter_WandOrStaff` |
 | `StationDefinition` | `Station_` | `Station_RuneAnvil` |
-| `ProcessingRecipe` | `Recipe_<Station>_`, `Recipe_Fit_` | `Recipe_RuneAnvil_Blade`, `Recipe_FrostStand_FreezeLiquid`, `Recipe_Fit_Forked` |
 | Settings of one process step | `Step_<Station>_` | `Step_RuneAnvil_Strike` |
 | `StoreDefinition` / `LinkDefinition` | `Store_` / `Link_` | `Store_Rack`, `Link_Pipe` |
 | `ResearchDefinition` | `Research_` | `Research_SpiritStand` |

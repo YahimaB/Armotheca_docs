@@ -31,7 +31,7 @@ status: Draft
 - **Candidates:** colliders on the layer `Interactable` inside a ball in front of the player's chest. Its farthest point ahead is the reach of the balancing sheet, and it reaches a fifth of that behind. A target's component and its collider are on one object.
 - **Options per target:** at most `InteractionOption.MaxPerTarget`, written into a buffer the caller owns.
 - **Host check:** an intent is carried out only within the reach plus `HostReachTolerance`, which allows for latency.
-- **Allocations:** none in the scan, in the building of the prompt and in the reading of the buttons. `OnPromptChanged` is raised only when the prompt differs from the last one.
+- **Allocations:** none in the scan, in the building of the prompt and in the reading of the buttons. `OnPromptChanged` is raised only when the prompt or the list of options differs from the last one.
 - **Dependencies:** `Armotheca.Interaction` references Core, Movement and Inventory.
 
 ---
@@ -71,7 +71,7 @@ status: Draft
 - The score is `TargetFinder.Score`: the distance to the collider's surface, plus the facing weight times the share of a half turn between the way the player faces and the direction to the collider's middle. Both are measured on the ground.
 - There is no target while the character is airborne or rolling ([_Movement_System › Interactions](../../GDD/02_Systems/Movement/_Movement_System.md#interactions)). The host does not check the movement state: movement is the owner's ([_Movement_Module › Networking](../Movement/_Movement_Module.md#networking)).
 - `InteractionPrompt.Of` makes the prompt from the target's name and options: the first option of each trigger is the one that input reaches. A target writes its options in the order of importance.
-- A target that has several options for the options button shows the first. The list waits ([M_Targeting › Waits](../../GDD/02_Systems/Interaction/M_Targeting.md#waits-for-later-steps)).
+- Of several options for the options button the prompt holds the first. That there are more is told by the list of options ([The Three Inputs](#the-three-inputs)).
 
 **Key decisions**
 - The prompt is a value that can be compared, so `TargetFinder` can tell a new prompt from the same one found again, and the interface writes its texts only then.
@@ -86,13 +86,16 @@ status: Draft
 | --- | --- |
 | `Interact` goes down, the prompt has a press or a hold | `RequestUse` with that option, at once |
 | `Interact` goes down, the prompt has both | Nothing yet, and the target is kept. Released within `TapSeconds`: `RequestUse` with the press. Still down after it: `RequestUse` with the hold. If a screen has taken the button away meanwhile, nothing |
-| `Options` goes down | `RequestUse` with the option |
+| `Options` goes down, the target has one option | `RequestUse` with it |
+| `Options` goes down, the target has several | Nothing yet: `OnListRequested`, and the interface opens the list ([_UI_Module › Options](../UI/_UI_Module.md#options)). `Choose` sends `RequestUse` with the row the player took |
 | The button of an option that is held is released | `RequestStopHold` |
 
 One intent serves all three: whether an option is done at once or held is a property of the option, which the host reads itself.
 
 - **A local option is not sent.** `PlayerInteractor` raises `OnLocalOption` with the target and the option's ID, and whoever has an interface for that target opens it. The target has nothing to carry out, so it needs no component on the network.
 - **An option that is blocked is not sent.**
+- **Several options** ([M_Targeting › Several Options](../../GDD/02_Systems/Interaction/M_Targeting.md#several-options)): a target writes them one after the other, in the order of the rows. `PlayerInteractor.Options` is the list of what can be done now, and says whether there are several. It is read anew with every scan, and `OnPromptChanged` comes for a change of the list too. An option that takes time is never in it; `OptionList.Refresh` asserts that such an option is the only one of its target.
+- **Behind a screen the target is kept** for as long as it is in reach and offers something. So a unit that slides off a station in front of the player does not take the place of the station whose list is open.
 - **A button of a map that is off reads released,** so a screen that opens ends a hold without knowing of it.
 
 ---
@@ -102,7 +105,7 @@ One intent serves all three: whether an option is done at once or held is a prop
 **Key statements**
 - `HoldProgress` is the count of one hold: the players at it, the progress in seconds of one player's work, and the time since the last player let go. It is plain C#.
 - `NetworkHold` runs it. It is a field of the target, opened in `OnInjected`, and there is one hold at a target at a time. It replicates the progress, who holds and how many may, and on the host it advances itself on the host tick for as long as somebody holds or progress is kept.
-- The target says the rest, through `IContinuousInteractable`: `GetHoldTerms(optionId)` gives how long the hold takes, for how many players it is, and whether it goes on with the next round (`HoldTerms.Once`, `HoldTerms.Repeating`). It is asked at every empty bar, so the answer may differ from one time to the next. `CompleteHold(optionId, playerId)` is what a full bar does. A hold that does not repeat has ended by then, and nothing follows the call: a pooled object may despawn itself in it.
+- The target says the rest, through `IContinuousInteractable`: `BeginHold(optionId)` is called when a hold begins at an empty bar. The target may begin its job there, and answers how long the hold takes, for how many players it is, and whether it goes on with the next round (`HoldTerms.Once`, `HoldTerms.Repeating`). `CompleteHold(optionId, playerId)` is what a full bar does. A hold that does not repeat has ended by then, and nothing follows the call: a pooled object may despawn itself in it. A target whose repeating hold has nothing more to do calls `NetworkHold.EndAll` there, and everybody lets go.
 - Beginning another option while somebody holds the first is refused, and progress that was kept for another option is lost.
 - `IsBusyFor(playerId)` is true when every place is taken and the player has none of them. A target writes `Busy` from it.
 - Each further player adds `ExtraPlayerSpeedBonus` of one player's speed. `Join` refuses when all places are taken.
@@ -126,11 +129,12 @@ Design: [M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.m
 
 **Key statements**
 - A target that moves units gets the acting player's inventory from `PlayerInventories` by the player ID: on a client for the prompt, on the host for the move ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)).
-- `UnitOptions` holds what a target offers that moves units: `WritePress`, `WriteFill` and `WriteTakeStack` for one with inventories, `WriteLoose` for a loose stack. Each writes options into the target's buffer from inventories, a stack and whether another player holds the target, so the rule of taking before giving and the reasons stand in one place and are tested without a scene.
-- `WritePress` asks the inventory the target offers from for its first filled slot, and the one it accepts into for the first stack of the backpack it has room for ([M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.md#a-press)). It writes one press, possible or blocked. A target that only offers units and has none gets no press.
+- `UnitOptions` holds what a target offers that moves units: `WritePress`, `WriteFill`, `WriteFillOption` and `WriteTakeStack` for one with inventories, `WriteLoose` for a loose stack. Each writes options into the target's buffer from inventories, a stack and whether another player holds the target, so the rule of taking before giving and the reasons stand in one place and are tested without a scene.
+- `WritePress` asks the inventory the target offers from for its first filled slot, and those it accepts into for the first stack of the backpack that any of them has room for ([M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.md#a-press)). It writes one press, possible or blocked. A target that only offers units and has none gets no press.
+- **Several inventories that accept:** the target hands in an array that it keeps, a station its input and its fuel, a store its one inventory, and a target that only gives an empty one. A unit that several of them take goes where fewer units like it lie, and into the first of them at a tie. Prompt and host ask the same code. A fill moves whole stacks. It goes unit by unit only while several inventories take the unit.
 - `WriteTakeStack` is the options button: the first filled slot, as many units as the backpack has room for, and nothing where not one fits.
-- `CarryOut` moves what the press or the options button offered, on the host with `InventoryTransfer`.
-- `WriteFill` is the hold that gives as many units as fit; the host carries it out with `InventoryTransfer.MoveAll`.
+- `WriteFill` is the hold that gives as many units as fit. `WriteFillOption` is the same on the options button, done at once, for a target whose hold is another job. A target offers one of the two, so they share an ID.
+- `CarryOut` moves what any of these offered, on the host with `InventoryTransfer`.
 - **The blocked reasons:** `BackpackFull` where there is something to take; else `TargetFull` where the target accepts a stack of the backpack and has no room for it (`MoveRefusal.NoRoom`); else `NothingToGive`. A fill takes nothing, so it has only the last two.
 - The option IDs are fixed in `UnitOptions`, one set for every target that moves units: taking a unit, giving one, filling, taking a stack. An ID that `CarryOut` does not know moves nothing, so a target's own options need other numbers.
 - An option says what it is about: `InteractionOption.About(objectKey, count)` adds the name of the item, and where a whole stack is taken how many units it would be. The prompt shows both ([_UI_Module › Interaction Prompt](../UI/_UI_Module.md#interaction-prompt)).
@@ -140,7 +144,7 @@ Design: [M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.m
 **Key decisions**
 - The stack is Inventory's and its target is Interaction's, because Interaction references Inventory and never the reverse: Inventory knows no targets.
 - Taking and giving are two options, so that of two players who press at once the second cannot undo the first.
-- The prompt and the host's check ask the same questions of the same replicated slots (`SlotInventory.RoomFor`, `TryFindFirstFor`), so they agree on what a press would move.
+- The prompt and the host's check ask the same questions of the same replicated slots (`SlotInventory.RoomFor`, `RefusalFor`, `CountOf`), so they agree on what a press would move.
 
 ---
 
@@ -149,9 +153,10 @@ Design: [M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.m
 Design: [M_Material_Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.md).
 
 **Key statements**
-- `MaterialStore` is the one class for all five stores: a target with one `NetworkInventory` and one `NetworkHold`. It moves nothing itself: its options are those of `UnitOptions` ([Moving Units](#moving-units)), and `InventoryTransfer` carries them out.
+- `MaterialStore` is the one class for all five stores, and for the leftover tray of a station: a target with one `NetworkInventory` and one `NetworkHold`. It moves nothing itself: its options are those of `UnitOptions` ([Moving Units](#moving-units)), and `InventoryTransfer` carries them out.
 - What the stores differ in is data: the `InventoryDefinition` with its slot count, its filter, the clock it holds up and whether it keeps to its first material ([_Inventory_Module › Data](../Inventory/_Inventory_Module.md#data)); a name key; and the prefab.
-- `StoreView` shows one unit of each stack at the place of its slot. The prefab has one place for each slot.
+- What lies in it is shown by Inventory's `SlotsView`: one unit of each stack at the place of its slot. The store opens it with its slots and the presenter in `OnInjected`, on every spawn. The prefab has one place for each slot.
+- A store can only give (`OnlyGives`, set on the prefab): then it has no fill and takes nothing from a player, and something else puts units in, as a station does with its tray.
 - The hold of one player blocks only the hold: a press and the options button work meanwhile.
 - The stores are the prefabs `PF_Shop_RawShelf`, `PF_Shop_Rack`, `PF_Shop_LiddedPot`, `PF_Shop_Bin` and `PF_Shop_Tank`, of white blocks that are told apart by their outline. One of each stands in the `Workshop` scene under `Stores` until stores are built.
 
@@ -195,7 +200,8 @@ Runtime state: the target and the prompt of the local player, on their machine; 
 
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
-| `PlayerInteractor.OnPromptChanged` | The local player's prompt is another one than before | The interaction prompt ([_UI_Module](../UI/_UI_Module.md#interaction-prompt)) |
+| `PlayerInteractor.OnPromptChanged` | The local player's prompt or list of options is another one than before | The interaction prompt ([_UI_Module](../UI/_UI_Module.md#interaction-prompt)) and the list of options ([Options](../UI/_UI_Module.md#options)) |
+| `PlayerInteractor.OnListRequested` | The options button went down at a target with several options | `GameScreens`, which opens the list ([_UI_Module › Navigation](../UI/_UI_Module.md#navigation)) |
 | `PlayerInteractor.OnLocalOption` | The local player chose a local option | Whoever opens the interface of that target; today `TestNoteOpener` |
 
 ---
@@ -204,7 +210,7 @@ Runtime state: the target and the prompt of the local player, on their machine; 
 
 1. **The component** implements `IInstantInteractable`, `IContinuousInteractable` or both, or `IInteractable` alone when every option of it is local. One that the host changes derives from `AbstractInjectedNetworkBehaviour`.
 2. **Its options** are written from replicated state only, most important first, each with an ID of its own per outcome ([Networking](#networking)). The four factories of `InteractionOption` say what can be offered. A target that holds units writes its press and its fill with `UnitOptions` ([Moving Units](#moving-units)).
-3. **A hold** is a `NetworkHold` field, opened in `OnInjected` ([Holds](#holds)). The target gives its terms and does what a full bar does.
+3. **A hold** is a `NetworkHold` field, opened in `OnInjected` ([Holds](#holds)). The target gives its terms, may begin its job with the hold, and does what a full bar does.
 4. **Its collider** is on the same object as the component, on the layer `Interactable`.
 5. **Its words:** a name key, verb keys and, for a new reason, a `blocked.<reason>` key in `GameTexts` ([_UI_Module › Interaction Prompt](../UI/_UI_Module.md#interaction-prompt)).
 6. **A networked prefab** needs **Generate** on `Settings_NetworkPrefabs` ([_Networking_Module › Setup](../Networking/_Networking_Module.md#setup)).
@@ -271,7 +277,7 @@ namespace Armotheca.Interaction
 namespace Armotheca.Interaction
 {
     /// <summary>
-    /// Has options that are held. The target says how each is held and what a full bar does; everything else about it, such as who holds
+    /// Has options that are held. The target says how each is held, and does what begins with it and what a full bar does; everything else about it, such as who holds
     /// and how far it is, the NetworkHold knows, which the target declares as a field.
     /// </summary>
     public interface IContinuousInteractable : IInteractable
@@ -279,12 +285,16 @@ namespace Armotheca.Interaction
         /// <summary>Always the same one. A method, because PurrNet takes a property for a module that somebody forgot to register.</summary>
         NetworkHold GetHold();
 
-        /// <summary>Host, when a hold of this option begins at an empty bar: the answer may differ from one time to the next.</summary>
-        HoldTerms GetHoldTerms(byte optionId);
+        /// <summary>
+        /// Host: a hold of this option begins at an empty bar. The target begins its job, if it has one that starts with the hold, and says
+        /// how it is held: the answer may differ from one time to the next.
+        /// </summary>
+        HoldTerms BeginHold(byte optionId);
 
         /// <summary>
-        /// Host. The bar is full, and a hold that does not repeat has ended already: the object may despawn itself in here. The player is
-        /// the one who holds, or the first of them.
+        /// Host. The bar is full, and a hold that does not repeat has ended already: the object may despawn itself in here. One that repeats
+        /// goes on, unless the target ends it here with NetworkHold.EndAll because there is nothing more to do. The player is the one who
+        /// holds, or the first of them.
         /// </summary>
         void CompleteHold(byte optionId, ulong playerId);
     }
@@ -301,7 +311,7 @@ namespace Armotheca.Interaction
     public readonly struct InteractionOption : IEquatable<InteractionOption>
     {
         /// <summary>The room for options in every buffer that is handed to a target.</summary>
-        public const int MaxPerTarget = 8;
+        public const int MaxPerTarget = 16;
 
         public bool IsAvailable => Blocked == BlockedReason.None;
 
@@ -359,7 +369,7 @@ namespace Armotheca.Interaction
             return new InteractionOption(id, InteractionTrigger.Options, verbKey, BlockedReason.None, isLocal, false);
         }
 
-        /// <summary>For the options button, and it takes time.</summary>
+        /// <summary>For the options button, and it takes time. It is always the only option of its target: a list cannot offer it.</summary>
         public static InteractionOption HeldOption(byte id, string verbKey)
         {
             return new InteractionOption(id, InteractionTrigger.Options, verbKey, BlockedReason.None, false, true);
@@ -399,7 +409,7 @@ namespace Armotheca.Interaction
     {
         Press = 0, // of the interact button: the target's one use, or one unit that is taken or given
         Hold = 1, // of the interact button: the target's own job, or as many units as fit
-        Options = 2 // the options button: everything else
+        Options = 2 // the options button: everything else, from a list where there are several
     }
 }
 ```
@@ -416,7 +426,11 @@ namespace Armotheca.Interaction
         Locked = 2,
         BackpackFull = 3, // the target has something to take, and the backpack no room for it
         NothingToGive = 4, // no stack in the backpack is accepted here
-        TargetFull = 5 // one is accepted, and the target has no room for it
+        TargetFull = 5, // one is accepted, and the target has no room for it
+        UnitsMissing = 6, // this one and the next three: why a station cannot begin its job
+        OutputFull = 7,
+        TrayFull = 8, // the one for leftovers
+        NoFire = 9
     }
 }
 ```
@@ -433,7 +447,7 @@ namespace Armotheca.Interaction
         public readonly string TargetNameKey;
         public readonly InteractionOption? Press;
         public readonly InteractionOption? Hold;
-        public readonly InteractionOption? Option; // of the options button
+        public readonly InteractionOption? Option; // of the options button; the first of them where there are several
 
         private InteractionPrompt(string targetNameKey, InteractionOption? press, InteractionOption? hold, InteractionOption? option)
         {
@@ -496,13 +510,13 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `Interaction/Runtime/TargetFinder.cs` | The target of the local player and its prompt: the physics query, the score of a candidate, when to scan, and whether the prompt is another one |
 | `Interaction/Runtime/InteractionButtons.cs` | The two buttons and the names of their actions: which option they choose, and whether a button is pressed or held |
 | `Interaction/Runtime/InteractionExecutor.cs` | The host's side: the check of an intent, the running hold, the lease |
-| `Interaction/Runtime/UnitOptions.cs` | What a target offers that moves units: the press, the fill and the taking of a stack at slots, the press and the hold at a loose stack; carries out on the host what is done at once at slots |
+| `Interaction/Runtime/UnitOptions.cs` | What a target offers that moves units: the press, the fill and the taking of a stack at slots, the press and the hold at a loose stack; carries out on the host what is offered at slots |
 | `Interaction/Domain/TapOrHold.cs`, `TapDecision.cs` | Whether one button is tapped or held, and the answer |
 | `Interaction/Runtime/NetworkHold.cs` | The hold at a target on the network: who holds, the progress, the end |
+| `Interaction/Domain/OptionList.cs` | What the options button can do at the target, for a list a player chooses from |
 | `Interaction/Domain/HoldTerms.cs` | How a hold is held: how long, for how many players, whether it repeats |
 | `Interaction/Runtime/LooseStackTarget.cs` | The target of a loose stack: taking one unit, taking the stack, sweeping up a pile |
 | `Interaction/Runtime/MaterialStore.cs` | The target of a store, with its inventory and its hold |
-| `Interaction/View/StoreView.cs` | The look of what a store holds |
 | `Interaction/InteractionPlayerInstaller.cs` | Registers in the local player scope: the `PlayerInteractor`, and hands it the character's `InteractionExecutor` |
 | `Interaction/InteractionSessionInstaller.cs` | Registers in the session scope: `InteractionSettings` |
 | `Interaction/AssemblyInfo.cs` | Lets the EditMode tests advance a hold |
@@ -521,14 +535,16 @@ The test content, in `Armotheca.DevTools`:
 
 - **EditMode (`InteractionTests`):** the values of `Settings_Interaction` are those of the balancing sheet, read from the doc, row for row (`HostReachTolerance` is technical and not in the sheet); of two candidates the closer wins, one the player faces beats a slightly closer one at the side, one behind loses; the prompt takes the first option of each trigger, has nothing for an input the target does not offer, and keeps a blocked option with its reason; the factories make only the combinations the design has.
 - **EditMode (`TargetFinderTests`):** with real colliders and the character's prefab: what stands ahead is the target and its prompt is told once; what is out of reach is none; the one the player faces wins over a closer one at the side; a target that is destroyed is none any more.
-- **EditMode (`NetworkHoldTests`),** without a network: who may join, and that another option is refused while one is held; kept progress goes on for the same option and is lost to another; a hold that is done once has ended when the target is told, one that repeats goes on; `Busy` for those without a place.
+- **EditMode (`NetworkHoldTests`),** without a network: who may join, and that another option is refused while one is held; kept progress goes on for the same option and is lost to another; a hold that is done once has ended when the target is told, one that repeats goes on until the target ends it; `Busy` for those without a place.
+- **EditMode (`OptionListTests`):** the list holds the options of the options button in their order and none that takes time, and tells whether anything in it has changed.
 - **EditMode (`HoldProgressTests`):** a hold fills over its duration, two players are faster by the bonus, a third is refused where two have room, progress is kept within the retention and gone after it, and what is over at completion counts for the next round.
-- **EditMode (`UnitOptionsTests`):** a press takes before it gives; it gives the first stack the target accepts; each blocked reason, and when a target is full rather than nothing there to give; the fill and its reasons; the options button takes the first stack or as many units of it as fit, and is not offered where none fits; the host moves what each option offers; every outcome has an ID of its own; at a loose stack a pile has only the sweeping and a single unit only the press, the hold tells how many units it would take, and `Busy` gives way to the reason of the backpack. `InteractionTests` also check that what an option is about counts when two are compared.
+- **EditMode (`UnitOptionsTests`):** a press takes before it gives; it gives the first stack the target accepts; of two inventories that take a unit the one with fewer of it gets it, and a fill shares by the same rule; a target that only gives offers no giving and no fill; each blocked reason, and when a target is full rather than nothing there to give; the fill and its reasons; the options button takes the first stack or as many units of it as fit, and is not offered where none fits; the host moves what each option offers; every outcome has an ID of its own; at a loose stack a pile has only the sweeping and a single unit only the press, the hold tells how many units it would take, and `Busy` gives way to the reason of the backpack. `InteractionTests` also check that what an option is about counts when two are compared.
 - **EditMode (`TapOrHoldTests`):** a button that is let go within the tap time was tapped, one still down after it is held, each is told once, and a cancelled one is neither.
 - **EditMode (`ContentTests`):** every target of the `Workshop` has its collider on its own object, on the layer `Interactable`; every store has a name and one place for each of its slots. That the installers are listed and everything is registered is checked with the containers ([Dependency_Injection › Testing Notes](../Core/Dependency_Injection.md#testing-notes)).
 - **PlayMode (`InteractionTests`):** a host alone, with real key presses. At the gate the prompt shows the press and the option, `E` opens it and the verb changes, a locked gate blocks the press and `E` does nothing. At the board `E` opens the note and `Escape` closes it. In the air and with nothing in reach there is no prompt.
 - **PlayMode (`HoldTests`):** a host alone at the crank, with real key presses. A hold makes progress and roots the character, releasing ends it and keeps the progress, a roll ends it and leaves the character free, a screen that opens ends it, a full hold counts a turn, and holding `F` unwinds.
 - **PlayMode (`LooseStackTests`, `StoreTests`):** a host alone, with real key presses. A press takes one unit of a loose stack and the prompt names it; a tap takes one unit and a held button the whole stack, at a target that offers both; a pile offers only the sweeping; a full backpack blocks with its reason; a stack that was taken whole, dropped and taken again is a pooled object used twice. At the Rack a press gives into it and the next takes back, while the clock of the unit goes on; a hold fills it with the first material only, and once it is full the prompt says so; the options button takes a whole stack, and with little room as many units as fit.
+- **PlayMode (`OptionsScreenTests`):** a target of its own with local options, by key press: the options button opens the list and once more does the first row; a row does its option and going back none; a single option is done at once; the selection stays on its option when others come and go, and without it the button does nothing; the list closes when nothing is left, when the target is gone and out of reach, and stays with its target when another one comes closer.
 - **PlayMode, second process (`TwoPlayerTests`):** the test client joins with `-bot gate` and the host sees the gate open; with `-bot hold` the host sees the guest at the crank and rooted, and when the client's process is killed, the place at the crank is free and the member list has shrunk.
 - **Not tested:** `Busy` at a loose stack or a store in a running game, which needs a second player who holds; two players pressing at the same moment; a hold that ends because the player is pushed out of reach, since nothing pushes; latency.
 
@@ -538,10 +554,10 @@ The test content, in `Armotheca.DevTools`:
 
 What `Scripts/Interaction` holds on `master` and does not hold here ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The targets that hold items:** sockets, trays, weapon racks and the shelves of the hall, each with its system.
+- **The targets that hold items:** sockets, weapon racks and the shelves of the hall, each with its system.
 - **In the code of stores:** the definition of a kind of store, for the building menu; the list of all stores, which the supply hatch asks; the label with the name and the number of units. The rest: [M_Material_Storage › Waits](../../GDD/02_Systems/Inventory/M_Material_Storage.md#waits-for-later-steps).
 - **Further blocked reasons:** each with the target that gives it.
-- **Presses judged by timing, gauges and holds that play themselves:** with Processing and its mini-games.
+- **Presses judged by timing, gauges and holds that play themselves:** with the mini-games of Crafting.
 - **A target that goes before all others:** with the first action that one finishes.
 - **A hold that confirms something and starts over when let go:** with its first user.
 - **The list of the characters in a session:** with the first system that asks for a teammate's character.

@@ -1,0 +1,64 @@
+---
+id: _Prop_List
+type: roster
+status: Draft
+---
+
+# Prop List
+
+> **Overview:** [Glossary](../../00_Overview/Glossary.md) · **Balancing:** [Processing](../../06_Balancing/Processing.md) · **Technical:** [_Processing_Module › Data](../../../Technical_Design/Processing/_Processing_Module.md#data)
+
+## Overview
+
+The things of the world that players use. A prop is the same wherever it stands, so its behaviour is told once and a location only lists which props it has.
+
+Back are the stations. The five stores are listed with their mechanic ([M_Material_Storage › The Five Stores](../../02_Systems/Inventory/M_Material_Storage.md#the-five-stores)). Every other prop returns with its system ([Waits for Later Steps](#waits-for-later-steps)).
+
+## Stations
+
+What the four kinds are, and what all stations have in common: [M_Material_Processing](../../02_Systems/Processing/M_Material_Processing.md#station-kinds). What each product is made from: [_Item_List › Materials](../Items/_Item_List.md#materials). How long each takes, who works it and its fire: [Processing › Stations](../../06_Balancing/Processing.md#stations). Their look: [L00_Props › Stations of the Technology Tree](../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#stations-of-the-technology-tree). None needs a doc of its own yet.
+
+"In the game" says whether the station stands in the workshop on this branch. One that does makes everything its row names, and nothing else yet ([Waits for Later Steps](#waits-for-later-steps)).
+
+| Station | Kind | What it does | Makes | In the game |
+| --- | --- | --- | --- | --- |
+| Cinder Kiln | Maker | Burns Bog Oak down to charcoal | Charcoal | Yes |
+| Emberheart Forge | Maker | A living coal smelts ore | Iron Ingot | Yes |
+| Ember Stand | Stand | Makes what lies on it Hot | Glowing Ingot, and every other blade metal Hot | Yes |
+| Rune Anvil | Maker | Hammers Hot metal into shape | Forged Head | Yes |
+| Carving Spindle | Maker | Spins timber into shafts | Turned Shaft | Yes |
+| Bramble Vat | Maker | Bark liquor turns pelt to leather | Leather |  |
+| Whirling Cauldron | Mixer | Stirs what is put into it into one | Hide Glue, Maelstrom Draught, Smoke Ink, Frost Draught |  |
+| Essence Extractor | Maker | Draws the essence out of an essence core | Verdant Essence, Salamander Essence, Wraith Essence, Void Essence |  |
+| Drawing Eye | Maker | Pulls Hot iron through a rune eye | Wire |  |
+| Rivet Stamp | Maker | Stamps wire into rivets | Rivets, Harvest Rig |  |
+| Spirit Stand | Stand | Binds a spirit into what lies on it | The helpers |  |
+| Mingling Crucible | Mixer | Melts metals together by ratio | Molten Steel, Star-steel | Yes |
+| Casting Bed | Maker | Molten metal sets in rune moulds | Cast Steel | Yes |
+| Grinding Maw | Mixer | A stone maw chews rock to powder, and powders into one | Flux, Brimstone Powder, Blasting Powder | Yes |
+| Essence Alembic | Maker | Boils essence down to a concentrate | Essence Concentrate |  |
+| Sky Stand | Stand | The light of the open sky changes what lies on it: moonlight draws the taint out of a concentrate, a storm makes a thing Charged, the dawn blesses steel | Moonwater, Charged Shard, Blessed Steel |  |
+| Quenching Font | Mixer | A Hot part takes the bath's nature | Quenched Steel |  |
+| Shadow Stand | Stand | Steeps a thing in the taint the Sky Stand left, curses it, or drains it | Blighted Steel, Hexed Steel, Spent Shard |  |
+| Crystal Garden | Maker | Seed shards grow in essence concentrate | Shard |  |
+| Filament Loom | Maker | Winds wire around quartz | Filament |  |
+| Prism Stand | Stand | Tunes a thing to one Element | Attuned Shard |  |
+| Transmutation Circle | Circle | Turns one material into another, and a made thing back to stock | Quicksilver, Reborn Ingot | Yes |
+| Smoke Snare | Maker | Binds smoke before it drifts off | Bound Smoke |  |
+| Rune Scriber | Maker | An enchanted quill inks runes | Smoke Rune |  |
+| Sand Hearth | Maker | Melts powder into glass | Lens |  |
+| Frost Stand | Stand | Freezes what lies on it | Rimed Steel, Frozen Shard |  |
+| Ward Stand | Stand | Seals a thing: its condition stops fading | Warded Shard |  |
+| Mirror Circle | Circle | Turns one thing into a matched pair | Twin Shards |  |
+| Thaw Font | Maker | Melts Ice-Ore, drop by drop | Meltwater |  |
+| Slime Vat | Maker | A living slime eats old weapons | Scrap |  |
+| Twining Forge | Mixer | Folds metals, layer on layer | Layered Billet |  |
+| Hourglass Stand | Stand | A year passes in a minute on it: a liquid ages, a graft takes | Aged Vitriol, Living Graft |  |
+
+## Waits for Later Steps
+
+What the list holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
+
+- **What three stations make besides materials:** the Rune Anvil the Blade, the Carving Spindle the Hilt and the shafts, the Spirit Stand the Core, and all three work modifiers into them. With Crafting.
+- **The roster of the other props,** each with its doc and its system: doors, portals, chutes, the mailbox and the merchant; the Assembly Bench and the Great Crucible; the nodes of the realms; and the props that `master` names without a doc.
+- **The tier of a station,** and which of its works it learns later: with Research, in Progression.

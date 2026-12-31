@@ -36,5 +36,5 @@ The preferences of this machine: how loud the game is, how looking around feels 
 ## Waits for Later Steps
 
 - **Music volume:** with Feedback, which plays music.
-- **Skipping mini-games:** with Processing.
+- **Skipping mini-games:** with Crafting.
 - **Colour vision:** with the first interface that warns or rates by colour.

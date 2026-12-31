@@ -33,8 +33,8 @@ A player never has to guess what a button does: the input says which kind of thi
 | Input | What it does | Examples | Rules |
 | --- | --- | --- | --- |
 | Press interact | Moves one unit between the target and the backpack. At a target that holds no items it is the target's one use. Done at once | Take a loose unit, give a unit; open a gate, read a board | [A Press](#a-press), [M_Instant_Interaction](M_Instant_Interaction.md) |
-| Hold interact | The target's own job, the thing it is there for; it takes time | Turn a crank, take a whole loose stack, fill a store; later, work a station or harvest a node | [A Hold](#a-hold), [M_Continuous_Interaction](M_Continuous_Interaction.md) |
-| Options button | Everything else the target can do | Lock a gate, take a stack out of a store; later, choose what a station makes | [Options](#options) |
+| Hold interact | The target's own job, the thing it is there for; it takes time | Turn a crank, take a whole loose stack, fill a store, work a station; later, harvest a node | [A Hold](#a-hold), [M_Continuous_Interaction](M_Continuous_Interaction.md) |
+| Options button | Everything else the target can do | Lock a gate, take a stack out of a store, choose what a station makes | [Options](#options) |
 
 A target does not have to offer all three.
 
@@ -67,17 +67,23 @@ An option is anything a target can do that is neither its one use nor its own jo
 
 - **Options have their own button,** so they never compete with a press or a hold.
 - **An option is offered only when it can be done:** a gate offers `Lock` only while it is closed. So an option never needs a reason why it cannot be done.
-- **A press of the button does the option.**
+- **A press of the button does the option,** and the prompt names it.
 - **An option that takes time is held** on the options button, and runs as a hold of interact does ([M_Continuous_Interaction](M_Continuous_Interaction.md)).
 
 Which option a target has is told with the target.
+
+### Several Options
+
+- **A target with several options** opens a list of them at the press of the button. It is the same list at every target ([UI_Options](../../05_UI/Screens/UI_Options.md)).
+- **The first row is what is wanted most often,** and pressing the button twice does it.
+- **An option that takes time is never one of several:** it is the only option of its target.
 
 ## Player Input
 
 | Key | Gamepad | Action |
 | --- | --- | --- |
 | `E` | West button | Press: move one unit, or the target's one use. Hold: the target's own job |
-| `F` | North button | The option of the target; held for an option that takes time |
+| `F` | North button | The option of the target, or the list of them; held for an option that takes time |
 
 Both can be changed ([UI_Controls](../../05_UI/Screens/UI_Controls.md)).
 
@@ -87,7 +93,7 @@ Values: [Interaction › Targeting](../../06_Balancing/Interaction.md#targeting)
 
 ## UI
 
-- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md)
+- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Options](../../05_UI/Screens/UI_Options.md)
 
 ## Dependencies
 
@@ -96,7 +102,4 @@ Values: [Interaction › Targeting](../../06_Balancing/Interaction.md#targeting)
 ## Used By
 
 - [F07_Co_Op](../../01_Features/F07_Co_Op.md); every feature with interactions.
-
-## Waits for Later Steps
-
-- **Several options at one target.** On `master` the options button then opens a short list at the prompt. How a player chooses in it, and how an option that takes time is done from it, is not designed. It returns with the first target that has several options, which is a station; until then a target has one.
+- [M_Material_Processing](../Processing/M_Material_Processing.md): the inputs at a station.

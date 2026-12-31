@@ -60,7 +60,7 @@ A unit of an item ([M_Item](M_Item.md)) is always in one inventory ([M_Inventory
 
 ## Every Inventory
 
-An inventory works the same wherever it is ([M_Inventory › Inventories](M_Inventory.md#inventories)). What differs is who has which. Each is described by the doc of its owner: its slot count, its item filter and what the owner adds. This list only shows where. The inventories of a scene, of a player and of a store are back; each of the others returns with the system that owns it ([Waits for Later Steps](#waits-for-later-steps)).
+An inventory works the same wherever it is ([M_Inventory › Inventories](M_Inventory.md#inventories)). What differs is who has which. Each is described by the doc of its owner: its slot count, its item filter and what the owner adds. This list only shows where. The inventories of a scene, of a player, of a store and of a station are back; each of the others returns with the system that owns it ([Waits for Later Steps](#waits-for-later-steps)).
 
 | Owner | Its inventories | Described in |
 | --- | --- | --- |
@@ -69,8 +69,8 @@ An inventory works the same wherever it is ([M_Inventory › Inventories](M_Inve
 | A store | Storage | [M_Material_Storage](M_Material_Storage.md) |
 | A mob | Loot: what the mob drops when it dies | Waits for Combat: [_Mob_Roster](../../03_Entities/Mobs/_Mob_Roster.md) |
 | A resource node | Yield: what the node gives while it is harvested | Waits for Exploration: [M_Harvesting](../Exploration/M_Harvesting.md) |
-| A station | Input, output, fuel | Waits for Processing: [M_Material_Processing](../Processing/M_Material_Processing.md) |
-| A pixie or a nixie | Cargo: what is on its way | Waits for Processing: [M_Material_Transport](../Processing/M_Material_Transport.md) |
+| A station | Input, output, fuel; its leftover tray holds what is left over | [M_Material_Processing › What a Station Holds](../Processing/M_Material_Processing.md#what-a-station-holds) |
+| A pixie or a nixie | Cargo: what is on its way | Waits for Transport: [M_Material_Transport](../Processing/M_Material_Transport.md) |
 
 ## UI
 
@@ -80,7 +80,7 @@ An inventory works the same wherever it is ([M_Inventory › Inventories](M_Inve
 
 What the system holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)). What each mechanic waits for is in its own doc.
 
-- **The inventories of mobs, nodes, stations and helpers,** each with the system the table of [Every Inventory](#every-inventory) names. Their slot counts on `master` were set for one unit in a slot and get new values when they return.
+- **The inventories of mobs, nodes and helpers,** each with the system the table of [Every Inventory](#every-inventory) names. Their slot counts on `master` were set for one unit in a slot and get new values when they return.
 
 ## Open Questions
 

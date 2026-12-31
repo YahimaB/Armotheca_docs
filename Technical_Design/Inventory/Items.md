@@ -9,7 +9,7 @@ status: Draft
 
 > **Module:** [_Inventory_Module](_Inventory_Module.md) · **Design:** [M_Item](../../GDD/02_Systems/Inventory/M_Item.md) · [M_Item_Conditions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md) · [_Item_List](../../GDD/03_Entities/Items/_Item_List.md)
 
-**Contents:** [Problem](#problem) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Items and Units](#items-and-units) · [Stacks](#stacks) · [Material States](#material-states) · [Material Containers](#material-containers) · [Material Conditions](#material-conditions) · [Clocks](#clocks) · [Mishaps](#mishaps) · [Data](#data) · [White-Block Shapes](#white-block-shapes) · [Networking](#networking) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps) · [Open Technical Questions](#open-technical-questions)
+**Contents:** [Problem](#problem) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Items and Units](#items-and-units) · [Stacks](#stacks) · [Material States](#material-states) · [Material Containers](#material-containers) · [Material Conditions](#material-conditions) · [Clocks](#clocks) · [Mishaps](#mishaps) · [Data](#data) · [White-Block Shapes](#white-block-shapes) · [Networking](#networking) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Problem
 
@@ -260,8 +260,8 @@ Design: [M_Item › Stacks](../../GDD/02_Systems/Inventory/M_Item.md#stacks) and
 
 ## Material Conditions
 
-- **`MaterialRules.Lay(unit, conditions)`** lays conditions on a unit and takes off what they exclude ([M_Item_Conditions › Exclusions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#exclusions)); laid in one call, Cold stays. It stops the clock, because a condition is laid where the unit does not yet run.
-- **`MaterialRules.Matches(unit, item, conditions)`** is what a recipe asks ([M_Item_Conditions › Where Conditions Are Used](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#where-conditions-are-used)). A lump matches nothing until it is soft again.
+- **`MaterialRules.Lay(unit, conditions)`** lays conditions on a unit, and asserts that the unit then has at most one that fades ([M_Item_Conditions › One Fading Condition](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#one-fading-condition)). Whoever lays one makes sure of that, as a recipe does by the conditions it names. It stops the clock, because a condition is laid where the unit does not yet run.
+- **`MaterialRules.Matches(unit, item, conditions)`** is what a recipe asks ([M_Material_Processing › Recipes](../../GDD/02_Systems/Processing/M_Material_Processing.md#recipes)). `Matches(unit, item)` takes the conditions from the item: a name such as Glowing Ingot asks for its plain material that is Hot, and a plain material for no condition. A lump matches nothing until it is soft again.
 - **A condition that fades** is taken off by `Settle` when the clock ends ([Mishaps](#mishaps)); nothing else takes one off, and nothing takes `Sealed` off.
 
 ---
@@ -710,6 +710,7 @@ The other files of items:
 | `Editor/Items/ItemTable.cs` | The one table of every item, in the order of the list; a name takes from its plain material what its row leaves out |
 | `Editor/Items/ItemRow.cs` | A row of the table, and the short ways to write one, with the stack size by kind |
 | `Editor/Items/ItemBuilder.cs` | Writes the definitions, the catalog and the names from the table |
+| `Editor/DefinitionAssets.cs` | What the builders of items and of stations share: finding or making an asset, its fields, and deleting what has no row |
 | `Editor/Items/IsExternalInit.cs` | What the compiler needs for the records of the table |
 
 ---
@@ -717,7 +718,7 @@ The other files of items:
 ## Testing Notes
 
 - **EditMode (`MaterialStateTests`):** shape and container or vessel of every state; a lump and a frozen liquid are solids without a container, and only a liquid freezes; a material that drifts; the clock of every state and that a condition takes it over; a running clock is the unit's own unless the unit bursts; one condition fades at a time and none under a seal; what is no material has no state, shape, container, condition, lump or clock, whatever is called on it; a fresh unit of every category.
-- **EditMode (`MaterialTests`):** Hot against Cold, the other conditions together, a seal that stays; what a recipe matches; a clock starts at its full length and one that runs goes on; the lengths are those of the balancing sheet, read from the doc; a clock that is not the unit's own; only what bursts can be set off; every outcome of `Settle`, two fading conditions one after the other, a frozen liquid that thaws; `Soften`.
+- **EditMode (`MaterialTests`):** a condition is laid beside a seal and stops the clock; what a recipe matches, and that one for a plain material refuses every condition that fades; a clock starts at its full length and one that runs goes on; the lengths are those of the balancing sheet, read from the doc; a clock that is not the unit's own; only what bursts can be set off; every outcome of `Settle`, a frozen liquid that thaws; `Soften`.
 - **EditMode (`ItemStackTests`):** there is no stack of no unit or of no units; which units are equal, and that the clock does not count; two stacks are equal when the unit with its clock and the count are, and comparing them makes no garbage; an empty, a single and a large stack and a unit with conditions, a lump and a clock come back from PurrNet's packer as they went in; an empty stack is one byte, and the ID of an item is not sent.
 - **EditMode (`ItemStackJoinTests`):** the size of every kind; joining with equal and unequal numbers of units on each side, the rounding, ticks near the end of the range, one side or neither with a clock that runs, units that do not fit and keep their own clock, joining onto nothing, units that are not equal, among them Blasting Powder that is set off and powder that is not; taking some, all, more than there are and none; settling for every outcome with the count kept; no rule gives a stack over its size or loses a unit; the stack sizes are those of the balancing sheet.
 - **EditMode (`ItemTests`):** two units are equal when everything about them is, and comparing them makes no garbage; the name a unit goes by; the hash is fixed, equal for equal content and different for any other definition or one more item; every item has an ID of its own, a category and a name; every name for a material with a condition stands for a plain material, and a plain one knows its names, the one with the most conditions first.
@@ -732,13 +733,7 @@ The other files of items:
 What `master` holds of items and this branch does not ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **Parts, stocks and modifiers:** `ItemPart`, `ModifierMark` and the stock of a Turned Shaft. A component or a weapon is a unit with its category and its ID until Crafting says what it is made of.
-- **The tier of a helper,** and whether its unit carries more than that: with Processing.
+- **The tier of a helper,** and whether its unit carries more than that: with Transport.
 - **What a letter's unit says:** with Orders.
-- **What sets a unit off and for how long:** with Processing (a lit fire beside the unit).
+- **What sets a unit off and for how long:** with Building (a lit fire beside the unit).
 - **The tier, the colour and the icon of an item:** with Research, and with the art.
-
----
-
-## Open Technical Questions
-
-- **Two fading conditions on one unit** end one at a time, in the order Hot, Cold, Charged, and the next waits for a new start. Whether that is the rule is a question of the design ([M_Item_Conditions › Open Questions](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#open-questions)).

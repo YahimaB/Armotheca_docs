@@ -4,7 +4,7 @@
 
 **Focus:** Bring the game and its docs back one system at a time, simple systems first, so that every system that is back has a design doc, a technical doc and code that agree.
 
-**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Step 4: What Was Left Out](#step-4-what-was-left-out) · [Step 5: What Was Left Out](#step-5-what-was-left-out) · [Step 6: What Was Left Out](#step-6-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
+**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Step 4: What Was Left Out](#step-4-what-was-left-out) · [Step 5: What Was Left Out](#step-5-what-was-left-out) · [Step 6: What Was Left Out](#step-6-what-was-left-out) · [Step 7: What Was Left Out](#step-7-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
 
 ---
 
@@ -68,11 +68,11 @@ A system depends only on systems that are back. Where its docs or its code on `m
 | 4 | Items | What an item, a unit and a stack are; material states, containers and conditions; the item list | Back, 2026-12-30. What was left out: [below](#step-4-what-was-left-out) |
 | 5 | Inventory | The inventory model, the scene inventory and the player inventory; the presses that take and give. A slot holds a stack ([M_Item › Stacks](../GDD/02_Systems/Inventory/M_Item.md#stacks)), in every inventory | Back, 2026-12-30. What was left out: [below](#step-5-what-was-left-out) |
 | 6 | Storage | The five stores and their inventory; taking a whole stack with the options button | Back, 2026-12-31. What was left out: [below](#step-6-what-was-left-out) |
-| 7 | Stations | What a station does with what lies on it: works, recipes, fires, stands and circles, worked by a player or by itself. Without building and transport | Not started |
+| 7 | Stations | What a station does with what lies on it: works, recipes, fires, stands and circles, worked by a player or by itself. Without building and transport | Back, 2026-12-31. What was left out: [below](#step-7-what-was-left-out) |
 | 8 | Crafting | Components, Quality, assembly and modifiers | Not started |
 | 9 | Orders | Clients, letters, delivery and gold: the way from a raw to a weapon to a client can be played | Not started |
 | 10 | Building | The grid, and placing, moving and taking down stations and stores | Not started |
-| 11 | Transport | Pixies with their wisps, nixies with their streams, and imps | Not started |
+| 11 | Transport | Pixies with their wisps, nixies with their streams, imps and the Spirit Stand that makes them | Not started |
 | 12 | Combat | The weapons in the slots, and what a player can be hit by | Not started |
 | 13 | Exploration | Realms, nodes, mobs and void rooms. Until then the raws lie in the workshop as test content | Not started |
 | 14 | Progression | Research, what gold buys, and saving | Not started |
@@ -129,7 +129,7 @@ What stayed on `master`, and what it waits for. Each doc says itself what it wai
 
 | Left out | Waits for |
 | --- | --- |
-| In the design of interaction: the game's own targets and the list of several options. The presses and holds that move items returned with step 5 | [_Interaction_System › Waits](../GDD/02_Systems/Interaction/_Interaction_System.md#waits-for-later-steps), [M_Targeting › Waits](../GDD/02_Systems/Interaction/M_Targeting.md#waits-for-later-steps), [M_Continuous_Interaction › Waits](../GDD/02_Systems/Interaction/M_Continuous_Interaction.md#waits-for-later-steps) |
+| In the design of interaction: the game's own targets. The presses and holds that move items returned with step 5, the list of several options with step 7 | [_Interaction_System › Waits](../GDD/02_Systems/Interaction/_Interaction_System.md#waits-for-later-steps), [M_Continuous_Interaction › Waits](../GDD/02_Systems/Interaction/M_Continuous_Interaction.md#waits-for-later-steps) |
 | In co-op: hand-offs, revives, expedition membership | [F07_Co_Op › Waits](../GDD/01_Features/F07_Co_Op.md#waits-for-later-steps) |
 | Screens and displays of later systems | [_UI_Flow › Waits](../GDD/05_UI/_UI_Flow.md#waits-for-later-steps) |
 | In Interaction and UI | [_Interaction_Module › Waits for Later Steps](../Technical_Design/Interaction/_Interaction_Module.md#waits-for-later-steps), [_UI_Module › Waits for Later Steps](../Technical_Design/UI/_UI_Module.md#waits-for-later-steps) |
@@ -271,18 +271,51 @@ Changed besides Storage:
 - **An item filter** can name every raw ([_Inventory_Module › Inventories](../Technical_Design/Inventory/_Inventory_Module.md#inventories)).
 - **The test store is gone,** with its code, prefab, assets and texts.
 
+### Step 7: What Was Left Out
+
+Step 7 brought back what a station does: the hub [_Processing_System](../GDD/02_Systems/Processing/_Processing_System.md) with [M_Material_Processing](../GDD/02_Systems/Processing/M_Material_Processing.md), the stations in [_Prop_List](../GDD/03_Entities/Props/_Prop_List.md), the recipes in [_Item_List](../GDD/03_Entities/Items/_Item_List.md#made-materials), the [balancing sheet](../GDD/06_Balancing/Processing.md), and two interfaces, [UI_Options](../GDD/05_UI/Screens/UI_Options.md) and [UI_Station_Marker](../GDD/05_UI/World/UI_Station_Marker.md). On the technical side the [Processing module](../Technical_Design/Processing/_Processing_Module.md) is back, and Interaction, Inventory and UI got their parts of it. In the game nine stations of white blocks stand in the workshop: Cinder Kiln, Emberheart Forge, Ember Stand, Rune Anvil, Carving Spindle, Mingling Crucible, Casting Bed, Grinding Maw and Transmutation Circle. Iron Ore becomes Forged Heads and Cast Steel, Slag becomes Flux, and Flux goes into Star-steel.
+
+What stayed on `master`, and what it waits for. Each doc says itself what it waits for; this table links it, and holds what no doc owns:
+
+| Left out | Waits for |
+| --- | --- |
+| The other 23 stations, components, building, neighbours, helpers, research, saving | [M_Material_Processing › Waits](../GDD/02_Systems/Processing/M_Material_Processing.md#waits-for-later-steps) |
+| The mechanics of the mini-games, of building and of transport | [_Processing_System › Waits](../GDD/02_Systems/Processing/_Processing_System.md#waits-for-later-steps) |
+| The roster of every other prop, and the tiers of the stations | [_Prop_List › Waits](../GDD/03_Entities/Props/_Prop_List.md#waits-for-later-steps) |
+| In the code of stations, and the doc `Tech_Tree_Data` | [_Processing_Module › Waits](../Technical_Design/Processing/_Processing_Module.md#waits-for-later-steps) |
+| The greybox generator. The prefabs of the stations, their place in `Workshop` and the settings asset were made once by an editor script that is not kept; the station definitions are written by one that is | The first step whose content it writes |
+
+What the build on `master` did differently, each told where it is built:
+
+- **A station was nine classes** that passed one state around. It is one component with its fire as a module ([_Processing_Module › Architecture](../Technical_Design/Processing/_Processing_Module.md#architecture--implementation-approaches)).
+- **A running job held its units** in the input. They are used up as it begins.
+- **Every recipe was an asset,** and softening a lump a rule of its own. A recipe is a row of its station, and softening is one of them.
+
+The owner's decisions of 2026-12-31 in this step, each told in its doc:
+
+- **Nine stations come first.**
+- **One stack of each** ingredient, product, leftover and of Charcoal, and a station works on until the product stack is full ([What a Station Holds](../GDD/02_Systems/Processing/M_Material_Processing.md#what-a-station-holds), [Product](../GDD/02_Systems/Processing/M_Material_Processing.md#product)).
+- **One list for several options,** the same at every target ([M_Targeting › Several Options](../GDD/02_Systems/Interaction/M_Targeting.md#several-options)). It takes the place of the screen `UI_Station_Output` of `master`.
+- **Loading** is the hold of a station that works alone, and an option at every other ([Using a Station](../GDD/02_Systems/Processing/M_Material_Processing.md#using-a-station)).
+- **A stand that lays a fading condition refuses a material that has one** ([M_Item_Conditions › One Fading Condition](../GDD/02_Systems/Inventory/M_Item_Conditions.md#one-fading-condition)).
+- **All weapon components come with step 8.** The Rune Anvil and the Carving Spindle make materials only until then.
+
+Changed besides Processing:
+
+- **Inventory:** what an inventory no longer takes after a clock has ended leaves it, which is the general rule behind the thawed block of step 6 ([M_Item_Conditions › What Leaves Its Place](../GDD/02_Systems/Inventory/M_Item_Conditions.md#what-leaves-its-place)); units can be used up; an inventory can be opened without an asset.
+- **Interaction:** a target can accept into several inventories, and a store can only give ([_Interaction_Module › Moving Units](../Technical_Design/Interaction/_Interaction_Module.md#moving-units)); a hold begins and ends with the work of its target ([Holds](../Technical_Design/Interaction/_Interaction_Module.md#holds)).
+- **Core:** the services of a network module are injected with its component, so its owner no longer hands them on. **Inventory** has one view for what lies in any inventory. Both were proposed in the review of step 6.
+
 ## Open Points for Later Steps
 
 - **The rules of a session stand in a feature doc,** [F07_Co_Op › The Session](../GDD/01_Features/F07_Co_Op.md#the-session), by the owner's decision of 2026-12-30. A feature has no rules of its own by the docs' own rule, and these have no system: they want a mechanic doc once a second rule set about sessions appears.
-- **Several options at one target** are not designed: [M_Targeting › Waits](../GDD/02_Systems/Interaction/M_Targeting.md#waits-for-later-steps). Decide with the first station.
 - **The camera of the workshop needs a mechanic doc,** at the latest when the realm camera returns with Exploration ([_Movement_System › Open Questions](../GDD/02_Systems/Movement/_Movement_System.md#open-questions)).
 - **The test tools have no doc of their own, and it is due.** `Armotheca.DevTools` is described in the Movement module's doc, the first that needed it ([_Movement_Module](../Technical_Design/Movement/_Movement_Module.md#unity-c-reference-code)), since step 3 also in the Interaction module's and since step 4 in the Items topic; the editor scripts are named in the UI, Networking and Items docs. One technical-only doc for both assemblies should take those tables.
 - **Saves of `master` need a conversion when saving returns.** They hold units with fourteen conditions, a lump as a condition, helpers and catalysts as materials, and item IDs of an older tree. Nothing was kept for their sake.
-- **Docs that return from `master` speak of named inventories and groups of slots** (the workstation inventory with its input, output and fuel slots, the mob inventory, the node inventory). Each is rewritten when it returns: a group of slots there is an inventory here.
+- **Docs that return from `master` speak of named inventories and groups of slots** (the workstation inventory, the mob inventory, the node inventory). Each is rewritten when it returns: a group of slots there is an inventory here.
 - **Docs that return from `master` link the stores in Processing.** `M_Material_Storage` stands in Inventory here, and its numbers in the sheet of Inventory. Where a doc that returns speaks of a raw store that holds one raw only, correct it: the Raw Shelf mixes ([M_Material_Storage › Keeping to One Material](../GDD/02_Systems/Inventory/M_Material_Storage.md#keeping-to-one-material)).
-- **The slot counts of `master` were balanced for one unit in a slot.** The player inventory has its new values since step 5 and the stores since step 6. The slots of a station and what a helper carries get theirs when they return. The stack sizes themselves are first values ([Inventory › Stack Sizes](../GDD/06_Balancing/Inventory.md#stack-sizes)).
+- **The slot counts of `master` were balanced for one unit in a slot.** The player inventory has its new values since step 5, the stores since step 6 and the stations since step 7. What a helper carries gets its value when it returns. The stack sizes themselves are first values ([Inventory › Stack Sizes](../GDD/06_Balancing/Inventory.md#stack-sizes)).
 - **A larger backpack** waits for Progression ([M_Inventory_Player › A Larger Backpack](../GDD/02_Systems/Inventory/M_Inventory_Player.md#a-larger-backpack), and its open question of where it is bought). `M_Currencies` of `master` does not name it among what gold is spent on yet.
-- **Two fading conditions on one material** are not designed ([M_Item_Conditions › Open Questions](../GDD/02_Systems/Inventory/M_Item_Conditions.md#open-questions)). The owner of the game put it off on 2026-12-30: decide with the first station that lays a second one.
 
 ## Rules for the Work
 

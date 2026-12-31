@@ -22,6 +22,8 @@ flowchart LR
     Play -->|pause button| Pause[UI_Pause]
     Play -->|backpack button| Backpack[UI_Backpack]
     Backpack -->|close| Play
+    Play -->|options button, several options| Options[UI_Options]
+    Options -->|a row, or close| Play
     Pause -->|resume| Play
     Pause -->|leave| Menu
     Menu --> Settings[UI_Settings]
@@ -45,19 +47,21 @@ One screen is open at a time, and the back button returns to the one before it. 
 | [UI_Controls](Screens/UI_Controls.md) | Which button does what, and changing it | Draft |
 | [UI_Pause](Screens/UI_Pause.md) | Resume, settings and leaving, over the running game | Draft |
 | [UI_Backpack](Screens/UI_Backpack.md) | The backpack and the weapon slots; choosing weapons, dropping items | Draft |
+| [UI_Options](Screens/UI_Options.md) | The options of a target that has several: at a station what it makes | Draft |
 | [UI_Notice](Popups/UI_Notice.md) | A wait that can be cancelled, or why something ended | Draft |
 | [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | The target, what each input does there, hold progress | Draft |
 | [UI_Weapon_Slots](Hud/UI_Weapon_Slots.md) | The two weapons a player keeps ready | Draft |
 | [UI_Hud_Hints](Hud/UI_Hud_Hints.md) | The button that opens the backpack | Draft |
 | [UI_Player_Name](World/UI_Player_Name.md) | The name above a teammate, in their colour | Draft |
+| [UI_Station_Marker](World/UI_Station_Marker.md) | What a station makes, how far it is, or why it stands still | Draft |
 
 ## Waits for Later Steps
 
 What the flow holds on `master` and this branch does not have yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The screens and displays of later systems** (letters, the assembly bench, realm pressure, the void merchant, building menu, technology tree, station output, weapon modifiers, door forecast, rig state): each with the system it shows.
+- **The screens and displays of later systems** (letters, the assembly bench, realm pressure, the void merchant, building menu, technology tree, weapon modifiers, door forecast, rig state): each with the system it shows.
 - **What the build on `master` shows without a doc** (vitals, the treasury, timing bar and gauge, the objective bar, victory, object markers, messages, the location name, hurt and fade overlays): each with its system, and then with a doc.
-- **What a mechanic names without a doc** (the previews of a line and of a placement): with Processing.
+- **What a mechanic names without a doc** (the previews of a line and of a placement): with Transport and Building.
 - **The art style of the interface** ([VFX and UI §2](../../Art_Direction/00_Basics/VFX_and_UI.md#2-interface)): the screens are flat panels in the default font until the owner of the game ends the white-block phase.
 
 A test screen, the note of the test board, is no part of the game's flow ([Rebuild_Plan › Step 3](../../Development_Phases/Rebuild_Plan.md#step-3-what-was-left-out)).

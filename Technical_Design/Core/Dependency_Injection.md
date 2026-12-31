@@ -43,7 +43,7 @@ flowchart TB
 | --- | --- | --- | --- | --- |
 | `RootScope` | The prefab `PF_RootScope`, set as **Root Lifetime Scope** in `VContainerSettings`; created before the first scene ([Application_Architecture §2](../Architectures/Application_Architecture.md#2-boot-sequence)) | Application | The network, local settings, input and key bindings, the item catalog, the camera, what decides whether a session exists, and the [anchors](#binding-a-port-to-its-implementer) of the shorter scopes | `CoreInstaller`, `NetworkingInstaller`, `MovementInstaller` |
 | `UiScope` | The prefab `PF_UI_Root`, inside `PF_RootScope` | Application | Navigation, the notice, hosting and joining, the lobby search; it injects the menu screens | `UiInstaller` |
-| `SessionScope` | Root object of the `Workshop` scene | The session: the scene is loaded when the game starts and unloaded on leaving | Services that must start anew with every game, the settings of the session's rules, how an item is shown, and what moves items: the transfer, the clock of the inventories, the scene inventory and the list of the players' inventories | `CoreSessionInstaller`, `NetworkingSessionInstaller`, `InteractionSessionInstaller`, `InventorySessionInstaller` |
+| `SessionScope` | Root object of the `Workshop` scene | The session: the scene is loaded when the game starts and unloaded on leaving | Services that must start anew with every game, the settings of the session's rules, how an item is shown, and what moves items: the transfer, the clock of the inventories, the scene inventory and the list of the players' inventories | `CoreSessionInstaller`, `NetworkingSessionInstaller`, `InteractionSessionInstaller`, `InventorySessionInstaller`, `ProcessingSessionInstaller` |
 | `LocalPlayerScope` | The child `Local_Player_Scope` of the character prefab `PF_Player`; opened for the local player's own character only | That character | The own character's `NetworkPlayer` and `PlayerInventory`, and what only the local player does: `PlayerSteering`, `PlayerInteractor` | `MovementPlayerInstaller`, `InteractionPlayerInstaller`, `InventoryPlayerInstaller`, and the `<Module>PlayerInstaller`s of the modules that return |
 | `GameUiScope` | The prefab `PF_UI_Game`, created by `GameUiOpener` in `UiScope` when `LocalPlayerScope` opens, and removed when it closes | That character | The screens a running game opens and the slot that is selected in the backpack; it injects the HUD and the in-game screens | `GameUiInstaller` |
 
@@ -106,7 +106,7 @@ PurrNet instantiates every networked object itself on clients, and on every peer
 
 **Key statements**
 - Networked components that need services derive from `AbstractInjectedNetworkBehaviour`.
-- Its sealed `OnEarlySpawn()` injects the component from its scene's scope, then calls `OnInjected`.
+- Its sealed `OnEarlySpawn()` injects the component from its scene's scope, then those of its network modules that are an `IInjectedModule`, then calls `OnInjected`. So a module such as `NetworkInventory` has its own `[Inject]` fields, and its owner hands nothing on. A module inside a module is found too: PurrNet lists them all with the component, anew on every spawn.
 - PurrNet calls the parameterless `OnEarlySpawn()` once per spawn (also in host mode) and always before that component's `OnSpawned`.
 - Scope choice (`Scopes.For`): the `AbstractSceneScope` of the object's scene; the running session's scope for a pooled object that PurrNet wakes outside of any scene; `RootScope` in the menus.
 - `Scopes` is a static lookup, and only for what the container cannot build: spawned and scene objects. A service injects what it needs. `Scopes.Session` is null in the menus.
@@ -285,6 +285,7 @@ namespace Armotheca.Core
     /// <summary>
     /// Base for networked components that need services. Use OnInjected instead of OnEarlySpawn, and OnHostSpawned and
     /// OnHostDespawned for what only the host does.
+    /// Its modules that are an IInjectedModule are injected with it.
     /// Components that simulate on the host override HostTick and call StartHostTick while they have work. An IPlayerBound
     /// is released when a player leaves; it only has to implement the interface.
     /// </summary>
@@ -303,6 +304,14 @@ namespace Armotheca.Core
         {
             var container = Scopes.For(gameObject).Container;
             container.Inject(this);
+            foreach (var module in modules) // PurrNet lists them anew on every spawn, before it calls this
+            {
+                if (module is IInjectedModule)
+                {
+                    container.Inject(module);
+                }
+            }
+
             if (networkManager.isServer && this is IPlayerBound bound)
             {
                 _playerBindings = container.Resolve<PlayerBindings>();
@@ -312,7 +321,7 @@ namespace Armotheca.Core
             OnInjected();
         }
 
-        /// <summary>Runs where OnEarlySpawn would; this component's [Inject] fields are set.</summary>
+        /// <summary>Runs where OnEarlySpawn would; the [Inject] fields of this component and of its modules are set.</summary>
         protected virtual void OnInjected()
         {
         }

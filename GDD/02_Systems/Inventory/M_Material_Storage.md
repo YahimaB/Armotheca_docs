@@ -94,16 +94,17 @@ What lies in a store is seen from outside: one unit of each stack, at the place 
 ## Used By
 
 - [F07_Co_Op](../../01_Features/F07_Co_Op.md)
+- [M_Material_Processing](../Processing/M_Material_Processing.md): where a material waits between two stations; the leftover tray is taken from as a store is.
 
 ## Waits for Later Steps
 
 What the design of stores holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)). Until stores are built by the team, one of each stands in the workshop.
 
-- **Building a store, moving it and taking it down:** with Processing. A store stands on the grid like a station and costs nothing, and one that is moved keeps its units.
+- **Building a store, moving it and taking it down:** with Building. A store stands on the grid like a station and costs nothing, and one that is moved keeps its units.
 - **Where stores come from:** with Research. A store needs no research of its own: the first station that makes a state brings what stores it.
-- **Pixies, nixies, wisps and streams,** and the perches they sit on: with Processing. A store then evens out two lines, and many lines can start at one. A line that starts at a Raw Shelf takes from it the raws that its target takes, whatever lies there first.
+- **Pixies, nixies, wisps and streams,** and the perches they sit on: with Transport. A store then evens out two lines, and many lines can start at one. A line that starts at a Raw Shelf takes from it the raws that its target takes, whatever lies there first.
 - **Choosing what to take:** a window that shows the store beside the backpack, where a player picks any stack of it. It is meant for the Raw Shelf, where different raws lie side by side. Not designed yet.
-- **The shelves of the hall,** which hold every raw the team has, and what is paid from them: with Processing.
+- **The shelves of the hall,** which hold every raw the team has, and what is paid from them: with Building.
 - **Saving what a store holds:** with the step that brings saving back.
 
 ## Open Questions

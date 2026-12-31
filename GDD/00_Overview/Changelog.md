@@ -10,6 +10,14 @@ status: Draft
 
 Newest first. Required when a rule or number changes in an `Approved` or `Implemented` doc.
 
+- 2026-12-31 — [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md) — **Stations hold stacks, and the options button opens a list where a target has several options.**
+  - A station has an input, an output and a fuel inventory, and every slot holds one stack ([What a Station Holds](../02_Systems/Processing/M_Material_Processing.md#what-a-station-holds)).
+  - A station works on until its product stack is full. Until now the next job waited for every single product to be taken ([Product](../02_Systems/Processing/M_Material_Processing.md#product)).
+  - A job uses its units up as it begins ([A Job](../02_Systems/Processing/M_Material_Processing.md#a-job)).
+  - A station that works alone is loaded with a hold; at every other one loading everything is an option ([Using a Station](../02_Systems/Processing/M_Material_Processing.md#using-a-station)).
+  - Also new: where Charcoal goes that a hearth and a recipe both take ([Feeding a Hearth](../02_Systems/Processing/M_Material_Processing.md#feeding-a-hearth)), and that softening a lump is a work ([Softening a Lump](../02_Systems/Processing/M_Material_Processing.md#softening-a-lump)).
+  - One list of options serves every target ([M_Targeting › Several Options](../02_Systems/Interaction/M_Targeting.md#several-options)). It takes the place of `UI_Station_Output`.
+- 2026-12-31 — [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md#one-fading-condition) — **A material has at most one condition that fades.** What lays Hot, Cold or Charged refuses a material that has one of them. Until now Hot and Cold took each other's place, and what Charged does beside them was open.
 - 2026-12-31 — [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md) — **Stores hold stacks, and the Raw Shelf mixes raws.** The doc moved from Processing to Inventory.
   - Each store has a number of slots that hold a stack each, in place of a number of units ([Inventory › Storage](../06_Balancing/Inventory.md#storage)).
   - Different raws may lie on a Raw Shelf side by side. The other four stores still keep to the material that was put in first.

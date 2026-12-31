@@ -83,6 +83,6 @@
 
 Each line is a part of this document on `master` that speaks of a system which is not back. It returns with that system. What another technical doc waits for is listed there.
 
-- **The content table** from which stations, materials, recipes, modifiers and researches are generated: with the first of them.
+- **One content table** for modifiers and researches, joined with those of the items and the stations: with Crafting and Progression.
 - **Realm loading** as an open decision: with Exploration.
 - **The horde** as a reason against ECS (one system can hold its mobs as plain data without changing the stack): with the horde.

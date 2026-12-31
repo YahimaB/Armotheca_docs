@@ -13,7 +13,7 @@ status: Draft
 
 A unit of a material can carry conditions on top of its state ([M_Item › Material States](M_Item.md#material-states)). Some of what a unit is does not last: a condition fades, a paste sets, a frozen block thaws. This doc says what the conditions are, what time does to a unit, and what is left when it goes wrong.
 
-**Contents:** [Material Conditions](#material-conditions) · [Clocks](#clocks) · [Mishaps](#mishaps): [A Pile](#a-pile), [A Burst](#a-burst)
+**Contents:** [Material Conditions](#material-conditions) · [Clocks](#clocks) · [Mishaps](#mishaps): [What Leaves Its Place](#what-leaves-its-place), [A Pile](#a-pile), [A Burst](#a-burst)
 
 ## Material Conditions
 
@@ -40,12 +40,12 @@ There are four conditions:
 
 ### Where Conditions Are Used
 
-- **In recipes.** A recipe names the conditions its inputs carry and takes exactly those, apart from Sealed, which never gets in the way.
+- **In recipes,** which name the conditions of what goes in ([M_Material_Processing › Recipes](../Processing/M_Material_Processing.md#recipes)).
 - **In the names of materials.** Most materials with a condition that the technology tree uses have a name and a row of their own: a Glowing Ingot is an Iron Ingot that is Hot, a Charged Shard is a Shard that is Charged ([_Item_List › Made Materials](../../03_Entities/Items/_Item_List.md#made-materials)). Where one has none, the recipe says it, as in "Cast Steel made Hot".
 
-### Exclusions
+### One Fading Condition
 
-Hot and Cold exclude each other: the new one takes the place of the old one. The other conditions can lie on one material together.
+A material has at most one of the three conditions that fade: Hot, Cold or Charged. What lays one of them refuses a material that already has one, so no condition is lost by mistake. Sealed goes with any of them.
 
 ## Clocks
 
@@ -53,7 +53,7 @@ A clock is the time a unit has left before it fades, sets, thins out or dies. It
 
 ### One Clock per Material
 
-A material has one clock, and it runs out in one of four ways. No material of the tree has two of them at once, so a player watches one thing per item.
+A material has one clock, and it runs out in one of four ways. No material has two of them at once, so a player watches one thing per item.
 
 - A material that is Hot, Cold or Charged loses that condition. A frozen block is Cold, so it thaws on this clock ([M_Item › A Frozen Liquid](M_Item.md#a-frozen-liquid)).
 - A paste and a molten metal set.
@@ -64,10 +64,12 @@ A material that bursts is the one exception. It has no clock until something set
 
 ### When the Clock Runs
 
-The clock starts when the material leaves the place that made it so: for as long as it lies there, nothing runs. A Glowing Ingot stays Hot where it was heated; it starts to cool when a player takes it, goes on cooling in the backpack and loose in the scene, and is a plain Iron Ingot when its time is up. From then on it runs in every inventory, a backpack and the floor among them, with two exceptions:
+The clock starts when the material leaves the place that made it so: for as long as it lies there, nothing runs. A Glowing Ingot stays Hot where it was heated; it starts to cool when a player takes it, goes on cooling in the backpack and loose in the scene, and is a plain Iron Ingot when its time is up. From then on it runs in every inventory, a backpack, the floor and the input of a station among them, with two exceptions:
 
-- **An inventory that holds it up.** The owner of the inventory says which clock it holds up ([M_Inventory › What Its Owner Adds](M_Inventory.md#what-its-owner-adds)); for a store: [M_Material_Storage › Clocks in a Store](M_Material_Storage.md#clocks-in-a-store). A clock that was held up starts anew, at full length, when the material is taken out.
+- **An inventory that holds it up.** The owner of the inventory says which clock it holds up ([M_Inventory › What Its Owner Adds](M_Inventory.md#what-its-owner-adds)); for a store: [M_Material_Storage › Clocks in a Store](M_Material_Storage.md#clocks-in-a-store); for the output of a station: [M_Material_Processing › Product](../Processing/M_Material_Processing.md#product). A clock that was held up starts anew, at full length, when the material is taken out.
 - **Anything Sealed.**
+
+A material that is being made into something has no clock any more: a job uses its units up as it begins ([M_Material_Processing › A Job](../Processing/M_Material_Processing.md#a-job)).
 
 ### The Clock of a Stack
 
@@ -92,6 +94,13 @@ A mishap costs time, not rare things. Only what the workshop can always make aga
 | Blasting Powder burst | Nothing | A new unit is made |
 | An ember died | Nothing | A new one is taken from a fire that burns |
 | A frozen block thawed | Its liquid, in a Phial, where a player carried it; nothing on the floor and in an inventory that takes no liquid, such as a Rack | The liquid is frozen again; what ran away is made anew |
+
+### What Leaves Its Place
+
+When a clock ends, a unit can be something that the inventory it lies in does not take. Then it does not stay there.
+
+- **What sets or fades slides off** and lies on the floor beside the thing that held it: an ingot that has cooled on the Rune Anvil, a metal that has set at the Casting Bed.
+- **What thaws runs away,** because nothing holds the liquid.
 
 ### A Pile
 
@@ -136,17 +145,13 @@ A material that is about to set, fade or thaw shows it before it happens: a past
 
 - [M_Inventory_Player](M_Inventory_Player.md): every clock runs in the backpack, and a dropped powder is a pile.
 - [M_Material_Storage](M_Material_Storage.md): which clock a store holds up.
+- [M_Material_Processing](../Processing/M_Material_Processing.md): the stands that lay a condition, the recipes that ask for one, and the clocks at a station.
 
 ## Waits for Later Steps
 
 What the design of conditions, clocks and mishaps holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The stations that hold a clock up:** with Processing. And a clock stops for good in a material that is being used to make something: with Processing.
-- **A lit fire beside Blasting Powder** sets it off, and taking it away in time saves it: with Processing.
+- **A lit fire beside Blasting Powder** sets it off, and taking it away in time saves it: with Building, which says what stands beside what.
 - **A burst that throws players back:** with the first step that lets something push a character ([_Movement_System](../Movement/_Movement_System.md)).
-- **What lays each condition and what asks for one:** the stations and their recipes with Processing, when the team gets each condition with Research, the weapon modifiers made from a material with a condition with Crafting.
+- **What else asks for a condition:** when the team gets each condition with Research, the weapon modifiers made from a material with a condition with Crafting.
 - **How a condition and a clock that is about to run out look:** with the art.
-
-## Open Questions
-
-- Conditions that do not exclude each other can lie on one material together, and a material has one clock. When a material is both Charged and Hot or Cold, which of them fades first, and does the other wait or fade with it? No material of the list is laid two fading conditions yet, and the owner of the game decides with the first station that lays a second one.

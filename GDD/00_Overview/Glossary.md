@@ -32,7 +32,7 @@ What everything else is made of and kept in. These terms need no other term of t
 | --- | --- | --- |
 | Item | Anything an inventory can hold: a material, a component, a weapon, a helper, a letter or a catalyst. | [M_Item](../02_Systems/Inventory/M_Item.md#items) |
 | Unit | One piece of an item, whatever the item is: one ingot, one Blade, one pixie. Recipes and stacks count in units. | [M_Item](../02_Systems/Inventory/M_Item.md#units) |
-| Inventory | A place that holds units: slots with one purpose, a slot count and an item filter. It belongs to one owner, and an owner can have several: a player has the weapon slots and the backpack. Every unit is in exactly one. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#inventories) |
+| Inventory | A place that holds units: slots with one purpose, a slot count and an item filter. It belongs to one owner, and an owner can have several: a player has the weapon slots and the backpack, a station its input, output and fuel. Every unit is in exactly one. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#inventories) |
 | Stack | A number of equal units that lie together in one slot and share one clock. | [M_Item](../02_Systems/Inventory/M_Item.md#stacks) |
 | Stack size | How many units of an item one stack holds. Every item has one; with a stack size of one an item does not stack. | [M_Item](../02_Systems/Inventory/M_Item.md#stack-size) |
 | Slot | The place of one stack in an inventory. The slot count is how many stacks an inventory holds. | [M_Inventory](../02_Systems/Inventory/M_Inventory.md#slots) |
@@ -71,7 +71,7 @@ How a player uses the objects of the world. Built on the movement states.
 | Press | A short press of the interact button: it moves one unit between the target and the backpack, or is the one use of a target that holds no items. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#the-three-inputs) |
 | Hold | Keeping the interact button down: the target's own job, with progress. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#the-three-inputs) |
 | Options button | The button for everything a target can do besides its one use and its own job. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#options) |
-| Option | One thing a target offers on the options button. It is offered only while it can be done. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#options) |
+| Option | One thing a target offers on the options button. It is offered only while it can be done; a target with several shows them in a list. | [M_Targeting](../02_Systems/Interaction/M_Targeting.md#options) |
 | Instant interaction | An interaction that one press resolves at once. | [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md) |
 | Continuous interaction | An interaction that is held and has progress. | [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md) |
 | Rooted | The movement state of a player who holds at a target. | [_Movement_System › Interactions](../02_Systems/Movement/_Movement_System.md#interactions) |
@@ -101,7 +101,7 @@ What a unit of material is. Built on items.
 | Shaped | A solid, or anything kept in a container: a paste, a powder, bound smoke. A pixie carries it. Loose smoke, which no Jar holds, is neither Shaped nor Shapeless. | [M_Item](../02_Systems/Inventory/M_Item.md#material-states) |
 | Shapeless | What flows and has no container of its own: molten metal, a liquid, an essence. A nixie carries it. | [M_Item](../02_Systems/Inventory/M_Item.md#material-states) |
 | Material Container | What a unit of a material that is not a solid is kept in and carried in. Two kinds: a container of its own, Pot, Sack or Jar, which the unit keeps everywhere and which makes it Shaped; and a vessel. Always there, never an item of its own. | [M_Item](../02_Systems/Inventory/M_Item.md#material-containers) |
-| Material Condition | Something laid on a material, on top of its state, that leaves it the same material and that a recipe can ask for. There are four: Hot, Cold and Charged fade with time, and Sealed stops the fading. | [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md#material-conditions) |
+| Material Condition | Something laid on a material, on top of its state, that leaves it the same material and that a recipe can ask for. There are four: Hot, Cold and Charged fade with time, and a material has at most one of them; Sealed stops the fading. | [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md#material-conditions) |
 | Clock | The time a unit has left before it fades, sets, thins out or dies. A material has one, and it runs or is held up by the inventory the unit lies in. | [M_Item_Conditions › Clocks](../02_Systems/Inventory/M_Item_Conditions.md#clocks) |
 | Lump | A paste or a molten metal that has set. | [M_Item_Conditions › Mishaps](../02_Systems/Inventory/M_Item_Conditions.md#mishaps) |
 | Pile | A powder that lies loose: it is out of its Sack, and it is swept up with a hold. | [M_Item_Conditions › A Pile](../02_Systems/Inventory/M_Item_Conditions.md#a-pile) |
@@ -120,13 +120,18 @@ What works materials. Built on materials and inventories.
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
 | Station | A prop that works materials. One of four kinds: Maker, Mixer, Stand or Circle. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#station-kinds) |
-| Work (of a station) | One thing a station can make. A station with several works is set to one. A new work is one that a station learns in a later tier, by a research of its own. | [M_Research](../02_Systems/Progression/M_Research.md#rules) |
+| Work (of a station) | One thing a station can make. A station with several works is set to one. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#works) |
+| Recipe | What a work takes, gives and leaves over, in whole units. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#recipes) |
+| Job | One run of a work. It uses its units up as it begins. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#a-job) |
+| Works alone | Said of a station that begins its jobs by itself. The others want hands: a player holds. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#alone-or-by-hand) |
 | Operation | One thing a station can do to a material, e.g. Smelt or Distil. | [Operation_Pool](Operation_Pool.md) |
-| Input slots | The slots of a workstation inventory where units of each ingredient wait for the station's next jobs; also called the input buffer. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#buffers) |
+| Input | The inventory of a station where units wait for its next jobs: one slot for each ingredient. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#what-a-station-holds) |
+| Output | The inventory of a station where its products lie. No clock runs there. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#product) |
+| Fuel | The inventory of a station with a hearth, for Charcoal and an ember. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#what-a-station-holds) |
 | Perch | A place on the output of a station or a store where one pixie or nixie sits. A station and a store each have their own number. Until 2026-12-29 this was called an output slot. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#perches) |
 | Leftover | What a station leaves over besides its product, and another station takes: Smoke, Slag, Taint. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#leftovers) |
-| Leftover tray | The output slots of a station that hold its Slag or Taint: a small tray beside it. Full, it stops the station. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#leftovers) |
-| Hearth | The fire of a station that burns Charcoal on the side. Its pieces lie in the fuel slots of the workstation inventory. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#fires) |
+| Leftover tray | A small tray beside a station that holds its Slag or Taint. A target of its own that a player only takes from; full, it stops the station. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#leftovers) |
+| Hearth | The fire of a station that burns Charcoal on the side. It burns, glows for a while when it runs empty, and is dark after that. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#fires) |
 | Stock | What a component is made from, where there is a choice: a blade metal, an essence or a timber. It sets one constant of the weapon. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#components) |
 | Component | One of the two parts of a weapon: a Blade, Hilt, Short Shaft, Long Shaft or Core. Made at a station; a modifier's materials are worked into it there. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#components) |
 

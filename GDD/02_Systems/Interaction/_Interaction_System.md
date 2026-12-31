@@ -41,14 +41,14 @@ Movement decides when a player can interact at all, and a hold decides how a pla
 
 ## UI
 
-- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md)
+- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Options](../../05_UI/Screens/UI_Options.md)
 
 ## Waits for Later Steps
 
 What the design of interaction holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **The goal of a physical workshop,** where parts are snapped into sockets: with Crafting. What each mechanic waits for is in its own doc.
-- **The targets of the game** (stations, nodes, doors, downed teammates): each with its system. Loose stacks and stores are back; besides them the workshop holds test targets ([Rebuild_Plan › Step 3](../../../Development_Phases/Rebuild_Plan.md#step-3-what-was-left-out)).
+- **The targets of the game** (nodes, doors, downed teammates): each with its system. Loose stacks, stores and stations are back; besides them the workshop holds test targets ([Rebuild_Plan › Step 3](../../../Development_Phases/Rebuild_Plan.md#step-3-what-was-left-out)).
 
 ## Open Questions
 

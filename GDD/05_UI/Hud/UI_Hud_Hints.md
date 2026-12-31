@@ -33,5 +33,5 @@ Display only.
 
 ## Waits for Later Steps
 
-- **The hint of the building menu:** with Processing.
+- **The hint of the building menu:** with Building.
 - **Its place left of the treasury:** with the treasury, in Market.

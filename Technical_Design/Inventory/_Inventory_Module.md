@@ -55,9 +55,9 @@ classDiagram
         Accepts(unit, slot) bool
         SlotFor(unit) int
         RoomFor(unit) int
+        CountOf(unit) int
         RefusalFor(unit) MoveRefusal
         TryFindFilled(out slot) bool
-        TryFindFirstFor(target, out slot, out refusal) bool
         MakeSlots() void
         Set(slot, stack) void
         Add(stack) ItemStack
@@ -65,13 +65,14 @@ classDiagram
     class NetworkInventory {
         <<network module, Runtime>>
         Slots : SlotInventory
-        Open(definition, clock) void
+        Open(definition) void
+        Open(slotCount, filter, heldClocks, place, keepsToFirst) void
     }
     class IClockedPlace {
         <<interface, Domain>>
         StackCount : int
         StackAt(index) ItemStack
-        KeepsThawed(index, liquid) bool
+        Keeps(index, unit) bool
         Set(index, stack) void
         PositionOf(index) Vector3
     }
@@ -171,16 +172,16 @@ classDiagram
         <<session service, host>>
         AsManyAsFit : int
         Move(from, slot, count, to) int
-        MoveFirst(from, count, to) int
-        MoveAll(from, to) int
         Swap(one, oneSlot, other, otherSlot) int
         Create(stack, to) int
+        UseUp(from, slot, count) int
         Pick(loose, count, to) int
         Drop(from, slot, count, position) int
     }
     class InventoryClock {
         <<session service, host>>
         OnBurst : event Vector3
+        OnSlidOff : event ItemStack, Vector3
         Watch(place) void
         Forget(place) void
         Tick() void
@@ -268,7 +269,7 @@ classDiagram
 - **A move is one host call:** the units leave one place and are in the other when it returns. No state exists in which a unit is in both or in neither.
 - **Clock check:** `InventoryClock` goes through what it watches ten times a second. A stack without a clock that has ended costs one comparison, and a check allocates nothing.
 - **Load today:** up to four player inventories, five stores, and about a hundred loose stacks of test content.
-- **Allocations:** none in a move, in a check of the clocks or in a question a prompt asks (`RoomFor`, `RefusalFor`, `TryFindFirstFor`). A loose stack that lands takes an object from PurrNet's pool.
+- **Allocations:** none in a move, in a check of the clocks or in a question a prompt asks (`RoomFor`, `RefusalFor`, `CountOf`). A loose stack that lands takes an object from PurrNet's pool.
 - **Dependencies:** `Armotheca.Inventory` references Core. Interaction, UI and the test tools reference it.
 
 ---
@@ -308,30 +309,30 @@ classDiagram
 ## Inventories
 
 - **`SlotInventory`** is what every reader and the two services see of an inventory: its slots, the stack in each, and whether a unit finds room.
-- **`NetworkInventory`** is declared as a field and opened by its owner in `OnInjected` with an `InventoryDefinition` and the clock: `_backpack.Open(_backpackDefinition, _clock)`. From then on `Slots` is there on every peer. On the host it makes the slots and has them watched by `InventoryClock` until the owner despawns.
+- **`NetworkInventory`** is declared as a field and opened by its owner in `OnInjected` with an `InventoryDefinition`: `_backpack.Open(_backpackDefinition)`. The clock it needs is injected into it ([Dependency_Injection](../Core/Dependency_Injection.md#architecture--implementation-approaches)). From then on `Slots` is there on every peer. On the host it makes the slots and has them watched by `InventoryClock` until the owner despawns.
+- **An inventory that follows from its owner** needs no asset: a second `Open` takes the slot count, the filter and the held clocks. It also takes the place in the scene where its units are, which is where they burst and slide off; without one that is the place of the owner. Without a filter it takes everything. A filter may change its answer from one time to the next, as that of a station does with its work, but it reads replicated state only.
 - **An empty slot holds `ItemStack.None`,** so every slot keeps its place. The host makes the slots when the owner spawns (`MakeSlots`); until its stacks have arrived a client reads every slot as empty.
 - **Room** (`RoomFor`) is counted over the slots the filter opens to the unit: what is free on stacks of equal units, and a whole stack for every free slot. The clock of the unit does not count for it. `RefusalFor` says why there is none, as a `MoveRefusal`: there is no unit (`NoUnit`), the filter refuses it or the inventory keeps to another material (`NotAccepted`), or no slot has room (`NoRoom`).
 - **Adding** (`Add`) puts units on stacks of equal units first, in slot order, then into free slots, and gives back what did not fit. It joins with `ItemStack.Join`.
-- **`TryFindFirstFor(target)`** is the first slot, in order, whose stack another inventory accepts and has room for. The prompt on a client and the host's move both ask it, so they name the same stack. Of several refusals it tells the one that was closest to a move.
 - **A filter is asked for one slot at a time,** so an inventory can keep a slot for each kind it takes. `ItemFilterDefinition` takes a unit that any of its lists names: categories, material states as `ItemValue.State` gives them, items, and every raw (`Raws`). With `PerSlot` set, only the filter of the slot decides. With nothing set it takes every item.
 - **A filter by item takes a material under any condition,** because a unit points at its plain material ([Items › Items and Units](Items.md#items-and-units)).
 - **Keeping to the first material** (`KeepsToFirst`) stands beside the filter: once something lies in such an inventory, `Accepts` opens its slots only to units of the same item as the first filled slot, whatever their conditions. `SlotInventory` asks this and not the filter, because it knows what it holds; a filter stays a question about a unit alone.
 - **`OnSlotChanged`** is raised from the replicated list, so it comes once per change on every peer, the host included. PurrNet tells a change a second time; `NetworkInventory` leaves out a change to the stack that lies there already.
 
-Who has which inventories: [_Inventory_System › Every Inventory](../../GDD/02_Systems/Inventory/_Inventory_System.md#every-inventory). Built are those of a player ([Player Inventory](#player-inventory)), of the scene ([The Scene Inventory](#the-scene-inventory)) and of the stores ([_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores)).
+Who has which inventories: [_Inventory_System › Every Inventory](../../GDD/02_Systems/Inventory/_Inventory_System.md#every-inventory). Built are those of a player ([Player Inventory](#player-inventory)), of the scene ([The Scene Inventory](#the-scene-inventory)), of the stores ([_Interaction_Module › Stores](../Interaction/_Interaction_Module.md#stores)) and of the stations ([_Processing_Module › Stations](../Processing/_Processing_Module.md#stations)).
 
 ---
 
 ## Moving
 
-Every method of `InventoryTransfer` runs on the host. Each returns how many units moved. Where none did nothing has changed, so whoever wants the reason asks the inventory: `RefusalFor` for one stack, `TryFindFirstFor` for the first of several.
+Every method of `InventoryTransfer` runs on the host. Each returns how many units moved. Where none moved, nothing has changed, so whoever wants the reason asks the inventory with `RefusalFor`.
 
 - **One order for every move into an inventory:** settle what is due where the units come from and where they go (`InventoryClock.SettleDue`), once per move; work out what the units are once they have arrived (`Arrive`, with the clocks the target holds up); ask the target for the room; take as many units as fit out of the source; add them to the target.
 - **What stays behind keeps the clock it had.** Only the units that move get the clock of the place they arrive at.
 - **The count `InventoryTransfer.AsManyAsFit`** makes a move take all there is room for: a press and a hold use the same methods.
-- **`Move`** takes units of one slot. **`MoveFirst`** takes them from the first stack the target accepts and has room for: the press that gives. **`MoveAll`** goes through every slot: the hold that fills.
+- **`Move`** takes units of one slot. Which stack of a backpack goes where is said by whoever moves it ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
 - **`Swap`** lets two whole stacks change places where each slot takes the other's stack. One of the two may be free, which makes it a move into a named slot: a weapon into its weapon slot.
-- **`Create`** makes units in an inventory; what does not fit is not made.
+- **`Create`** makes units in an inventory; what does not fit is not made. **`UseUp`** takes units of one slot out for good, as they lie there: it settles nothing first, so whoever has just seen that they are what it needs uses those very units.
 - **`Pick`** takes units of a loose stack into an inventory, and **`Drop`** lands units of a slot in the scene ([The Scene Inventory](#the-scene-inventory)).
 - **Two at once:** the host carries out intents in the order they arrive. The second finds the stack gone or the room taken and moves nothing.
 - **From a press to a settled stack:** Interaction → `InventoryTransfer.Pick` → `InventoryClock.Arrive` starts the clock → later `InventoryClock.Tick` → `ClockRules.Settle` → `SlotInventory.Set`.
@@ -346,7 +347,7 @@ The rules of a clock are pure and told with the items ([Items › Clocks](Items.
 - **Held up:** `HeldClocks` are the kinds of clocks an inventory holds up, as a set of `ClockKind`. A stack that arrives there has that clock cleared, and it starts anew, at full length, when the stack moves on. `InventoryDefinition` holds them.
 - **A stack whose clock has ended is settled before it moves or is joined,** so a paste that has set never joins a soft one. `Arrive` settles the stack that moves, and `SettleDue` everything that lies where it goes.
 - **Ending:** `InventoryClock` goes through every `IClockedPlace` it watches and settles what is due with `ClockRules.Settle`. The place gets what is left; where nothing is left a slot is free and a loose stack is gone.
-- **A thawed block:** when a frozen block has become its liquid, `SettleDue` asks the place whether it keeps that (`IClockedPlace.KeepsThawed`), and leaves nothing where the answer is no. A `SlotInventory` answers whether it accepts the liquid: a backpack does, a Rack does not. `SceneInventory` answers no. `Set` is a plain write and asks nothing.
+- **What a place no longer takes** ([M_Item_Conditions › What Leaves Its Place](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#what-leaves-its-place)): when a clock has ended, `SettleDue` asks the place whether it keeps what is left (`IClockedPlace.Keeps`). A `SlotInventory` answers whether the slot accepts it: a backpack accepts everything, a Rack no liquid, the input of a station nothing that its work does not name. `SceneInventory` keeps everything but a liquid. Where the answer is no the slot is emptied; of a thawed block nothing is left, and anything else is told with `OnSlidOff`, which `SceneInventory` hears and lands. `Set` is a plain write and asks nothing.
 - **A burst** is a stack whose clock ended as `ClockKind.Bursting`, once for the stack: `InventoryClock.OnBurst` tells where. A stack that bursts on landing goes off the same way, without ever lying loose (`RaiseBurst`).
 - **Why a service:** a stack that changed only when somebody looked at it would look different on a client that shows it than on the host that owns it.
 
@@ -386,7 +387,8 @@ The rules of a clock are pure and told with the items ([Items › Clocks](Items.
 | --- | --- | --- |
 | `InventoryDefinition` (`Inventory_Player_Backpack`, `Inventory_Player_WeaponSlots`) | `SlotCount`, `Filter` | [Inventory › Player Inventory](../../GDD/06_Balancing/Inventory.md#player-inventory) |
 | `InventoryDefinition` (`Inventory_Store_RawShelf`, `_Rack`, `_LiddedPot`, `_Bin`, `_Tank`) | `SlotCount` | [Inventory › Storage](../../GDD/06_Balancing/Inventory.md#storage) |
-| The same | `Filter`, `KeepsToFirst` | [M_Material_Storage › The Five Stores](../../GDD/02_Systems/Inventory/M_Material_Storage.md#the-five-stores) |
+| `InventoryDefinition` (`Inventory_Station_Leftovers`) | All | [_Processing_Module › Data](../Processing/_Processing_Module.md#data) |
+| Those of the stores | `Filter`, `KeepsToFirst` | [M_Material_Storage › The Five Stores](../../GDD/02_Systems/Inventory/M_Material_Storage.md#the-five-stores) |
 | `InventoryDefinition` | `HeldClocks` | The clocks its owner's doc says it holds up: [M_Material_Storage › Clocks in a Store](../../GDD/02_Systems/Inventory/M_Material_Storage.md#clocks-in-a-store); none for a player |
 | `ItemFilterDefinition` (`Filter_AnyItem`, `Filter_Player_WeaponSlots` with `Filter_Sword` and `Filter_WandOrStaff` for its two slots; `Filter_Raws`, `Filter_SolidsAndJars`, `Filter_Pastes`, `Filter_Powders`, `Filter_LiquidsAndEssences` for the stores) | `Categories`, `States`, `Items`, `Raws`, `PerSlot` | The item filter of each inventory in its owner's GDD doc |
 | `InventorySettings` (`Settings_Inventory`) | `DropDistance` | [Inventory › Player Inventory](../../GDD/06_Balancing/Inventory.md#player-inventory) |
@@ -425,8 +427,9 @@ Runtime state:
 
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
-| `SlotInventory.OnSlotChanged` | Another stack lies in a slot, or its count or clock is another one; on every peer | The backpack screen and the weapon slots ([_UI_Module](../UI/_UI_Module.md#backpack)), `StoreView` |
+| `SlotInventory.OnSlotChanged` | Another stack lies in a slot, or its count or clock is another one; on every peer | The backpack screen and the weapon slots ([_UI_Module](../UI/_UI_Module.md#backpack)), `SlotsView` |
 | `LooseStack.OnStackChanged` | The stack of a loose stack is another one; on every peer | `LooseStackView` |
+| `InventoryClock.OnSlidOff` | Host: a stack is no longer what its place takes, and has left it; carries the stack and where | `SceneInventory`, which lands it |
 | `InventoryClock.OnBurst` | Host: a stack burst; carries where | `SceneInventory`, which throws what lies around it |
 
 ---
@@ -434,7 +437,7 @@ Runtime state:
 ## Adding an Inventory
 
 1. **Its owner** is a component derived from `AbstractInjectedNetworkBehaviour`. It declares a `NetworkInventory` field and a serialized `InventoryDefinition` for each purpose, and opens each in `OnInjected`. The slots are there from then on, so the owner may fill them in `OnHostSpawned`.
-2. **Its assets:** an `InventoryDefinition` per inventory with the slot count, the filter, the held clocks and whether it keeps to its first material, from its owner's doc and sheet.
+2. **Its assets,** unless its values follow from the owner itself: an `InventoryDefinition` per inventory with the slot count, the filter, the held clocks and whether it keeps to its first material, from its owner's doc and sheet.
 3. **Who moves:** its owner calls `InventoryTransfer`, and a target a player reaches offers a press and a hold through `UnitOptions` ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
 4. **When it goes away,** its owner decides: it drops what it holds with `InventoryTransfer.Drop`, or lets it go with the object.
 5. **A networked prefab** needs **Generate** on `Settings_NetworkPrefabs`.
@@ -475,7 +478,10 @@ using Armotheca.Core;
 
 namespace Armotheca.Inventory
 {
-    /// <summary>Which units an inventory takes. It may differ from slot to slot.</summary>
+    /// <summary>
+    /// Which units an inventory takes. It may differ from slot to slot and from one time to the next, but not between the host and a
+    /// client: it reads replicated state only.
+    /// </summary>
     public interface IItemFilter
     {
         bool Accepts(in ItemValue unit, int slot);
@@ -518,10 +524,12 @@ namespace Armotheca.Inventory
         /// </summary>
         void Set(int index, in ItemStack stack);
 
-        /// <summary>Whether the liquid of a frozen block that has thawed here stays. Otherwise it runs away.</summary>
-        bool KeepsThawed(int index, in ItemValue liquid);
+        /// <summary>
+        /// Whether what is left of the unit at this index after its clock has ended stays here. Asked while the unit still lies there as it was.
+        /// </summary>
+        bool Keeps(int index, in ItemValue unit);
 
-        /// <summary>Where in the scene it goes off if it bursts.</summary>
+        /// <summary>Where in the scene it goes off if it bursts, and lands if it does not stay.</summary>
         Vector3 PositionOf(int index);
     }
 }
@@ -532,30 +540,42 @@ namespace Armotheca.Inventory
 using Armotheca.Core;
 using PurrNet;
 using UnityEngine;
+using VContainer;
 
 namespace Armotheca.Inventory
 {
     /// <summary>
     /// An inventory on the network: replicates its stacks and has the host watch their clocks, from the spawn of its owner to the
-    /// despawn. The owner is any AbstractInjectedNetworkBehaviour. It declares a readonly field for each inventory it has and calls Open
-    /// in OnInjected, which runs on every spawn; it has nothing else to do.
+    /// despawn. The owner is any AbstractInjectedNetworkBehaviour. It declares a readonly field for each inventory it has and calls one
+    /// Open in OnInjected, which runs on every spawn; it has nothing else to do.
     /// </summary>
-    public sealed class NetworkInventory : NetworkModule
+    public sealed class NetworkInventory : NetworkModule, IInjectedModule
     {
         /// <summary>The slots, on every peer. New ones each time the owner is spawned; null before the first time.</summary>
         public SlotInventory Slots { get; private set; }
 
+        [Inject] private InventoryClock _clock;
+
         private readonly SyncList<ItemStack> _stacks = new();
 
-        private InventoryClock _clock;
+        private Transform _place; // null: that of the owner
 
         // ---------- Every peer ----------
 
-        /// <summary>The owner hands in the clock, because nothing is injected into a module.</summary>
-        public void Open(InventoryDefinition definition, InventoryClock clock)
+        /// <summary>One that is data. Its units are where its owner is.</summary>
+        public void Open(InventoryDefinition definition)
         {
-            _clock = clock;
-            Slots = new SlotInventory(_stacks, definition.SlotCount, definition.Filter, definition.HeldClocks, FindPosition, definition.KeepsToFirst);
+            Open(definition.SlotCount, definition.Filter, definition.HeldClocks, null, definition.KeepsToFirst);
+        }
+
+        /// <summary>
+        /// One that follows from its owner. Without a filter it takes everything. The place is where in the scene its units are: what bursts
+        /// goes off there, and what slides off lands there. Without one that is where the owner is.
+        /// </summary>
+        public void Open(int slotCount, IItemFilter filter, ClockKind heldClocks, Transform place = null, bool keepsToFirst = false)
+        {
+            _place = place;
+            Slots = new SlotInventory(_stacks, slotCount, filter, heldClocks, FindPosition, keepsToFirst);
             _stacks.onChanged += Forward;
             if (isServer)
             {
@@ -572,7 +592,7 @@ namespace Armotheca.Inventory
 
         private Vector3 FindPosition()
         {
-            return parent.transform.position;
+            return (_place ? _place : parent.transform).position;
         }
 
         /// <summary>PurrNet sends a change a second time, and a client that joins has the list twice for one tick: neither changes a slot.</summary>
@@ -603,7 +623,8 @@ The other files of the module, with their path from `Assets/_Project/Scripts`; t
 | `Inventory/Runtime/PlayerInventory.cs` | The two inventories of a player and the owner's three intents |
 | `Inventory/Runtime/PlayerInventories.cs` | Every player's inventory by player ID |
 | `Inventory/View/LooseStackView.cs` | The look of a loose stack |
-| `Inventory/View/ShownUnit.cs` | One unit that is shown at a place, built anew only when it looks different; the views of a loose stack and of a store use it |
+| `Inventory/View/SlotsView.cs` | The look of what lies in an inventory: one unit of each stack at the place of its slot |
+| `Inventory/View/ShownUnit.cs` | One unit that is shown at a place, built anew only when it looks different; the two views above use it |
 | `Inventory/InventorySessionInstaller.cs` | Registers for the session: the material and inventory settings, the white-block shapes, the presenter of items, the clock, the scene inventory with the prefab of a loose stack, the transfer and the list of player inventories |
 | `Inventory/InventoryPlayerInstaller.cs` | Registers in the local player scope: the character's `PlayerInventory` |
 | `Inventory/Armotheca.Inventory.asmdef` | The assembly of the module; references Core, PurrNet and VContainer |
@@ -614,15 +635,15 @@ The other files of the module, with their path from `Assets/_Project/Scripts`; t
 
 - **The services in EditMode:** `InventoryHost` builds the clock, the transfer and the scene inventory in a container of its own, with the items and settings of the game and a clock the test sets.
 - **EditMode (`ItemFilterTests`):** a filter with nothing set takes every item; it takes by category, by the state a material is in now and by item under any condition; it takes every raw and no other item; it takes what any of its lists names; it can differ from slot to slot.
-- **EditMode (`SlotInventoryTests`):** a slot that is not there holds nothing; the room on equal stacks and in free slots, and only in the slots the filter opens; why an inventory takes nothing; the first stack another one accepts, and the refusal that came closest; units go onto equal stacks first and then into the first free slot; a full one gives back what it was given; one that keeps to its first material takes only that, under any condition and as a lump, until it is empty again; no unit is lost and no stack is over its size.
-- **EditMode (`InventoryTransferTests`):** units that join share their time and both parts of a split stack keep the clock; of more units than fit those that fit move; a refused move changes nothing, and the inventory says why; a move within one inventory; the first stack that fits gives the units; filling moves everything that is accepted and leaves the rest, and only one material into what keeps to its first; two stacks change places, and one of the two slots may be free; new units; a clock starts when a unit arrives and what stays does not start; a clock that was held up starts anew at full length; what has ended is settled before it joins, and what is gone by then does not move; taking powder away that is set off saves it.
-- **EditMode (`InventoryClockTests`):** a place holds up the clocks it names and no other; what arrives with a clock that has ended is settled; nothing runs in what is Sealed; a stack changes when its tick is reached and not before, for every outcome; the check runs about ten times a second; the liquid of a thawed block stays only where it is accepted; a stack that bursts is one burst where it lies; what is no longer watched does not change.
+- **EditMode (`SlotInventoryTests`):** a slot that is not there holds nothing; the room on equal stacks and in free slots, and only in the slots the filter opens; why an inventory takes nothing; how many equal units it holds; units go onto equal stacks first and then into the first free slot; a full one gives back what it was given; one that keeps to its first material takes only that, under any condition and as a lump, until it is empty again; no unit is lost and no stack is over its size.
+- **EditMode (`InventoryTransferTests`):** units that join share their time and both parts of a split stack keep the clock; of more units than fit those that fit move; a refused move changes nothing, and the inventory says why; a move within one inventory; filling moves everything that is accepted and leaves the rest, and only one material into what keeps to its first; two stacks change places, and one of the two slots may be free; new units; units that are used up; a clock starts when a unit arrives and what stays does not start; a clock that was held up starts anew at full length; what has ended is settled before it joins, and what is gone by then does not move; taking powder away that is set off saves it.
+- **EditMode (`InventoryClockTests`):** a place holds up the clocks it names and no other; what arrives with a clock that has ended is settled; nothing runs in what is Sealed; a stack changes when its tick is reached and not before, for every outcome; the check runs about ten times a second; the liquid of a thawed block stays only where it is accepted; anything else that is no longer accepted slides off and lies on the ground at its place; a stack that bursts is one burst where it lies; what is no longer watched does not change.
 - **EditMode (`SceneInventoryTests`),** without a network, where a loose stack is a plain object: a dropped unit lies on the ground with its clock; what lands joins the nearest equal stack within the joining distance and shares its time, and what does not fit lies beside it; no clock runs in what lies as it was made until it is taken; as many units are picked up as fit, and whoever comes second gets nothing; a frozen block that thaws on the floor leaves nothing; Blasting Powder never lands and is one burst; a burst throws what lies within its reach straight away, but not to where there is no ground.
 - **EditMode (`InventorySheetTests`):** `Settings_Inventory`, the slot counts and the filters of the player inventory are those of the balancing sheet, read from the doc, and every clock runs in the player inventory; so are those of the stores, each takes of every item of the catalog exactly what the design says, all but the Raw Shelf keep to their first material, and only the Lidded Pot holds a clock up. Skipped where the docs do not lie beside the game.
 - **PlayMode (`LooseStackTests`, `StoreTests`):** a host alone, with real key presses: [_Interaction_Module › Testing Notes](../Interaction/_Interaction_Module.md#testing-notes). Besides what the buttons do they show that a clock stands still in the Lidded Pot and starts anew outside it, and that dropped Blasting Powder leaves nothing and throws the stack beside it.
 - **PlayMode (`LooseItemsTests`):** every stack of the test content has a line of its own for the comparison of two processes, and a player can stand at the ends of every row; what was taken or has set is laid anew, and Molten Steel that is taken sets in the backpack at its time. **EditMode (`TestLooseLayoutTests`):** no two places lie within the joining distance of each other.
 - **The backpack screen and the HUD:** [_UI_Module › Testing Notes](../UI/_UI_Module.md#testing-notes).
-- **PlayMode, second process (`TwoPlayerInventoryTests`):** a guest that plays the bot's scenario `take` takes one unit of a loose stack: the host's stack holds one fewer and the guest's backpack, read on the host, holds that unit; when the client's process is killed the guest's inventory is gone and nothing has appeared in the scene. A guest that joins late with the scenario `stacks` writes the same line as the host for every loose stack that is not live and for every filled slot of the host and of a store, a stack with a running clock among them, and writes the changed lines when the host takes another unit.
+- **PlayMode, second process (`TwoPlayerInventoryTests`):** a guest that plays the bot's scenario `take` takes one unit of a loose stack: the host's stack holds one fewer and the guest's backpack, read on the host, holds that unit; when the client's process is killed the guest's inventory is gone and nothing has appeared in the scene. A guest that joins late with the scenario `stacks` writes the same line as the host for every loose stack that is not live and for every filled slot of the host, of a store and of a station, a stack with a running clock among them, and writes the changed lines when the host takes another unit.
 - **Not tested:** two players who take the last unit at the same moment; a stack that a burst threw before a guest joined; the three intents of the backpack from a client; how many loose stacks a scene carries.
 
 ---
@@ -631,10 +652,9 @@ The other files of the module, with their path from `Assets/_Project/Scripts`; t
 
 What the module holds in the design of `master` and not here ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The inventories of mobs, nodes, stations and helpers,** each with its system ([_Inventory_System › Every Inventory](../../GDD/02_Systems/Inventory/_Inventory_System.md#every-inventory)).
+- **The inventories of mobs, nodes and helpers,** each with its system ([_Inventory_System › Every Inventory](../../GDD/02_Systems/Inventory/_Inventory_System.md#every-inventory)).
 - **A scene inventory for each scene,** and a directory that gives the one a position lies in: with the second scene, in Exploration. With it, the loose stacks of a scene that is discarded.
 - **Loose units that go into the backpack of a player who walks over them:** with the first thing that drops such units.
-- **Using a unit up** (a job that takes its units, a delivery, a helper that is set): with Processing, the first system that uses one.
 - **An inventory that grows:** a larger backpack that is bought ([M_Inventory_Player › A Larger Backpack](../../GDD/02_Systems/Inventory/M_Inventory_Player.md#a-larger-backpack)), with Progression. `SlotInventory.SlotCount` is fixed when it is made and the panels of the interface make their slots once, so both have to learn to grow; the replicated list already can.
 - **Saving:** which inventories are saved, and as what, with the step that brings saving back.
 - **Events for feedback** when a unit has moved or a clock has ended: with Feedback.

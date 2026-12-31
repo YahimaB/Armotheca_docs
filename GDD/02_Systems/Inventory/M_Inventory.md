@@ -107,12 +107,13 @@ Every inventory with slots has the first two. Values: [Inventory › Player Inve
 
 - [M_Inventory_Player](M_Inventory_Player.md): the inventories of a player.
 - [M_Material_Storage](M_Material_Storage.md): the inventory of a store.
+- [M_Material_Processing](../Processing/M_Material_Processing.md): the inventories of a station.
 - [M_Targeting](../Interaction/M_Targeting.md): the press and the hold that move units at a target.
 
 ## Waits for Later Steps
 
 What the design of inventories holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **A helper that moves units** from the inventory it is set on to another: with Processing.
+- **A helper that moves units** from the inventory it is set on to another: with Transport.
 - **The scenes besides the workshop** (a void room, a realm), and that what lay loose in a realm is gone with it: with Exploration.
-- **Loose units that come out of something:** what a mob drops, what a node gives and what a station cannot keep, each with its system.
+- **Loose units that come out of something:** what a mob drops and what a node gives, each with its system.

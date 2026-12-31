@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_UI_Flow](../../GDD/05_UI/_UI_Flow.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md) · **Composition:** [UI Composition](../../Guidelines/UI_Composition.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Containers](#containers) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Events](#events) · [Main Menu](#main-menu) · [Join and Lobby](#join-and-lobby) · [Settings and Controls](#settings-and-controls) · [Pause](#pause) · [Notice](#notice) · [Interaction Prompt](#interaction-prompt) · [Backpack](#backpack) · [Weapon Slots](#weapon-slots) · [HUD Hints](#hud-hints) · [Player Name](#player-name) · [The Prefabs](#the-prefabs) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Containers](#containers) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Events](#events) · [Main Menu](#main-menu) · [Join and Lobby](#join-and-lobby) · [Settings and Controls](#settings-and-controls) · [Pause](#pause) · [Notice](#notice) · [Interaction Prompt](#interaction-prompt) · [Backpack](#backpack) · [Weapon Slots](#weapon-slots) · [HUD Hints](#hud-hints) · [Player Name](#player-name) · [Options](#options) · [Station Marker](#station-marker) · [The Prefabs](#the-prefabs) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -27,6 +27,8 @@ status: Draft
 | [UI_Weapon_Slots](../../GDD/05_UI/Hud/UI_Weapon_Slots.md) | [Weapon Slots](#weapon-slots) |
 | [UI_Hud_Hints](../../GDD/05_UI/Hud/UI_Hud_Hints.md) | [HUD Hints](#hud-hints) |
 | [UI_Player_Name](../../GDD/05_UI/World/UI_Player_Name.md) | [Player Name](#player-name) |
+| [UI_Options](../../GDD/05_UI/Screens/UI_Options.md) | [Options](#options) |
+| [UI_Station_Marker](../../GDD/05_UI/World/UI_Station_Marker.md) | [Station Marker](#station-marker) |
 
 ---
 
@@ -114,7 +116,7 @@ Which screen leads to which is the design's: [_UI_Flow › Flow](../../GDD/05_UI
 - **The navigator sets the input context.** It pushes `Interface` with the first open screen and pops it with the last ([_Core_Module › Input](../Core/_Core_Module.md#input)), so input cannot disagree with what is visible. Behind a screen the character gets no input.
 - **`SessionScreens`** follows the session: `Offline` resets to the main menu unless the menu or the join screen is open, `InLobby` resets to the lobby, `InGame` closes everything. It also shows the reason of `AppFlow.OnNotice` as a notice.
 - **`BackKey`** reads `Interface/Back` and goes one screen back. It does nothing while a notice is shown; while a new button is awaited it only ends the waiting ([_Core_Module › Key Bindings](../Core/_Core_Module.md#key-bindings)); in a text field it first ends the typing.
-- **`GameScreens`** reads `Player/Pause` and `Player/Backpack` and opens the pause screen and the backpack in a running game. It asks nothing else: the map `Player` is off while any screen is open. The button that opened the backpack closes it through `Interface/Backpack`, the action of the same name in the map that is on behind a screen.
+- **`GameScreens`** reads `Player/Pause` and `Player/Backpack` and opens the pause screen and the backpack in a running game, and the list of options when `PlayerInteractor` asks for it. It asks nothing else: the map `Player` is off while any screen is open. The button that opened the backpack closes it through `Interface/Backpack`, the action of the same name in the map that is on behind a screen.
 - **Pausing does not stop the simulation.** A pause screen changes the local input context only; `Time.timeScale` is no gameplay mechanism in a networked game.
 - **The keyboard and the gamepad never lose their place.** Unity drops the selection when a button turns off or the player clicks beside every button. `SelectionKeeper` brings it back with the player's next step in a direction, never by itself: a press meant for the old button must not hit another one. It works only while a screen or a notice is open. A screen selects its first element when it opens.
 
@@ -179,7 +181,7 @@ What the interface consumes of other modules is in their Events tables: [_Core_M
 
 - **`InteractPrompt`** reads `PlayerInteractor.Prompt` ([_Interaction_Module › Targeting](../Interaction/_Interaction_Module.md#targeting)) and writes its lines on two events only: `OnPromptChanged`, and `ButtonNames.OnChanged` for a changed button or another device ([_Core_Module › Key Bindings](../Core/_Core_Module.md#key-bindings)). The formats, verbs and reasons are keys of `GameTexts`.
 - **A line names what its option is about:** the item after the verb, and behind it the number of units where a hold or the options button would take more than one ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
-- **`ProgressBar`** reads `PlayerInteractor.Progress01`, the replicated progress of the target, and sets its fill only when the value differs from the one shown. It has a canvas of its own inside the HUD's. A guest's bar moves in the steps the progress is sent in.
+- **Its bar** shows `PlayerInteractor.Progress01`, the replicated progress of the target, once per frame. `ProgressBar.Show` sets the fill only when the value differs from the one shown; the station marker has the same bar. A bar has a canvas of its own. A guest's bar moves in the steps the progress is sent in.
 
 ## Backpack
 
@@ -204,7 +206,22 @@ What the interface consumes of other modules is in their Events tables: [_Core_M
 ## Player Name
 
 - **`PlayerNameMarker`** is an `AbstractInjectedView` on a world-space canvas of `PF_Player`. It takes the name and the colour index of its character's owner from `LobbyService.Members` and the colour from `UiPalette.PlayerColor`, and shows nothing on the own character.
-- It refreshes on `LobbyService.OnChanged` and when the character gets its owner (`NetworkPlayer.OnPlayerIdChanged`), and turns to the camera when the camera has moved (`ThirdPersonCamera.OnMoved`), only while it shows. It has no update of its own.
+- It refreshes on `LobbyService.OnChanged` and when the character gets its owner (`NetworkPlayer.OnPlayerIdChanged`), and turns to the camera when the camera has moved (`AbstractMarker`). It has no update of its own.
+
+## Options
+
+What the list shows and does: [UI_Options](../../GDD/05_UI/Screens/UI_Options.md).
+
+- **`OptionsScreen`** is a screen of the in-game prefab, with one `OptionWidget` for each entry of `PlayerInteractor.Options` ([_Interaction_Module › The Three Inputs](../Interaction/_Interaction_Module.md#the-three-inputs)). It refreshes on `OnPromptChanged`. The entries are empty also when the target is gone or out of reach, so the screen asks for nothing else before it closes.
+- **The list closes before the choice is sent** (`PlayerInteractor.Choose`), because an option may open a screen of its own.
+- **The selection follows the ID of the option, not the row.** If that option is gone nothing is selected, so a press that was meant for it does no other.
+- **`OptionWords`** writes the words of an option for the prompt and for the list. What goes into a work of a station stands in the details of its row, from `StationWords`.
+
+## Station Marker
+
+- **`StationMarker`** hangs in every station prefab and shows what [UI_Station_Marker](../../GDD/05_UI/World/UI_Station_Marker.md) lists. It compares once per frame and writes only what has changed ([_Processing_Module › Events](../Processing/_Processing_Module.md#events)).
+- **`StationWords`** has every word about a station and its works, for the marker and for the list of options.
+- **`AbstractMarker`** is the base of a label on something in the world: it turns to the camera when the camera has moved. The name above a teammate derives from it too.
 
 ---
 
@@ -213,15 +230,16 @@ What the interface consumes of other modules is in their Events tables: [_Core_M
 Every prefab of the interface is written by an editor script, `Scripts/Editor/Ui/PlainUiBuilder.cs` (menu **Armotheca › Build › Plain UI**): flat panels, the default font, no sprites. A prefab is never edited by hand, because the script writes over it.
 
 - **Why a script that is kept,** when the rest of the generator is not back: on `master` the generator only put together screens that were made by hand with art. Here a screen is a few lines, every later step adds its own, and prefabs with this many references cannot be reviewed as files.
-- **It nests anew on every run:** `PF_UI_Root` into `PF_RootScope` and the name marker into `PF_Player`. A prefab that is written again gets new internal IDs.
+- **It nests anew on every run:** `PF_UI_Root` into `PF_RootScope`, the name marker into `PF_Player` and the station marker into every station. A prefab that is written again gets new internal IDs.
 
 | Prefab | Holds |
 | --- | --- |
 | `Prefabs/UI/PF_UI_Root` | `UiScope`, `UiInstaller`; the event system; `Screen_Layer` with the main menu, join, lobby, settings and controls screens; `Popup_Layer` with the notice. Nested in `PF_RootScope` |
-| `Prefabs/UI/PF_UI_Game` | `GameUiScope`, `GameUiInstaller`; `Hud_Layer` with the interaction prompt, the weapon slots and the backpack hint; `Screen_Layer` with the pause screen and the backpack |
+| `Prefabs/UI/PF_UI_Game` | `GameUiScope`, `GameUiInstaller`; `Hud_Layer` with the interaction prompt, the weapon slots and the backpack hint; `Screen_Layer` with the pause screen, the backpack and the list of options |
 | `Prefabs/Test/PF_UI_Game_Test` | A variant of `PF_UI_Game` with the test board's note and its opener ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)). `UiInstaller` creates this one until the test targets go; then it points to `PF_UI_Game` |
 | One per screen, row and widget, in `Prefabs/UI/<Feature>` | The components of the sections above. Their paths are in `Editor/Ui/UiPaths.cs` |
 | `Prefabs/UI/Lobby/World/PF_UI_PlayerName_Marker` | The name marker, nested in `PF_Player` |
+| `Prefabs/UI/Stations/World/PF_UI_Station_Marker` | The station marker, nested in every prefab of `Prefabs/Stations` |
 
 ### Adding a Screen
 
@@ -314,7 +332,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Common/GameUiOpener.cs` | Creates and removes `PF_UI_Game` with the local player's scope |
 | `UI/Common/UiNavigator.cs` | The open screens, the way back, the ground screen, the input context |
 | `UI/Common/SessionScreens.cs` | Opens the screen of the session's state and shows why a session ended |
-| `UI/Common/GameScreens.cs` | The pause button, and the backpack button that opens and closes |
+| `UI/Common/GameScreens.cs` | The pause button, the backpack button that opens and closes, and the list of options |
 | `UI/Common/BackKey.cs` | The back button |
 | `UI/Common/SelectionKeeper.cs` | Gives the keyboard and the gamepad their selection back |
 | `UI/Common/Notice.cs`, `NoticeService.cs`, `NoticePopup.cs` | The notice: its data, its holder and its view |
@@ -327,15 +345,19 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Settings/SettingsScreen.cs`, `AbstractSettingsPanel.cs`, `AudioSettingsPanel.cs`, `PlaySettingsPanel.cs`, `DisplaySettingsPanel.cs` | The settings screen and its three panels |
 | `UI/Settings/ControlsScreen.cs`, `BindingWidget.cs` | The controls screen and one row of it |
 | `UI/Pause/PauseScreen.cs` | The pause screen |
-| `UI/Hud/InteractPrompt.cs`, `ProgressBar.cs` | The interaction prompt and its progress bar |
+| `UI/Hud/InteractPrompt.cs` | The interaction prompt |
+| `UI/Common/ProgressBar.cs` | A bar that shows how far something is, for the prompt and the station marker |
 | `UI/Hud/WeaponSlotsPanel.cs`, `BackpackHint.cs` | The weapon slots, on the HUD and in the backpack; the hint of the backpack button |
 | `UI/Hud/ButtonLine.cs` | A line that names a button and what it does, for the prompt and the hint |
 | `UI/Backpack/BackpackScreen.cs`, `AbstractSlotsPanel.cs`, `BackpackPanel.cs`, `ItemSlot.cs` | The backpack screen, the base of a panel of slots, the panel of the backpack and one slot |
 | `UI/Backpack/SlotSelection.cs`, `DetailsValue.cs`, `DropButton.cs` | The selected slot, its details, and the drop by key and by click |
+| `UI/Stations/World/StationMarker.cs`, `UI/Stations/StationWords.cs` | The label above a station, and the words about stations and works |
+| `UI/Common/AbstractMarker.cs` | The base of a label in the world, which faces the viewer |
+| `UI/Options/OptionsScreen.cs`, `OptionWidget.cs`, `OptionWords.cs` | The list of options, one row of it, and the words of an option |
 | `UI/Backpack/ItemWords.cs` | The words about a unit or a stack |
-| `UI/Armotheca.UI.asmdef` | The assembly of the module; references Core, Networking, Movement, Interaction, Inventory, PurrNet, VContainer, UniTask, TextMeshPro, uGUI and the Input System |
+| `UI/Armotheca.UI.asmdef` | The assembly of the module; references Core, Networking, Movement, Interaction, Inventory, Processing, PurrNet, VContainer, UniTask, TextMeshPro, uGUI and the Input System |
 | `Editor/Ui/PlainUiBuilder.cs` | The entry point: which prefabs are written, the two roots, the nesting ([The Prefabs](#the-prefabs)) |
-| `Editor/Ui/PlainScreens.cs`, `PlainWidgets.cs` | One method per screen; the rows, the slot, the notice, the prompt, the weapon slots, the backpack hint and the name marker |
+| `Editor/Ui/PlainScreens.cs`, `PlainWidgets.cs` | One method per screen; the rows, the slot, the notice, the prompt, the weapon slots, the backpack hint, an option, the name marker and the station marker |
 | `Editor/Ui/UiParts.cs`, `UiLayout.cs` | The elements a screen is made of (fill, text, frame, button, slider, toggle, input field, a row with a label); where they sit: rectangles, rows, columns and grids |
 | `Editor/Ui/UiReferences.cs`, `UiPrefabs.cs`, `UiPaths.cs` | Writing references into the components of a prefab; writing, editing and nesting prefabs; where each prefab lies |
 
@@ -363,7 +385,6 @@ What `Scripts/UI` holds on `master` and does not hold here ([Rebuild_Plan](../..
 
 - **The screens, HUD parts and world labels of later systems:** each with its system ([_UI_Flow › Waits](../../GDD/05_UI/_UI_Flow.md#waits-for-later-steps)).
 - **Messages** (the feed, its toast and the announcers that fill it): with the first system that has something to announce.
-- **The marker of 3D objects** with a title, a value and a bar: with the first object that shows one. The name marker is a component of its own until then.
 - **A notice with a second button,** for a question with two answers: with the first such question, which is starting the workshop over.
 - **Colours by colour vision, click sounds, scrolling a list to its selection:** with the first interface that needs each.
 - **The art of the interface** (shapes, sprites, fonts): when the owner of the game ends the white-block phase. The prefabs of `master` were made with art and are not brought back.

@@ -21,7 +21,7 @@ Progress belongs to the object, not to the player, so work that was begun is not
 
 - **Progress fills while the button is held** and stops when the hold ends.
 - **It is kept on the object for a short time.** A player who comes back within it, or another player, goes on where the work stopped. After that time the progress is lost.
-- **A full bar does the action.** A job that repeats, such as turning a crank, starts the next round with what was left over.
+- **A full bar does the action.** A job that repeats, such as turning a crank or working a station, starts the next round with what was left over, and ends when there is nothing more to do.
 
 ## Holding Together
 
@@ -46,14 +46,14 @@ A player who holds is rooted until the hold ends. What a rooted character can do
 
 ## Holds That Move Units
 
-Two holds move units: taking a loose stack, which at a pile of powder is the sweeping up ([M_Item_Conditions › A Pile](../Inventory/M_Item_Conditions.md#a-pile)), and filling a store ([M_Material_Storage](../Inventory/M_Material_Storage.md#filling-and-taking)). How many units each moves: [M_Targeting › A Hold](M_Targeting.md#a-hold).
+Two holds move units: taking a loose stack, which at a pile of powder is the sweeping up ([M_Item_Conditions › A Pile](../Inventory/M_Item_Conditions.md#a-pile)), and filling a store ([M_Material_Storage](../Inventory/M_Material_Storage.md#filling-and-taking)) or a station that works alone ([M_Material_Processing](../Processing/M_Material_Processing.md#using-a-station)). How many units each moves: [M_Targeting › A Hold](M_Targeting.md#a-hold).
 
 - **The units move when the bar is full,** all at once.
 - **Each is for one player at a time.**
 
 ## Tunable Parameters
 
-Values: [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction). How long a job takes and how many players can hold it is told with its target; for a loose stack and a pile: [Inventory › Scene Inventory](../../06_Balancing/Inventory.md#scene-inventory) and [Mishaps](../../06_Balancing/Inventory.md#mishaps); for a store: [Storage](../../06_Balancing/Inventory.md#storage).
+Values: [Interaction › Continuous Interaction](../../06_Balancing/Interaction.md#continuous-interaction). How long a job takes and how many players can hold it is told with its target; for a loose stack and a pile: [Inventory › Scene Inventory](../../06_Balancing/Inventory.md#scene-inventory) and [Mishaps](../../06_Balancing/Inventory.md#mishaps); for a store: [Storage](../../06_Balancing/Inventory.md#storage); for the work of a station: [Processing › Stations](../../06_Balancing/Processing.md#stations).
 
 ## UI
 
@@ -65,6 +65,6 @@ Values: [Interaction › Continuous Interaction](../../06_Balancing/Interaction.
 
 ## Waits for Later Steps
 
-- **The other holds of the game:** harvesting a node and planting a rig with Exploration, working a station with Processing, reviving a teammate with Combat.
+- **The other holds of the game:** harvesting a node and planting a rig with Exploration, reviving a teammate with Combat.
 - **A hit that ends a hold:** with Combat, the first system that deals damage.
-- **A timing mini-game inside a hold:** with Processing.
+- **A timing mini-game inside a hold:** with Crafting.

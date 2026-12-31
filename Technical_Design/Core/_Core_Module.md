@@ -92,7 +92,7 @@ The first lease is the `InteractionExecutor` of a player's character: it ends th
 | `Player` | `Move`, `Look`, `Sprint`, `Jump`, `Roll` | Movement |
 | `Player` | `Interact`, `Options` | Interaction |
 | `Player` | `Pause`, `Backpack` | UI. On `master` `Pause` had a map of its own that was always on; one map is on per context now |
-| `Interface` | `Back`, `Backpack`, `Drop` | UI. `Backpack` closes what the action of the same name in `Player` opens. `Drop` has the ID of `master`'s drop key, which was a key of the game there |
+| `Interface` | `Back`, `Backpack`, `Options`, `Drop` | UI. `Backpack` closes what the action of the same name in `Player` opens. `Options` does the selected row of the list that its namesake opens. `Drop` has the ID of `master`'s drop key, which was a key of the game there |
 
 The interface itself is steered by uGUI's own actions (navigate, submit, click), which belong to no context.
 
@@ -109,7 +109,7 @@ The interface itself is steered by uGUI's own actions (navigate, submit, click),
 - Two root services share the work: `InputBindings` changes the buttons, `ButtonNames` says what they are called.
 - `InputBindings` loads the player's own buttons into the service's copy of the actions when it starts, and saves them with the user settings whenever one changes.
 - **A slot** (`BindingSlot`) is one row of the controls screen: an action with the place of its keyboard and mouse binding and of its gamepad binding. `BindingRules.SlotsOf` makes the slots of two sets: from the map `Player` one for every button action and one per direction of `Move` for the keyboard, and from the map `Interface` one for every button action a screen has of its own, which today is `Drop`.
-- **An action of a screen that is named like one of the game follows it** and has no row: `Interface/Backpack` closes what `Player/Backpack` opens, and one row changes both (`BindingSlot.Follower`). Such a row lives in both maps (`BindingSlot.Maps`).
+- **An action of a screen that is named like one of the game follows it** and has no row: `Interface/Backpack` closes what `Player/Backpack` opens, `Interface/Options` goes on with what `Player/Options` began, and one row changes both (`BindingSlot.Follower`). Such a row lives in both maps (`BindingSlot.Maps`).
 - **Which actions have no slot, and the swap of a button that is taken,** are the rules of the controls screen ([UI_Controls](../../GDD/05_UI/Screens/UI_Controls.md#states)). In code: `Pause` and `Back` are named as fixed, a value action without directions gets no slot by itself, and `BindingRules.Assign` swaps within one device and within the maps the row lives in, because a button may do one thing in the game and another in a screen.
 - **The buttons a row cannot take** are one rule, `BindingRules.RefusalOf`, which answers with the reason as a `BindingRefusal` ([UI_Controls](../../GDD/05_UI/Screens/UI_Controls.md#states)) and looks at every map the two rows live in. While a new button is awaited a refused one is taken out of what the Input System has heard, `InputBindings.Refusal` tells the reason, and the waiting goes on. So no change can put a row on a fixed button or two rows of one map on one button.
 - **`Listen(slot, gamepad)`** waits for the next button of that device, with the action off meanwhile: the Input System changes no action that is on, and the map `Interface` is on behind the controls screen. `Cancel` ends the waiting and changes nothing, and so does Escape on the keyboard and Start on a gamepad. `Reset` gives every action the button of the project.

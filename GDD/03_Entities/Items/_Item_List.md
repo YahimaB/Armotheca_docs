@@ -77,58 +77,71 @@ What a station leaves over besides its product. The mark says that Smoke drifts 
 
 What the stations make. Five of them are a name for another material with a condition on it, which is what the third column says: when the condition fades, the unit is the plain material again ([M_Item_Conditions › Where Conditions Are Used](../../02_Systems/Inventory/M_Item_Conditions.md#where-conditions-are-used)). The mark says which material bursts ([M_Item_Conditions › Clocks](../../02_Systems/Inventory/M_Item_Conditions.md#one-clock-per-material)).
 
-| Material | State | A name for | Mark |
-| --- | --- | --- | --- |
-| Charcoal | Solid |  |  |
-| Iron Ingot | Solid |  |  |
-| Glowing Ingot | Solid | Iron Ingot that is Hot |  |
-| Forged Head | Solid |  |  |
-| Turned Shaft | Solid |  |  |
-| Leather | Solid |  |  |
-| Hide Glue | Paste |  |  |
-| Verdant Essence | Essence |  |  |
-| Wire | Solid |  |  |
-| Rivets | Solid |  |  |
-| Harvest Rig | Solid |  |  |
-| Molten Steel | Molten |  |  |
-| Cast Steel | Solid |  |  |
-| Flux | Powder |  |  |
-| Brimstone Powder | Powder |  |  |
-| Blasting Powder | Powder |  | Bursts |
-| Salamander Essence | Essence |  |  |
-| Essence Concentrate | Liquid |  |  |
-| Maelstrom Draught | Liquid |  |  |
-| Moonwater | Liquid |  |  |
-| Quenched Steel | Solid |  |  |
-| Blighted Steel | Solid |  |  |
-| Hexed Steel | Solid |  |  |
-| Shard | Solid |  |  |
-| Charged Shard | Solid | Shard that is Charged |  |
-| Filament | Solid |  |  |
-| Attuned Shard | Solid |  |  |
-| Quicksilver | Liquid |  |  |
-| Star-steel | Solid |  |  |
-| Bound Smoke | Vapour |  |  |
-| Smoke Ink | Liquid |  |  |
-| Smoke Rune | Solid |  |  |
-| Lens | Solid |  |  |
-| Blessed Steel | Solid |  |  |
-| Rimed Steel | Solid | Cast Steel that is Cold |  |
-| Frozen Shard | Solid | Shard that is Cold |  |
-| Warded Shard | Solid | Shard that is Cold and Sealed |  |
-| Twin Shards | Solid |  |  |
-| Meltwater | Liquid |  |  |
-| Wraith Essence | Essence |  |  |
-| Frost Draught | Liquid |  |  |
-| Void Essence | Essence |  |  |
-| Scrap | Solid |  |  |
-| Reborn Ingot | Solid |  |  |
-| Layered Billet | Solid |  |  |
-| Living Graft | Solid |  |  |
-| Spent Shard | Solid |  |  |
-| Aged Vitriol | Liquid |  |  |
+The last three columns are the recipe ([M_Material_Processing › Recipes](../../02_Systems/Processing/M_Material_Processing.md#recipes)): the station, what goes in and what is left over. One unit of each ingredient goes in unless a number stands before it, and one unit comes out. Which of the stations are in the game: [_Prop_List › Stations](../Props/_Prop_List.md#stations).
+
+| Material | State | A name for | Mark | Made at | From | Leaves |
+| --- | --- | --- | --- | --- | --- | --- |
+| Charcoal | Solid |  |  | Cinder Kiln | Bog Oak | Smoke |
+| Iron Ingot | Solid |  |  | Emberheart Forge | Iron Ore + Charcoal | Smoke |
+| Glowing Ingot | Solid | Iron Ingot that is Hot |  | Ember Stand | Iron Ingot |  |
+| Forged Head | Solid |  |  | Rune Anvil | Glowing Ingot |  |
+| Turned Shaft | Solid |  |  | Carving Spindle | Ironwood, Ash Wood, Ebony or Willow |  |
+| Leather | Solid |  |  | Bramble Vat | Thorned Pelt + Bark |  |
+| Hide Glue | Paste |  |  | Whirling Cauldron | Thorned Pelt + Bark |  |
+| Verdant Essence | Essence |  |  | Essence Extractor | Verdant Essence Core |  |
+| Wire | Solid |  |  | Drawing Eye | Glowing Ingot |  |
+| Rivets | Solid |  |  | Rivet Stamp | Wire |  |
+| Harvest Rig | Solid |  |  | Rivet Stamp | Imp + Turned Shaft + Rivets |  |
+| Molten Steel | Molten |  |  | Mingling Crucible | 2 Iron Ingot + Charcoal | Slag |
+| Cast Steel | Solid |  |  | Casting Bed | Molten Steel |  |
+| Flux | Powder |  |  | Grinding Maw | Slag + Obsidian |  |
+| Brimstone Powder | Powder |  |  | Grinding Maw | Brimstone |  |
+| Blasting Powder | Powder |  | Bursts | Grinding Maw | Brimstone Powder + Charcoal |  |
+| Salamander Essence | Essence |  |  | Essence Extractor | Salamander Essence Core |  |
+| Essence Concentrate | Liquid |  |  | Essence Alembic | Verdant Essence |  |
+| Maelstrom Draught | Liquid |  |  | Whirling Cauldron | Essence Concentrate + Salamander Essence |  |
+| Moonwater | Liquid |  |  | Sky Stand | Essence Concentrate | Taint |
+| Quenched Steel | Solid |  |  | Quenching Font | Cast Steel that is Hot + Moonwater |  |
+| Blighted Steel | Solid |  |  | Shadow Stand | Cast Steel + Taint |  |
+| Hexed Steel | Solid |  |  | Shadow Stand | Blighted Steel |  |
+| Shard | Solid |  |  | Crystal Garden | Quartz + Essence Concentrate |  |
+| Charged Shard | Solid | Shard that is Charged |  | Sky Stand | Shard |  |
+| Filament | Solid |  |  | Filament Loom | Wire + Quartz |  |
+| Attuned Shard | Solid |  |  | Prism Stand | Shard |  |
+| Quicksilver | Liquid |  |  | Transmutation Circle | 2 Iron Ingot + Charged Shard |  |
+| Star-steel | Solid |  |  | Mingling Crucible | Cast Steel + Star Metal + Flux |  |
+| Bound Smoke | Vapour |  |  | Smoke Snare | Smoke |  |
+| Smoke Ink | Liquid |  |  | Whirling Cauldron | Bound Smoke + Essence Concentrate |  |
+| Smoke Rune | Solid |  |  | Rune Scriber | Iron Ingot + Smoke Ink |  |
+| Lens | Solid |  |  | Sand Hearth | Quartz + Flux |  |
+| Blessed Steel | Solid |  |  | Sky Stand | Cast Steel |  |
+| Rimed Steel | Solid | Cast Steel that is Cold |  | Frost Stand | Cast Steel |  |
+| Frozen Shard | Solid | Shard that is Cold |  | Frost Stand | Shard |  |
+| Warded Shard | Solid | Shard that is Cold and Sealed |  | Ward Stand | Frozen Shard |  |
+| Twin Shards | Solid |  |  | Mirror Circle | 2 Warded Shard |  |
+| Meltwater | Liquid |  |  | Thaw Font | Glacial Ice-Ore |  |
+| Wraith Essence | Essence |  |  | Essence Extractor | Wraith Essence Core |  |
+| Frost Draught | Liquid |  |  | Whirling Cauldron | Meltwater + Wraith Essence |  |
+| Void Essence | Essence |  |  | Essence Extractor | Void Essence Core |  |
+| Scrap | Solid |  |  | Slime Vat | Rejected Weapon + Void Essence |  |
+| Reborn Ingot | Solid |  |  | Transmutation Circle | 2 Scrap |  |
+| Layered Billet | Solid |  |  | Twining Forge | Reborn Ingot + Cast Steel that is Hot |  |
+| Living Graft | Solid |  |  | Hourglass Stand | Leather + Sap |  |
+| Spent Shard | Solid |  |  | Shadow Stand | Charged Shard |  |
+| Aged Vitriol | Liquid |  |  | Hourglass Stand | Sap |  |
 
 Two Shards show what they are: an Attuned Shard turns towards its Element, and a Spent Shard is empty and thirsty.
+
+### Blade Metals
+
+What the Ember Stand makes Hot. Only the hot Iron Ingot has a name of its own.
+
+| Blade metal |
+| --- |
+| Iron Ingot |
+| Cast Steel |
+| Star-steel |
+| Layered Billet |
 
 ### Fire
 
@@ -173,9 +186,9 @@ The four Primordial Catalysts ([E_Primordial_Catalyst](Catalysts/E_Primordial_Ca
 
 What the list holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The recipes:** the tier of every material, the station that makes it, what goes in, what is left over and what it goes into; where every raw comes from; the two recipes that give a unit back, thawing and sealing. With Processing, Research and Exploration.
-- **The Rejected Weapon,** the raw of Scrap. It is any finished weapon that the team puts into the Slime Vat, so it is a weapon and no item of its own; its row returns with the recipes.
-- **What a helper is made from, what it does and how two are merged:** with Processing.
+- **The tier of every material:** with Research. **Where every raw comes from:** with Exploration.
+- **The Rejected Weapon,** the raw of Scrap. It is any finished weapon that the team puts into the Slime Vat, so it is a weapon and no item of its own; its row returns with the Slime Vat, after Crafting.
+- **What a helper is made from, what it does and how two are merged:** with Transport.
 - **The stocks of the components** and what each sets on a weapon, and the modifiers that the materials go into: with Crafting.
 - **The docs of the weapons and of the components:** with Crafting. **The doc of the catalysts,** with their guardians and their pedestal: with Endgame.
 - **What a letter says:** with Orders.
