@@ -549,7 +549,7 @@ namespace Armotheca.Inventory
     /// despawn. The owner is any AbstractInjectedNetworkBehaviour. It declares a readonly field for each inventory it has and calls one
     /// Open in OnInjected, which runs on every spawn; it has nothing else to do.
     /// </summary>
-    public sealed class NetworkInventory : NetworkModule, IInjectedModule
+    public sealed class NetworkInventory : AbstractInjectedNetworkModule
     {
         /// <summary>The slots, on every peer. New ones each time the owner is spawned; null before the first time.</summary>
         public SlotInventory Slots { get; private set; }

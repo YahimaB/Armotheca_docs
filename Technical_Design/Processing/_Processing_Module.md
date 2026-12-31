@@ -40,11 +40,22 @@ classDiagram
         HasLitFire : bool
         Stall : BlockedReason
         Progress01 : float
-        Accepts(unit, slot) bool
         GetOptions(playerId, buffer) int
         Interact(optionId, playerId) void
         BeginHold(optionId) HoldTerms
         CompleteHold(optionId, playerId) void
+    }
+    class StationJobs {
+        <<network module, Runtime>>
+        Work : StationWork
+        IsWorking : bool
+        Stall : BlockedReason
+        Progress01 : float
+        Open(definition, input, output, findTray, findHearth) void
+        Accepts(unit, slot) bool
+        SetWork(work) void
+        TryBegin() bool
+        Finish() void
     }
     class Hearth {
         <<network module, Runtime>>
@@ -114,7 +125,7 @@ classDiagram
         Accepts(unit, slot) bool
     }
 
-    IItemFilter <|.. Workstation : implements, for its input
+    IItemFilter <|.. StationJobs : implements, for the input
     IItemFilter <|.. Hearth : implements, for its fuel
 
     StationDefinition o-- StationWork : holds many
@@ -122,12 +133,15 @@ classDiagram
     Workstation *-- StationDefinition : contains
     Workstation *-- NetworkInventory : contains the input and the output
     Workstation *-- NetworkHold : contains
+    Workstation *-- StationJobs : contains
     Workstation *-- Hearth : contains
     Workstation *-- MaterialStore : contains the leftover tray
     Hearth *-- NetworkInventory : contains the fuel
 
     Workstation ..> StationOptions : uses
     Workstation ..> InventoryTransfer : uses
+    StationJobs ..> InventoryTransfer : uses
+    StationJobs ..> Hearth : asks for fire, burns one job
     Hearth ..> InventoryTransfer : uses
     Hearth ..> ProcessingSettings : uses
 ```
@@ -154,7 +168,7 @@ classDiagram
 - The kind of a station is a rule for the design of its recipes and its look. No code asks for it.
 - Everything a peer has to know follows from the definition, the work, the job and the replicated slots.
 - A station has three inventories, each a `NetworkInventory`, and a leftover tray that is a `MaterialStore` on a child object.
-- `Hearth` is a module of the station that holds the fuel and counts the jobs.
+- `Workstation` is what a player sees and does there. Two modules, declared as fields, have the rest, each with its own replicated state: `StationJobs` the work and the job, `Hearth` the fuel and the fire.
 - Working is the station's `NetworkHold`. A station that works alone uses the same hold to be loaded.
 
 **Key decisions**
@@ -168,7 +182,7 @@ classDiagram
 - **Approach A — A state machine class per station:** dozens of classes that repeat loading, output and replication.
 - **Approach B — One behaviour class per kind:** Maker, Mixer and Circle would be the same class three times, and a Stand differs only in what its recipe gives.
 - **Approach C — One input socket and recipes from one item to one item** (the first build): cannot hold two units, a condition or a leftover.
-- **Approach D — One workstation with a component each for its hands, its intake, its jobs, its tray and its steps** (the build on `master`): nine classes passed one state around; replicated slots and holds that are fields now do most of what they did.
+- **Approach D — One workstation with a component each for its hands, its intake, its jobs, its tray and its steps** (the build on `master`): nine classes passed one state around; replicated slots and holds that are fields now do most of what they did. `StationJobs` is no way back to it: the state of the job is its own, and nothing else writes it.
 
 ---
 
@@ -176,14 +190,14 @@ classDiagram
 
 `Workstation` is a target ([_Interaction_Module › Adding a Target](../Interaction/_Interaction_Module.md#adding-a-target)) that moves units.
 
-- **The input** has as many slots as the widest work of the station has ingredients. The station is its filter: a slot takes what the ingredient of the same number names in the work it is set to.
+- **The input** has as many slots as the widest work of the station has ingredients. `StationJobs` is its filter: a slot takes what the ingredient of the same number names in the work the station is set to.
 - **The output** has one slot, takes anything and holds up every clock. No option gives into it.
 - **What it offers** is written by `StationOptions`, a static class beside it, from replicated state only. It has the IDs of the options that are the station's own; what moves units it leaves to `UnitOptions`.
 - **The press** is `UnitOptions.WritePress` with the output to take from, and the input and the fuel to give to ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
 - **The press that sets the work** stands in place of a press that is blocked: where the input is empty and no job has begun, `StationOptions` looks for the first stack of the backpack that another work takes. The press then names that unit, and the host sets the work and gives it.
 - **The hold** is the work, for as many players as the definition says, or at a station that works alone the loading.
 - **The options,** in this order: take the product stack, load everything (only where the hold is the work), one for each work, take an ember. A station with one work has none for it.
-- **Setting the work** (`SetWork`) is refused while a job has begun. Whatever the new work does not take in the same slot is dropped beside the station. Works that share an ingredient have it in the same place, so that it stays; a test checks it.
+- **Setting the work** (`StationJobs.SetWork`) is refused while a job has begun. Whatever the new work does not take in the same slot is dropped beside the station. Works that share an ingredient have it in the same place, so that it stays; a test checks it.
 - **Beside the station** is a point on the prefab, in front of it. What slides off its input lands there too, because it is the place its inventories name for their slots.
 
 ---
@@ -200,13 +214,15 @@ classDiagram
 
 ## Jobs
 
+`StationJobs` has the work a station is set to and the job that has begun. It knows no player and no hold: the station tells it when a job begins and ends by hand. It gets the slots of the station when it is opened, and asks for the tray and the hearth when it needs them: the tray has no slots yet by then, and PurrNet takes every field of a module type for a module of its own ([Dependency_Injection › Selected](../Core/Dependency_Injection.md#selected-approach-a--inject-in-onearlyspawn-from-the-objects-scene-scope)).
+
 - **`Stall`** says why no job can begin, as a `BlockedReason` that the prompt and the marker both show: `OutputFull`, `TrayFull`, `NoFire` or `UnitsMissing`, in the order of the design ([_Processing_System › When Something Stops](../../GDD/02_Systems/Processing/_Processing_System.md#when-something-stops)). It is `None` while a job has begun, and when one can begin. Every peer works it out from replicated state.
 - **Beginning:** the product is worked out and stored in a `SyncVar`, and only then the units of the recipe are used up with `InventoryTransfer.UseUp`. The stored product is what says that a job has begun, so the changes of the slots that follow begin no second one.
 - **Finishing:** the leftover goes onto the tray and the product into the output with `InventoryTransfer.Create`, the hearth burns one job, and only then the stored product is cleared and the next job looked for.
 - **A leftover that drifts** is not in the data: smoke is gone as it rises.
 - **Alone,** where the `MaxPlayers` of the definition is 0: the job has the tick at which it ends, and the host ticks until then. A next job is looked for whenever a slot of the input, the output, the fuel or the tray changes.
-- **By hand:** `BeginHold` begins the job, if none has begun. At a full bar `CompleteHold` finishes it and begins the next one, and where none can begin the station ends the hold for everybody (`NetworkHold.EndAll`).
-- **`Progress01`** is that of the hold, or for a job that runs alone the share of its time that has passed, which every peer counts from the tick at which it ends.
+- **By hand:** `BeginHold` begins the job, if none has begun. At a full bar `CompleteHold` finishes it and begins the next one, and where none can begin the station ends the hold for everybody (`NetworkHold.EndAll`). Both are calls into `StationJobs`; the hold stays with the station.
+- **`Progress01`** of the station is that of the hold, or for a job that runs alone the share of its time that has passed, which every peer counts from the tick at which it ends.
 
 ---
 
@@ -234,7 +250,7 @@ classDiagram
 
 - **The station definitions are written by a script** (`Scripts/Editor/Stations/StationBuilder.cs`, menu **Armotheca › Build › Stations**) from the table `StationTable.cs`, as the items are ([Items › Data](../Inventory/Items.md#data)). A station is changed in the table and in the docs, never in an asset. `StationListTests` hold the two together.
 - **The ID of a station,** in code and in asset names, is its name in PascalCase without spaces: `CinderKiln`, `EmberheartForge`.
-- **The name of a station** is a text key, `station.<StationId>`.
+- **The name of a station** is the text of the key `station.<StationId>`. The builder writes the names of the table as `Texts_Stations.txt` ([_Core_Module › Texts](../Core/_Core_Module.md#texts)).
 - **The input, the output and the fuel have no asset:** their slots, filters and held clocks follow from the works and from the design, and none of them is a value to tune.
 - **The prefabs** `PF_Station_<StationId>` are white blocks, in the base shape of the station's kind. They are made by hand or by a one-off script.
 
@@ -264,7 +280,7 @@ Whoever shows anything else of a station compares it with what is shown, once pe
 ## Adding a Station
 
 1. **Its rows in the docs:** kind and products, recipes, time, work and fire ([Data](#data)).
-2. **Its row in `StationTable.cs`,** then **Armotheca › Build › Stations**, and its name in `GameTexts`.
+2. **Its row in `StationTable.cs`,** then **Armotheca › Build › Stations**, which writes its name too.
 3. **Its prefab** `PF_Station_<StationId>`: the body, a collider on the layer `Interactable` on the object of the `Workstation`, one place for each slot of the input, the output and the fuel, the point beside it, the marker, a flame where the station has a fire, and a leftover tray where a work leaves something.
 4. **Generate** on `Settings_NetworkPrefabs`, and its place in the scene.
 
@@ -280,7 +296,8 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Processing/Data/StationWork.cs`, `StationIngredient.cs` | A recipe with its time, and one ingredient of it; which unit fits, and what a job gives |
 | `Processing/Data/StationFire.cs` | The four answers to which fire a station has |
 | `Processing/Data/ProcessingSettings.cs` | The type of the asset `Settings_Processing` |
-| `Processing/Runtime/Workstation.cs` | The station: its inventories, the work it is set to, its jobs, and what an option does |
+| `Processing/Runtime/Workstation.cs` | The station as a target: its inventories and views, its hold, and what an option does |
+| `Processing/Runtime/StationJobs.cs` | The work a station is set to and the job that has begun: when one begins and ends, and why none does |
 | `Processing/Runtime/StationOptions.cs` | What a station offers a player, and the IDs of its own options |
 | `Processing/Runtime/Hearth.cs` | The fire that burns Charcoal: the fuel, the jobs that are left, the glow |
 | `Processing/View/FireView.cs` | The flame that shows while a fire burns |
@@ -289,7 +306,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Processing/Armotheca.Processing.asmdef` | The assembly of the module; references Core, Inventory, Interaction, PurrNet and VContainer |
 | `Editor/Stations/StationTable.cs` | Every station that is in the game, as a table |
 | `Editor/Stations/StationRow.cs`, `WorkRow.cs`, `IngredientRow.cs` | The rows of the table and the methods that make them |
-| `Editor/Stations/StationBuilder.cs` | Writes the definitions from the table |
+| `Editor/Stations/StationBuilder.cs` | Writes the definitions and the names from the table |
 
 ---
 
@@ -297,6 +314,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 
 - **EditMode (`StationWorkTests`),** with the stations of the game: a slot takes its own ingredient only, under exactly the conditions of its name; a seal does not matter; a choice; a lump only where one is asked for; when all units of a job are there; what a job gives, also where a condition is laid; the first work that takes a unit.
 - **EditMode (`HearthTests`),** without a network: a dark hearth takes Charcoal and waits for an ember; an ember alone makes it glow; what fuel it takes and when; a piece lasts for its jobs and the next one follows; one that runs empty glows for its time.
+- **EditMode (`StationJobsTests`),** without a network: of several reasons to stand still the first in the order of the design; a job uses its units up as it begins and remembers what it gives; one that is done gives product and leftover and burns in the hearth; none begins while one has begun; what another work does not take lands beside the station.
 - **EditMode (`StationListTests`):** the definitions against the design, read from the docs: which stations are in the game, their products, recipes, times, hands and fires, the blade metals, the values of a fire. Works that share an ingredient have it in the same slot, and none lays a fading condition on a unit that has one. Skipped where the docs do not lie beside the game.
 - **EditMode (`StationContentTests`):** every definition has one prefab, which stands in the `Workshop` once, with a place for every slot, a point beside it on the floor, a flame exactly where it has a fire, and a tray exactly where something is left over; its words have texts, and its options fit into the list.
 - **EditMode (`StationWordsTests`):** what the marker and the list say.

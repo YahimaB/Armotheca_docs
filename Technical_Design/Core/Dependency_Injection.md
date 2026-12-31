@@ -106,13 +106,13 @@ PurrNet instantiates every networked object itself on clients, and on every peer
 
 **Key statements**
 - Networked components that need services derive from `AbstractInjectedNetworkBehaviour`.
-- Its sealed `OnEarlySpawn()` injects the component from its scene's scope, then those of its network modules that are an `IInjectedModule`, then calls `OnInjected`. So a module such as `NetworkInventory` has its own `[Inject]` fields, and its owner hands nothing on. A module inside a module is found too: PurrNet lists them all with the component, anew on every spawn.
+- Its sealed `OnEarlySpawn()` injects the component from its scene's scope, then those of its network modules that derive from `AbstractInjectedNetworkModule`, then calls `OnInjected`. So a module such as `NetworkInventory` has its own `[Inject]` fields, and its owner hands nothing on. A module inside a module is found too: PurrNet lists them all with the component, anew on every spawn. It takes every field of a module type for a module of the one that has the field, so a module that uses one which is not its own gets it through a function.
 - PurrNet calls the parameterless `OnEarlySpawn()` once per spawn (also in host mode) and always before that component's `OnSpawned`.
 - Scope choice (`Scopes.For`): the `AbstractSceneScope` of the object's scene; the running session's scope for a pooled object that PurrNet wakes outside of any scene; `RootScope` in the menus.
 - `Scopes` is a static lookup, and only for what the container cannot build: spawned and scene objects. A service injects what it needs. `Scopes.Session` is null in the menus.
 - Ordering limit: PurrNet does not promise that all components of one object finish `OnEarlySpawn` before any of them runs `OnSpawned`.
 - A component uses only its **own** injected fields in `OnSpawned`, never another component's.
-- The base class also gives the host its hooks: `OnHostSpawned` and `OnHostDespawned`, `HostTick(tick)` between `StartHostTick` and `StopHostTick`, and the registration of an `IPlayerBound` with `PlayerBindings` ([_Core_Module › Leases](_Core_Module.md#leases)).
+- The base class also gives the host its hooks: `OnHostSpawned` and `OnHostDespawned`, `HostTick(tick)` between `StartHostTick` and `StopHostTick`, which the base of the modules has too, and the registration of an `IPlayerBound` with `PlayerBindings` ([_Core_Module › Leases](_Core_Module.md#leases)).
 
 **Key decisions**
 - Injection must be complete before a component's own `OnSpawned`; only A guarantees that.
@@ -285,7 +285,7 @@ namespace Armotheca.Core
     /// <summary>
     /// Base for networked components that need services. Use OnInjected instead of OnEarlySpawn, and OnHostSpawned and
     /// OnHostDespawned for what only the host does.
-    /// Its modules that are an IInjectedModule are injected with it.
+    /// Its modules that are an AbstractInjectedNetworkModule are injected with it.
     /// Components that simulate on the host override HostTick and call StartHostTick while they have work. An IPlayerBound
     /// is released when a player leaves; it only has to implement the interface.
     /// </summary>
@@ -297,7 +297,8 @@ namespace Armotheca.Core
         /// </summary>
         protected bool CanSendIntent => isClient && isOwner;
 
-        private NetworkManager _tickSource; // kept because networkManager is cleared before the last callbacks
+        private readonly HostTicker _hostTicker = new();
+
         private PlayerBindings _playerBindings; // host, while spawned and only for an IPlayerBound
 
         protected sealed override void OnEarlySpawn()
@@ -306,7 +307,7 @@ namespace Armotheca.Core
             container.Inject(this);
             foreach (var module in modules) // PurrNet lists them anew on every spawn, before it calls this
             {
-                if (module is IInjectedModule)
+                if (module is AbstractInjectedNetworkModule)
                 {
                     container.Inject(module);
                 }
@@ -371,31 +372,80 @@ namespace Armotheca.Core
 
         protected void StartHostTick()
         {
-            if (_tickSource || !isServer)
+            if (isServer)
             {
-                return;
+                _hostTicker.Start(networkManager, HostTick);
             }
-
-            _tickSource = networkManager;
-            _tickSource.onTick += HandleTick;
         }
 
         protected void StopHostTick()
         {
-            if (_tickSource)
-            {
-                _tickSource.onTick -= HandleTick;
-            }
+            _hostTicker.Stop();
+        }
+    }
+}
+```
 
-            _tickSource = null;
+```csharp
+// Core/Runtime/AbstractInjectedNetworkModule.cs
+using PurrNet;
+
+namespace Armotheca.Core
+{
+    /// <summary>
+    /// Base for network modules that need services. The AbstractInjectedNetworkBehaviour that declares one as a readonly field injects it on
+    /// every spawn, before its own OnInjected. A module that is not of this base is left alone, as those of PurrNet are.
+    /// OnHostSpawned, OnHostDespawned and the host tick are as in AbstractInjectedNetworkBehaviour; each comes after that of the component.
+    /// PurrNet takes every field of a module type for a module of the one that has the field: a module that uses another one which is not
+    /// its own must not keep it in such a field.
+    /// </summary>
+    public abstract class AbstractInjectedNetworkModule : NetworkModule
+    {
+        private readonly HostTicker _hostTicker = new();
+
+        public sealed override void OnSpawn(bool asServer)
+        {
+            if (asServer)
+            {
+                OnHostSpawned();
+            }
         }
 
-        private void HandleTick(bool asServer)
+        protected virtual void OnHostSpawned()
         {
-            if (asServer && isServer && _tickSource && _tickSource.tickModule != null)
+        }
+
+        /// <summary>Called on the host once per network tick while StartHostTick is active.</summary>
+        protected virtual void HostTick(uint tick)
+        {
+        }
+
+        public sealed override void OnDespawned(bool asServer)
+        {
+            if (asServer)
             {
-                HostTick(_tickSource.tickModule.syncedTick);
+                StopHostTick();
+                OnHostDespawned();
             }
+        }
+
+        protected virtual void OnHostDespawned()
+        {
+        }
+
+        // ---------- Host tick ----------
+
+        protected void StartHostTick()
+        {
+            if (isServer)
+            {
+                _hostTicker.Start(networkManager, HostTick);
+            }
+        }
+
+        protected void StopHostTick()
+        {
+            _hostTicker.Stop();
         }
     }
 }
@@ -431,6 +481,7 @@ The other files of this topic, with their path from `Assets/_Project/Scripts`. T
 | `Core/Runtime/SessionScope.cs` | The container of the session; binds itself to its anchor while its scene is loaded |
 | `Core/Runtime/LocalPlayerScope.cs` | The container of the local player's character, with `Open` and `Close` |
 | `Core/Runtime/Scopes.cs` | Finds the container an object belongs to (`Scopes.For`) and the running session's (`Scopes.Session`) |
+| `Core/Runtime/HostTicker.cs` | The subscription to the network tick on the host, for the two networked bases |
 | `Core/Runtime/Bootstrap.cs` | Builds the root scope before the first scene loads |
 
 ---
@@ -443,7 +494,7 @@ The other files of this topic, with their path from `Assets/_Project/Scripts`. T
 - **PlayMode (`ContainerTests`):** in a hosted session every registration of the four scopes that exist then resolves; the session sees the application and the application does not see the session; the game's interface sees the game, shares one navigator with the menus, and neither the application nor the session knows the interface; leaving closes the session's scope and unbinds the anchors, and the next session gets new services.
 - **PlayMode, how a test runs (`HostedGame`):** a test is a `Task`, not a coroutine: the test runner abandons a coroutine at the first error in the log and starts the next test beside a session that still runs. `HostedGame.Play` hosts, runs the test and always tears the session down.
 - **PlayMode (`PlayerTests`, `TwoPlayerTests`):** a spawned character is injected, the local player's scope opens on its own character and on no teammate's, and it closes when the session is left ([_Movement_Module › Testing Notes](../Movement/_Movement_Module.md#testing-notes)).
-- **Not tested:** the double-bind assertion of `Anchor<T>`. The host hooks and the host tick of `AbstractInjectedNetworkBehaviour` are tested through the components that use them ([_Interaction_Module › Testing Notes](../Interaction/_Interaction_Module.md#testing-notes)).
+- **Not tested:** the double-bind assertion of `Anchor<T>`. The host hooks and the host tick of the two networked bases are tested through the components that use them ([_Interaction_Module › Testing Notes](../Interaction/_Interaction_Module.md#testing-notes)).
 
 ---
 

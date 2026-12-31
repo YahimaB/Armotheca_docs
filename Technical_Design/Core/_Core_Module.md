@@ -153,7 +153,7 @@ The interface itself is steered by uGUI's own actions (navigate, submit, click),
 - Keys are grouped by who shows them, with a prefix each. A text with `{0}` is a format string: `lobby.name` takes the host's name. A key that is put together at run time, such as `blocked.<reason>` and `input.<action>`, has an entry for every value.
 - A caption that never changes is written into its prefab and has no key.
 - It is a static class with a constant table. What replaces the body of `Get` later is an open decision ([Overview §5](../Technical_Overview.md#5-open-technical-decisions)); no caller changes with it.
-- Names that an editor script writes are loaded beside the table with `Load`, from a text asset of `key=text` lines. So far these are the names of the items ([Items › Data](../Inventory/Items.md#data)); `CoreInstaller` loads them before anything is registered.
+- Names that an editor script writes are loaded beside the table with `Load`, from text assets of `key=text` lines. These are the names of the items ([Items › Data](../Inventory/Items.md#data)) and of the stations ([_Processing_Module › Data](../Processing/_Processing_Module.md#data)). `CoreInstaller` has the list of these assets and loads them before anything is registered.
 
 The third-party `StatesController` answers its localisation calls from `GameTexts` too (`Assets/ThirdParty/README.md`).
 
@@ -305,7 +305,7 @@ The other files, with their path from `Assets/_Project/Scripts`:
 | `Core/Runtime/InputService.cs` | The copy of the input actions, the stack of contexts, and the pointer |
 | `Core/Runtime/UserSettings.cs` | The preferences of one machine, as data with their defaults |
 | `Core/Runtime/UserSettingsService.cs` | Loads, applies, changes and saves the `UserSettings` |
-| `Core/CoreInstaller.cs` | Registers in the root scope: the `NetworkManager`, the `ItemCatalog`, `UserSettingsService`, `InputService` over the asset `IA_Player`, `InputBindings`, `ButtonNames`, and the two anchors. Loads the names of the items |
+| `Core/CoreInstaller.cs` | Registers in the root scope: the `NetworkManager`, the `ItemCatalog`, `UserSettingsService`, `InputService` over the asset `IA_Player`, `InputBindings`, `ButtonNames`, and the two anchors. Loads the generated names |
 | `Core/CoreSessionInstaller.cs` | Registers in the session scope: `HostClock` as `IHostClock`, and `PlayerBindings` |
 | `Core/Armotheca.Core.asmdef` | The assembly of the module; references PurrNet, VContainer, UniTask and the Input System |
 
