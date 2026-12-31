@@ -65,8 +65,7 @@ Values of the asset `Settings_Network`:
 ### Selected: Approach B — Session facade with a lobby provider
 
 **Key statements**
-- `ISessionService` is the only entry point for hosting, joining, starting the game and leaving. No other code starts or stops the network.
-- `SessionService` implements it over PurrNet. It owns the state of the session and the order of start-up and teardown.
+- `SessionService` is the only entry point for hosting, joining, starting the game and leaving. No other code starts or stops the network. It owns the state of the session and the order of start-up and teardown.
 - `NetworkConnection` starts and stops PurrNet's server and client for `SessionService`, and holds every wait with its timeout.
 - `LobbyAdvertiser` shows the host's lobby to players who search for one. It follows the session's state and the member list, so `SessionService` knows nothing of `ILobbyProvider`.
 - `LobbyService` is the member list of the running session, on every peer. On the host it owns a `LobbyRoster`, the lobby's rules in plain C#.
@@ -229,9 +228,9 @@ Runtime state: the roster on the host, the last member list on every peer, the `
 
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
-| `ISessionService.OnStateChanged` | The `SessionState` of this peer changes | `LobbyAdvertiser`, which publishes and unpublishes the lobby; `SessionScreens`, which opens the screen of the state, and the lobby screen ([_UI_Module › Navigation](../UI/_UI_Module.md#navigation)) |
-| `ISessionService.OnSessionEnded` | The session is over on this peer, or hosting or joining failed; the argument is the reason's key, or `null` after `LeaveAsync` | `AppFlow`, which loads the main menu |
-| `ISessionService.OnPlayerLeaving` | Host only: a player is about to leave | `LeaseReleaser` |
+| `SessionService.OnStateChanged` | The `SessionState` of this peer changes | `LobbyAdvertiser`, which publishes and unpublishes the lobby; `SessionScreens`, which opens the screen of the state, and the lobby screen ([_UI_Module › Navigation](../UI/_UI_Module.md#navigation)) |
+| `SessionService.OnSessionEnded` | The session is over on this peer, or hosting or joining failed; the argument is the reason's key, or `null` after `LeaveAsync` | `AppFlow`, which loads the main menu |
+| `SessionService.OnPlayerLeaving` | Host only: a player is about to leave | `LeaseReleaser` |
 | `LobbyService.OnChanged` | A new member list arrived, or the lobby was reset | `LobbyAdvertiser`, which publishes the lobby; the lobby screen and the name above a teammate ([_UI_Module](../UI/_UI_Module.md#join-and-lobby)) |
 | `JoinHandshake.onDeniedByServer` (PurrNet's) | The host denied this client's join | `SessionService` |
 | `AppFlow.OnNotice` | The main menu is back after a session, or an attempt at one, that ended with a reason | `SessionScreens`, which shows the reason as a notice ([_UI_Module › Notice](../UI/_UI_Module.md#notice)) |
@@ -241,43 +240,6 @@ Runtime state: the roster on the host, the last member list on every peer, the `
 ## Unity C# Reference Code
 
 The contracts of `Assets/_Project/Scripts/Networking` that other modules code against, as they are built. `NetworkingInstaller` is listed in [Dependency_Injection](../Core/Dependency_Injection.md#unity-c-reference-code), as the example of an installer.
-
-```csharp
-// Networking/Runtime/ISessionService.cs
-using System;
-using System.Threading;
-using Cysharp.Threading.Tasks;
-
-namespace Armotheca.Networking
-{
-    /// <summary>The only entry point for hosting, joining and leaving.</summary>
-    public interface ISessionService
-    {
-        event Action<SessionState> OnStateChanged;
-
-        /// <summary>
-        /// The session is over, or hosting or joining failed. The argument is the text key of the reason, or null after LeaveAsync.
-        /// </summary>
-        event Action<string> OnSessionEnded;
-
-        /// <summary>Host only, while the player's objects still exist: time to release what they held.</summary>
-        event Action<ulong> OnPlayerLeaving;
-
-        SessionState State { get; }
-        bool IsHost { get; }
-
-        /// <summary>Returns null on success, otherwise the text key of the reason.</summary>
-        UniTask<string> HostAsync(CancellationToken cancellation = default);
-
-        UniTask<string> JoinAsync(string address, ushort port, CancellationToken cancellation = default);
-
-        /// <summary>Host: moves everyone from the lobby into the workshop.</summary>
-        void StartGame();
-
-        UniTask LeaveAsync();
-    }
-}
-```
 
 ```csharp
 // Networking/Domain/SessionState.cs
@@ -351,7 +313,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `Networking/Domain/LobbyRoster.cs` | The lobby's rules on the host, in plain C# |
 | `Networking/Domain/FoundLobbies.cs` | The lobbies of one search in the order they answered, one per id |
 | `Networking/Data/NetworkSettings.cs` | The type of the asset `Settings_Network`, and which scenes are session scenes |
-| `Networking/Runtime/SessionService.cs` | `ISessionService` over PurrNet: the states of a session, the order of start-up and teardown |
+| `Networking/Runtime/SessionService.cs` | The session over PurrNet: its states, the order of start-up and teardown. For other modules: `State`, `IsHost`, `HostAsync` and `JoinAsync` (both answer `null`, or the text key of the reason), `StartGame`, `LeaveAsync` and the three events of [Events](#events) |
 | `Networking/Runtime/NetworkConnection.cs` | Starting and stopping PurrNet's server and client, the address and port, the waits with their timeout |
 | `Networking/Runtime/LobbyAdvertiser.cs` | On the host: publishes the lobby while the session runs, with the id of the session's lobby, and unpublishes it |
 | `Networking/Runtime/LobbyService.cs` | The member list of the running session on every peer, and the host's side of the hello |

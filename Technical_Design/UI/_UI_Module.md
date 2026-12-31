@@ -131,7 +131,7 @@ Which screen leads to which is the design's: [_UI_Flow › Flow](../../GDD/05_UI
 
 ## Networking
 
-Views run on every peer and only read replicated state. Actions go through the owning module's services and intents: `ISessionService`, `LobbyService.SetReady`, `PlayerInteractor`, `PlayerInventory`.
+Views run on every peer and only read replicated state. Actions go through the owning module's services and intents: `SessionService`, `LobbyService.SetReady`, `PlayerInteractor`, `PlayerInventory`.
 
 ---
 
@@ -155,7 +155,7 @@ What the interface consumes of other modules is in their Events tables: [_Core_M
 
 ## Join and Lobby
 
-- **`SessionConnector`** hosts or joins behind a notice whose button cancels the token of `ISessionService.HostAsync` or `JoinAsync`. It shows nothing after the call: success ends in the lobby or the game, where `SessionScreens` closes the notice, and a failure comes back through `AppFlow.OnNotice` as every end of a session does. The one result without that event is an attempt refused because another one runs, which only a build started with `-host` or `-join` can cause; the notice then stays until that attempt ends.
+- **`SessionConnector`** hosts or joins behind a notice whose button cancels the token of `SessionService.HostAsync` or `JoinAsync`. It shows nothing after the call: success ends in the lobby or the game, where `SessionScreens` closes the notice, and a failure comes back through `AppFlow.OnNotice` as every end of a session does. The one result without that event is an attempt refused because another one runs, which only a build started with `-host` or `-join` can cause; the notice then stays until that attempt ends.
 - **`LobbySearch`** asks `ILobbyProvider` for the lobbies of the local network ([_Networking_Module › Finding a Lobby](../Networking/_Networking_Module.md#finding-a-lobby)). The last result stays until the new one is there; `Clear` forgets it and stops a running search. A search that cannot be carried out ends too: it leaves nothing found, sets `HasFailed` and logs the cause once, and `LobbyListPanel` then shows the text `join.search_failed` in place of "nothing found". The next search clears it.
 - **`JoinScreen`** joins at the game port of `NetworkSettings` and keeps the address in the user settings. Its `LobbyListPanel` searches whenever it appears; a row can be pressed while `LobbyInfo.CanJoin` says so.
 - **`LobbyScreen`** shows `LobbyService` and the session's state. `LobbyService.CanStart` is the host's rule ([_Networking_Module › The Lobby](../Networking/_Networking_Module.md#the-lobby)). Its `LobbyMembersPanel` creates one `PlayerWidget` per place of the session once and fills them from `LobbyService.Members`.

@@ -32,7 +32,7 @@ The camera that follows the local character has no mechanic doc yet ([_Movement_
 
 - **Body:** a kinematic capsule on Unity's `CharacterController`; no rigidbody on a player. The ground check is `CharacterController.isGrounded`.
 - **Minimum move distance:** `PlayerMovementController` sets it to 0. The step of one frame is shorter than Unity's default of 1 mm once the frame rate is in the thousands, and would be dropped.
-- **Update:** the owner simulates its character once per frame, in `Update`, with the frame's time.
+- **Update:** the owner simulates its character once per frame, with the frame's time. `PlayerSteering` does it as an `IPostTickable`, right after the `Update` of every component.
 - **Time:** the motor and the states get `now` and `deltaTime` as arguments and never read `Time`.
 - **Allocations:** none per frame in the motor, the states, the machine, the reading of input and the camera.
 - **Performance budget:** < 0.05 ms per character per frame on target hardware.
@@ -100,23 +100,23 @@ The prefab `Prefabs/Characters/PF_Player`, one per player of the session, made o
 | Root | `CharacterController` | The capsule |
 | Root | PurrNet `NetworkTransform`: owner authority, position and rotation, adaptive send rate | Sends where the character is from its owner to everyone else |
 | Root | `PlayerMovementController` | The body, the motor and the machine ([Architecture](#architecture--implementation-approaches)) |
-| Root | `NetworkPlayer` | What makes the character somebody's: below |
+| Root | `NetworkPlayer` | Whose character it is, and its movement state on the network: below |
 | Root | `PlayerBodyView` | Spins the body while the character rolls, on every peer: the stand-in for a roll animation |
 | `Body` | — | The pivot the view spins, with the two blocks |
-| `Local_Player_Scope` | `LocalPlayerScope`, `MovementPlayerInstaller` | The container of the local player ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)); the installer registers this character's `NetworkPlayer` |
+| `Local_Player_Scope` | `LocalPlayerScope`, `MovementPlayerInstaller` | The container of the local player ([Dependency_Injection › Scopes](../Core/Dependency_Injection.md#scopes)); the installer registers this character's `NetworkPlayer` and the `PlayerSteering` |
 
-Other modules add their parts to the prefab: Interaction the two components of a player's interactions and its installer ([_Interaction_Module](../Interaction/_Interaction_Module.md#architecture--implementation-approaches)), UI the name above a teammate ([_UI_Module › Player Name](../UI/_UI_Module.md#player-name)).
+Other modules add their parts to the prefab: Interaction the component of the host's side of a player's interactions and its installer ([_Interaction_Module](../Interaction/_Interaction_Module.md#architecture--implementation-approaches)), UI the name above a teammate ([_UI_Module › Player Name](../UI/_UI_Module.md#player-name)).
 
 **Spawning.** PurrNet's `PlayerSpawner` in the `Workshop` scene, on `Player_Spawns`, spawns a character for every player who has loaded the scene, at the next of four spawn points, and gives the player its ownership. Only the host spawns, and a character is despawned when its owner disconnects ([_Networking_Module › Setup](../Networking/_Networking_Module.md#setup)).
 
 **`NetworkPlayer`** decides on every peer whether the character is the local player's, when its owner changes. Becoming local:
 
-- pushes the input context `Gameplay` ([_Core_Module › Input](../Core/_Core_Module.md#input));
-- makes the camera follow the character;
 - starts reporting the state of the machine to the host ([Networking](#networking));
-- opens `LocalPlayerScope`.
+- opens `LocalPlayerScope`, and with it everything that only the local player has.
 
-Despawning, destruction and a change of owner undo all four. A teammate's character runs none of this: its transform and its state arrive from the network.
+Despawning, destruction and a change of owner undo both.
+
+**`PlayerSteering`** is a service of that scope, so it exists exactly while the local player has a character. It pushes the input context `Gameplay` ([_Core_Module › Input](../Core/_Core_Module.md#input)) and has the camera follow the character while the scope is being built, steers the character once per frame, and undoes both when the scope closes. A teammate's character runs none of this: its transform and its state arrive from the network.
 
 `NetworkPlayer.PlayerId` is the ID of the character's owner, the one the lobby's member list has, and `PlayerBindings.Nobody` until it has an owner.
 
@@ -125,7 +125,7 @@ Despawning, destruction and a change of owner undo all four. A teammate's charac
 ## Input
 
 - The actions are `Move`, `Look`, `Sprint`, `Jump` and `Roll` of the `Player` map of `Settings/Input/IA_Player`. Their default bindings are the design's: the Player Input of [M_Walk](../../GDD/02_Systems/Movement/M_Walk.md#player-input), [M_Sprint](../../GDD/02_Systems/Movement/M_Sprint.md#player-input), [M_Jump](../../GDD/02_Systems/Movement/M_Jump.md#player-input) and [M_Roll](../../GDD/02_Systems/Movement/M_Roll.md#player-input). `Look` is the mouse and the right stick.
-- While its character is local, `NetworkPlayer` reads them in `Update`: `Move` as a vector, `Sprint` as held, `Jump` and `Roll` as pressed this frame. `MovementInput` turns the move vector by the camera's yaw, and the frame goes to the controller's `Simulate` in the same call.
+- `PlayerSteering` reads them once per frame, after every `Update` and before the camera moves, so it knows what the network and the interface did in the frame: `Move` as a vector, `Sprint` as held, `Jump` and `Roll` as pressed this frame. `MovementInput` turns the move vector by the camera's yaw, and the frame goes to the controller's `Simulate` in the same call.
 
 ---
 
@@ -211,11 +211,12 @@ The other files, with their path from `Assets/_Project/Scripts`:
 | `Movement/Domain/GroundedState.cs`, `AirborneState.cs`, `RollingState.cs`, `RootedState.cs` | The four states ([States](#states)) |
 | `Movement/Domain/MovementStateMachine.cs` | The states and the one place where the state changes |
 | `Movement/Runtime/PlayerMovementController.cs` | `ICharacterBody` over `CharacterController`; owns the motor and the machine |
-| `Movement/Runtime/NetworkPlayer.cs` | The character on the network: whose it is, the input of the local player, the replicated state |
+| `Movement/Runtime/NetworkPlayer.cs` | The character on the network: whose it is, the replicated state, and the opening of the local player's scope |
+| `Movement/Runtime/PlayerSteering.cs` | The local player at their character: the input context, the camera, and the buttons that move it |
 | `Movement/Runtime/ThirdPersonCamera.cs` | The camera that orbits behind the local character ([Cameras](#cameras)) |
 | `Movement/View/PlayerBodyView.cs` | Spins the body while the character rolls |
 | `Movement/MovementInstaller.cs` | Registers in the root scope: the `ThirdPersonCamera` of `PF_RootScope` |
-| `Movement/MovementPlayerInstaller.cs` | Registers in the local player scope: the character's `NetworkPlayer` |
+| `Movement/MovementPlayerInstaller.cs` | Registers in the local player scope: the character's `NetworkPlayer` and the `PlayerSteering` |
 | `Movement/Armotheca.Movement.asmdef` | The assembly of the module; references Core, PurrNet, VContainer and the Input System |
 
 The test tools that play as a player, in `Armotheca.DevTools` ([Module_Architecture §1](../Architectures/Module_Architecture.md#1-assemblies)):

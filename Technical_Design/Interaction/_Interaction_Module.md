@@ -19,7 +19,7 @@ status: Draft
 | [_Interaction_System](../../GDD/02_Systems/Interaction/_Interaction_System.md) | [Architecture](#architecture--implementation-approaches) |
 | [M_Targeting](../../GDD/02_Systems/Interaction/M_Targeting.md) | [Targeting](#targeting): the target and its prompt; [The Three Inputs](#the-three-inputs); the press that takes and gives and the hold that moves many: [Moving Units](#moving-units) |
 | [M_Instant_Interaction](../../GDD/02_Systems/Interaction/M_Instant_Interaction.md) | [The Three Inputs](#the-three-inputs): `IInstantInteractable`, and the local option; [Moving Units](#moving-units): `UnitOptions` |
-| [M_Continuous_Interaction](../../GDD/02_Systems/Interaction/M_Continuous_Interaction.md) | [Holds](#holds): `IContinuousInteractable`, `HoldProgress`; the holds that move units: [Moving Units](#moving-units) |
+| [M_Continuous_Interaction](../../GDD/02_Systems/Interaction/M_Continuous_Interaction.md) | [Holds](#holds): `IContinuousInteractable`, `NetworkHold`; the holds that move units: [Moving Units](#moving-units) |
 | [UI_Interaction_Prompt](../../GDD/05_UI/Hud/UI_Interaction_Prompt.md) | `InteractionPrompt` here; the view in [_UI_Module › Interaction Prompt](../UI/_UI_Module.md#interaction-prompt) |
 
 ---
@@ -43,11 +43,11 @@ status: Draft
 - A target is anything that implements `IInteractable`: it has a name and writes the options it offers a player right now.
 - An option (`InteractionOption`) says which of the three inputs reaches it, its verb, whether it is blocked and why, whether it is local, and whether it is held.
 - Options are made only by four factories, `Press`, `Hold`, `Option` and `HeldOption`, so a combination the design does not have cannot be written: an option of the options button is never blocked, and a local option is never held.
-- `IInstantInteractable` carries out an option at once. `IContinuousInteractable` begins and ends one that is held, and shows its progress.
+- `IInstantInteractable` carries out an option at once. `IContinuousInteractable` says how one that is held is held and what a full bar does; the hold itself is a `NetworkHold`, which the target declares as a field.
 - The acting player is a player ID. A target that moves units asks for that player's inventory by it ([Moving Units](#moving-units)).
-- Every character has two components. `PlayerInteractor` is the local player's side: it tells what the inputs would do and turns the chosen option into an intent. `InteractionExecutor` is the host's side: it checks an intent and has the target carry it out.
-- `PlayerInteractor` creates two plain classes when its character becomes the local player's. `TargetTracker` finds the target and builds the prompt. `InteractionButtons` reads the two buttons and says which option they choose.
-- The rules are plain C# and are tested without a scene: in `Domain/` `TargetChoice` scores a candidate, `PromptRules` picks what each input reaches, `TapOrHold` tells a tap from a hold and `HoldProgress` counts a hold; in `Runtime/` `UnitOptions` writes what a target offers that moves units, and moves them.
+- A player's interactions have two sides. `PlayerInteractor` is the local player's: it tells what the inputs would do and turns the chosen option into an intent. It is a service of the local player's container, so it exists for the own character only. `InteractionExecutor` is the host's side, a component on every character: it checks an intent and has the target carry it out.
+- `PlayerInteractor` uses two plain classes. `TargetFinder` finds the target and builds the prompt. `InteractionButtons` reads the two buttons and says which option they choose.
+- The rules are plain C# and are tested without a scene: in `Domain/` `InteractionPrompt.Of` picks what each input reaches, `TapOrHold` tells a tap from a hold and `HoldProgress` counts a hold; in `Runtime/` `UnitOptions` writes what a target offers that moves units, and moves them.
 
 **Key decisions**
 - A player must never have to guess what a button does, so the trigger of an option says which kind of thing happens.
@@ -66,20 +66,20 @@ status: Draft
 ## Targeting
 
 **Key statements**
-- `InteractionScanner` asks the physics for the colliders in the ball without allocating, leaves out every target that offers this player nothing, and keeps the one with the lowest score.
-- The score is `TargetChoice.Score`: the distance to the collider's surface, plus the facing weight times the share of a half turn between the way the player faces and the direction to the collider's middle. Both are measured on the ground.
-- `TargetTracker` scans, and has no target while the character is airborne or rolling ([_Movement_System › Interactions](../../GDD/02_Systems/Movement/_Movement_System.md#interactions)). The host does not check the movement state: movement is the owner's ([_Movement_Module › Networking](../Movement/_Movement_Module.md#networking)).
-- `PromptRules.Build` makes the `InteractionPrompt` from the target's name and options: the first option of each trigger is the one that input reaches. A target writes its options in the order of importance.
+- `TargetFinder` asks the physics for the colliders in the ball without allocating, leaves out every target that offers this player nothing, and keeps the one with the lowest score.
+- The score is `TargetFinder.Score`: the distance to the collider's surface, plus the facing weight times the share of a half turn between the way the player faces and the direction to the collider's middle. Both are measured on the ground.
+- There is no target while the character is airborne or rolling ([_Movement_System › Interactions](../../GDD/02_Systems/Movement/_Movement_System.md#interactions)). The host does not check the movement state: movement is the owner's ([_Movement_Module › Networking](../Movement/_Movement_Module.md#networking)).
+- `InteractionPrompt.Of` makes the prompt from the target's name and options: the first option of each trigger is the one that input reaches. A target writes its options in the order of importance.
 - A target that has several options for the options button shows the first. The list waits ([M_Targeting › Waits](../../GDD/02_Systems/Interaction/M_Targeting.md#waits-for-later-steps)).
 
 **Key decisions**
-- The prompt is a value that can be compared, so `TargetTracker` can tell a new prompt from the same one found again, and the interface writes its texts only then.
+- The prompt is a value that can be compared, so `TargetFinder` can tell a new prompt from the same one found again, and the interface writes its texts only then.
 
 ---
 
 ## The Three Inputs
 
-`InteractionButtons` reads `Interact` and `Options` of the input context `Gameplay` ([_Core_Module › Input](../Core/_Core_Module.md#input)) and decides between a press and a hold with `TapOrHold`, which the drop button of the backpack uses too. `PlayerInteractor` asks it in `Update`, on the owner only, and sends what was chosen.
+`InteractionButtons` reads `Interact` and `Options` of the input context `Gameplay` ([_Core_Module › Input](../Core/_Core_Module.md#input)) and decides between a press and a hold with `TapOrHold`, which the drop button of the backpack uses too. `PlayerInteractor` asks it once per frame, after the character has moved, and sends what was chosen.
 
 | Input | What is sent |
 | --- | --- |
@@ -99,17 +99,22 @@ One intent serves all three: whether an option is done at once or held is a prop
 ## Holds
 
 **Key statements**
-- `HoldProgress` is the count of one hold: the players at it, the progress in seconds of one player's work, and the time since the last player let go. The target that offers the hold owns it and advances it on the host tick.
+- `HoldProgress` is the count of one hold: the players at it, the progress in seconds of one player's work, and the time since the last player let go. It is plain C#.
+- `NetworkHold` runs it. It is a field of the target, opened in `OnInjected`, and there is one hold at a target at a time. It replicates the progress, who holds and how many may, and on the host it advances itself on the host tick for as long as somebody holds or progress is kept.
+- The target says the rest, through `IContinuousInteractable`: `GetHoldTerms(optionId)` gives how long the hold takes, for how many players it is, and whether it goes on with the next round (`HoldTerms.Once`, `HoldTerms.Repeating`). It is asked at every empty bar, so the answer may differ from one time to the next. `CompleteHold(optionId, playerId)` is what a full bar does. A hold that does not repeat has ended by then, and nothing follows the call: a pooled object may despawn itself in it.
+- Beginning another option while somebody holds the first is refused, and progress that was kept for another option is lost.
+- `IsBusyFor(playerId)` is true when every place is taken and the player has none of them. A target writes `Busy` from it.
 - Each further player adds `ExtraPlayerSpeedBonus` of one player's speed. `Join` refuses when all places are taken.
 - `Advance` returns true each time the duration is reached, and what is over counts for the next round.
-- While nobody holds, the progress stays as it is for `ProgressRetentionSeconds` and is then set to zero. The owner ticks until `IsIdle` (nobody holds and nothing is kept), so kept progress is lost even when nobody comes back.
-- `InteractionExecutor` owns the running hold of its player: one at a time. On the host tick it ends the hold when the target says the player no longer holds, and when the player is out of reach.
+- While nobody holds, the progress stays as it is for `ProgressRetentionSeconds` and is then set to zero. `NetworkHold` ticks until `IsIdle` (nobody holds and nothing is kept), so kept progress is lost even when nobody comes back.
+- `InteractionExecutor` owns the running hold of its player: one at a time. On the host tick it ends the hold when the `NetworkHold` says the player no longer holds, and when the player is out of reach.
 - **The lease.** `InteractionExecutor` is an `IPlayerBound` ([_Core_Module › Leases](../Core/_Core_Module.md#leases)): when its player leaves, it ends the hold, and the target frees the place. A target needs no lease of its own for a hold.
 - **Rooted.** Every frame `PlayerInteractor` roots its character ([_Movement_Module › States](../Movement/_Movement_Module.md#states)) exactly while the host says it holds and the button is still down. When the movement state becomes `Rolling` or `Airborne`, it stops the hold.
 
 **Key decisions**
-- Progress, players and the kept time are implemented once and used by composition, because every target with a hold needs them.
-- Seconds and not ticks: `HoldProgress` gets the time of a tick from its owner and knows no clock.
+- Everything that two holds have in common is in `NetworkHold`, and a target holds only what differs: a dozen targets of `master` had a hold, and most wrote the same plumbing again.
+- A field and not a base class, so that a target with a hold can have any base.
+- Seconds and not ticks: `HoldProgress` gets the time of a tick from `NetworkHold` and knows no clock.
 - What the host says about a hold is a round trip behind the button. So the root follows both, the host's word and the local button, and a player who lets go or rolls is free in the same frame.
 
 ---
@@ -126,7 +131,6 @@ Design: [M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.m
 - The option IDs of taking, giving and filling, and those of a loose stack, are fixed in `UnitOptions`.
 - An option says what it is about: `InteractionOption.About(objectKey, count)` adds the name of the item, and for a hold how many units it would take. The prompt shows both ([_UI_Module › Interaction Prompt](../UI/_UI_Module.md#interaction-prompt)).
 - `LooseStackTarget` is the target of a loose stack: a component on `PF_LooseStack` beside Inventory's `LooseStack`. A pile takes longer than another stack ([Data](../Inventory/_Inventory_Module.md#data)), and a stack of one unit has no hold, so that the press does not wait for the tap time.
-- `AbstractSoloHoldTarget` is the base of a target whose hold is for one player and done once. It replicates the progress and who holds, and runs a `HoldProgress` that it makes when a hold begins, because a target may take another time from one hold to the next. A subclass gives the duration and `Complete`, which is called last, after the hold has ended.
 - The object of a loose stack is pooled and goes when its last unit is taken, so whatever takes units comes last in a method.
 
 **Key decisions**
@@ -140,11 +144,11 @@ Design: [M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.m
 
 | Message | From → to | When | Carries |
 | --- | --- | --- | --- |
-| `RequestUse` | Owner → host | The player uses an option | Target, option ID |
-| `RequestStopHold` | Owner → host | The button is released, a roll, a screen | — |
+| `InteractionExecutor.RequestUse` | Owner → host | The player uses an option | Target, option ID |
+| `InteractionExecutor.RequestStopHold` | Owner → host | The button is released, a roll, a screen | — |
 
 - **Authority:** the host. It looks the option up in the target's list again and carries it out only if it is there, available and not local, and if the target is in reach. An option that is held begins the player's hold; any other is done at once.
-- **Replicated state:** `InteractionExecutor.IsHolding`, which the host writes, and whatever a target replicates of itself, its progress included. A target's `GetOptions` reads only that, and the replicated slots of the acting player's inventory.
+- **Replicated state:** `InteractionExecutor.IsHolding`, which the host writes, and whatever a target replicates of itself, its `NetworkHold` included. A target's `GetOptions` reads only that, and the replicated slots of the acting player's inventory.
 - **Late join:** a joiner gets every target as it is, because a target's state is replicated state.
 - **Disconnect:** the lease ends the leaver's hold ([Holds](#holds)).
 - **Two players at once:** the host carries out intents in the order they arrive. A target whose use has two outcomes gives each its own option ID. The second of two equal intents then names an option the target no longer offers and is refused, so it cannot undo the first.
@@ -179,7 +183,7 @@ Runtime state: the target and the prompt of the local player, on their machine; 
 
 1. **The component** implements `IInstantInteractable`, `IContinuousInteractable` or both, or `IInteractable` alone when every option of it is local. One that the host changes derives from `AbstractInjectedNetworkBehaviour`.
 2. **Its options** are written from replicated state only, most important first, each with an ID of its own per outcome ([Networking](#networking)). The four factories of `InteractionOption` say what can be offered. A target that holds units writes its press and its fill with `UnitOptions` ([Moving Units](#moving-units)).
-3. **A hold** composes `HoldProgress` and advances it on the host tick until it is idle ([Holds](#holds)); what the prompt needs of it, such as the progress and how many players hold, is replicated by the target. A hold for one player that is done once derives from `AbstractSoloHoldTarget` instead.
+3. **A hold** is a `NetworkHold` field, opened in `OnInjected` ([Holds](#holds)). The target gives its terms and does what a full bar does.
 4. **Its collider** is on the same object as the component, on the layer `Interactable`.
 5. **Its words:** a name key, verb keys and, for a new reason, a `blocked.<reason>` key in `GameTexts` ([_UI_Module › Interaction Prompt](../UI/_UI_Module.md#interaction-prompt)).
 6. **A networked prefab** needs **Generate** on `Settings_NetworkPrefabs` ([_Networking_Module › Setup](../Networking/_Networking_Module.md#setup)).
@@ -243,23 +247,26 @@ namespace Armotheca.Interaction
 ```
 
 ```csharp
-// Interaction/Domain/IContinuousInteractable.cs
+// Interaction/Runtime/IContinuousInteractable.cs
 namespace Armotheca.Interaction
 {
-    /// <summary>Does what is held. The object advances its own progress on the host tick, with a HoldProgress.</summary>
+    /// <summary>
+    /// Has options that are held. The target says how each is held and what a full bar does; everything else about it, such as who holds
+    /// and how far it is, the NetworkHold knows, which the target declares as a field.
+    /// </summary>
     public interface IContinuousInteractable : IInteractable
     {
-        /// <summary>Replicated.</summary>
-        float Progress01 { get; }
+        /// <summary>Always the same one. A method, because PurrNet takes a property for a module that somebody forgot to register.</summary>
+        NetworkHold GetHold();
 
-        /// <summary>Host, after the option was checked. False if the player cannot join after all.</summary>
-        bool Begin(byte optionId, ulong playerId);
+        /// <summary>Host, when a hold of this option begins at an empty bar: the answer may differ from one time to the next.</summary>
+        HoldTerms GetHoldTerms(byte optionId);
 
-        /// <summary>Host. The player lets go; safe for one who does not hold.</summary>
-        void End(ulong playerId);
-
-        /// <summary>Host. False once the object has ended the hold itself, for example because its job is done.</summary>
-        bool IsHeldBy(ulong playerId);
+        /// <summary>
+        /// Host. The bar is full, and a hold that does not repeat has ended already: the object may despawn itself in here. The player is
+        /// the one who holds, or the first of them.
+        /// </summary>
+        void CompleteHold(byte optionId, ulong playerId);
     }
 }
 ```
@@ -407,12 +414,36 @@ namespace Armotheca.Interaction
         public readonly InteractionOption? Hold;
         public readonly InteractionOption? Option; // of the options button
 
-        public InteractionPrompt(string targetNameKey, InteractionOption? press, InteractionOption? hold, InteractionOption? option)
+        private InteractionPrompt(string targetNameKey, InteractionOption? press, InteractionOption? hold, InteractionOption? option)
         {
             TargetNameKey = targetNameKey;
             Press = press;
             Hold = hold;
             Option = option;
+        }
+
+        /// <summary>The first option of each input is the one it reaches: a target writes them in the order of importance.</summary>
+        public static InteractionPrompt Of(string targetNameKey, InteractionOption[] options, int count)
+        {
+            return new InteractionPrompt(
+                targetNameKey,
+                FindFirst(options, count, InteractionTrigger.Press),
+                FindFirst(options, count, InteractionTrigger.Hold),
+                FindFirst(options, count, InteractionTrigger.Options)
+            );
+        }
+
+        private static InteractionOption? FindFirst(InteractionOption[] options, int count, InteractionTrigger trigger)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                if (options[i].Trigger == trigger)
+                {
+                    return options[i];
+                }
+            }
+
+            return null;
         }
 
         public bool Equals(InteractionPrompt other)
@@ -438,21 +469,20 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | File | What it holds |
 | --- | --- |
 | `Interaction/Domain/HoldProgress.cs` | The players, the progress and the kept time of one hold |
-| `Interaction/Domain/PromptRules.cs` | Which of a target's options the three inputs reach |
-| `Interaction/Domain/TargetChoice.cs` | The score of a candidate for the target |
 | `Interaction/Data/InteractionSettings.cs` | The type of the asset `Settings_Interaction` |
 | `Interaction/Runtime/InteractionLayers.cs` | The layer `Interactable` and its mask |
-| `Interaction/Runtime/InteractionScanner.cs` | The physics query for the best target in front of a player |
 | `Interaction/Runtime/PlayerInteractor.cs` | The local player's side: passes on the target and the prompt, sends the intents, follows a hold, roots the character |
-| `Interaction/Runtime/TargetTracker.cs` | The target of the local player and its prompt: when to scan, and whether the prompt is another one |
+| `Interaction/Runtime/TargetFinder.cs` | The target of the local player and its prompt: the physics query, the score of a candidate, when to scan, and whether the prompt is another one |
 | `Interaction/Runtime/InteractionButtons.cs` | The two buttons and the names of their actions: which option they choose, and whether a button is pressed or held |
 | `Interaction/Runtime/InteractionExecutor.cs` | The host's side: the check of an intent, the running hold, the lease |
 | `Interaction/Runtime/UnitOptions.cs` | What a target offers that moves units: the press and the fill at slots, the press and the hold at a loose stack; carries out the press at slots on the host |
 | `Interaction/Domain/TapOrHold.cs`, `TapDecision.cs` | Whether one button is tapped or held, and the answer |
-| `Interaction/Runtime/AbstractSoloHoldTarget.cs` | The base of a target whose hold is for one player and done once |
+| `Interaction/Runtime/NetworkHold.cs` | The hold at a target on the network: who holds, the progress, the end |
+| `Interaction/Domain/HoldTerms.cs` | How a hold is held: how long, for how many players, whether it repeats |
 | `Interaction/Runtime/LooseStackTarget.cs` | The target of a loose stack: taking one unit, taking the stack, sweeping up a pile |
-| `Interaction/InteractionPlayerInstaller.cs` | Registers in the local player scope: the character's `PlayerInteractor` |
+| `Interaction/InteractionPlayerInstaller.cs` | Registers in the local player scope: the `PlayerInteractor`, and hands it the character's `InteractionExecutor` |
 | `Interaction/InteractionSessionInstaller.cs` | Registers in the session scope: `InteractionSettings` |
+| `Interaction/AssemblyInfo.cs` | Lets the EditMode tests advance a hold |
 | `Interaction/Armotheca.Interaction.asmdef` | The assembly of the module; references Core, Movement, Inventory, PurrNet, VContainer and the Input System |
 
 The test content, in `Armotheca.DevTools`:
@@ -468,6 +498,8 @@ The test content, in `Armotheca.DevTools`:
 ## Testing Notes
 
 - **EditMode (`InteractionTests`):** the values of `Settings_Interaction` are those of the balancing sheet, read from the doc, row for row (`HostReachTolerance` is technical and not in the sheet); of two candidates the closer wins, one the player faces beats a slightly closer one at the side, one behind loses; the prompt takes the first option of each trigger, has nothing for an input the target does not offer, and keeps a blocked option with its reason; the factories make only the combinations the design has.
+- **EditMode (`TargetFinderTests`):** with real colliders and the character's prefab: what stands ahead is the target and its prompt is told once; what is out of reach is none; the one the player faces wins over a closer one at the side; a target that is destroyed is none any more.
+- **EditMode (`NetworkHoldTests`),** without a network: who may join, and that another option is refused while one is held; kept progress goes on for the same option and is lost to another; a hold that is done once has ended when the target is told, one that repeats goes on; `Busy` for those without a place.
 - **EditMode (`HoldProgressTests`):** a hold fills over its duration, two players are faster by the bonus, a third is refused where two have room, progress is kept within the retention and gone after it, and what is over at completion counts for the next round.
 - **EditMode (`UnitOptionsTests`):** a press takes before it gives; it gives the first stack the target accepts; each blocked reason; the fill and its reasons; taking, giving and filling have IDs of their own; at a loose stack a pile has only the sweeping and a single unit only the press, the hold tells how many units it would take, and `Busy` gives way to the reason of the backpack. `InteractionTests` also check that what an option is about counts when two are compared.
 - **EditMode (`TapOrHoldTests`):** a button that is let go within the tap time was tapped, one still down after it is held, each is told once, and a cancelled one is neither.

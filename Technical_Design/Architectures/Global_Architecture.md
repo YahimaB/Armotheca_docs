@@ -53,7 +53,7 @@ flowchart LR
 
 - **Star topology.** Clients talk only to the host. A client never sends game data to another client, so authority and validation have one location.
 - **Listen server.** The host process holds both roles; which flag code asks for is in [Network_Architecture §1](Network_Architecture.md#1-topology-and-roles).
-- **The network is an edge concern.** The transport and the lobby search are touched only by `Armotheca.Networking`. Everything else reaches a session through `ISessionService`.
+- **The network is an edge concern.** The transport and the lobby search are touched only by `Armotheca.Networking`. Everything else reaches a session through `SessionService`.
 - **Each machine keeps its own settings,** in `PlayerPrefs` ([Data_Architecture §1](Data_Architecture.md#1-data-categories)). They are never replicated.
 
 ---
