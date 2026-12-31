@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Interaction_System](../../GDD/02_Systems/Interaction/_Interaction_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Targeting](#targeting) · [The Three Inputs](#the-three-inputs) · [Holds](#holds) · [Moving Units](#moving-units) · [Storages](#storages) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Adding a Target](#adding-a-target) · [Test Targets](#test-targets) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Targeting](#targeting) · [The Three Inputs](#the-three-inputs) · [Holds](#holds) · [Struck Holds](#struck-holds) · [Moving Units](#moving-units) · [Storages](#storages) · [Networking](#networking) · [Data](#data) · [Events](#events) · [Adding a Target](#adding-a-target) · [Test Targets](#test-targets) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -124,6 +124,22 @@ One intent serves all three: whether an option is done at once or held is a prop
 
 ---
 
+## Struck Holds
+
+Design: [M_Continuous_Interaction › Holds That Strike](../../GDD/02_Systems/Interaction/M_Continuous_Interaction.md#holds-that-strike). Which targets have one, and what a strike does: [_Processing_Module › Strikes](../Processing/_Processing_Module.md#strikes).
+
+**Key statements**
+- `HoldTerms.Struck(seconds)` is a hold for one player whose bar begins anew while the button is down, and which keeps nothing once it is let go.
+- **Letting go with the button** is told to the target: `InteractionExecutor.RequestStopHold` carries how high the bar stood for the player, and the host calls `IStruckInteractable.Strike(optionId, playerId, height)` after it has ended the hold. A roll, a screen, a way out of reach end the hold without a height, and the target hears nothing.
+- **A full bar** is `CompleteHold`, as in every repeating hold.
+- **The bar the player sees is their own.** `PlayerInteractor.StrikeHeight01` counts on the player's machine from the moment the button became a hold, and is null while no struck hold runs. The replicated progress comes ten times a second and a round trip late, which is too coarse for a moment.
+
+**Key decisions**
+- The bar starts on the client before the host knows of it, and letting go reaches the host as late as the start did, so both ends of the hold are off by the same time and the host's own bar is not full before.
+- The height is sent and not worked out by the host: what the player saw is what counts.
+
+---
+
 ## Moving Units
 
 Design: [M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.md#a-press) and [A Hold](../../GDD/02_Systems/Interaction/M_Targeting.md#a-hold). What a move is and who carries it out: [_Inventory_Module › Moving](../Inventory/_Inventory_Module.md#moving).
@@ -138,7 +154,7 @@ Design: [M_Targeting › A Press](../../GDD/02_Systems/Interaction/M_Targeting.m
 - `CarryOut` moves what any of these offered, on the host with `InventoryTransfer`. A slot that the player picked in a window is no option: `MaterialStorage` moves that itself ([Storages](#storages)).
 - **The blocked reasons:** `BackpackFull` where there is something to take; else `TargetFull` where the target accepts a stack of the backpack and has no room for it (`MoveRefusal.NoRoom`); else `NothingToGive`. A fill takes nothing, so it has only the last two.
 - The option IDs are fixed in `UnitOptions`, one set for every target that moves units: taking a unit, giving one, filling, taking a stack. An ID that `CarryOut` does not know moves nothing, so a target's own options need other numbers.
-- An option says what it is about: `InteractionOption.About(objectKey, count)` adds the name of the item, and where a whole stack is taken how many units it would be. The prompt shows both ([_UI_Module › Interaction Prompt](../UI/_UI_Module.md#interaction-prompt)).
+- An option says what it is about: `InteractionOption.About(unit, count)` adds the unit, whose name the interface writes ([_UI_Module › Names of Units](../UI/_UI_Module.md#names-of-units)), or `About(objectKey)` something else that has a name, and where a whole stack is taken how many units it would be. The prompt shows both ([_UI_Module › Interaction Prompt](../UI/_UI_Module.md#interaction-prompt)).
 - `LooseStackTarget` is the target of a loose stack: a component on `PF_LooseStack` beside Inventory's `LooseStack`. It has a stack and no slots, so it writes its options itself (`WriteOptions`), with the IDs of `UnitOptions`. A pile takes longer than another stack ([Data](../Inventory/_Inventory_Module.md#data)), and a stack of one unit has no hold, so that the press does not wait for the tap time.
 - The object of a loose stack is pooled and goes when its last unit is taken, so whatever takes units comes last in a method.
 
@@ -156,6 +172,7 @@ Design: [M_Material_Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.m
 **Key statements**
 - `MaterialStorage` is the one class for all five storages, and for the leftover tray of a station: a target with one `NetworkInventory` and one `NetworkHold`. It moves nothing itself: its press and its fill are those of `UnitOptions` ([Moving Units](#moving-units)), and `InventoryTransfer` carries them out.
 - **Its option is a local one** (`OpenOption`), always offered: the interface opens the window ([_UI_Module › Storage](../UI/_UI_Module.md#storage)). A storage that only gives has none and offers `WriteTakeStack` in its place.
+- **What has such a window** is an `ISlotWindow`: its name, the slots it shows, and `Move`. The storages are one, and the assembly bench is the other ([_Processing_Module › The Bench](../Processing/_Processing_Module.md#the-bench)).
 - **A move in the window** is a `SlotMove`: the direction, the slot, the unit the player saw there, and whether the whole stack goes. `PlayerInteractor.Move` asks for it. The host checks the reach as for any intent, and moves nothing if the slot holds units that are not equal to the one that was seen (`ItemValue.StacksWith`). Filter, room and clocks are those of every move.
 - What the storages differ in is data: the `InventoryDefinition` with its slot count, its filter, the clock it holds up and whether it keeps to its first material ([_Inventory_Module › Data](../Inventory/_Inventory_Module.md#data)); a name key; and the prefab.
 - What lies in it is shown by Inventory's `SlotsView`: one unit of each stack at the place of its slot. The storage opens it with its slots and the presenter in `OnInjected`, on every spawn. The prefab has one place for each slot.
@@ -177,7 +194,7 @@ Design: [M_Material_Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.m
 | --- | --- | --- | --- |
 | `InteractionExecutor.RequestUse` | Owner → host | The player uses an option | Target, option ID |
 | `InteractionExecutor.RequestMove` | Owner → host | A click in the window of a storage | Storage, and the fields of the `SlotMove` |
-| `InteractionExecutor.RequestStopHold` | Owner → host | The button is released, a roll, a screen | — |
+| `InteractionExecutor.RequestStopHold` | Owner → host | The button is released, a roll, a screen | How high the bar of a struck hold stood when the button was let go |
 
 - **Authority:** the host. It looks the option up in the target's list again and carries it out only if it is there, available and not local, and if the target is in reach. An option that is held begins the player's hold; any other is done at once.
 - **Replicated state:** `InteractionExecutor.IsHolding`, which the host writes, and whatever a target replicates of itself, its `NetworkHold` included. A target's `GetOptions` reads only that, and the replicated slots of the acting player's inventory.
@@ -310,6 +327,7 @@ namespace Armotheca.Interaction
 ```csharp
 // Interaction/Domain/InteractionOption.cs
 using System;
+using Armotheca.Core;
 
 namespace Armotheca.Interaction
 {
@@ -332,7 +350,10 @@ namespace Armotheca.Interaction
         /// <summary>It runs while its button is held: every hold, and an option of the options button that takes time.</summary>
         public readonly bool IsHeld;
 
-        /// <summary>Text key of the item that it moves, or null.</summary>
+        /// <summary>The unit that it is about, without its clock: only what it is counts here. None where it is about no unit.</summary>
+        public readonly ItemValue Unit;
+
+        /// <summary>Text key of something else that it is about, or null.</summary>
         public readonly string ObjectKey;
 
         /// <summary>How many units a hold or the options button would take now, or 0 where the number says nothing.</summary>
@@ -345,6 +366,7 @@ namespace Armotheca.Interaction
             BlockedReason blocked,
             bool isLocal,
             bool isHeld,
+            in ItemValue unit = default,
             string objectKey = null,
             int count = 0
         )
@@ -355,6 +377,7 @@ namespace Armotheca.Interaction
             Blocked = blocked;
             IsLocal = isLocal;
             IsHeld = isHeld;
+            Unit = unit;
             ObjectKey = objectKey;
             Count = count;
         }
@@ -381,16 +404,22 @@ namespace Armotheca.Interaction
             return new InteractionOption(id, InteractionTrigger.Options, verbKey, BlockedReason.None, false, true);
         }
 
-        /// <summary>The same option, and which item it moves.</summary>
+        /// <summary>The same option, and which unit it moves.</summary>
+        public InteractionOption About(in ItemValue unit, int count = 0)
+        {
+            return new InteractionOption(Id, Trigger, VerbKey, Blocked, IsLocal, IsHeld, unit.WithClock(0), null, count);
+        }
+
+        /// <summary>The same option, and what it is about that is no unit, such as the work of a station. Null where only the number is told.</summary>
         public InteractionOption About(string objectKey, int count = 0)
         {
-            return new InteractionOption(Id, Trigger, VerbKey, Blocked, IsLocal, IsHeld, objectKey, count);
+            return new InteractionOption(Id, Trigger, VerbKey, Blocked, IsLocal, IsHeld, ItemValue.None, objectKey, count);
         }
 
         public bool Equals(InteractionOption other)
         {
             return Id == other.Id && Trigger == other.Trigger && VerbKey == other.VerbKey && Blocked == other.Blocked && IsLocal == other.IsLocal && IsHeld == other.IsHeld &&
-                   ObjectKey == other.ObjectKey && Count == other.Count;
+                   Unit.Equals(other.Unit) && ObjectKey == other.ObjectKey && Count == other.Count;
         }
 
         public override bool Equals(object other)
@@ -400,7 +429,7 @@ namespace Armotheca.Interaction
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, Trigger, VerbKey, Blocked, IsLocal, IsHeld, ObjectKey, Count);
+            return HashCode.Combine(HashCode.Combine(Id, Trigger, VerbKey, Blocked, IsLocal, IsHeld), Unit, ObjectKey, Count);
         }
     }
 }
@@ -567,7 +596,6 @@ What `Scripts/Interaction` holds on `master` and does not hold here ([Rebuild_Pl
 - **The targets that hold items:** sockets, weapon racks and the shelves of the hall, each with its system.
 - **In the code of storages:** the definition of a kind of storage, for the building menu; the list of all storages, which the supply hatch asks; the label with the name and the number of units. The rest: [M_Material_Storage › Waits](../../GDD/02_Systems/Inventory/M_Material_Storage.md#waits-for-later-steps).
 - **Further blocked reasons:** each with the target that gives it.
-- **Presses judged by timing, gauges and holds that play themselves:** with the mini-games of Crafting.
 - **A target that goes before all others:** with the first action that one finishes.
 - **A hold that confirms something and starts over when let go:** with its first user.
 - **The list of the characters in a session:** with the first system that asks for a teammate's character.

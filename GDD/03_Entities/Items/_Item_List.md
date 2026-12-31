@@ -40,7 +40,7 @@ A material has an identity that letters, names and looks use. It has no Element.
 
 A raw comes from a realm, and no station makes it. Every raw is a solid: a mob's essence comes home as its essence core, and sap comes home as a clot.
 
-Four of them are timbers, one for each realm: Ironwood, Ash Wood, Ebony and Willow.
+Four of them are timbers, one for each realm: Ironwood, Ash Wood, Ebony and Willow. They are the stocks of every Hilt and shaft ([M_Quality › Stocks](../../02_Systems/Crafting/M_Quality.md#stocks)).
 
 | Raw |
 | --- |
@@ -77,7 +77,7 @@ What a station leaves over besides its product. The mark says that Smoke drifts 
 
 What the stations make. Five of them are a name for another material with a condition on it, which is what the third column says: when the condition fades, the unit is the plain material again ([M_Item_Conditions › Where Conditions Are Used](../../02_Systems/Inventory/M_Item_Conditions.md#where-conditions-are-used)). The mark says which material bursts ([M_Item_Conditions › Clocks](../../02_Systems/Inventory/M_Item_Conditions.md#one-clock-per-material)).
 
-The last three columns are the recipe ([M_Material_Processing › Recipes](../../02_Systems/Processing/M_Material_Processing.md#recipes)): the station, what goes in and what is left over. One unit of each ingredient goes in unless a number stands before it, and one unit comes out. Which of the stations are in the game: [_Prop_List › Stations](../Props/_Prop_List.md#stations).
+The last three columns are the recipe ([M_Material_Processing › Recipes](../../02_Systems/Processing/M_Material_Processing.md#recipes)): the station, what goes in and what is left over. One unit of each ingredient goes in unless a number stands before it, and one unit comes out. Which of the stations are in the game: [_Prop_List › Stations](../Props/_Prop_List.md#stations). A Turned Shaft keeps the timber it is made from as its stock ([M_Quality › Stocks](../../02_Systems/Crafting/M_Quality.md#stocks)). Which materials go into a modifier: [M_Weapon_Modifiers › The Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md#the-modifiers).
 
 | Material | State | A name for | Mark | Made at | From | Leaves |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -134,7 +134,7 @@ Two Shards show what they are: an Attuned Shard turns towards its Element, and a
 
 ### Blade Metals
 
-What the Ember Stand makes Hot. Only the hot Iron Ingot has a name of its own.
+What the Ember Stand makes Hot, and what a Blade is forged from. Only the hot Iron Ingot has a name of its own.
 
 | Blade metal |
 | --- |
@@ -142,6 +142,18 @@ What the Ember Stand makes Hot. Only the hot Iron Ingot has a name of its own.
 | Cast Steel |
 | Star-steel |
 | Layered Billet |
+
+### Components
+
+The two parts of a weapon ([M_Assembly › Foundation and Payload](../../02_Systems/Crafting/M_Assembly.md#foundation-and-payload)). They are made at stations as a material is, and the columns say the same. The first ingredient is the stock of the component: any of the materials it names, or the timber of the Turned Shaft ([M_Quality › Stocks](../../02_Systems/Crafting/M_Quality.md#stocks)).
+
+| Component | Made at | From |
+| --- | --- | --- |
+| Blade | Rune Anvil | Iron Ingot, Cast Steel, Star-steel or Layered Billet that is Hot |
+| Hilt | Carving Spindle | Turned Shaft |
+| Short Shaft | Carving Spindle | Turned Shaft |
+| Long Shaft | Carving Spindle | Turned Shaft |
+| Core | Spirit Stand | Verdant Essence, Salamander Essence, Wraith Essence or Void Essence + Wire |
 
 ### Fire
 
@@ -187,8 +199,7 @@ The four Primordial Catalysts ([E_Primordial_Catalyst](Catalysts/E_Primordial_Ca
 What the list holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **The tier of every material:** with Research. **Where every raw comes from:** with Exploration.
-- **The Rejected Weapon,** the raw of Scrap. It is any finished weapon that the team puts into the Slime Vat, so it is a weapon and no item of its own; its row returns with the Slime Vat, after Crafting.
+- **The Rejected Weapon,** the raw of Scrap. It is any finished weapon that the team puts into the Slime Vat, so it is a weapon and no item of its own; its row returns with the Slime Vat.
 - **What a helper is made from, what it does and how two are merged:** with Transport.
-- **The stocks of the components** and what each sets on a weapon, and the modifiers that the materials go into: with Crafting.
-- **The docs of the weapons and of the components:** with Crafting. **The doc of the catalysts,** with their guardians and their pedestal: with Endgame.
+- **The doc of the catalysts,** with their guardians and their pedestal: with Endgame.
 - **What a letter says:** with Orders.

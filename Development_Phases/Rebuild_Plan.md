@@ -4,7 +4,7 @@
 
 **Focus:** Bring the game and its docs back one system at a time, simple systems first, so that every system that is back has a design doc, a technical doc and code that agree.
 
-**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Step 4: What Was Left Out](#step-4-what-was-left-out) · [Step 5: What Was Left Out](#step-5-what-was-left-out) · [Step 6: What Was Left Out](#step-6-what-was-left-out) · [Step 7: What Was Left Out](#step-7-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
+**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Step 4: What Was Left Out](#step-4-what-was-left-out) · [Step 5: What Was Left Out](#step-5-what-was-left-out) · [Step 6: What Was Left Out](#step-6-what-was-left-out) · [Step 7: What Was Left Out](#step-7-what-was-left-out) · [Step 8: What Was Left Out](#step-8-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
 
 ---
 
@@ -69,7 +69,7 @@ A system depends only on systems that are back. Where its docs or its code on `m
 | 5 | Inventory | The inventory model, the scene inventory and the player inventory; the presses that take and give. A slot holds a stack ([M_Item › Stacks](../GDD/02_Systems/Inventory/M_Item.md#stacks)), in every inventory | Back, 2026-12-30. What was left out: [below](#step-5-what-was-left-out) |
 | 6 | Storage | The five storages and their inventory; since step 7 also the window in which a player picks what to take and give | Back, 2026-12-31. What was left out: [below](#step-6-what-was-left-out) |
 | 7 | Stations | What a station does with what lies on it: works, recipes, fires, stands and circles, worked by a player or by itself. Without building and transport | Back, 2026-12-31. What was left out: [below](#step-7-what-was-left-out) |
-| 8 | Crafting | Components, Quality, assembly and modifiers | Not started |
+| 8 | Crafting | Components with a stock and a Quality, made in strikes; the assembly of two into a weapon, and its name; modifiers. With it the three stations a Core needs | In work since 2026-12-31 |
 | 9 | Orders | Clients, letters, delivery and gold: the way from a raw to a weapon to a client can be played | Not started |
 | 10 | Building | The grid, and placing, moving and taking down stations and storages | Not started |
 | 11 | Transport | Pixies with their wisps, nixies with their streams, imps and the Spirit Stand that makes them | Not started |
@@ -305,6 +305,43 @@ Changed besides Processing:
 - **Inventory:** what an inventory no longer takes after a clock has ended leaves it, which is the general rule behind the thawed block of step 6 ([M_Item_Conditions › What Leaves Its Place](../GDD/02_Systems/Inventory/M_Item_Conditions.md#what-leaves-its-place)); units can be used up; an inventory can be opened without an asset.
 - **Interaction:** a target can accept into several inventories, and a storage can only give ([_Interaction_Module › Moving Units](../Technical_Design/Interaction/_Interaction_Module.md#moving-units)); a hold begins and ends with the work of its target ([Holds](../Technical_Design/Interaction/_Interaction_Module.md#holds)).
 - **Core:** the services of a network module are injected with its component, so its owner no longer hands them on. **Inventory** has one view for what lies in any inventory. Both were proposed in the review of step 6.
+
+### Step 8: What Was Left Out
+
+Step 8 brought back how a weapon is made: the hub [_Crafting_System](../GDD/02_Systems/Crafting/_Crafting_System.md) with [M_Quality](../GDD/02_Systems/Crafting/M_Quality.md), [M_Assembly](../GDD/02_Systems/Crafting/M_Assembly.md), [M_Weapon_Naming](../GDD/02_Systems/Crafting/M_Weapon_Naming.md) and [M_Weapon_Modifiers](../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md), the strikes of [M_Processing_Mini_Game](../GDD/02_Systems/Processing/M_Processing_Mini_Game.md), the feature [F02_Weapon_Crafting](../GDD/01_Features/F02_Weapon_Crafting.md), the docs of the five components, the three weapons and the [assembly bench](../GDD/03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md), three interfaces ([UI_Assembly_Bench](../GDD/05_UI/Screens/UI_Assembly_Bench.md), [UI_Timing_Bar](../GDD/05_UI/Hud/UI_Timing_Bar.md), [UI_Weapon_Modifiers](../GDD/05_UI/Widgets/UI_Weapon_Modifiers.md)) and the [balancing sheet](../GDD/06_Balancing/Crafting.md). On the technical side the [Crafting module](../Technical_Design/Crafting/_Crafting_Module.md) is back, and Items, Processing, Interaction and UI got their parts of it. In the game the Essence Extractor, the Drawing Eye, the Spirit Stand and the assembly bench stand in the workshop beside the first nine stations; a player goes from ore and wood to a named sword, wand or staff with a Quality of their own making, works modifiers into it and puts it into its slot.
+
+What stayed on `master`, and what it waits for. Each doc says itself what it waits for; this table links it, and holds what no doc owns:
+
+| Left out | Waits for |
+| --- | --- |
+| Sixteen of the 24 modifiers; what a modifier does in a fight; fading; research | [M_Weapon_Modifiers › Waits](../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md#waits-for-later-steps) |
+| What Quality and Base Damage are good for | [M_Quality › Waits](../GDD/02_Systems/Crafting/M_Quality.md#waits-for-later-steps) |
+| The attack of each weapon | [E_Sword](../GDD/03_Entities/Items/Weapons/E_Sword/E_Sword.md#waits-for-later-steps), [E_Wand](../GDD/03_Entities/Items/Weapons/E_Wand/E_Wand.md#waits-for-later-steps), [E_Staff](../GDD/03_Entities/Items/Weapons/E_Staff/E_Staff.md#waits-for-later-steps) |
+| The helpers of the Spirit Stand, and an imp that makes a component | [_Prop_List › Waits](../GDD/03_Entities/Props/_Prop_List.md#waits-for-later-steps), [M_Processing_Mini_Game › Waits](../GDD/02_Systems/Processing/M_Processing_Mini_Game.md#waits-for-later-steps) |
+| In the code of crafting | [_Crafting_Module › Waits](../Technical_Design/Crafting/_Crafting_Module.md#waits-for-later-steps) |
+| The greybox generator. The prefabs of the three stations and the bench and their place in `Workshop` were made once by an editor script that is not kept | The first step whose content it writes |
+
+What the build on `master` did differently, each told where it is built:
+
+- **The parts of a weapon were fields of every unit** ([_Crafting_Module › Architecture](../Technical_Design/Crafting/_Crafting_Module.md#architecture--implementation-approaches)).
+- **The bench was a class of its own** with three sockets. It is a station ([_Processing_Module › The Bench](../Technical_Design/Processing/_Processing_Module.md#the-bench)).
+- **A strike was a press,** each kind of work a class with its settings, and the Core had a gauge to hold ([_Processing_Module › Strikes](../Technical_Design/Processing/_Processing_Module.md#strikes)).
+
+The owner's decisions of 2026-12-31 in this step, each told in its doc:
+
+- **The step has three parts** that can each be played: components, the bench, modifiers.
+- **The three stations of the Core come with it.**
+- **Letting go in the zone strikes,** the same at all three stations; whoever keeps holding skips it ([M_Processing_Mini_Game](../GDD/02_Systems/Processing/M_Processing_Mini_Game.md)).
+- **The bench is used like a station, with a window** ([M_Assembly › Using the Bench](../GDD/02_Systems/Crafting/M_Assembly.md#using-the-bench)).
+- **The material decides the modifier, and eight are in the game** ([M_Weapon_Modifiers](../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md#the-modifiers)).
+- **Nothing fades and nothing has to be researched** until expeditions and research are back.
+- **Keen, Slayer and Layered keep their metals, a weapon cannot be taken apart, and the foundation adds nothing to Base Damage.**
+
+Changed besides Crafting:
+
+- **Items:** a Turned Shaft keeps the timber it was made from, so shafts of two timbers no longer stack ([M_Item › Equal Units](../GDD/02_Systems/Inventory/M_Item.md#equal-units)).
+- **Interaction:** a hold can strike when it is let go ([_Interaction_Module › Struck Holds](../Technical_Design/Interaction/_Interaction_Module.md#struck-holds)), and an option carries the unit it is about.
+- **Processing:** an ingredient can ask for a condition its material has no name for.
 
 ## Open Points for Later Steps
 

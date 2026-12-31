@@ -41,7 +41,7 @@ Modules are grouped into five layers. A layer is a ranking for dependencies, not
 | L0 Foundation | Core, Networking | Dependency-injection base, contracts (ports), rule-free local services; session, lobby and transport |
 | L1 Mechanics | Movement, Interaction, Inventory | What a player character and an item can do, independent of the workshop loop. Interaction references Movement and Inventory |
 | L2 Team state | — | The team's persistent state |
-| L3 Features | Processing | The game loop built from mechanics and team state |
+| L3 Features | Crafting, Processing. Processing references Crafting | The game loop built from mechanics and team state |
 | L4 Presentation | UI | Views, sounds, music and particles of every module; nothing depends on them |
 
 Every module may reference Core, and L4 may reference every module below it. Which module references which, and which modules are not back: [_Module_Map](../_Module_Map.md#modules). A module that comes back or is new gets its layer here ([Adding a Module](#adding-a-module)).

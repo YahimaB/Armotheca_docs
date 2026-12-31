@@ -25,6 +25,7 @@ References for the chains: *Factorio* and *Satisfactory* (old products feed new 
 | ID | Summary | Status |
 | --- | --- | --- |
 | [M_Material_Processing](M_Material_Processing.md) | What a station does with what lies on it, and what it needs to run: kinds, stands, works and recipes, its inventories, jobs, leftovers and fires | Draft |
+| [M_Processing_Mini_Game](M_Processing_Mini_Game.md) | The strikes a component is made in, which set its Quality | Draft |
 
 What a unit of material is, its state, its conditions and its clock, what an inventory is and where materials wait between two stations are told in [_Inventory_System](../Inventory/_Inventory_System.md).
 
@@ -41,7 +42,7 @@ What a unit of material is, its state, its conditions and its clock, what an inv
 
 ## Interactions
 
-A material comes to a station out of a player's backpack, and the product goes back into it ([M_Inventory_Player](../Inventory/M_Inventory_Player.md)), and waits in a storage between two stations ([M_Material_Storage](../Inventory/M_Material_Storage.md)). Its clock says how far it can go ([M_Item_Conditions](../Inventory/M_Item_Conditions.md)). A station is used with the three inputs of every target, and working one is a hold ([_Interaction_System](../Interaction/_Interaction_System.md)).
+A material comes to a station out of a player's backpack, and the product goes back into it ([M_Inventory_Player](../Inventory/M_Inventory_Player.md)), and waits in a storage between two stations ([M_Material_Storage](../Inventory/M_Material_Storage.md)). Its clock says how far it can go ([M_Item_Conditions](../Inventory/M_Item_Conditions.md)). A station is used with the three inputs of every target, and working one is a hold ([_Interaction_System](../Interaction/_Interaction_System.md)). The chains end in components, which become weapons, and in the materials of modifiers ([_Crafting_System](../Crafting/_Crafting_System.md)).
 
 ### When Something Stops
 
@@ -53,6 +54,7 @@ What a station says when it stands still ([UI_Station_Marker](../../05_UI/World/
 | Its leftover tray is full | [Leftovers](M_Material_Processing.md#leftovers) |
 | Its fire is out | [A Hearth That Runs Empty](M_Material_Processing.md#a-hearth-that-runs-empty) |
 | Units are missing | [A Job](M_Material_Processing.md#a-job) |
+| The component carries two other modifiers, or this one already | [M_Weapon_Modifiers › Working One In](../Crafting/M_Weapon_Modifiers.md#working-one-in) |
 | It wants hands | [Alone or by Hand](M_Material_Processing.md#alone-or-by-hand) |
 
 A unit that lies on the floor beside a station has set or faded while it waited ([What a Station Holds](M_Material_Processing.md#what-a-station-holds)), or the station was set to another work ([One Work at a Time](M_Material_Processing.md#one-work-at-a-time)).
@@ -65,12 +67,11 @@ A unit that lies on the floor beside a station has set or faded while it waited 
 
 ## UI
 
-- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Options](../../05_UI/Screens/UI_Options.md), [UI_Station_Marker](../../05_UI/World/UI_Station_Marker.md)
+- [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Options](../../05_UI/Screens/UI_Options.md), [UI_Station_Marker](../../05_UI/World/UI_Station_Marker.md), [UI_Timing_Bar](../../05_UI/Hud/UI_Timing_Bar.md)
 
 ## Waits for Later Steps
 
 What the system holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)). What the stations wait for: [M_Material_Processing › Waits](M_Material_Processing.md#waits-for-later-steps).
 
-- **`M_Processing_Mini_Game`:** the timing that sets the Quality of a component. With Crafting.
 - **`M_Station_Building`:** how the team builds and arranges its floor on a grid. With Building.
 - **`M_Material_Transport`:** how a unit gets from one place to another without a player, by pixies with their wisps and nixies with their streams. With Transport.

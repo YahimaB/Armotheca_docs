@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_UI_Flow](../../GDD/05_UI/_UI_Flow.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md) · **Composition:** [UI Composition](../../Guidelines/UI_Composition.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Containers](#containers) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Events](#events) · [Main Menu](#main-menu) · [Join and Lobby](#join-and-lobby) · [Settings and Controls](#settings-and-controls) · [Pause](#pause) · [Notice](#notice) · [Interaction Prompt](#interaction-prompt) · [Backpack](#backpack) · [Weapon Slots](#weapon-slots) · [HUD Hints](#hud-hints) · [Player Name](#player-name) · [Options](#options) · [Storage](#storage) · [Station Marker](#station-marker) · [The Prefabs](#the-prefabs) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Containers](#containers) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Events](#events) · [Main Menu](#main-menu) · [Join and Lobby](#join-and-lobby) · [Settings and Controls](#settings-and-controls) · [Pause](#pause) · [Notice](#notice) · [Interaction Prompt](#interaction-prompt) · [Timing Bar](#timing-bar) · [Names of Units](#names-of-units) · [Backpack](#backpack) · [Weapon Slots](#weapon-slots) · [HUD Hints](#hud-hints) · [Player Name](#player-name) · [Options](#options) · [Storage](#storage) · [Assembly Bench](#assembly-bench) · [Station Marker](#station-marker) · [The Prefabs](#the-prefabs) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -30,6 +30,9 @@ status: Draft
 | [UI_Options](../../GDD/05_UI/Screens/UI_Options.md) | [Options](#options) |
 | [UI_Storage](../../GDD/05_UI/Screens/UI_Storage.md) | [Storage](#storage) |
 | [UI_Station_Marker](../../GDD/05_UI/World/UI_Station_Marker.md) | [Station Marker](#station-marker) |
+| [UI_Timing_Bar](../../GDD/05_UI/Hud/UI_Timing_Bar.md) | [Timing Bar](#timing-bar) |
+| [UI_Assembly_Bench](../../GDD/05_UI/Screens/UI_Assembly_Bench.md) | [Assembly Bench](#assembly-bench) |
+| [UI_Weapon_Modifiers](../../GDD/05_UI/Widgets/UI_Weapon_Modifiers.md), [M_Weapon_Naming](../../GDD/02_Systems/Crafting/M_Weapon_Naming.md) | [Names of Units](#names-of-units) |
 
 ---
 
@@ -186,6 +189,23 @@ What the interface consumes of other modules is in their Events tables: [_Core_M
 - **A line names what its option is about:** the item after the verb, and behind it the number of units where a hold or the options button would take more than one ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
 - **Its bar** shows `PlayerInteractor.Progress01`, the replicated progress of the target, once per frame. `ProgressBar.Show` sets the fill only when the value differs from the one shown; the station marker has the same bar. A bar has a canvas of its own. A guest's bar moves in the steps the progress is sent in.
 
+## Timing Bar
+
+What it shows: [UI_Timing_Bar](../../GDD/05_UI/Hud/UI_Timing_Bar.md).
+
+- **`TimingBar`** stands on the HUD. Once per frame it puts its cursor at `PlayerInteractor.StrikeHeight01`, which is counted on this machine ([_Interaction_Module › Struck Holds](../Interaction/_Interaction_Module.md#struck-holds)), and is hidden while that is null.
+- **The zones** come from `ProcessingSettings`, once when it appears. The number of the strike and the last result are read from the target, a `Workstation`, and written when they change.
+- **The progress bar of the prompt** is hidden while a struck hold runs.
+
+## Names of Units
+
+What they are: [M_Weapon_Naming](../../GDD/02_Systems/Crafting/M_Weapon_Naming.md), [UI_Weapon_Modifiers](../../GDD/05_UI/Widgets/UI_Weapon_Modifiers.md).
+
+- **`ItemWords.NameOf(unit)`** is the one place that names a unit. A plain unit has its text; a component and a Turned Shaft put the word of their stock before it; a weapon puts both stocks before it, the word of its Element at the front and its Action at the end. The formats are texts.
+- **Whoever names a unit has the unit,** not a key: an option of a target carries it ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
+- **`ItemWords.DetailsOf`** adds for a component and a weapon the Quality with its tier, the Base Damage, the modifiers with their groups, and for a weapon with a treatment how long it lasts. The numbers come from Crafting's rules.
+- **`ItemWords.ModifiersOf(unit)`** is the short list over a weapon slot of the HUD.
+
 ## Backpack
 
 - **`BackpackScreen`** is a screen of the in-game prefab. It reads the local player's `PlayerInventory` ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)) and changes nothing itself: every action is an intent, and the screen shows what comes back.
@@ -231,6 +251,13 @@ What the window shows and does: [UI_Storage](../../GDD/05_UI/Screens/UI_Storage.
 - **Whether a stack can move** depends on the room on the other side, so a change there refreshes every slot of the panel, and one on its own side only that slot.
 - **`MoveHint`** writes what the two buttons would do with the selected stack, or the reason why nothing moves. It names the options button by `ButtonNames`; the click and the submit button are fixed and stand in `GameTexts`.
 - **`ItemSlot`, `SlotSelection` and `DetailsValue`** are those of the [backpack](#backpack).
+
+## Assembly Bench
+
+What the window shows and does: [UI_Assembly_Bench](../../GDD/05_UI/Screens/UI_Assembly_Bench.md).
+
+- **`AssemblyBenchScreen`** is the window of a storage with other slots on the left: both screens derive from `AbstractExchangeScreen`, and share `SlotExchange`, `ExchangePanel` and `MoveHint` ([Storage](#storage)).
+- **`WeaponPreview`** writes the weapon that the two parts would make, when a slot of the bench changes, from `Workstation.TryPreview`.
 
 ## Station Marker
 

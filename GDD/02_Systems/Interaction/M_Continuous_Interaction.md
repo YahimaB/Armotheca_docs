@@ -13,7 +13,7 @@ status: Draft
 
 Triggered by holding the button: interact, or the options button for an option that takes time ([M_Targeting › The Three Inputs](M_Targeting.md#the-three-inputs)). A progress indicator fills over time and the action is done when it is full.
 
-**Contents:** [Progress](#progress) · [Holding Together](#holding-together) · [What Ends a Hold](#what-ends-a-hold) · [Rooted](#rooted) · [Holds That Move Units](#holds-that-move-units)
+**Contents:** [Progress](#progress) · [Holding Together](#holding-together) · [What Ends a Hold](#what-ends-a-hold) · [Rooted](#rooted) · [Holds That Strike](#holds-that-strike) · [Holds That Move Units](#holds-that-move-units)
 
 ## Progress
 
@@ -44,6 +44,10 @@ A hold never traps a player and never goes on without one.
 
 A player who holds is rooted until the hold ends. What a rooted character can do: [_Movement_System › Interactions](../Movement/_Movement_System.md#interactions).
 
+## Holds That Strike
+
+Where a component is made, letting go of the button is an act of its own: it strikes, and the moment decides how well ([M_Processing_Mini_Game](../Processing/M_Processing_Mini_Game.md)). Such a hold keeps no progress: the bar begins anew with every strike, and what stays on the object are the strikes that were made.
+
 ## Holds That Move Units
 
 Two holds move units: taking a loose stack, which at a pile of powder is the sweeping up ([M_Item_Conditions › A Pile](../Inventory/M_Item_Conditions.md#a-pile)), and filling a storage ([M_Material_Storage](../Inventory/M_Material_Storage.md#filling-and-taking)) or a station that works alone ([M_Material_Processing](../Processing/M_Material_Processing.md#using-a-station)). How many units each moves: [M_Targeting › A Hold](M_Targeting.md#a-hold).
@@ -61,10 +65,9 @@ Values: [Interaction › Continuous Interaction](../../06_Balancing/Interaction.
 
 ## Used By
 
-- [F07_Co_Op](../../01_Features/F07_Co_Op.md)
+- [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md), [F07_Co_Op](../../01_Features/F07_Co_Op.md)
 
 ## Waits for Later Steps
 
 - **The other holds of the game:** harvesting a node and planting a rig with Exploration, reviving a teammate with Combat.
 - **A hit that ends a hold:** with Combat, the first system that deals damage.
-- **A timing mini-game inside a hold:** with Crafting.

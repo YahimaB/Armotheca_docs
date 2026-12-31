@@ -13,13 +13,13 @@ Values marked `*` are initial values not yet validated by playtest.
 
 How long a unit lasts, and how many units a stack holds: [Inventory › Clocks](Inventory.md#clocks), [Stack Sizes](Inventory.md#stack-sizes).
 
-**Contents:** [Stations](#stations) · [Lumps](#lumps) · [Fires](#fires)
+**Contents:** [Stations](#stations) · [Strikes](#strikes) · [Lumps](#lumps) · [Fires](#fires)
 
 ## Stations
 
 Owner: [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md)
 
-One job of each station. A station whose works differ has the time of each. "Alone" begins by itself and needs nobody; every other word is what a player does in a hold. What a job takes and gives: [_Item_List › Materials](../03_Entities/Items/_Item_List.md#materials).
+One job of each station. A station whose works differ has the time of each. "Alone" begins by itself and needs nobody; every other word is what a player does in a hold. What a job takes and gives: [_Item_List › Materials](../03_Entities/Items/_Item_List.md#materials) and [Components](../03_Entities/Items/_Item_List.md#components). For a component it is the time of all its strikes together. Working a modifier in is a job of the station that makes the component ([M_Weapon_Modifiers › Working One In](../02_Systems/Crafting/M_Weapon_Modifiers.md#working-one-in)). The assembly bench: [Crafting › Assembly](Crafting.md#assembly).
 
 | Station | Work | Duration | Max players | Fire |
 | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ One job of each station. A station whose works differ has the time of each. "Alo
 | Essence Extractor | Alone | 8 s* |  |  |
 | Drawing Eye | Pull | 4 s* | 1* |  |
 | Rivet Stamp | Stamp | 3 s* | 1* |  |
-| Spirit Stand | Alone | 8 s* |  |  |
+| Spirit Stand | Bind | 4.5 s* (Core), 3 s* (a modifier) | 1* |  |
 | Mingling Crucible | Stir | 6 s* (Molten Steel), 8 s* (Star-steel) | 2* | Hearth |
 | Casting Bed | Alone | 12 s* |  |  |
 | Grinding Maw | Grind | 5 s* (Flux, Brimstone Powder), 4 s* (Blasting Powder) | 2* |  |
@@ -58,6 +58,21 @@ One job of each station. A station whose works differ has the time of each. "Alo
 
 Speed of each extra player: [Interaction › Continuous Interaction](Interaction.md#continuous-interaction).
 
+## Strikes
+
+Owner: [M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.md)
+
+| Parameter | Value | Notes |
+| --- | --- | --- |
+| Strikes per component | 3* | The time of the job is shared equally among them |
+| Base Quality | 60* | So three plain strikes give a Standard component |
+| Perfect strike | +13 Quality* | Three of them give a Flawless one |
+| Good strike | +5 Quality* |  |
+| Off-beat strike | −8 Quality* |  |
+| Perfect zone | 70–85% of the bar* |  |
+| Good zone | 60–93% of the bar* | The perfect zone lies in it |
+| Letting go is a strike from | 40% of the bar* | Before that the hammer is put down |
+
 ## Lumps
 
 Owner: [M_Material_Processing › Softening a Lump](../02_Systems/Processing/M_Material_Processing.md#softening-a-lump)
@@ -81,5 +96,4 @@ What the sheet holds on `master` and this branch does not have yet ([Rebuild_Pla
 
 - **Station building** (what a station costs, the grid and the size of each station) and **how long Blasting Powder holds out beside a lit fire:** with Building.
 - **Transport:** the perches of a station and a storage, the pace of an imp, the speed and the reach of a line, merging helpers.
-- **The timing of the three component stations,** the starting Quality of each, and working a modifier in: with Crafting.
-- **How many units of essence an essence core gives:** with the Essence Extractor.
+- **How long the Spirit Stand takes for a helper,** which it makes without hands (8 s*): with Transport.

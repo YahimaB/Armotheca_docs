@@ -47,6 +47,7 @@ Armotheca_docs/
 - [Research](GDD/02_Systems/Progression/M_Research.md): the technology tree of eight tiers, with its picture; stations in [_Prop_List](GDD/03_Entities/Props/_Prop_List.md#stations), recipes in [_Item_List](GDD/03_Entities/Items/_Item_List.md#materials), modifiers in [M_Weapon_Modifiers](GDD/02_Systems/Crafting/M_Weapon_Modifiers.md)
 - [Inventory](GDD/02_Systems/Inventory/_Inventory_System.md): the base system: what an item is, what a unit of material is, and what an inventory is, from a player's backpack to the floor
 - [Processing](GDD/02_Systems/Processing/_Processing_System.md): what a station does with what lies on it
+- [Crafting](GDD/02_Systems/Crafting/_Crafting_System.md): how two components become a weapon, its two stats and its modifiers
 - [_Feature_List](GDD/01_Features/_Feature_List.md): all features with priority and milestone
 - [_Module_Map](Technical_Design/_Module_Map.md): all systems with their design and technical docs; each system hub links its balancing sheet
 - Entities: [E_Player](GDD/03_Entities/Player/E_Player/E_Player.md) · [_Mob_Roster](GDD/03_Entities/Mobs/_Mob_Roster.md) · [_Client_Roster](GDD/03_Entities/NPCs/Clients/_Client_Roster.md) · [_Item_List](GDD/03_Entities/Items/_Item_List.md) · [_Prop_List](GDD/03_Entities/Props/_Prop_List.md)

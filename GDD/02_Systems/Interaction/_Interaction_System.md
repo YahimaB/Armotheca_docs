@@ -47,7 +47,7 @@ Movement decides when a player can interact at all, and a hold decides how a pla
 
 What the design of interaction holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The goal of a physical workshop,** where parts are snapped into sockets: with Crafting. What each mechanic waits for is in its own doc.
+- **What each mechanic waits for** is in its own doc.
 - **The targets of the game** (nodes, doors, downed teammates): each with its system. Loose stacks, storages and stations are back; besides them the workshop holds test targets ([Rebuild_Plan › Step 3](../../../Development_Phases/Rebuild_Plan.md#step-3-what-was-left-out)).
 
 ## Open Questions

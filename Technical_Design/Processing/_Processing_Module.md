@@ -10,13 +10,16 @@ status: Draft
 
 > **Design:** [_Processing_System](../../GDD/02_Systems/Processing/_Processing_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Stations](#stations) · [Works](#works) · [Jobs](#jobs) · [Fires](#fires) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Adding a Station](#adding-a-station) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Stations](#stations) · [Works](#works) · [Jobs](#jobs) · [Strikes](#strikes) · [The Bench](#the-bench) · [Fires](#fires) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Adding a Station](#adding-a-station) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
 | GDD doc | Implemented in |
 | --- | --- |
 | [_Processing_System](../../GDD/02_Systems/Processing/_Processing_System.md) | [Architecture](#architecture--implementation-approaches); why a station stands still: [Jobs](#jobs) |
+| [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mini_Game.md) | [Strikes](#strikes) |
+| [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md), [E_Assembly_Bench](../../GDD/03_Entities/Props/Workstations/E_Assembly_Bench/E_Assembly_Bench.md) | [The Bench](#the-bench) |
+| [M_Weapon_Modifiers › Working One In](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md#working-one-in) | [Works](#works) |
 | [M_Material_Processing](../../GDD/02_Systems/Processing/M_Material_Processing.md) | [Stations](#stations), [Works](#works), [Jobs](#jobs), [Fires](#fires); what leaves the input when its clock ends: [_Inventory_Module › Clocks](../Inventory/_Inventory_Module.md#clocks) |
 | [_Prop_List › Stations](../../GDD/03_Entities/Props/_Prop_List.md#stations) | [Data](#data) |
 | [UI_Station_Marker](../../GDD/05_UI/World/UI_Station_Marker.md), [UI_Options](../../GDD/05_UI/Screens/UI_Options.md) | State here; the views in [_UI_Module › Station Marker](../UI/_UI_Module.md#station-marker) and [Options](../UI/_UI_Module.md#options) |
@@ -152,7 +155,7 @@ classDiagram
 
 ## Technical Specifications
 
-- **Dependencies:** `Armotheca.Processing` references Core, Inventory and Interaction.
+- **Dependencies:** `Armotheca.Processing` references Core, Inventory, Interaction and Crafting.
 - **An idle station does not tick.** A job is looked for when a slot changes, and only a station with a job that runs by itself ticks. What an idle one costs, on every peer, is the comparison per frame of its marker and its flame ([Events](#events)).
 - **Works per station:** the list of options holds them all, so their number is bound by `InteractionOption.MaxPerTarget`.
 
@@ -176,6 +179,7 @@ classDiagram
 - A job uses its units up as it begins and remembers only what it gives. So nothing in it can set or fade, and no slots are needed for a running job.
 - The tray is a storage that only gives, so what a player does there is written already.
 - Softening a lump is a work whose ingredient is a lump, so it needs no rule of its own.
+- Joining two parts and working a modifier in are works too: something goes in, a player holds, one thing comes out. What they give is a rule of Crafting ([_Crafting_Module](../Crafting/_Crafting_Module.md)), and a station needs no second class for them.
 
 ### Rejected
 
@@ -183,6 +187,8 @@ classDiagram
 - **Approach B — One behaviour class per kind:** Maker, Mixer and Circle would be the same class three times, and a Stand differs only in what its recipe gives.
 - **Approach C — One input socket and recipes from one item to one item** (the first build): cannot hold two units, a condition or a leftover.
 - **Approach D — One workstation with a component each for its hands, its intake, its jobs, its tray and its steps** (the build on `master`): nine classes passed one state around; replicated slots and holds that are fields now do most of what they did. `StationJobs` is no way back to it: the state of the job is its own, and nothing else writes it.
+- **Approach F — An `AssemblyBench` of its own** (the build on `master`): it had sockets, a strike and an output that a station has as its input, its hold and its output, and it wrote its options a second time.
+- **Approach G — One work for each modifier:** 24 rows in a list that has room for 16 options, and a player would name what the material in their backpack says already.
 
 ---
 
@@ -205,9 +211,20 @@ classDiagram
 ## Works
 
 - `StationWork.Accepts(unit, slot)` and `StationIngredient.Matches(unit)` are pure. A unit fits an ingredient that names its material under exactly its conditions ([Items › Material Conditions](../Inventory/Items.md#material-conditions)), and is a lump exactly where the ingredient asks for one. A condition is asked for by the name of the material that has it, such as the Glowing Ingot.
-- `Make(unit)` gives the product: a fresh unit of `Product`, or, where the work lays conditions, the unit of the first ingredient with them.
+- **What a job gives** follows from the work, and `Make` works it out from what lies in the input:
+
+  | The work | Gives |
+  | --- | --- |
+  | Has a product that keeps nothing | A fresh unit of it |
+  | Has a product that comes in stocks: a Turned Shaft, a component | A unit of it with the stock of the first ingredient ([_Crafting_Module › Parts](../Crafting/_Crafting_Module.md#parts)), and for a component the Quality of the job ([Strikes](#strikes)) |
+  | Has a weapon as its product | The weapon joined from both ingredients ([The Bench](#the-bench)) |
+  | Lays conditions | The unit of the first ingredient with them |
+  | Works a modifier in | The unit of the first ingredient with the modifier that the material of the second one gives ([_Crafting_Module › Modifiers](../Crafting/_Crafting_Module.md#modifiers)) |
+- **The work that works modifiers in** has a list of `ModifierDefinition`s and knows which part of a weapon the station means (`IntoPayload`). Its first ingredient is the components the station makes and every weapon that has one, its second the materials of its modifiers. Its input takes a material only while a component or a weapon lies there, so an ingot in the backpack does not turn an empty anvil to modifiers.
+- **Why a modifier does not go in** is a reason to stand still like the others: `PartFull` and `CarriesIt`.
 - `HasUnits(input)` tells whether all units of one job lie there.
-- **What a work goes by** (`NameKey`) is its product, or the condition that it lays.
+- **What a work goes by** (`NameKey`) is its product, the condition that it lays, or "a modifier".
+- **An ingredient can ask for a condition its material has no name for:** `Conditions` of the ingredient. So a Blade is made of any blade metal that is Hot, though only the hot Iron Ingot has a name.
 - **A choice** is an ingredient with several items. Its slot holds one stack, so a job never mixes them.
 
 ---
@@ -226,6 +243,32 @@ classDiagram
 
 ---
 
+## Strikes
+
+Design: [M_Processing_Mini_Game](../../GDD/02_Systems/Processing/M_Processing_Mini_Game.md).
+
+- **A work is struck when its product is a component** (`StationWork.IsStruck`). Its time is shared among the strikes, so one bar of the hold is one strike.
+- **The hold tells the station of a strike** in one of two ways ([_Interaction_Module › Struck Holds](../Interaction/_Interaction_Module.md#struck-holds)): the player let go at some height of the bar, or the bar was full.
+- **`StrikeRules.Judge(height, settings)`** says what letting go was: `None` before the hammer is up, else `OffBeat`, `Good` or `Perfect`. A full bar is `Plain`. `StrikeRules.ChangeOf` is what each does to the Quality.
+- **`StationJobs.Strike(result)`** counts the strike and changes the Quality of the product that the job has stored already. The last one finishes the job as a full bar does elsewhere.
+- **Replicated** besides the product are the number of strikes made and the last result, for the bar and for a player who goes on with the job of another.
+- **`Progress01`** of the station is the share of the strikes that are made, because the bar of the hold begins anew with each.
+- **The host trusts the height** a client sends: it is what the player saw. The host does not check a character's movement either ([_Movement_Module › Networking](../Movement/_Movement_Module.md#networking)).
+
+---
+
+## The Bench
+
+Design: [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md).
+
+- **The assembly bench is a `Workstation`** whose works all give a weapon (`StationDefinition.IsBench`): Hilt + Blade, Short Shaft + Core, Long Shaft + Core. Foundation and payload have the same slot in all three.
+- **It follows its parts.** Elsewhere the input takes what the set work needs; at the bench it takes what any work needs that goes together with what lies there, so that a Core can become a wand or a staff. After every change of its input the host sets it to the first work that takes all of it. While a job has begun it keeps its work and takes only what that needs.
+- **Two parts with modifiers of one group** do not go together (`WeaponRules.CanJoin`). The filter of the input asks it, so such a part is never on the bench.
+- **Its options button opens a window** (`StationOptions.OpenOption`, a local option), which stands in place of every other option. A move in the window goes the way of one at a storage ([_Interaction_Module › Storages](../Interaction/_Interaction_Module.md#storages)): the bench is an `ISlotWindow` over its input, so parts can be taken back.
+- **`Workstation.TryPreview(out weapon)`** is the weapon that the two parts would make, for the window and the marker. Every peer works it out.
+
+---
+
 ## Fires
 
 - `StationFire` says which of the fires of the design a station has: none, its own, a living coal, a hearth. The station needs its fire to begin a job only where it is a hearth.
@@ -241,11 +284,14 @@ classDiagram
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
+| `StationDefinition` of the bench | Its works and their time | [M_Assembly › Foundation and Payload](../../GDD/02_Systems/Crafting/M_Assembly.md#foundation-and-payload), [Crafting › Assembly](../../GDD/06_Balancing/Crafting.md#assembly) |
 | `StationDefinition` | `StationId`, which works it has | [_Prop_List › Stations](../../GDD/03_Entities/Props/_Prop_List.md#stations) |
 | `StationDefinition` | `VerbKey`, `MaxPlayers`, `Fire`, `Seconds` of its works | [Processing › Stations](../../GDD/06_Balancing/Processing.md#stations), [Lumps](../../GDD/06_Balancing/Processing.md#lumps) |
 | `StationWork` | `Ingredients`, `Product`, `Leftover` | [_Item_List › Made Materials](../../GDD/03_Entities/Items/_Item_List.md#made-materials) |
+| `StationWork` of a component | `Ingredients`, `Product` | [_Item_List › Components](../../GDD/03_Entities/Items/_Item_List.md#components) |
 | `StationWork` | `Lays` | [M_Material_Processing › Which Stand Lays What](../../GDD/02_Systems/Processing/M_Material_Processing.md#which-stand-lays-what); what the Ember Stand takes: [_Item_List › Blade Metals](../../GDD/03_Entities/Items/_Item_List.md#blade-metals) |
 | `ProcessingSettings` (`Settings_Processing`) | `JobsPerCharcoal`, `GlowSeconds` | [Processing › Fires](../../GDD/06_Balancing/Processing.md#fires) |
+| `ProcessingSettings` | The strikes: their number, the base Quality, what each changes, the zones | [Processing › Strikes](../../GDD/06_Balancing/Processing.md#strikes) |
 | `InventoryDefinition` (`Inventory_Station_Leftovers`) | One slot, with `Filter_AnyItem`: only the station puts anything on the tray | [M_Material_Processing › Leftovers](../../GDD/02_Systems/Processing/M_Material_Processing.md#leftovers) |
 
 - **The station definitions are written by a script** (`Scripts/Editor/Stations/StationBuilder.cs`, menu **Armotheca › Build › Stations**) from the table `StationTable.cs`, as the items are ([Items › Data](../Inventory/Items.md#data)). A station is changed in the table and in the docs, never in an asset. `StationListTests` hold the two together.
@@ -261,7 +307,7 @@ Runtime state: the work, the job and the fire of each station, on the host and r
 ## Networking
 
 - **Authority:** the host. A player's intent is always an option of the target ([_Interaction_Module › Networking](../Interaction/_Interaction_Module.md#networking)), the choice of a work included, so a station has no RPC.
-- **Replicated state:** the place of the work in the list; the product of the job that has begun, or nothing; the tick at which a job that runs alone ends; the inventories; the hold; of the hearth its jobs and the end of its glow.
+- **Replicated state:** the place of the work in the list; the product of the job that has begun, or nothing; the tick at which a job that runs alone ends; the inventories; the hold; the strikes made and the last result; of the hearth its jobs and the end of its glow.
 - **Two players at once:** each work has an option ID of its own, so of two players who choose at the same moment the later one decides, and neither undoes the other by accident.
 - **Late join:** a joiner gets all of it with the object.
 - **Disconnect:** the hold frees the place of the leaver ([_Interaction_Module › Holds](../Interaction/_Interaction_Module.md#holds)). A job that has begun stays, and another player goes on with it.
@@ -328,8 +374,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 
 What the module holds on `master` and not here ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)); what the design waits for: [M_Material_Processing › Waits](../../GDD/02_Systems/Processing/M_Material_Processing.md#waits-for-later-steps).
 
-- **An ingredient that names a class** (any liquid, whatever fades, any frozen liquid): with the Frost Stand, the Ward Stand and the Thaw Font. **One that asks for a condition its material has no name for** (Cast Steel that is Hot): with the Quenching Font and the Twining Forge.
-- **Products that are no material,** and work that is judged by timing: with Crafting.
+- **An ingredient that names a class** (any liquid, whatever fades, any frozen liquid): with the Frost Stand, the Ward Stand and the Thaw Font. **A modifier of two materials,** which needs a third slot: with the first station that makes such a material.
 - **The catalog of stations** for the building menu, with their kind, their price and their size: with Building.
 - **What a line asks a station:** whether it takes a unit now. With Transport.
 - **Which works are researched:** with Progression. Until then a station has all of its works.

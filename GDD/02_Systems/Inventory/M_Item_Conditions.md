@@ -153,5 +153,5 @@ What the design of conditions, clocks and mishaps holds on `master` and this bra
 
 - **A lit fire beside Blasting Powder** sets it off, and taking it away in time saves it: with Building, which says what stands beside what.
 - **A burst that throws players back:** with the first step that lets something push a character ([_Movement_System](../Movement/_Movement_System.md)).
-- **What else asks for a condition:** when the team gets each condition with Research, the weapon modifiers made from a material with a condition with Crafting.
+- **What else asks for a condition:** when the team gets each condition with Research; the modifiers that are made from a material with a condition, each with its station ([M_Weapon_Modifiers › Waits](../Crafting/M_Weapon_Modifiers.md#waits-for-later-steps)).
 - **How a condition and a clock that is about to run out look:** with the art.

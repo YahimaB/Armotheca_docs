@@ -131,8 +131,8 @@ What works materials. Built on materials and inventories.
 | Leftover | What a station leaves over besides its product, and another station takes: Smoke, Slag, Taint. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#leftovers) |
 | Leftover tray | A small tray beside a station that holds its Slag or Taint. A target of its own that a player only takes from; full, it stops the station. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#leftovers) |
 | Hearth | The fire of a station that burns Charcoal on the side. It burns, glows for a while when it runs empty, and is dark after that. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#fires) |
-| Stock | What a component is made from, where there is a choice: a blade metal, an essence or a timber. It sets one constant of the weapon. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#components) |
-| Component | One of the two parts of a weapon: a Blade, Hilt, Short Shaft, Long Shaft or Core. Made at a station; a modifier's materials are worked into it there. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#components) |
+| Stock | What a component is made from: a blade metal, an essence or a timber. It sets one constant of the weapon. A Turned Shaft has one too. | [M_Quality](../02_Systems/Crafting/M_Quality.md#stocks) |
+| Component | One of the two parts of a weapon: a Blade, Hilt, Short Shaft, Long Shaft or Core. Made at a station in a few strikes; modifiers are worked into it there. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#components) |
 
 ## Helpers and Lines
 
@@ -158,12 +158,13 @@ What the chains end in. Built on components and materials.
 | --- | --- | --- |
 | Foundation | The component that defines the weapon category: Hilt, Short Shaft or Long Shaft. Its timber sets how long treatments last. | [M_Assembly](../02_Systems/Crafting/M_Assembly.md) |
 | Payload | The component that defines Base Damage, by its metal or essence: Blade or Core. | [M_Assembly](../02_Systems/Crafting/M_Assembly.md) |
-| Quality | Weapon and component stat, 1–100, set during processing. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
+| Quality | Weapon and component stat, 1–100, set by the strikes a component is made in. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
+| Strike | One beat in the making of a component: letting go of the hold at the right moment. Perfect, Good, Off-beat, or Plain when the player just keeps holding. | [M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.md) |
 | Quality Tier | Named band of Quality, e.g. Masterwork. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
 | Base Damage | Weapon stat; a constant of the payload's metal or essence. | [M_Quality](../02_Systems/Crafting/M_Quality.md) |
 | Modifier | Something a weapon carries that changes how it fights, made from materials. At most one per group. | [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md) |
-| Modifier Group | Basic, Shape, On-hit Element or On-hit Action. | [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md) |
-| Treatment | An On-hit Element or On-hit Action modifier: it fades after a few expeditions and is put on again. | [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md) |
+| Modifier Group | Basic, Shape, Element or Action. The last two take effect on a hit. | [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md) |
+| Treatment | An Element or an Action modifier: it fades after a few expeditions and is put on again. | [M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md) |
 | Strength (of a modifier) | The one value of a treatment that a forecast halves or raises. | [Combat › Weapon Modifiers](../06_Balancing/Combat.md#weapon-modifiers) |
 
 ## Combat

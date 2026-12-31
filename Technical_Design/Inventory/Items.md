@@ -221,6 +221,7 @@ classDiagram
 
 - **`ItemValue`** is one unit, and `ItemValue.None` is no unit. What it holds, and that everything but the item stays empty on what is no material: [Reference Code](#unity-c-reference-code).
 - **A unit is made by its item.** `ItemDefinition.NewUnit()` gives a fresh unit without a clock.
+- **What a unit was made from** is its `Make`, a reference that is null for everything that does not keep it. Components, weapons and Turned Shafts do ([_Crafting_Module › Parts](../Crafting/_Crafting_Module.md#parts)).
 - **A material with a name for one of its conditions,** such as a Glowing Ingot ([M_Item_Conditions › Where Conditions Are Used](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#where-conditions-are-used)), is a definition that points at its plain material (`Plain`) and names the conditions (`Conditions`). A unit of it points at the plain material and carries those conditions, so a Glowing Ingot whose heat is gone is an Iron Ingot without any step in between. `ItemValue.Form` is the definition a unit goes by: the one of `ItemDefinition.Forms` with the most conditions that the unit has, else the plain one. The name and the look follow it; the state, the marks and the stack size are read from the plain material.
 - **A unit is whole and has no identity of its own.** Two units with equal values are the same thing, which is why a stack needs only one value and a count.
 
@@ -231,7 +232,7 @@ classDiagram
 Design: [M_Item › Stacks](../../GDD/02_Systems/Inventory/M_Item.md#stacks) and [M_Item_Conditions › The Clock of a Stack](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#the-clock-of-a-stack).
 
 - **`ItemStack.None`** is an empty slot, and there is no stack of no unit or of no units ([Reference Code](#unity-c-reference-code)).
-- **`ItemValue.StacksWith(other)`** is what the design calls equal units: everything of two values but the clock ([Clocks](#clocks)), and for a unit that bursts also that both are set off or neither is ([M_Item_Conditions › A Burst](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#a-burst)).
+- **`ItemValue.StacksWith(other)`** is what the design calls equal units: everything of two values but the clock ([Clocks](#clocks)), what they were made from included, and for a unit that bursts also that both are set off or neither is ([M_Item_Conditions › A Burst](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#a-burst)).
 - **`stack.RoomFor(unit)`** is how many more units like it a stack takes: a whole stack where nothing lies yet, none where the units do not stack. The stack size is `ItemDefinition.StackSize`.
 - **`stack.Join(from, out left)`** puts as many units of `from` on the stack as fit and gives the joined stack; `left` is what did not fit, as it was. Joining onto an empty stack is taking up to the stack size.
 - **The joined clock** is worked out on the two `ClockEndsAt`, to the nearest tick. The average of two ends is the average of the time left, so the rule needs no "now".
@@ -351,7 +352,8 @@ namespace Armotheca.Core
     /// <summary>
     /// One unit of an item as data, which knows what it is: it points at its item. It is the same value wherever it is. Immutable: a
     /// change makes a new value. Conditions, a lump and a clock are for materials only: on a unit of anything else they are never set,
-    /// whatever is called. A fresh one comes from ItemDefinition.NewUnit; ItemStackPacker writes it for the network.
+    /// whatever is called. A fresh one comes from ItemDefinition.NewUnit, which also sees to it that it has a make exactly where its item
+    /// keeps one; ItemStackPacker writes it for the network.
     /// </summary>
     public readonly struct ItemValue : IEquatable<ItemValue>
     {
@@ -401,13 +403,15 @@ namespace Armotheca.Core
         public readonly MaterialConditions Conditions;
         public readonly bool IsLump; // a paste or a molten metal that has set
         public readonly uint ClockEndsAt; // host tick; 0 while no clock runs
+        public readonly ItemMake Make; // what it was made from; null for everything that does not keep it
 
-        internal ItemValue(ItemDefinition item, MaterialConditions conditions, bool isLump = false, uint clockEndsAt = 0)
+        internal ItemValue(ItemDefinition item, MaterialConditions conditions, bool isLump = false, uint clockEndsAt = 0, ItemMake make = null)
         {
             Item = item;
             Conditions = conditions;
             IsLump = isLump;
             ClockEndsAt = clockEndsAt;
+            Make = make;
         }
 
         // ---------- Asking ----------
@@ -424,7 +428,7 @@ namespace Armotheca.Core
         public bool StacksWith(in ItemValue other)
         {
             return ReferenceEquals(Item, other.Item) && Conditions == other.Conditions && IsLump == other.IsLump &&
-                   (IsClockRunning == other.IsClockRunning || !Bursts);
+                   Equals(Make, other.Make) && (IsClockRunning == other.IsClockRunning || !Bursts);
         }
 
         // ---------- Changing ----------
@@ -432,17 +436,17 @@ namespace Armotheca.Core
         /// <summary>With exactly these conditions.</summary>
         public ItemValue With(MaterialConditions conditions)
         {
-            return IsMaterial ? new ItemValue(Item, conditions, IsLump, ClockEndsAt) : this;
+            return IsMaterial ? new ItemValue(Item, conditions, IsLump, ClockEndsAt, Make) : this;
         }
 
         public ItemValue WithLump(bool isLump)
         {
-            return IsMaterial ? new ItemValue(Item, Conditions, isLump, ClockEndsAt) : this;
+            return IsMaterial ? new ItemValue(Item, Conditions, isLump, ClockEndsAt, Make) : this;
         }
 
         public ItemValue WithClock(uint endsAt)
         {
-            return IsMaterial ? new ItemValue(Item, Conditions, IsLump, endsAt) : this;
+            return IsMaterial ? new ItemValue(Item, Conditions, IsLump, endsAt, Make) : this;
         }
 
         // ---------- Equality ----------
@@ -459,7 +463,7 @@ namespace Armotheca.Core
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(RuntimeHelpers.GetHashCode(Item), (int)Conditions, IsLump, ClockEndsAt); // an enum would be boxed
+            return HashCode.Combine(RuntimeHelpers.GetHashCode(Item), (int)Conditions, IsLump, ClockEndsAt, Make); // an enum would be boxed
         }
     }
 }
@@ -732,7 +736,6 @@ The other files of items:
 
 What `master` holds of items and this branch does not ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **Parts, stocks and modifiers:** `ItemPart`, `ModifierMark` and the stock of a Turned Shaft. A component or a weapon is a unit with its category and its ID until Crafting says what it is made of.
 - **The tier of a helper,** and whether its unit carries more than that: with Transport.
 - **What a letter's unit says:** with Orders.
 - **What sets a unit off and for how long:** with Building (a lit fire beside the unit).

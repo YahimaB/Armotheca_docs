@@ -45,7 +45,7 @@ A stack is a number of equal units that lie together in one slot. It is why a sl
 
 ### Equal Units
 
-Two units are equal when they are the same item, carry the same conditions, and are both lumps or both not ([M_Item_Conditions](M_Item_Conditions.md)). Only equal units lie in one stack: a Glowing Ingot does not stack with a plain Iron Ingot.
+Two units are equal when they are the same item, carry the same conditions, and are both lumps or both not ([M_Item_Conditions](M_Item_Conditions.md)). Only equal units lie in one stack: a Glowing Ingot does not stack with a plain Iron Ingot. An item that keeps what it was made from is equal only to one that was made from the same ([M_Quality › Equal Units](../Crafting/M_Quality.md#equal-units)): a Turned Shaft of Ebony does not stack with one of Willow.
 
 How much time a unit has left does not make it another unit: units with different clocks stack ([M_Item_Conditions › The Clock of a Stack](M_Item_Conditions.md#the-clock-of-a-stack)).
 
@@ -131,7 +131,7 @@ What the design of items holds on `master` and this branch does not have yet ([R
 
 - **A helper that is set on a station or a perch** is part of it while it sits there, and an item again when a player takes it off: with Transport.
 - **The systems that use items:** the helpers that carry with Transport; when the team gets each state with Research.
-- **What makes two components, two weapons or two letters equal.** What a piece is made of or says will belong to its unit; until Crafting and Orders say what that is, their stack size of one keeps them apart.
+- **What makes two letters equal:** with Orders, which say what a letter says.
 - **How a unit and what its container holds look:** with the art.
 
 ## Open Questions

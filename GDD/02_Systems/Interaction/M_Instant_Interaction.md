@@ -36,5 +36,4 @@ A press at a target that holds items takes one unit or gives one: [M_Targeting â
 
 ## Waits for Later Steps
 
-- **Snapping a part into a socket:** with Crafting.
 - **Dispatch** of a weapon at the mail tube: with Orders.

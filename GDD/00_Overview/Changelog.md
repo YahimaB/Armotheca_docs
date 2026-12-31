@@ -10,6 +10,11 @@ status: Draft
 
 Newest first. Required when a rule or number changes in an `Approved` or `Implemented` doc.
 
+- 2026-12-31 — [_Crafting_System](../02_Systems/Crafting/_Crafting_System.md) — **Crafting without hands and sockets.**
+  - **Letting go is the strike.** A component is made in three strikes: holding raises the hammer, letting go in the marked zone strikes. Whoever keeps holding skips it and gets a Standard component. It is the same at all three stations; "holding the spirit" of the Core is gone, and so is a setting for skipping ([M_Processing_Mini_Game](../02_Systems/Processing/M_Processing_Mini_Game.md)).
+  - **The assembly bench is used like a station,** with a window beside the backpack to choose the parts. It takes only what makes a weapon with the part that lies there, so nothing is rejected any more. The sockets and the mallet as targets of their own are gone ([M_Assembly](../02_Systems/Crafting/M_Assembly.md)).
+  - **Working a modifier in is one work of the station, and the material decides which modifier it is** ([M_Weapon_Modifiers](../02_Systems/Crafting/M_Weapon_Modifiers.md#working-one-in)).
+  - **Three open questions are answered:** Keen, Slayer and Layered keep their metals, because a Blade takes the metal Hot and a modifier takes it cold; a weapon cannot be taken apart; the foundation adds nothing to Base Damage.
 - 2026-12-31 — [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md#the-window) — **The options button opens a storage beside the backpack.** A player takes any stack out of it and gives any stack it accepts, whole or unit by unit ([UI_Storage](../05_UI/Screens/UI_Storage.md)). Until now the button took the whole first stack; at the leftover tray of a station it still does.
 - 2026-12-31 — [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md) — **A store is now called a storage; no rule changes.** "Store" reads like a shop. The inventory of a storage has no name of its own any more.
 - 2026-12-31 — [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md) — **Stations hold stacks, and the options button opens a list where a target has several options.**

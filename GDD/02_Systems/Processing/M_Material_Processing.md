@@ -13,7 +13,7 @@ status: Draft
 
 Raw materials pass through chains of stations and become the materials that weapons are made from. Each station does one kind of thing to a material. Some need hands, and some need a fire that has to be fed. Old materials keep going into new ones.
 
-**Contents:** [Station Kinds](#station-kinds) · [Stands](#stands) · [Works](#works) · [What a Station Holds](#what-a-station-holds) · [A Job](#a-job) · [Outputs](#outputs) · [Fires](#fires) · [Using a Station](#using-a-station)
+**Contents:** [Station Kinds](#station-kinds) · [Stands](#stands) · [Works](#works) · [What a Station Holds](#what-a-station-holds) · [A Job](#a-job) · [Outputs](#outputs) · [Fires](#fires) · [Components](#components) · [Using a Station](#using-a-station)
 
 ## Station Kinds
 
@@ -31,7 +31,7 @@ The stations, their kind and what each one makes: [_Prop_List › Stations](../.
 ## Stands
 
 - **A Stand lays a condition.** The material stays the same material, and the condition can be lost again ([M_Item_Conditions › Material Conditions](../Inventory/M_Item_Conditions.md#material-conditions)).
-- **Or it makes a new material** for good, like any other station.
+- **Or it makes something new** for good, like any other station. The Spirit Stand wants hands for it.
 
 ### Which Stand Lays What
 
@@ -65,7 +65,7 @@ A work is one thing a station can make. A chain is the way of a material through
 
 ### Recipes
 
-A recipe says what a work does: what goes in, what comes out and what is left over, in whole units ([M_Item › Units](../Inventory/M_Item.md#units)). A job takes one to three units, gives one unit and leaves at most one leftover. Every recipe: [_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials).
+A recipe says what a work does: what goes in, what comes out and what is left over, in whole units ([M_Item › Units](../Inventory/M_Item.md#units)). A job takes one to three units, gives one unit and leaves at most one leftover. Every recipe: [_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials) and [Components](../../03_Entities/Items/_Item_List.md#components).
 
 - **An ingredient can be a choice** of several materials: a Turned Shaft is made of any of the four timbers.
 - **A recipe takes a material under exactly the conditions it names,** and under no others. Sealed never gets in the way: a sealed unit is taken like one without a seal.
@@ -96,7 +96,7 @@ A station has up to three inventories ([M_Inventory › Inventories](../Inventor
 
 ## A Job
 
-A job is one run of a work.
+A job is one run of a work. The making of a component is a job in several strikes ([M_Processing_Mini_Game](M_Processing_Mini_Game.md)).
 
 - **A job can begin** when all units of its recipe lie in the input, the output and the leftover tray have room for what it gives, and the fire burns, if the station has one.
 - **As it begins it uses its units up.** From then on nothing in it sets or fades, however long it takes, and the work cannot be changed until it is done.
@@ -151,6 +151,15 @@ A hearth that runs empty glows on for a while, and Charcoal that arrives in time
 - **It is carried in an Ember Pot** and dies if the way is too long.
 - **It is used up as it is put into a dark hearth,** which then glows as one does that has just run empty: Charcoal that lies there or arrives in time catches.
 
+## Components
+
+The five components of the weapons are made at three stations like any material: the Blade at the Rune Anvil, the Hilt and the shafts at the Carving Spindle, the Core at the Spirit Stand ([_Item_List › Components](../../03_Entities/Items/_Item_List.md#components)). What is different about them:
+
+- **A component keeps what it was made from** as its stock, and so does a Turned Shaft ([M_Quality › Stocks](../Crafting/M_Quality.md#stocks)).
+- **It has a Quality,** set by the strikes of the player who makes it ([M_Processing_Mini_Game](M_Processing_Mini_Game.md)).
+- **Components do not stack,** so the one in the output has to be taken before the next can be made ([Product](#product)).
+- **The same station works modifiers into it,** which is one more work of the station ([M_Weapon_Modifiers › Working One In](../Crafting/M_Weapon_Modifiers.md#working-one-in)).
+
 ## Using a Station
 
 What each input does, by the rule for every target ([M_Targeting › The Three Inputs](../Interaction/M_Targeting.md#the-three-inputs)):
@@ -163,6 +172,7 @@ What each input does, by the rule for every target ([M_Targeting › The Three I
 
 - **An option is offered only while it can be done,** and several are chosen from a list ([M_Targeting › Several Options](../Interaction/M_Targeting.md#several-options)).
 - **Loading takes** as much of every stack as fits.
+- **The assembly bench** is used the same way, but its options button opens a window ([M_Assembly › Using the Bench](../Crafting/M_Assembly.md#using-the-bench)).
 
 ## Tunable Parameters
 
@@ -194,9 +204,12 @@ Values: [Processing › Stations](../../06_Balancing/Processing.md#stations), [L
 - [M_Inventory_Player](../Inventory/M_Inventory_Player.md): the backpack a player loads from and unloads into.
 - [M_Targeting](../Interaction/M_Targeting.md) and [M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md): the inputs, and the hold that works.
 - [M_Material_Storage](../Inventory/M_Material_Storage.md): where a material waits between two stations.
+- [M_Processing_Mini_Game](M_Processing_Mini_Game.md): the strikes a component is made in.
 
 ## Used By
 
+- [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md)
+- [M_Assembly](../Crafting/M_Assembly.md), [M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md): the bench is used like a station, and a modifier is a work of one.
 - [F07_Co_Op](../../01_Features/F07_Co_Op.md)
 
 ## Waits for Later Steps
@@ -204,7 +217,6 @@ Values: [Processing › Stations](../../06_Balancing/Processing.md#stations), [L
 What the design of stations holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)). Until stations are built by the team, one of each of the first ones stands in the workshop.
 
 - **The other stations.** Those that are not in the game yet are marked in [_Prop_List › Stations](../../03_Entities/Props/_Prop_List.md#stations).
-- **Components:** the Blade, the Hilt, the Core and the shafts, the stocks they come in, the timing that sets their Quality, and working a modifier into one. With Crafting.
 - **Stations as something that is built:** their price, the grid, moving and taking them down, and what becomes of the units in them then. With Building.
 - **Neighbours,** which the grid decides: Blasting Powder beside a lit fire bursts after a few seconds, and moving either of the two away in time saves it; a Smoke Snare beside a station catches its Smoke. With Building.
 - **Helpers:** the imp that works a station that wants hands, set and taken off with the options; the perches on the outputs, where pixies and nixies sit; what a line brings and when. A line never sets a station to another work, and it does not send a unit whose clock would run in the input until the job can begin. With Transport.
@@ -214,5 +226,4 @@ What the design of stations holds on `master` and this branch does not have yet 
 
 ## Open Questions
 
-- Three modifiers (Keen, Slayer and Layered) are made from metals that also make Blades. Decide with Crafting whether they need other materials.
 - Play decides whether Blasting Powder beside a fire is a puzzle or a nuisance.
