@@ -105,7 +105,8 @@ One intent serves all three: whether an option is done at once or held is a prop
 
 A mode of the game can give the three inputs other targets for a while. Two do: building ([_Building_Module › Placing](../Building/_Building_Module.md#placing)) and the helpers mode ([_Transport_Module](../Transport/_Transport_Module.md#the-helpers-mode)).
 
-- **`PlayerInteractor.Focus`** takes an `InteractionFocus`: the targets on another physics layer, or one target that does not stand in the world. Null brings back the targets around the player.
+- **`PlayerInteractor.Focus`** takes an `InteractionFocus`: the targets on another physics layer, or one target that does not stand in the world. `EndFocus` brings back the targets around the player.
+- **The focus has an owner.** Whoever takes it says what to call when it is lost: when another mode takes it, or when somebody ends it. So each mode ends itself, no mode knows of another, and the building button only has to ask whether there is a focus (`HasFocus`).
 - **Every other rule stays:** the scan and its score on another layer, only on the ground, the target that is kept during a hold and behind a screen. A target of a focus writes its options like any other, so the prompt and the host's check need nothing new.
 - **A hold that runs ends,** because it belongs to what was the target before.
 - **A target that stands in the world only for a mode** is on a child object with a layer of its own: the finder takes the one `IInteractable` on the object of a collider.

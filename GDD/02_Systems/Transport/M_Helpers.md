@@ -65,8 +65,7 @@ Helpers are set in a state of its own that a player begins in the building menu,
 
 ## Moving and Taking Down
 
-- **A station or a storage that is moved** takes its helpers and their lines along ([M_Station_Building › Moving](../Building/M_Station_Building.md#moving)).
-- **When it is taken down,** its helpers go into the backpack of the player who does it, and what does not fit falls to the floor ([M_Station_Building › Taking Down](../Building/M_Station_Building.md#taking-down)).
+Helpers and their lines go along with what they sit on when it is moved ([M_Station_Building › Moving](../Building/M_Station_Building.md#moving)), and come back to the player who takes it down ([Taking Down](../Building/M_Station_Building.md#taking-down)).
 
 ## Player Input
 

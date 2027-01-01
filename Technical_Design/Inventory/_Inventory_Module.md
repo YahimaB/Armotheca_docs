@@ -337,6 +337,7 @@ Every method of `InventoryTransfer` runs on the host. Each returns how many unit
 - **The count `InventoryTransfer.AsManyAsFit`** makes a move take all there is room for: a press and a hold use the same methods.
 - **`Move`** takes units of one slot. Which stack of a backpack goes where is said by whoever moves it ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
 - **`Swap`** lets two whole stacks change places where each slot takes the other's stack. One of the two may be free, which makes it a move into a named slot: a weapon into its weapon slot.
+- **Into which of several inventories** a unit goes says `TakerRules`: the one with fewer units like it, and the first of them at a tie. What a player gives and what a line brings go by it.
 - **`MoveOneInto`** takes one unit into exactly the slot that is named, where each slot is a place of its own, such as a perch or the cargo of a helper.
 - **`Create`** makes units in an inventory; what does not fit is not made. New Blasting Powder joins powder there that is set off, with its clock: the product of a job that began before would be lost otherwise. **`UseUp`** takes units of one slot out for good, as they lie there: it settles nothing first, so whoever has just seen that they are what it needs uses those very units.
 - **`Pick`** takes units of a loose stack into an inventory, and **`Drop`** lands units of a slot in the scene ([The Scene Inventory](#the-scene-inventory)).
@@ -622,6 +623,7 @@ The other files of the module, with their path from `Assets/_Project/Scripts`; t
 | File | What it holds |
 | --- | --- |
 | `Inventory/Domain/SlotInventory.cs` | One inventory with slots: reading it, the room and the refusal for a unit, adding and setting stacks |
+| `Inventory/Domain/TakerRules.cs` | Which of several inventories takes a unit |
 | `Inventory/Domain/LooseRules.cs` | What is special about a stack that lies loose: a pile, where a burst throws, and how several share an area |
 | `Inventory/Domain/IInventoryOwner.cs` | Something in the scene that units lie in, for whoever takes it away |
 | `Inventory/Data/InventoryDefinition.cs` | The type of an inventory asset: slot count, filter, the clocks it holds up, whether it keeps to its first material |

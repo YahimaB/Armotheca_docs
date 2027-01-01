@@ -71,8 +71,8 @@ Rearranging is a state of its own that a player begins in the building menu. Whi
 ### Taking Down
 
 - **Taking down gives the full price back:** the raws into the backpack of the player who does it, and what does not fit there onto the floor; the gold to the team.
-- **Helpers go into the backpack too,** whether they sit on it or lie in it.
-- **What lay in it falls to the floor** where it stood, and meets what anything does that is dropped: a powder is a pile, and Blasting Powder bursts ([M_Item_Conditions › Mishaps](../Inventory/M_Item_Conditions.md#mishaps)).
+- **Helpers go into the backpack too,** whether they sit on it or lie in it. What does not fit falls to the floor.
+- **Everything else that lay in it falls to the floor** where it stood, and meets what anything does that is dropped: a powder is a pile, and Blasting Powder bursts ([M_Item_Conditions › Mishaps](../Inventory/M_Item_Conditions.md#mishaps)).
 - **A job that has begun is lost,** with the units it has used up. So is the Charcoal that burns in a hearth.
 - **It takes a moment,** so it does not happen by a wrong press.
 

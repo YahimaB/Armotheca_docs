@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Transport_System](../../GDD/02_Systems/Transport/_Transport_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Seats and Perches](#seats-and-perches) · [Lines](#lines) · [Sending](#sending) · [The Helpers Mode](#the-helpers-mode) · [The View](#the-view) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Seats and Perches](#seats-and-perches) · [Lines](#lines) · [Sending](#sending) · [The Helpers Mode](#the-helpers-mode) · [The View](#the-view) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps) · [Open Technical Questions](#open-technical-questions)
 
 ## Scope
 
@@ -76,6 +76,7 @@ classDiagram
         <<networked component, Runtime>>
         Piece : GridPiece
         Perches : SlotInventory
+        Seat : SlotInventory
         Cargo : SlotInventory
         Stream : SlotInventory
         Port : LinePort
@@ -106,6 +107,7 @@ classDiagram
         <<session service, Runtime>>
         Lay(from, perch, to) BlockedReason
         TakeAway(from, perch) void
+        FollowHelper(from, perch) void
         CheckIfStale() void
     }
     class LineMatch {
@@ -117,15 +119,14 @@ classDiagram
     }
     class HelperTarget {
         <<networked component, Runtime>>
-        Piece : GridPiece
         Perches : HelperPerches
         GetOptions(playerId, buffer) int
         Interact(optionId, playerId) void
     }
     class HelperOptions {
         <<static, Runtime>>
-        Write(backpack, seat, perches, buffer) int
-        CarryOut(optionId, transfer, lines, backpack, seat, perches) void
+        Write(backpack, perches, buffer) int
+        CarryOut(optionId, transfer, backpack, perches) void
     }
     class HelperTender {
         <<local player service, Runtime>>
@@ -164,7 +165,8 @@ classDiagram
     }
     class PlayerInteractor {
         <<local player service, Interaction>>
-        Focus(focus) void
+        Focus(focus, onLost) void
+        EndFocus() void
     }
 
     TransportSettings *-- LineTier : contains
@@ -200,9 +202,9 @@ classDiagram
 
 ## Technical Specifications
 
-- **Budget:** 0.5 ms a tick on the host for all lines of the floor together. In the Editor a hundred busy lines take 0.05 ms on average, and 0.6 ms in a tick in which all outputs send at once. Spreading them over several ticks would tear gaps into the streams.
+- **Budget:** 0.5 ms a tick on the host for all lines of the floor together. In the Editor a hundred busy lines take 0.04 ms on average, and 0.6 ms in a tick in which all outputs send at once. Spreading them over several ticks would tear gaps into the streams.
 - **One loop for the whole floor** (`LineSender`), and no `Update` and no tick for a perch. A perch with nothing to send is looked at five times a second.
-- **Traffic:** a unit costs its slot at the start, the cargo twice and its slot at the target. A line that waits costs nothing. Where a wisp is nobody sends.
+- **Traffic:** a unit that is sent changes four slots: at the start, twice in the cargo, and at the target. Each change costs about three messages to each client, because PurrNet sends a change of a `SyncList` twice and then the whole list ([Open Technical Questions](#open-technical-questions)). A line that waits costs nothing. Where a wisp is nobody sends.
 - **Exact rules:** ends and corners are counted in half cells, as whole numbers, so that every peer comes to the same answer.
 
 ---
@@ -252,7 +254,8 @@ Design: [M_Material_Transport › Lines](../../GDD/02_Systems/Transport/M_Materi
 - **`LineRules.Check`** gives the first problem in this order: too far, something in the way, crosses another. The own two ends are never in the way. A line that only touches a corner or runs exactly along an edge passes, also in the seam between two things. Two lines of one tier cross if they have any point in common, also if they only touch, but never if they share an end.
 - **Before that** a line needs a target that is not its own start, and **after it** a target that could take something (`LineMatch`). That one goes through every material and component of the game: what the helper carries, what the output can give in any work of the station, and what the target can take in any of its works, as fuel or by its filter. It is asked when somebody points at another target and when a line is laid.
 - **`LineOrder`** keeps the lines with the oldest first. When something was built, moved or taken down it puts those whose ends have moved to the end and has `LineRules.FindProblems` look at all of them: each is checked against those before it that run, so one that stands still is in nobody's way.
-- **Changes are looked at together,** with the next tick. A line whose helper, start or target is gone is forgotten there.
+- **Changes are looked at together,** with the next tick. A line whose start or target is gone is forgotten there.
+- **A line goes with its helper:** the perches tell when somebody else sits there or nobody (`FloorLines.OnHelperChanged`), and the `LineOrder` takes the line away at once, however the helper has left.
 
 ---
 
@@ -263,8 +266,8 @@ Design: [M_Material_Transport › What Is Sent, and When](../../GDD/02_Systems/T
 - **With every tick** `LineSender` lets the units arrive whose time is up, and then every output send one unit at most.
 - **Turns:** of the helpers at an output that may send again the one that may for the longest time comes first. One that finds nothing for its target is passed over.
 - **Which unit:** the first stack of the output that the helper carries and the target takes now.
-- **Kept room** (`ArrivalPlan`): a copy of what lies in the target, with everything added that is under way to it. Room is asked of the copy, so filters, stack sizes and a storage that keeps to its first item count as they will be. It is filled anew for each question and allocates nothing.
-- **Into which inventory** a unit goes says `UnitOptions.TakerOf`, the rule a player gives by ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
+- **Kept room** (`ArrivalPlan`): a copy of what lies in the target, with everything added that is under way to it. Room is asked of the copy, so stack sizes and a storage that keeps to its first item count as they will be. A filter that looks at what lies there sees what really does: the material of a modifier waits until its component has arrived, which it could overtake. It is filled anew for each question and allocates nothing.
+- **Into which inventory** a unit goes says `TakerRules`, the rule a player gives by too ([_Inventory_Module › Moving](../Inventory/_Inventory_Module.md#moving)).
 - **What fades or sets** (`LinePort.KeepsFresh`): a storage has to hold its clock up. A station is asked whether a job begins at once and by itself with such a unit ([_Processing_Module › Lines](../Processing/_Processing_Module.md#lines)), and only one is under way to it at a time.
 - **A flight** (`Flight`) remembers its target and when it arrives. It is the host's alone and ends the same whatever becomes of the line or the helper. What the target does not take is dropped in the free cell in front of it.
 - **A wisp arrives** after the length of its line at the flight speed of its tier. **A stream** takes the whole interval of the tier for a unit, however long the line is, and the next unit leaves with the tick in which the last one arrives.
@@ -278,7 +281,7 @@ Design: [M_Material_Transport › What Is Sent, and When](../../GDD/02_Systems/T
 Design: [M_Helpers › The Helpers Mode](../../GDD/02_Systems/Transport/M_Helpers.md#the-helpers-mode).
 
 - **`HelperTender`** is the mode: a state of the local player alone, which the building menu begins and the building button ends. While tending, the inputs have the targets of the layer `Helper` ([_Interaction_Module › Focus](../Interaction/_Interaction_Module.md#focus)).
-- **It never runs together with the `PiecePlacer`:** the one that begins last ends the other, because both set the one focus there is.
+- **It ends when the inputs are given anything else to act on,** as the `PiecePlacer` does, so the two never run together and neither knows the other.
 - **`HelperTarget`** is what a player finds then, on the child `Helper_Target` of every piece with a trigger of its size. Setting and taking off are options that the host carries out like those of any target. Taking up a line is a local one.
 - **`HelperOptions`** writes them from replicated slots and lines only. Each place has an option of its own for taking off, so of two players who do it at once neither gets another helper than the one they saw. All of them together are at most 11 of the 16 that a target may have.
 - **While laying,** `LineLayer` itself is the one target of the inputs, as the `PiecePlacer` is while placing. It looks ten times a second for the piece the player stands before, by the measure of every target (`TargetFinder.Score`), and asks `FloorLines` whether the line may go there.
@@ -291,11 +294,12 @@ Design: [M_Helpers › The Helpers Mode](../../GDD/02_Systems/Transport/M_Helper
 Design: [UI_Lines](../../GDD/05_UI/World/UI_Lines.md).
 
 - **`LinesView`,** one in the scene, draws every line as three thin blocks. It places them anew when a line or the floor has changed.
-- **`FlightsView`** beside it shows what is on its way, and is off while nothing is.
+- **`FlightsView`** beside it shows what is on its way, and is off while nothing is. It keeps one wisp for each perch.
+- **`LineMaterials`** has one shared material for each colour, so that many threads are drawn together.
 - **A wisp** begins when the peer sees the cargo filled and takes as long as the host says such a flight takes, without a message of its own. It waits at the end until the cargo is empty.
 - **A stream** is the thread of its line, thicker and in the colour of the material (`ItemDefinition.FlowColor`, a value of the white-block look). It ends a moment after the cargo is empty, so that it does not flicker between two units.
 - **`LineLayingView`,** made below the local character, shows the thread that is being laid and the ring of its reach.
-- **How high** a line of each tier is seen is a technical value of `LineTier`; the rules know the tier only.
+- **How high** a line of each tier is seen is a technical value of `LineTier`; the rules know the tier only. A line begins over the head of its helper and is never seen lower than that, so one of Tier 1 that starts on a high shelf is seen higher than others of its tier.
 
 ---
 
@@ -327,6 +331,7 @@ Design: [UI_Lines](../../GDD/05_UI/World/UI_Lines.md).
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
 | `FloorLines.OnChanged` | On every peer: a helper has come or gone, or a line is another one | `LinesView`, `FlightsView` |
+| `FloorLines.OnHelperChanged` | On every peer: somebody else sits on a perch, or nobody | `LineOrder` on the host |
 | `FloorLines.OnCargoChanged` | On every peer: a unit has left or arrived | `FlightsView` |
 | `HelperTender.OnChanged` | For the local player: the state is another one | The hint on the HUD, `LineLayingView` |
 | `PlayerLines.OnRefused` | For the local player: the line they laid last is not there; carries the reason | The messages |
@@ -354,9 +359,9 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Transport/Runtime/HelperTender.cs`, `TenderState.cs` | The local player in the helpers mode |
 | `Transport/Runtime/LineLayer.cs` | The line the local player has taken up, and where it would go |
 | `Transport/Runtime/PlayerLines.cs` | What one player asks the host for, and the refusal |
-| `Transport/View/LinesView.cs`, `LineThread.cs`, `LinePath.cs` | The threads of the lines |
+| `Transport/View/LinesView.cs`, `LineThread.cs`, `LinePath.cs`, `LineMaterials.cs` | The threads of the lines, and their materials |
 | `Transport/View/FlightsView.cs`, `Wisp.cs`, `PouredStream.cs` | What is on its way along them |
-| `Transport/View/LineLayingView.cs` | The line that is being laid |
+| `Transport/View/LineLayingView.cs`, `ReachRing.cs` | The line that is being laid, and how far it can go |
 | `Transport/TransportSessionInstaller.cs` | Registers in the session scope: `TransportSettings`, `LineSender`, `LineMatch`, `FloorLines`, `LineOrder` |
 | `Transport/TransportPlayerInstaller.cs` | Registers in the local player scope: `PlayerLines`, `LineLayer`, `HelperTender`; makes the preview |
 | `Transport/AssemblyInfo.cs` | Lets the EditMode tests run the sender tick by tick |
@@ -376,6 +381,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 - **EditMode (`TransportSheetTests`):** the settings against the sheet.
 - **PlayMode (`HelperTests`, `LineTests`):** an imp set by key press; a chain of imps and pixies from ore to a Blade in a Rack; an essence over a Tank to a Core, and Molten Steel into a Casting Bed; a line laid, stopped, put back and taken away by key press; a refusal of the host.
 - **PlayMode, second process (`TwoPlayerHelperTests`, `TwoPlayerLineTests`):** a guest who joins late sees the imp, its job, the lines and one that stands still, and lays one.
+- **Not tested:** a real gamepad; two players who lay crossing lines at the same moment over the network (the host's rule is tested without one); the traffic of a hundred lines.
 
 ---
 
@@ -385,3 +391,9 @@ What `master` holds of transport and this branch does not ([Rebuild_Plan](../../
 
 - **Several floors:** the services get the one floor of the session. With the rooms of Exploration each floor has its lines.
 - **Saving:** what is needed is in the perches and the lines; the number of a piece names the target. With the step that brings saving back.
+
+---
+
+## Open Technical Questions
+
+- **Should `NetworkInventory` have a list of its own in place of PurrNet's `SyncList`?** One that sends each changed slot once a tick, and the whole list to a joiner only, would cut the messages of a busy floor to a third. With a hundred lines of Tier 3 that send without a pause it is an estimate of 400 small messages a second to each client. `SlotInventory` needs an `IList<ItemStack>` only, so nothing above it would change.

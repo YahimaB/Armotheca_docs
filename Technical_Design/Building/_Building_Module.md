@@ -165,7 +165,8 @@ classDiagram
     }
     class PlayerInteractor {
         <<local player service, Interaction>>
-        Focus(focus) void
+        Focus(focus, onLost) void
+        EndFocus() void
     }
     class Treasury {
         <<networked component, Progression>>
@@ -297,7 +298,7 @@ Design: [M_Station_Building › Building](../../GDD/02_Systems/Building/M_Statio
 - **While placing,** the focus is the placer itself, a target that does not stand in the world. Its options are local, and the refusal of the place is the reason its press is blocked. So the prompt needs nothing new.
 - **The aim** is the place whose middle is nearest to a point in front of the character, inside the floor. Something new begins with its front towards the player, a piece with the turn it has.
 - **After it is set down** the state goes on at once, without waiting for the host. If the host refuses, `PlayerBuilder` tells this player why.
-- **`BuildingBudget`** is `BuildingPrices` for this player, for the placer and the menu. It listens to the backpack, the storages and the treasury and tells of any change with one event. [Lines](../Transport/_Transport_Module.md) move units all the time, so changes of slots are counted four times a second at most and told only where a raw that some price names is another number.
+- **`BuildingBudget`** is `BuildingPrices` for this player, for the placer and the menu. It listens to the backpack, the storages and the treasury and tells of any change with one event. [Lines](../Transport/_Transport_Module.md) move units all the time, so it tells four times a second at most.
 
 ---
 

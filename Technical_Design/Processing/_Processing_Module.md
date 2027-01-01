@@ -482,7 +482,7 @@ Runtime state: the work, the job and the fire of each station, on the host and r
 
 A station raises no events. Its inventories do: `SlotsView` hears of every slot, and the window also of the filter ([Windows](#windows), [_Inventory_Module › Events](../Inventory/_Inventory_Module.md#events)).
 
-Whoever shows anything else of a station compares it with what is shown, once per frame and without allocating: the marker ([_UI_Module › Station Marker](../UI/_UI_Module.md#station-marker)) and `FireView`, which shows the flame. The reason is the progress of a job that runs alone: it is counted from the clock, so no message tells of it.
+Whoever shows anything else of a station compares it with what is shown, once per frame and without allocating: the marker ([_UI_Module › Station Marker](../UI/_UI_Module.md#station-marker)) and `FireView`, which shows the flame. The reason is the progress of a bar that fills by itself: it is counted from the clock, so no message tells of it.
 
 ---
 

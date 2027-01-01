@@ -46,7 +46,7 @@ A line lies at one of three heights, set by the tier of its helper.
 | Tier | Height | What blocks the line |
 | --- | --- | --- |
 | 1 | Low | Everything that stands in its way, the assembly bench too |
-| 2 | Middle | What is tall: the Cinder Kiln, the Emberheart Forge and the Mingling Crucible |
+| 2 | Middle | What is tall ([Building › Price and Size](../../06_Balancing/Building.md#price-and-size)) |
 | 3 | High | Nothing |
 
 What a line starts and ends at does not block it. Neither does a player, who walks through a low line, nor a loose item.
@@ -129,10 +129,7 @@ Values: [Transport › Helpers](../../06_Balancing/Transport.md#helpers), [Lines
 
 ## Feedback
 
-- **A line is a faint thread in the air,** at the height it runs, from the helper to its target. Everybody sees it, always.
-- **A wisp carries what it holds in plain sight,** and a stream has the colour of what flows in it.
-- **A line that has stopped** has the colour for danger.
-- **While a player lays a line** they see the thread before it is laid, in the colour of whether it is allowed, and how far it can reach.
+Everybody sees every line in the air, what is on its way along it, and which one has stopped. A player who lays a line sees beforehand how far it can reach and whether it is allowed ([UI_Lines](../../05_UI/World/UI_Lines.md)).
 
 ## UI
 

@@ -454,7 +454,8 @@ Changed besides Transport:
 
 - **A hold can go on from what somebody else has done** ([_Interaction_Module › Holds](../Technical_Design/Interaction/_Interaction_Module.md#holds)).
 - **Every piece has a number** that names it for the whole session ([_Building_Module › Pieces](../Technical_Design/Building/_Building_Module.md#pieces)).
-- **The building menu** redraws only when a raw that some price names is another number, and a few times a second at most.
+- **The building menu** redraws a few times a second at most.
+- **The focus of the inputs has an owner,** so that several modes can use it without knowing each other ([_Interaction_Module › Focus](../Technical_Design/Interaction/_Interaction_Module.md#focus)).
 
 ## Open Points for Later Steps
 

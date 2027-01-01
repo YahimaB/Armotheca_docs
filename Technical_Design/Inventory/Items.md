@@ -399,6 +399,9 @@ namespace Armotheca.Core
         public bool IsMaterial => Category == ItemCategory.Material;
         public bool IsClockRunning => ClockEndsAt != 0;
 
+        /// <summary>Which helper it is. None for anything else, and for no unit.</summary>
+        public HelperKind Helper => IsNone ? HelperKind.None : Item.Helper;
+
         /// <summary>The state it is in now: a lump and a frozen liquid are solids. Null for what is no material.</summary>
         public MaterialState? State => !IsMaterial ? null : IsLump || IsFrozen ? MaterialState.Solid : Item.State;
 
@@ -850,6 +853,7 @@ The other files of items:
 | `Core/Data/ModifierDefinition.cs`, `Core/Domain/ModifierGroup.cs` | What a modifier is, and its group |
 | `Core/Domain/StableHash.cs` | A number for some content that is the same in every process and on every platform |
 | `Core/Data/ItemLook.cs` | The white-block looks a definition chooses from |
+| `Core/Domain/HelperKind.cs` | Which of the three helpers an item is |
 | `Inventory/Domain/MaterialRules.cs` | How a material is moved and what it is kept in, what a recipe matches, and laying conditions |
 | `Inventory/Domain/ClockRules.cs` | The one clock of a unit: which it has, starting and stopping it, and what is left of a unit or a stack when it ends |
 | `Core/Domain/ItemStackPacker.cs` | How a unit and a stack are written to the network and read from it, and the link to the catalog that this needs |
