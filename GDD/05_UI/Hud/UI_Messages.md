@@ -35,6 +35,7 @@ Tells every player in a short line what has just happened to the team, wherever 
 | Something was bought, or the free bundle taken | `Mira bought 3 Iron Ore for 36 gold`, `Mira took the free bundle` | Plain |
 | The backpacks have grown | `Every backpack has 20 slots now` | Good |
 | The last save was damaged, and the workshop goes on from the one before. Only the host is told | `The last save was damaged. This is the one before.` | Bad |
+| A part of the saved workshop cannot be read, and nothing is saved this time. Only the host is told | `Part of this workshop could not be read. It is not saved this time.` | Bad |
 | The workshop cannot be saved. Only the host is told | `The workshop could not be saved` | Bad |
 | Powder beside a fire begins to give way ([M_Station_Building › Neighbours](../../02_Systems/Building/M_Station_Building.md#neighbours)) | `Blasting Powder beside a fire: Bin` | Bad |
 | The host did not build or move what this player set down. Only this player is told | `Not built: No room` | Bad |

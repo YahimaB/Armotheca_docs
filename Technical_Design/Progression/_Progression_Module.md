@@ -82,7 +82,7 @@ classDiagram
         HasGift : bool
         At(place) Offer
         RefusalOf(offer, backpack) BlockedReason
-        Follow(lots, isGiftTaken)
+        Follow(lots)
     }
     class VoidMerchant {
         <<networked, target>>
@@ -180,7 +180,7 @@ Design: [M_Research › The Armoury](../../GDD/02_Systems/Progression/M_Research
 Design: [M_Void_Merchant](../../GDD/02_Systems/Progression/M_Void_Merchant.md).
 
 - **Every offer has a place on the stall that never changes:** the gift, then the goods in the order of the catalog, then the larger backpack. A place may be empty. So what a player has picked can never turn into another offer.
-- **`Stall.At(place)`** works an `Offer` out: the units of one piece, the price, how many are left. Raws follow from the reached tiers, the gift from the gold, the backpack from `TeamBackpacks` ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)). Only what a delivery has drawn is stored, as one `Lot` for each of the goods: whether it was brought, how many are left, the discount.
+- **`Stall.At(place)`** works an `Offer` out: the units of one piece, the price, how many are left. Raws follow from the reached tiers, the gift from the gold, the backpack from `TeamBackpacks` ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)). Only what a delivery has drawn is stored, as one `Lot` for each place but that of the backpack: whether it was brought, how many are left, the discount. The gift is a lot like the others, with one piece in every delivery.
 - **`Stall.RefusalOf`** is the one check, for the window and the host: `SoldOut`, `GoldMissing`, `NoRoomForIt`. All units of an offer have to fit together, so the gift is tried in a plan of the backpack (`SlotInventory.NewPlan`).
 - **Buying** is a pick with the place and the price that was seen ([_Interaction_Module › Handing Over](../Interaction/_Interaction_Module.md#handing-over)). The host sells for no other price. That is also what keeps two players from buying two steps of the backpack with one intent each, so no two steps may cost the same; a test holds the sheet to it.
 - **Gold, stall and units change in one go,** and are told afterwards.
@@ -196,7 +196,7 @@ Design: [M_Void_Merchant](../../GDD/02_Systems/Progression/M_Void_Merchant.md).
 | `VoidMerchant.OnOutcome` | Host → all | New goods came, something was bought, the backpacks have grown | A `MerchantOutcome` |
 
 - **Authority:** the host. A player's intents are those of Interaction: a pick at the lectern or the stall, and a weapon handed over at the lectern.
-- **Replicated state:** gold and reputation, each as a `SyncVar`; the points as `SyncSlots<int>`, one for each research; the chosen one as its place in the catalog; the given weapons as a `SyncList`; the lots as `SyncSlots<Lot>`, one for each of the goods; whether the gift was taken; the tick at which new goods come. A late joiner gets all of it with the objects.
+- **Replicated state:** gold and reputation, each as a `SyncVar`; the points as `SyncSlots<int>`, one for each research; the chosen one as its place in the catalog; the given weapons as a `SyncList`; the lots as `SyncSlots<Lot>`, one for each place of the stall but that of the backpack; the tick at which new goods come. A late joiner gets all of it with the objects.
 - **On the wire** a research and one of the goods are their place in the catalog, which is the same for all peers of a version. Given weapons and outcomes carry the ID of their research. `ResearchPacker` writes both by hand, because they hold units.
 - **An outcome can reach a client a moment before the state,** so it has its numbers with it.
 - **Bandwidth:** a few messages a minute. A `SyncList` sends itself whole with each change; with a full Armoury of three racks that is about 2 KB every few minutes.

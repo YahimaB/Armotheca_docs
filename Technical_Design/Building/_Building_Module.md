@@ -332,7 +332,7 @@ Design: [M_Station_Building › Neighbours](../../GDD/02_Systems/Building/M_Stat
 - **A piece** is saved with the ID of its definition, its place, its number and its parts.
 - **Its parts** are every `ISaved` on its prefab: the station, the storage, the leftover tray, the perches. The floor asks each for its text and knows none of them, so Transport saves helpers and lines without Building knowing Transport.
 - **Pieces come back** with the first tick (`FloorBuilder.PutBack`), with the number they had, because lines name their target by it. They are not paid, nobody asks whether they fit, and nothing is pushed out. New pieces get numbers after the highest one.
-- **They are filled all at once,** when every one is fully spawned: a slot can only be told to others then, and no line and no imp sees half of the floor.
+- **They are filled all at once,** when every one is fully spawned: a slot can only be told to others then, and no line and no imp sees half of the floor. Each is filled by itself: one that cannot be read keeps none of the others empty.
 - **A piece that the game does not know any more** is left out with what lay in it.
 
 ---

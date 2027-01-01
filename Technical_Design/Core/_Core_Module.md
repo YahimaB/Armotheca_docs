@@ -166,8 +166,10 @@ classDiagram
         <<session, host>>
         Register(section) bool
         Unregister(section)
+        PutBack(action)
         SaveSoon()
         SaveAtEnd()
+        IsUnreadable : bool
     }
     class HostedSave {
         <<application>>
@@ -207,6 +209,7 @@ classDiagram
 - **Reading:** a last save that is broken gives way to the one before, and the host is told. One with a newer schema does not: whoever played on from the older one would write over it. Then the place is closed.
 - **`HostedSave`** is the workshop that this machine hosts, from before the session until after it. `SessionService.HostAsync` opens it with the place that the menu chose. **Without a place nothing is saved:** so it is for a guest, for `-host` and for a test.
 - **`SessionSave`** collects. Whoever has something to keep implements `ISaved` and registers it on the host once it is spawned; it gets back at once what was saved of it. All sections are taken in one frame, so a unit is never in two places or in none. A section that is not registered keeps what the file had.
+- **What cannot be read:** whatever a `Restore` throws the session catches and logs, and the others get theirs all the same. From then on it writes nothing more (`IsUnreadable`), because the file still has what the game could not read, and tells the host once. So no section has to think of it. Something that is given back later than its section goes through the same guard, `SessionSave.PutBack`: each piece of the floor, and each player who comes back.
 - **When:** after the time of the [sheet](../../GDD/06_Balancing/Progression.md#saving); two seconds after `SaveSoon`, which a module calls when something important has happened; and with `SaveAtEnd` as the session begins to end, while its objects still exist (`SaveOnLeave` in Networking). After that nothing is written any more.
 - **The disk works on another thread.** Only the taking costs time of a frame.
 
@@ -218,7 +221,7 @@ classDiagram
 
 | Section | Module | What is in it |
 | --- | --- | --- |
-| `treasury`, `research`, `merchant` | Progression | The two numbers; points by ID, the chosen one, the given weapons; the lots by ID, the time and the gift |
+| `treasury`, `research`, `merchant` | Progression | The two numbers; points by ID, the chosen one, the given weapons; the lots by ID, and the time |
 | `backpacks`, `loose`, `players` | Inventory | The step of the larger backpack; what lies loose; what each player has, by their key |
 | `floor` | Building | The pieces with their parts: `station` (Processing), `storage` (Interaction, also a leftover tray), `perches` (Transport) |
 | `bench` | Core (`SavedObject`) | The assembly bench, by its part `station` |
@@ -234,7 +237,7 @@ classDiagram
 1. **Implement `ISaved`** where the state is: as a section, or as a component on the prefab of a piece. `SaveId` never changes.
 2. **Register a section** in `OnHostSpawned` if it only sets values, or with the first host tick if it spawns objects or fills slots; `Unregister` in `OnHostDespawned`. A part of a piece registers nowhere. A test fails for a prefab that holds units and has no part.
 3. **`Capture`** gives `null` while it is still being put up. Then nothing at all is saved at that moment.
-4. **`Restore`** is called only when something was saved; else the section begins as in a new workshop, and `Register` says so. In `Restore` nothing may begin, be used up or be announced.
+4. **`Restore`** is called only when something was saved; else the section begins as in a new workshop, and `Register` says so. In `Restore` nothing may begin, be used up or be announced. What it cannot read it may throw.
 5. **A new field** needs no new schema, and a missing one has its default. A field whose meaning changes raises `SaveFile.CurrentSchema`, and then needs a step that converts older files.
 
 **Key decisions**
@@ -271,6 +274,7 @@ The third-party `StatesController` answers its localisation calls from `GameText
 | `InputBindings.OnChanged` | A button changed, the waiting for one began or ended, or `Refusal` is another one | The controls screen and `ButtonNames` |
 | `ButtonNames.OnChanged` | `InputBindings.OnChanged` was raised, or the player took the other device | The interaction prompt and the backpack hint |
 | `SessionSave.OnFailed` | The disk did not take a save; the next one tries again | The messages of the host |
+| `SessionSave.OnUnreadable` | Once, when something of the saved workshop could not be read. Whoever listens later asks `IsUnreadable` | The messages of the host |
 | `Anchor<T>.OnBound`, `OnUnbound` | A shorter-lived container appears or goes ([Dependency_Injection](Dependency_Injection.md#binding-a-port-to-its-implementer)) | `GameUiOpener`, which creates the in-game interface for the local player's character |
 
 ---
@@ -427,7 +431,8 @@ namespace Armotheca.Core
 
         /// <summary>
         /// What Capture once gave. Called once, on the host, when everything of it is spawned, and not at all where nothing was saved of it: then it
-        /// stays as it has spawned. What the game does not know any more is left out. Nothing may begin or be used up before all of it is there.
+        /// stays as it has spawned. What the game does not know any more is left out. What cannot be read may throw: then the session is not
+        /// saved. Nothing may begin or be used up before all of it is there.
         /// </summary>
         void Restore(string saved);
     }
@@ -506,7 +511,7 @@ The other files, with their path from `Assets/_Project/Scripts`:
 - **EditMode (`BindingSetTests`):** the rows of a screen are a set of their own, a swap stays inside its set, and an action that follows another one gets its button; the buttons to pause and to go back are refused to every row of their map, the backpack's in both, each refusal has its reason and each reason a text; no two changes put two actions of one map on one button.
 - **EditMode (`SyncSlotsTests`),** without a network: every slot has its default after each opening; only a real change is told, and one who hears of it may change the slot again. What a guest gets is in `TwoPlayerInventoryTests`.
 - **EditMode (`SaveFolderTests`):** tests save outside of the player's folder and nobody can lead them into it; the names of the files; what a run through all places leaves behind.
-- **EditMode (`SaveStoreTests`, `SessionSaveTests`):** a save that breaks off at every step of writing; a broken one, with and without a whole one before; a newer one; sections that nobody asks for; when it is saved, and that nothing is written that was not restored.
+- **EditMode (`SaveStoreTests`, `SessionSaveTests`):** a save that breaks off at every step of writing; a broken one, with and without a whole one before; a newer one; sections that nobody asks for; a part that cannot be read, after which the files stay as they are; when it is saved, and that nothing is written that was not restored.
 - **EditMode (`StackSaverTests`, `SectionSaveTests`, `FloorSaveTests`):** a unit of every kind, each section and each part go into text and back; a station with a job, a fire and an imp; what the game does not know any more.
 - **EditMode (`SaveSpeedTests`):** how long taking a large workshop holds up a frame. It writes the times into the log.
 - **PlayMode (`SavedWorkshopTests`):** a workshop that is left and hosted again has everything once; a broken file. **Second process (`TwoPlayerSaveTests`):** a guest who leaves and comes back.

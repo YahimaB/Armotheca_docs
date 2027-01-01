@@ -317,8 +317,8 @@ What the screen shows and does: [UI_Letter_Commission_Board](../../GDD/05_UI/Scr
 What it shows: [UI_Pinned_Letter](../../GDD/05_UI/Hud/UI_Pinned_Letter.md).
 
 - **`PinnedLetter`** is the letter that this player has pinned, or none. It forgets one that has left the board. Nothing of it is sent: it is a note on this machine.
-- **`PinButton`** on the letter board toggles it for the selected letter, by click and with the options button. Its caption names that button, and follows `ButtonNames`.
-- **`PinnedLetterPanel`** shows it on the HUD, with the words of `LetterWords`, and hides its child `Panel` while none is pinned. The time left is that of the list of letters: `LetterTimer` counts and writes it in both places; whoever shows a letter hands it the clock and the settings, because a part of a list row does not inject.
+- **`PinButton`** on the letter board toggles it for the selected letter, by click and with the options button. `AbstractOptionsButton` is the base of such a button, and of the `ChooseButton` at the lectern: it follows the options button and names it in its caption.
+- **`PinnedLetterPanel`** shows it on the HUD, with the words of `LetterWords`, and hides its child `Panel` while none is pinned. The time left is a `Countdown`, as in the list of letters. It writes only when another second is left, and whoever shows it hands it the clock, the end and the words, because a part of a list row does not inject.
 
 ## Mailbox Marker
 
@@ -342,7 +342,7 @@ What the window shows and does: [UI_Void_Merchant](../../GDD/05_UI/Screens/UI_Vo
 - **`OffersPanel`** has one `OfferWidget` for each place of the `Stall`, which is off while the place is empty. So none ever turns into another offer under a player's finger; when the selected one goes, nothing is selected.
 - **Changes are shown together** with the next frame: a delivery changes many places one after the other, and a purchase the gold, the backpack and a place.
 - **An offer that cannot be bought** is dimmed and can still be selected, so the keyboard keeps its place when the gold runs out.
-- **`DeliveryTimer`** counts the time in the window and on the marker, and writes when another second is left.
+- **The time until new goods come** is a `Countdown` in the window and on the marker. The end is asked for again and again, because each delivery moves it.
 - **`MerchantWords`** has every word about an offer, `MerchantAnnouncer` tells what `VoidMerchant.OnOutcome` reports.
 
 ## Treasury
@@ -494,6 +494,8 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Slots/SlotSelection.cs`, `DetailsValue.cs` | The selected slot, and its details |
 | `UI/Backpack/BackpackScreen.cs`, `BackpackPanel.cs`, `DropButton.cs` | The backpack screen, the panel of the backpack, and the drop by key and by click |
 | `UI/Stations/World/StationMarker.cs`, `UI/Stations/StationWords.cs` | The label above a station, and the words about stations and works |
+| `UI/Common/Countdown.cs`, `TimeWords.cs` | How long it is until a tick of the host, and minutes and seconds in words |
+| `UI/Common/AbstractOptionsButton.cs` | The base of a button that the options button presses too |
 | `UI/Common/AbstractMarker.cs` | The base of a label in the world, which faces the viewer |
 | `UI/Options/OptionsScreen.cs`, `OptionWidget.cs`, `OptionWords.cs` | The list of options, one row of it, and the words of an option |
 | `UI/Exchange/AbstractExchangeScreen.cs` | What the window of a storage and that of a station have in common |
@@ -511,7 +513,6 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Letters/SendButton.cs`, `SendResult.cs` | The button that sends, and what came of it |
 | `UI/Slots/WeaponChoicePanel.cs` | The backpack beside the letters and beside the technology tree, where a weapon is picked |
 | `UI/Letters/PinnedLetter.cs`, `PinButton.cs`, `PinnedLetterPanel.cs` | The letter a player has pinned, the button for it, and its place on the HUD |
-| `UI/Letters/LetterTimer.cs` | The time a letter has left, in the list and on the HUD |
 | `UI/Letters/LetterWords.cs`, `LetterAnnouncer.cs` | The words about letters, and the messages about them |
 | `UI/Letters/World/MailboxMarker.cs` | The label above the mailbox |
 | `UI/Progression/GoldValue.cs`, `ReputationValue.cs` | The two numbers of the treasury |
@@ -522,7 +523,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Progression/ResearchWords.cs`, `ResearchAnnouncer.cs` | The words about researches, and the messages about them |
 | `UI/Progression/World/LecternMarker.cs` | The label above the lectern |
 | `UI/Merchant/MerchantScreen.cs`, `OffersPanel.cs`, `OfferWidget.cs` | The window of the merchant, its offers, and one of them |
-| `UI/Merchant/DeliveryTimer.cs`, `FreeSlotsValue.cs` | The time until new goods come; how many slots of the backpack are free |
+| `UI/Merchant/FreeSlotsValue.cs` | How many slots of the backpack are free |
 | `UI/Merchant/MerchantWords.cs`, `MerchantAnnouncer.cs` | The words about offers, and the messages about them |
 | `UI/Merchant/World/MerchantMarker.cs` | The label above the stall |
 | `UI/Slots/ItemWords.cs` | The words about a unit or a stack |

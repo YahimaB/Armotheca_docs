@@ -49,6 +49,7 @@ Where the players stood is not kept: everybody begins at the entrance.
 ## A Save That Cannot Be Read
 
 - **The state before the last one is kept too.** If the last one is damaged, the workshop goes on from there, and the host is told.
+- **When only a part of a workshop cannot be read,** the rest of it is there and can be played. The host is told at once, and this time nothing is saved: so the workshop stays as it was, for a later version of the game that may read it.
 - **When neither can be read, or a newer version of the game has made it,** the place says so. Such a workshop cannot be opened, and nothing is written over it. The player may delete it.
 
 ## Tunable Parameters
