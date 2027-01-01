@@ -273,7 +273,7 @@ Design: [M_Item › Stacks](../../GDD/02_Systems/Inventory/M_Item.md#stacks) and
 - **`stack.Take(count, out left)`** takes so many units out, or all there are.
 - **`ClockRules.Settle(stack, out rest)`** settles every unit at once ([Mishaps](#mishaps)): the count stays, or nothing is left.
 - **No rule makes a stack larger than its size or loses a unit.**
-- **On the wire a stack is its count, and its unit only when the count is not 0** (`ItemStackPacker`), so an empty slot costs one byte. How a unit is written: [Networking](#networking). A `SyncList` sends its whole list again after a change ([Network_Architecture §4](../Architectures/Network_Architecture.md#4-replication-primitives)).
+- **On the wire a stack is its count, and its unit only when the count is not 0** (`ItemStackPacker`), so an empty slot costs one byte. How a unit is written: [Networking](#networking).
 
 ---
 

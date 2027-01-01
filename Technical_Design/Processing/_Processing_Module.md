@@ -71,7 +71,7 @@ classDiagram
         IsWorking : bool
         Stall : BlockedReason
         StrikesDone01 : float
-        BarDone01 : float
+        GetBar() NetworkBar
         Open(definition, input, output, findTray, findHearth) void
         Accepts(unit, slot) bool
         StrikesMade : int
@@ -85,10 +85,9 @@ classDiagram
     class StationRunner {
         <<network module, Runtime>>
         IsRunning : bool
-        Progress01 : float
         Open(definition, findJobs, findSeat, findHold, findInventories) void
         GoOn() void
-        Rest() float
+        Rest() void
     }
     class ImpSeat {
         <<network module, Runtime>>
@@ -201,6 +200,13 @@ classDiagram
     class NetworkHold {
         <<network module, Interaction>>
     }
+    class NetworkBar {
+        <<network module, Interaction>>
+        Progress01 : float
+        Fill(speed, onFull) void
+        Stop() void
+        Clear() void
+    }
     class MaterialStorage {
         <<networked component, Interaction>>
     }
@@ -229,6 +235,8 @@ classDiagram
     Workstation *-- StationDefinition : contains
     Workstation *-- NetworkInventory : contains the input and the output
     Workstation *-- NetworkHold : contains
+    StationJobs *-- NetworkBar : contains that of the job
+    NetworkHold ..> NetworkBar : fills that of the job
     Workstation *-- StationJobs : contains
     Workstation *-- Hearth : contains
     Workstation *-- StationRunner : contains
@@ -246,14 +254,14 @@ classDiagram
     Workstation ..> InventoryTransfer : uses
     StationJobs ..> InventoryTransfer : uses
     StationJobs ..> Hearth : asks for fire, burns one job
-    StationRunner ..> StationJobs : begins jobs, fills bars
+    StationRunner ..> StationJobs : begins jobs, fills its bar
     StationRunner ..> ImpSeat : asks for the pace
     StationRunner ..> NetworkHold : asks whether a player works
     Hearth ..> InventoryTransfer : uses
     Hearth ..> ProcessingSettings : uses
 ```
 
-`NetworkInventory`, `InventoryTransfer` and `IItemFilter` belong to [_Inventory_Module](../Inventory/_Inventory_Module.md), `NetworkHold` and `MaterialStorage` to [_Interaction_Module](../Interaction/_Interaction_Module.md), `WeaponRules` and `ModifierRules` to [_Crafting_Module](../Crafting/_Crafting_Module.md).
+`NetworkInventory`, `InventoryTransfer` and `IItemFilter` belong to [_Inventory_Module](../Inventory/_Inventory_Module.md), `NetworkHold`, `NetworkBar` and `MaterialStorage` to [_Interaction_Module](../Interaction/_Interaction_Module.md), `WeaponRules` and `ModifierRules` to [_Crafting_Module](../Crafting/_Crafting_Module.md).
 
 ---
 
@@ -275,7 +283,7 @@ classDiagram
 - The kind of a station is a rule for the design of its recipes and its look. No code asks for it.
 - Everything a peer has to know follows from the definition, the work, the job and the replicated slots.
 - A station has three inventories, each a `NetworkInventory`, and a leftover tray that is a `MaterialStorage` on a child object.
-- `Workstation` is what a player sees and does there. Four modules, declared as fields, have the rest, each with its own replicated state: `StationJobs` the work and the job, `StationRunner` the bar that fills without a player, `Hearth` the fuel and the fire, `ImpSeat` the place for an imp.
+- `Workstation` is what a player sees and does there. Four modules, declared as fields, have the rest, each with its own replicated state: `StationJobs` the work, the job and its bar, `StationRunner` what works without a player, `Hearth` the fuel and the fire, `ImpSeat` the place for an imp.
 - Working by hand is the station's `NetworkHold`. A station that works alone uses the same hold to be loaded.
 
 **Key decisions**
@@ -294,7 +302,8 @@ classDiagram
 - **Approach D — One workstation with a component each for its hands, its intake, its jobs, its tray and its steps** (the build on `master`): nine classes passed one state around; replicated slots and holds that are fields now do most of what they did. `StationJobs` is no way back to it: the state of the job is its own, and nothing else writes it.
 - **Approach F — An `AssemblyBench` of its own** (the build on `master`): it had sockets, a strike and an output that a station has as its input, its hold and its output, and it wrote its options a second time.
 - **Approach G — One work for each modifier:** 24 rows in a list that has room for 16 options, and a player would name what the material in their backpack says already.
-- **Approach I — An imp as one more player at the hold:** its progress would be sent ten times a second for as long as it works, where the end of a bar says it all.
+- **Approach I — An imp as one more player at the hold:** a hold is somebody at a button, who can be out of reach, let go and leave the game, and there is one at a station at a time. A station that works alone is loaded by a hold while its job runs. What the two share is the bar, and that is a module of its own.
+- **Approach J — A progress for each who works** (built first): the hold, the imp and the job each had their own count, and it was handed over each time that somebody else went on.
 - **Approach H — One class for all kinds of work,** told apart by which of its fields are filled: every method asked again which kind it was, and each new kind would have touched them all.
 
 ---
@@ -350,9 +359,9 @@ classDiagram
 - **Beginning:** the product is worked out and stored in a `SyncVar`, and only then the units of the recipe are used up with `InventoryTransfer.UseUp`. The stored product is what says that a job has begun, so the changes of the slots that follow begin no second one.
 - **Finishing:** the leftover goes onto the tray and the product into the output with `InventoryTransfer.Create`, the hearth burns one job, and only then the stored product is cleared and the next job looked for.
 - **A leftover that drifts** is not in the data: smoke is gone as it rises.
-- **Without a player:** `StationRunner` begins the jobs and fills their bars, at a station that works alone (`MaxPlayers` of the definition is 0) and at one with an [imp](#imps). A bar has the tick at which it ends, and the host ticks until then. A next job is looked for whenever a slot of the input, the output, the fuel, the seat or the tray changes, and when the work is set.
+- **Without a player:** `StationRunner` begins the jobs and fills their bars, at a station that works alone (`MaxPlayers` of the definition is 0) and at one with an [imp](#imps). A next job is looked for whenever a slot of the input, the output, the fuel, the seat or the tray changes, and when the work is set.
 - **By hand:** `BeginHold` begins the job, if none has begun. At a full bar `CompleteHold` calls `StationJobs.CompleteBar`, which finishes it, and begins the next one, and where none can begin the station ends the hold for everybody (`NetworkHold.EndAll`). Both are calls into `StationJobs`; the hold stays with the station.
-- **`Progress01`** of the station is that of the hold, or while a bar fills by itself that of the runner, which every peer counts from the tick at which it ends.
+- **The bar** is one for each job, whoever fills it (`StationJobs.GetBar`, a `NetworkBar` of [_Interaction_Module › Holds](../Interaction/_Interaction_Module.md#holds)). The hold of a player and the runner only say how fast. `Progress01` of the station is that of the bar, and of a component the share of its strikes.
 
 ---
 
@@ -411,11 +420,11 @@ Design: [M_Material_Processing › Imps](../../GDD/02_Systems/Processing/M_Mater
 - **`ImpSeat`** is an inventory with one slot, opened at every station that wants hands and is no bench (`StationDefinition.HasImpSeat`). Its filter takes an imp only while none sits there, because a stack of them would fit into the slot.
 - **`Pace`** is the value of the tier in `ProcessingSettings.ImpPaces`, or 0 while nobody sits there. `StationRunner` takes a station that works alone for one with a pace of 1, so both are the same path.
 - **A bar** takes `StationJobs.BarSeconds` divided by the pace. When it is full the runner calls `CompleteBar`, as the hold does, so a strike of an imp is a Plain one.
-- **Who works goes back and forth without loss.** `StationJobs.BarDone01` is the share that was done when somebody stopped:
-  - A player begins to hold: `StationRunner.Rest` stops the bar, and its share is what `BeginHold` gives the hold to go on from.
-  - Nobody holds any more: the imp goes on from the progress that the hold has kept. So its rest has to be shorter than that progress is kept; a test holds the two settings to it.
-  - The imp is taken off: what it has done goes into the hold as kept progress (`NetworkHold.Keep`).
-  - At a struck hold the player's bar begins at nothing, because the moment to let go is theirs. The imp's share waits and is lost with the next strike.
+- **Who works goes back and forth without loss,** because what is done belongs to the bar of the job:
+  - A player begins to hold: `StationRunner.Rest` stops the bar, and the hold fills it from there.
+  - Nobody holds any more: the bar is kept, and the imp goes on with it after its rest. So the rest has to be shorter than a bar is kept; a test holds the two settings to it.
+  - The imp is taken off: the bar stops and is kept for a player in the same way.
+  - At a struck hold the player's bar is that of the hold and begins at nothing, because the moment to let go is theirs. The imp's share waits in the bar of the job, is kept as long as any, and is gone with the next strike.
 - **While it rests** the host looks with every tick whether it may go on, and only then.
 
 ---
@@ -470,11 +479,11 @@ Runtime state: the work, the job and the fire of each station, on the host and r
 ## Networking
 
 - **Authority:** the host. A player's intent is always an option of the target ([_Interaction_Module › Networking](../Interaction/_Interaction_Module.md#networking)), the choice of a work included, so a station has no RPC.
-- **Replicated state:** the place of the work in the list; the product of the job that has begun, or nothing; the tick at which a bar that fills by itself ends; the slot of the imp; the inventories; the hold; the strikes made and the last result; of the hearth its jobs and the end of its glow.
+- **Replicated state:** the place of the work in the list; the product of the job that has begun, or nothing; the bar of the job; the slot of the imp; the inventories; the hold; the strikes made and the last result; of the hearth its jobs and the end of its glow.
 - **Two players at once:** each work has an option ID of its own, so of two players who choose at the same moment the later one decides, and neither undoes the other by accident.
 - **Late join:** a joiner gets all of it with the object.
 - **Disconnect:** the hold frees the place of the leaver ([_Interaction_Module › Holds](../Interaction/_Interaction_Module.md#holds)). A job that has begun stays, and another player goes on with it.
-- **Bandwidth:** a bar that fills by itself sends its beginning and its end, one by hand the progress of its hold.
+- **Bandwidth:** a bar sends its beginning, its end and every change of who works, and nothing in between.
 
 ---
 
@@ -482,7 +491,7 @@ Runtime state: the work, the job and the fire of each station, on the host and r
 
 A station raises no events. Its inventories do: `SlotsView` hears of every slot, and the window also of the filter ([Windows](#windows), [_Inventory_Module › Events](../Inventory/_Inventory_Module.md#events)).
 
-Whoever shows anything else of a station compares it with what is shown, once per frame and without allocating: the marker ([_UI_Module › Station Marker](../UI/_UI_Module.md#station-marker)) and `FireView`, which shows the flame. The reason is the progress of a bar that fills by itself: it is counted from the clock, so no message tells of it.
+Whoever shows anything else of a station compares it with what is shown, once per frame and without allocating: the marker ([_UI_Module › Station Marker](../UI/_UI_Module.md#station-marker)) and `FireView`, which shows the flame. The reason is the progress: it is counted from the clock, so no message tells of it.
 
 ---
 

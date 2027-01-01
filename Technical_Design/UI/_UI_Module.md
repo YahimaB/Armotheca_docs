@@ -202,7 +202,7 @@ What the interface consumes of other modules is in their Events tables: [_Core_M
 
 - **`InteractPrompt`** reads `PlayerInteractor.Prompt` ([_Interaction_Module › Targeting](../Interaction/_Interaction_Module.md#targeting)) and writes its lines on two events only: `OnPromptChanged`, and `ButtonNames.OnChanged` for a changed button or another device ([_Core_Module › Key Bindings](../Core/_Core_Module.md#key-bindings)). The formats, verbs and reasons are keys of `GameTexts`.
 - **A line names what its option is about:** the item after the verb, and behind it the number of units where a hold or the options button would take more than one ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
-- **Its bar** shows `PlayerInteractor.Progress01`, the replicated progress of the target, once per frame. `ProgressBar.Show` sets the fill only when the value differs from the one shown; the station marker has the same bar. A bar has a canvas of its own. A guest's bar moves in the steps the progress is sent in.
+- **Its bar** shows `PlayerInteractor.Progress01`, the progress of the hold at the target, once per frame. `ProgressBar.Show` sets the fill only when the value differs from the one shown; the station marker has the same bar. A bar has a canvas of its own. A guest's bar moves in the steps the progress is sent in.
 
 ## Timing Bar
 
@@ -210,7 +210,7 @@ What it shows: [UI_Timing_Bar](../../GDD/05_UI/Hud/UI_Timing_Bar.md).
 
 - **`TimingBar`** stands on the HUD. Once per frame it puts its cursor at `PlayerInteractor.StrikeHeight01`, which is counted on this machine ([_Interaction_Module › Struck Holds](../Interaction/_Interaction_Module.md#struck-holds)), and is hidden a moment after that is null, so that the result can be read.
 - **The zones** come from `ProcessingSettings`, once when it appears. The number of the strike and the last result are read from the target, a `Workstation`, and written when they change.
-- **The progress bar of the prompt** stays hidden meanwhile, because a struck hold replicates no progress.
+- **The progress bar of the prompt** stays hidden meanwhile, because a struck hold has no progress that others see.
 
 ## Names of Units
 

@@ -59,7 +59,6 @@ classDiagram
         CountOf(unit) int
         RefusalFor(unit) MoveRefusal
         TryFindFilled(out slot) bool
-        MakeSlots() void
         Set(slot, stack) void
         Add(stack) ItemStack
     }
@@ -315,13 +314,13 @@ classDiagram
 - **`SlotInventory`** is what every reader and the two services see of an inventory: its slots, the stack in each, and whether a unit finds room.
 - **`NetworkInventory`** is declared as a field and opened by its owner in `OnInjected` with an `InventoryDefinition`: `_backpack.Open(_backpackDefinition)`. The clock it needs is injected into it ([Dependency_Injection](../Core/Dependency_Injection.md#architecture--implementation-approaches)). From then on `Slots` is there on every peer. On the host it makes the slots and has them watched by `InventoryClock` until the owner despawns.
 - **An inventory that follows from its owner** needs no asset: a second `Open` takes the slot count, the filter and the held clocks. It also takes the place in the scene where its units are, which is where they burst and slide off; without one that is the place of the owner. Without a filter it takes everything. A filter may change its answer from one time to the next, as that of a station does with its work, but it reads replicated state only.
-- **An empty slot holds `ItemStack.None`,** so every slot keeps its place. The host makes the slots when the owner spawns (`MakeSlots`); until its stacks have arrived a client reads every slot as empty.
+- **An empty slot holds `ItemStack.None`,** so every slot keeps its place. The list under an inventory has all its slots from the start. Until the host's stacks have arrived a client reads every one as empty.
 - **Room** (`RoomFor`) is counted over the slots the filter opens to the unit: what is free on stacks of equal units, and a whole stack for every free slot. The clock of the unit does not count for it. `RefusalFor` says why there is none, as a `MoveRefusal`: there is no unit (`NoUnit`), the filter refuses it or the inventory keeps to another material (`NotAccepted`), or no slot has room (`NoRoom`).
 - **Adding** (`Add`) puts units on stacks of equal units first, in slot order, then into free slots, and gives back what did not fit. It joins with `ItemStack.Join`.
 - **A filter is asked for one slot at a time,** so an inventory can keep a slot for each kind it takes. `ItemFilterDefinition` takes a unit that any of its lists names: categories, material states as `ItemValue.State` gives them, items, and every raw (`Raws`). With `PerSlot` set, only the filter of the slot decides. With nothing set it takes every item.
 - **A filter by item takes a material under any condition,** because a unit points at its plain material ([Items › Items and Units](Items.md#items-and-units)).
 - **Keeping to the first material** (`KeepsToFirst`) stands beside the filter: once something lies in such an inventory, `Accepts` opens its slots only to units of the same item as the first filled slot, whatever their conditions. `SlotInventory` asks this and not the filter, because it knows what it holds; a filter stays a question about a unit alone.
-- **`OnSlotChanged`** is raised from the replicated list, so it comes once per change on every peer, the host included. PurrNet tells a change a second time; `NetworkInventory` leaves out a change to the stack that lies there already.
+- **`OnSlotChanged`** is raised from the replicated list, so it comes once per change on every peer, the host included, and only when another stack lies there than before.
 - **`OnFilterChanged`** is raised by whoever is the filter (`RaiseFilterChanged`), because only that knows. A filter that is data never changes.
 
 Who has which inventories: [_Inventory_System › Every Inventory](../../GDD/02_Systems/Inventory/_Inventory_System.md#every-inventory). Built are those of a player ([Player Inventory](#player-inventory)), of the scene ([The Scene Inventory](#the-scene-inventory)), of the storages ([_Interaction_Module › Storages](../Interaction/_Interaction_Module.md#storages)) and of the stations ([_Processing_Module › Stations](../Processing/_Processing_Module.md#stations)).
@@ -424,11 +423,11 @@ Runtime state:
 
 - **Authority:** the host. An intent names a slot; the host reads what lies there itself, so a slot that does not exist or is empty moves nothing.
 - **Taking and giving at a target** arrive through Interaction's one intent ([_Interaction_Module › Networking](../Interaction/_Interaction_Module.md#networking)); Inventory knows no targets.
-- **Replicated state:** one `SyncList<ItemStack>` per inventory with slots, and for a loose stack a `SyncVar<ItemStack>` and a `SyncVar<Vector3>` for where it lies.
+- **Replicated state:** one `SyncSlots<ItemStack>` per inventory with slots, and for a loose stack a `SyncVar<ItemStack>` and a `SyncVar<Vector3>` for where it lies.
 - **Clocks:** a stack carries the tick at which its clock ends, and every peer counts down from it. Only the change at the end is sent.
 - **Late join:** a joiner gets every inventory with its lists and every loose stack as an object, because all of it is replicated state.
 - **Disconnect:** the leaver's character is despawned by PurrNet's rule, and its inventory with it.
-- **Bandwidth:** a changed slot is sent twice, and then the list of its inventory once more ([Network_Architecture §4](../Architectures/Network_Architecture.md#4-replication-primitives)). That list is small: a filled slot is a handful of bytes, an empty one a single byte ([Items › Stacks](Items.md#stacks)). A loose stack sends its stack when it changes and its place when it lands or is thrown. Nothing is sent while nothing moves.
+- **Bandwidth:** a changed slot is sent once, and a joiner gets all slots of an inventory in one message ([Network_Architecture §4](../Architectures/Network_Architecture.md#4-replication-primitives)). A filled slot is a handful of bytes, an empty one a single byte ([Items › Stacks](Items.md#stacks)). A loose stack sends its stack when it changes and its place when it lands or is thrown. Nothing is sent while nothing moves.
 
 ---
 
@@ -549,7 +548,6 @@ namespace Armotheca.Inventory
 ```csharp
 // Inventory/Runtime/NetworkInventory.cs
 using Armotheca.Core;
-using PurrNet;
 using UnityEngine;
 using VContainer;
 
@@ -567,7 +565,7 @@ namespace Armotheca.Inventory
 
         [Inject] private InventoryClock _clock;
 
-        private readonly SyncList<ItemStack> _stacks = new();
+        private readonly SyncSlots<ItemStack> _stacks = new();
 
         private Transform _place; // null: that of the owner
 
@@ -586,33 +584,30 @@ namespace Armotheca.Inventory
         public void Open(int slotCount, IItemFilter filter, ClockKind heldClocks, Transform place = null, bool keepsToFirst = false)
         {
             _place = place;
-            Slots = new SlotInventory(_stacks, slotCount, filter, heldClocks, FindPosition, keepsToFirst);
-            _stacks.onChanged += Forward;
+            _stacks.Open(slotCount);
+            Slots = new SlotInventory(_stacks, filter, heldClocks, FindPosition, keepsToFirst);
+            _stacks.OnChanged += HandleStackChanged;
             if (isServer)
             {
-                Slots.MakeSlots(); // not in OnSpawn: that runs after OnHostSpawned of the owner, which may want to fill them
                 _clock.Watch(Slots);
             }
         }
 
+        /// <summary>Also of one that was never opened, as that of a hearth at a station without one.</summary>
         public override void OnDespawned()
         {
-            _stacks.onChanged -= Forward;
+            _stacks.OnChanged -= HandleStackChanged;
             _clock.Forget(Slots); // does nothing on a client, which watches none
+        }
+
+        private void HandleStackChanged(int slot)
+        {
+            Slots.RaiseSlotChanged(slot);
         }
 
         private Vector3 FindPosition()
         {
             return (_place ? _place : parent.transform).position;
-        }
-
-        /// <summary>PurrNet sends a change a second time, and a client that joins has the list twice for one tick: neither changes a slot.</summary>
-        private void Forward(SyncListChange<ItemStack> change)
-        {
-            if (change.index >= 0 && change.index < Slots.SlotCount && !change.value.Equals(change.oldValue))
-            {
-                Slots.RaiseSlotChanged(change.index);
-            }
         }
     }
 }

@@ -104,7 +104,7 @@ flowchart TD
     D{"For one player only?"}
     E{"Does losing one matter?"}
     DER["Replicate the inputs only<br/>recompute on each peer"]
-    SV["SyncVar or SyncList<br/>state"]
+    SV["SyncVar, SyncSlots or SyncList<br/>state"]
     NT["NetworkTransform<br/>interpolated"]
     TR["TargetRpc"]
     ORR["ObserversRpc<br/>reliable"]
@@ -125,7 +125,9 @@ flowchart TD
 - **Derive instead of sending** when the function is pure: a countdown from an absolute tick.
 - **Replicate the cause, present the effect.** Peers receive what happened and when; each plays its own animation, VFX and audio.
 - **Change detection belongs to the model.** State is written only when the value changes.
-- **Collections replicate as deltas** (`SyncList` operations), never by re-sending the list by hand. PurrNet's `SyncList` itself sends a change twice and then the whole list once more, so a list stays short: one per owner, never one for everything of a kind.
+- **Collections replicate as deltas,** never by re-sending the list by hand.
+  - **A fixed number of places is a `SyncSlots`** ([_Core_Module](../Core/_Core_Module.md#unity-c-reference-code)), as the slots of an inventory: a change is one message, and a joiner gets all of them in one. It sends before anybody on the host hears of the change. PurrNet's `SyncArray` does it the other way round, so that a listener who changes the same slot again has the clients end with the older value.
+  - **A list that grows and shrinks is a `SyncList`.** PurrNet sends a change of it twice and then the whole list once more, so it stays short: one per owner, never one for everything of a kind.
 
 ---
 

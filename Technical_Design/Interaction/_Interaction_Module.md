@@ -49,7 +49,7 @@ status: Draft
 - The acting player is a player ID. A target that moves units asks for that player's inventory by it ([Moving Units](#moving-units)).
 - A player's interactions have two sides. `PlayerInteractor` is the local player's: it tells what the inputs would do and turns the chosen option into an intent. It is a service of the local player's container, so it exists for the own character only. `InteractionExecutor` is the host's side, a component on every character: it checks an intent and has the target carry it out.
 - `PlayerInteractor` uses two plain classes. `TargetFinder` finds the target and builds the prompt. `InteractionButtons` reads the two buttons and says which option they choose.
-- The rules are plain C# and are tested without a scene: in `Domain/` `InteractionPrompt.Of` picks what each input reaches, `TapOrHold` tells a tap from a hold and `HoldProgress` counts a hold; in `Runtime/` `UnitOptions` writes what a target offers that moves units, and moves them.
+- The rules are plain C# and are tested without a scene: in `Domain/` `InteractionPrompt.Of` picks what each input reaches and `TapOrHold` tells a tap from a hold; in `Runtime/` `UnitOptions` writes what a target offers that moves units, and moves them.
 
 **Key decisions**
 - A player must never have to guess what a button does, so the trigger of an option says which kind of thing happens.
@@ -116,14 +116,14 @@ A mode of the game can give the three inputs other targets for a while. Two do: 
 ## Holds
 
 **Key statements**
-- `HoldProgress` is the count of one hold: the players at it, the progress in seconds of one player's work, and the time since the last player let go. It is plain C#.
-- `NetworkHold` runs it. It is a field of the target, opened in `OnInjected`, and there is one hold at a target at a time. It replicates the progress, who holds and how many may, and on the host it advances itself on the host tick for as long as somebody holds or progress is kept.
-- The target says the rest, through `IContinuousInteractable`: `TermsOf(optionId)` answers on every peer how long the hold takes, for how many players it is, and whether it goes on with the next round (`HoldTerms.Once`, `HoldTerms.Repeating`, and `HoldTerms.Struck` for [Struck Holds](#struck-holds)). `BeginHold(optionId)` is called when a hold begins of which nothing is kept, for a target that begins a job with it; it gives the share of the bar that somebody else has done already, such as an imp ([_Processing_Module › Imps](../Processing/_Processing_Module.md#imps)). `NetworkHold.Keep` is the other way round: what somebody else did is kept as if a player had just let go. `CompleteHold(optionId, playerId)` is what a full bar does. A hold that does not repeat has ended by then, and nothing follows the call: a pooled object may despawn itself in it. A target whose repeating hold has nothing more to do calls `NetworkHold.EndAll` there, and everybody lets go.
+- `NetworkBar` is a bar that somebody fills. It replicates a `BarState`: the share that was done at one moment, the speed since then, and the host tick of that moment. Every peer counts the progress from the clock, so a message goes out only when the speed changes or the bar is full.
+- `NetworkHold` says who holds and how fast the bar fills: each further player adds `ExtraPlayerSpeedBonus` of one player's speed. It is a field of the target, opened in `OnInjected`, and there is one hold at a target at a time. It replicates who holds and which option; how many may hold the target says for that option.
+- The target says the rest, through `IContinuousInteractable`: `TermsOf(optionId)` answers on every peer how long the hold takes, for how many players it is, and whether it goes on with the next round (`HoldTerms.Once`, `HoldTerms.Repeating`, and `HoldTerms.Struck` for [Struck Holds](#struck-holds)). `BeginHold(optionId)` is called when a hold begins of which nothing is kept, for a target that begins a job with it. `CompleteHold(optionId, playerId)` is what a full bar does. A hold that does not repeat has ended by then, and nothing follows the call: a pooled object may despawn itself in it. A target whose repeating hold has nothing more to do calls `NetworkHold.EndAll` there, and everybody lets go.
+- **Whose bar it is.** A hold has a bar of its own. A target whose job somebody else may do too gives the bar of that job instead (`IContinuousInteractable.GetBar`), as a station does where an imp can work ([_Processing_Module › Imps](../Processing/_Processing_Module.md#imps)). What is done belongs to the bar, so whoever fills it next goes on from there. `BeginHold` is called with every hold there, because the hold itself keeps nothing.
 - Beginning another option while somebody holds the first is refused, and progress that was kept for another option is lost.
 - `IsBusyFor(playerId)` is true when every place is taken and the player has none of them. A target writes `Busy` from it.
-- Each further player adds `ExtraPlayerSpeedBonus` of one player's speed. `Join` refuses when all places are taken.
-- `Advance` returns true each time the duration is reached, and what is over counts for the next round.
-- While nobody holds, the progress stays as it is for `ProgressRetentionSeconds` and is then set to zero. `NetworkHold` ticks until `IsIdle` (nobody holds and nothing is kept), so kept progress is lost even when nobody comes back.
+- A full bar is told to whoever fills it, and what is over counts for the next round. Of several rounds that a hitch of the host has swallowed only the last counts.
+- While nobody fills it, a bar stays as it is for `ProgressRetentionSeconds` and is then empty. Every peer reads that from the clock, without a tick and without a message.
 - `InteractionExecutor` owns the running hold of its player: one at a time. On the host tick it ends the hold when the `NetworkHold` says the player no longer holds, and when the player is out of reach.
 - **The lease.** `InteractionExecutor` is an `IPlayerBound` ([_Core_Module › Leases](../Core/_Core_Module.md#leases)): when its player leaves, it ends the hold, and the target frees the place. A target needs no lease of its own for a hold.
 - **Rooted.** Every frame `PlayerInteractor` roots its character ([_Movement_Module › States](../Movement/_Movement_Module.md#states)) exactly while the host says it holds and the button is still down. When the movement state becomes `Rolling` or `Airborne`, it stops the hold.
@@ -131,7 +131,7 @@ A mode of the game can give the three inputs other targets for a while. Two do: 
 **Key decisions**
 - Everything that two holds have in common is in `NetworkHold`, and a target holds only what differs: a dozen targets of `master` had a hold, and most wrote the same plumbing again.
 - A field and not a base class, so that a target with a hold can have any base.
-- Seconds and not ticks: `HoldProgress` gets the time of a tick from `NetworkHold` and knows no clock.
+- The bar is a module of its own and not a part of the hold, because a station has two at once: one fills with its job while a player holds to load it.
 - What the host says about a hold is a round trip behind the button. So the root follows both, the host's word and the local button, and a player who lets go or rolls is free in the same frame.
 
 ---
@@ -145,7 +145,7 @@ Design: [M_Continuous_Interaction › Holds That Strike](../../GDD/02_Systems/In
 - **Letting go with the button** is told to the target: `InteractionExecutor.RequestStopHold` carries how high the bar stood for the player, and the host calls `IStruckInteractable.Strike(height)` after it has ended the hold. A roll, a screen, a way out of reach end the hold without a height, and the target hears nothing.
 - **A full bar** is `CompleteHold`, as in every repeating hold.
 - **Letting go when the bar was just full** is dropped (`NetworkHold.EndAt`): the two bars can differ by a tick, and the host has then made that strike already.
-- **The bar the player sees is their own.** `PlayerInteractor.StrikeHeight01` counts on the player's machine from the moment the button became a hold; how long one bar takes the target says there too (`TermsOf`). It is null until the host has begun the hold, so one that is refused never shows, and again when the host has ended it. The replicated progress comes ten times a second and a round trip late, which is too coarse for a moment, so a struck hold replicates none.
+- **The bar the player sees is their own.** `PlayerInteractor.StrikeHeight01` counts on the player's machine from the moment the button became a hold; how long one bar takes the target says there too (`TermsOf`). It is null until the host has begun the hold, so one that is refused never shows, and again when the host has ended it. What the host says comes a round trip late, which is too late for a moment, so `Progress01` of a struck hold is 0. It always fills the bar of the hold itself, so what an imp has done of the job waits beside it.
 
 **Key decisions**
 - The bar starts on the client before the host knows of it, and letting go reaches the host as late as the start did, so both ends of the hold are off by the same time and both bars are of one length.
@@ -228,7 +228,7 @@ A target can have a screen in which a player picks a unit of the backpack and sa
 - **Late join:** a joiner gets every target as it is, because a target's state is replicated state.
 - **Disconnect:** the lease ends the leaver's hold ([Holds](#holds)).
 - **Two players at once:** the host carries out intents in the order they arrive. A target whose use has two outcomes gives each its own option ID. The second of two equal intents then names an option the target no longer offers and is refused, so it cannot undo the first.
-- **Bandwidth:** one small message per use, one more when a hold is let go, and a target's progress at most ten times a second.
+- **Bandwidth:** one small message per use, one more when a hold is let go, and a target's bar when its speed changes and when it is full.
 
 ---
 
@@ -341,13 +341,20 @@ namespace Armotheca.Interaction
         HoldTerms TermsOf(byte optionId);
 
         /// <summary>
-        /// Host: a hold of this option begins, and nothing of its bar is kept from before. For a target with a job that starts with the hold.
-        /// Gives the share of the bar that somebody else has done already, 0 to 1: the hold goes on from there. 0 for a hold that is struck,
-        /// whose player counts a bar of their own.
+        /// On every peer: the bar that a hold fills here, for a target with a job that somebody else may fill too. It is kept and lost with the
+        /// job, whoever holds. Null where the bar is that of the hold, as it always is for one that is struck. A method, for the same reason.
         /// </summary>
-        float BeginHold(byte optionId)
+        NetworkBar GetBar()
         {
-            return 0f;
+            return null;
+        }
+
+        /// <summary>
+        /// Host: a hold of this option begins, and the hold has kept nothing of an earlier one: where the target gives the bar, that is every
+        /// time. For a target with a job that starts with the hold, or with somebody else at it who stops now.
+        /// </summary>
+        void BeginHold(byte optionId)
+        {
         }
 
         /// <summary>
@@ -589,7 +596,8 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 
 | File | What it holds |
 | --- | --- |
-| `Interaction/Domain/HoldProgress.cs` | The players, the progress and the kept time of one hold |
+| `Interaction/Domain/BarState.cs` | How far a bar was at one moment, and how fast it has filled since |
+| `Interaction/Runtime/NetworkBar.cs` | A bar on the network that somebody fills: the progress, keeping and losing it, telling when it is full |
 | `Interaction/Data/InteractionSettings.cs` | The type of the asset `Settings_Interaction` |
 | `Interaction/Runtime/InteractionLayers.cs` | The layer `Interactable` and its mask |
 | `Interaction/Runtime/PlayerInteractor.cs` | The local player's side: passes on the target and the prompt, sends the intents, follows a hold, roots the character |
@@ -599,7 +607,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `Interaction/Runtime/InteractionExecutor.cs` | The host's side: the check of an intent, the running hold, the lease |
 | `Interaction/Runtime/UnitOptions.cs` | What a target offers that moves units: the press, the fill and the taking of a stack; carries it out on the host |
 | `Interaction/Domain/TapOrHold.cs`, `TapDecision.cs` | Whether one button is tapped or held, and the answer |
-| `Interaction/Runtime/NetworkHold.cs` | The hold at a target on the network: who holds, the progress, the end |
+| `Interaction/Runtime/NetworkHold.cs` | The hold at a target on the network: who holds, how fast, the end |
 | `Interaction/Domain/OptionList.cs` | What the options button can do at the target, for a list a player chooses from |
 | `Interaction/Domain/HoldTerms.cs` | How a hold is held: how long, for how many players, whether it repeats |
 | `Interaction/Runtime/LooseStackTarget.cs` | The target of a loose stack and what it offers: taking one unit, taking the stack, sweeping up a pile |
@@ -624,9 +632,9 @@ The test content, in `Armotheca.DevTools`:
 
 - **EditMode (`InteractionTests`):** the values of `Settings_Interaction` are those of the balancing sheet, read from the doc, row for row (`HostReachTolerance` is technical and not in the sheet); of two candidates the closer wins, one the player faces beats a slightly closer one at the side, one behind loses; the prompt takes the first option of each trigger, has nothing for an input the target does not offer, and keeps a blocked option with its reason; the factories make only the combinations the design has.
 - **EditMode (`TargetFinderTests`):** with real colliders and the character's prefab: what stands ahead is the target and its prompt is told once; what is out of reach is none; the one the player faces wins over a closer one at the side; a target that is destroyed is none any more.
-- **EditMode (`NetworkHoldTests`),** without a network: who may join, and that another option is refused while one is held; kept progress goes on for the same option and is lost to another; a hold that is done once has ended when the target is told, one that repeats goes on until the target ends it; `Busy` for those without a place.
+- **EditMode (`NetworkHoldTests`),** without a network: who may join, and that another option is refused while one is held; kept progress goes on for the same option and is lost to another; a hold that is done once has ended when the target is told, one that repeats goes on until the target ends it; `Busy` for those without a place; two players are faster by the bonus; a bar that the target gives, and a struck hold beside it.
 - **EditMode (`OptionListTests`):** the list holds the options of the options button in their order and none that takes time, and tells whether anything in it has changed.
-- **EditMode (`HoldProgressTests`):** a hold fills over its duration, two players are faster by the bonus, a third is refused where two have room, progress is kept within the retention and gone after it, and what is over at completion counts for the next round.
+- **EditMode (`NetworkBarTests`),** without a network: a bar fills at its speed, also when that changes in the middle; what is done is kept within the retention and gone after it; whoever comes in time goes on, and the time starts anew; what is over at a full bar counts for the next round, and missed rounds do not.
 - **EditMode (`UnitOptionsTests`):** a press takes before it gives; it gives the first stack the target accepts; of two inventories that take a unit the one with fewer of it gets it, and a fill shares by the same rule; a target that only gives offers no giving and no fill; each blocked reason, and when a target is full rather than nothing there to give; the fill and its reasons; the options button takes the first stack or as many units of it as fit, and is not offered where none fits; every outcome has an ID of its own. `InteractionTests` also check that what an option is about counts when two are compared.
 - **EditMode (`UnitMovesTests`):** the host moves what each option offers.
 - **EditMode (`SlotMoveTests`):** a picked slot goes to the other side as a stack, as far as it fits, or as one unit, and nothing moves where other units lie than the player saw or the other side refuses them.

@@ -313,6 +313,7 @@ The other files, with their path from `Assets/_Project/Scripts`:
 | `Core/Domain/PlayerBindings.cs` | The list of every `IPlayerBound` alive on the host, and the release of a leaving player from all of them |
 | `Core/Domain/PlayerName.cs` | `PlayerName.Clean`, the rule for a player's name |
 | `Core/Domain/GameTexts.cs` | The player-facing texts and their keys, and the loading of generated names |
+| `Core/Runtime/SyncSlots.cs` | A fixed number of replicated values that only the host sets, for any module: opened with the same count on every peer; a change is sent once and raised on every peer ([Network_Architecture §4](../Architectures/Network_Architecture.md#4-replication-primitives)) |
 | `Core/Runtime/HostClock.cs` | `IHostClock` over PurrNet's tick module |
 | `Core/Runtime/InputService.cs` | The copy of the input actions, the stack of contexts, and the pointer |
 | `Core/Runtime/UserSettings.cs` | The preferences of one machine, as data with their defaults |
@@ -329,6 +330,7 @@ The other files, with their path from `Assets/_Project/Scripts`:
 - **EditMode (`InputTests`):** with nothing pushed no action map is on; a pushed context turns its map on and the others off; the top of the stack decides, and popping in any order leaves the right one on top.
 - **EditMode (`BindingTests`):** the slots of the asset `IA_Player` are the rows the design names; a button that another slot has is swapped; a change for the keyboard leaves the gamepad alone.
 - **EditMode (`BindingSetTests`):** the rows of a screen are a set of their own, a swap stays inside its set, and an action that follows another one gets its button; the buttons to pause and to go back are refused to every row of their map, the backpack's in both, each refusal has its reason and each reason a text; no two changes put two actions of one map on one button.
+- **EditMode (`SyncSlotsTests`),** without a network: every slot has its default after each opening; only a real change is told, and one who hears of it may change the slot again. What a guest gets is in `TwoPlayerInventoryTests`.
 - **EditMode (`ContentTests`):** the asset `IA_Player` holds the maps and actions of [Input](#input), each bound for keyboard and mouse and for a gamepad.
 - **PlayMode (`HostClockTests`):** in a hosted session the clock converts at the tick rate of the [Technical Overview](../Technical_Overview.md#2-target-specifications), a duration never rounds down to nothing, the tick advances, and seconds until a past tick are 0.
 - **With a second process:** the release of a lease when a client's process is killed is part of `TwoPlayerTests` ([_Interaction_Module › Testing Notes](../Interaction/_Interaction_Module.md#testing-notes)).

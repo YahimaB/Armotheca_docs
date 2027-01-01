@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Transport_System](../../GDD/02_Systems/Transport/_Transport_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Seats and Perches](#seats-and-perches) · [Lines](#lines) · [Sending](#sending) · [The Helpers Mode](#the-helpers-mode) · [The View](#the-view) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps) · [Open Technical Questions](#open-technical-questions)
+**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Seats and Perches](#seats-and-perches) · [Lines](#lines) · [Sending](#sending) · [The Helpers Mode](#the-helpers-mode) · [The View](#the-view) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -89,6 +89,12 @@ classDiagram
         Accepts : SlotInventory[]
         CanEverTake(unit) bool
         KeepsFresh(unit) bool
+    }
+    class PerchTurns {
+        <<Domain>>
+        TryFindNext(tick, perch) bool
+        MarkSent(perch, readyAt) void
+        PassOver(perch, nextLookAt) void
     }
     class LineOutput {
         <<Runtime>>
@@ -174,6 +180,7 @@ classDiagram
     HelperPerches *-- LineState : contains one for each perch
     HelperPerches *-- LinePort : contains
     LinePort *-- LineOutput : contains
+    LineOutput *-- PerchTurns : contains
     HelperTarget o-- HelperPerches : stands beside
 
     FloorLines o-- HelperPerches : holds many
@@ -204,7 +211,7 @@ classDiagram
 
 - **Budget:** 0.5 ms a tick on the host for all lines of the floor together. In the Editor a hundred busy lines take 0.04 ms on average, and 0.6 ms in a tick in which all outputs send at once. Spreading them over several ticks would tear gaps into the streams.
 - **One loop for the whole floor** (`LineSender`), and no `Update` and no tick for a perch. A perch with nothing to send is looked at five times a second.
-- **Traffic:** a unit that is sent changes four slots: at the start, twice in the cargo, and at the target. Each change costs about three messages to each client, because PurrNet sends a change of a `SyncList` twice and then the whole list ([Open Technical Questions](#open-technical-questions)). A line that waits costs nothing. Where a wisp is nobody sends.
+- **Traffic:** a unit that is sent changes four slots: at the start, twice in the cargo, and at the target. Each change is one small message to each client ([Network_Architecture §4](../Architectures/Network_Architecture.md#4-replication-primitives)). A line that waits costs nothing. Where a wisp is nobody sends.
 - **Exact rules:** ends and corners are counted in half cells, as whole numbers, so that every peer comes to the same answer.
 
 ---
@@ -264,7 +271,7 @@ Design: [M_Material_Transport › Lines](../../GDD/02_Systems/Transport/M_Materi
 Design: [M_Material_Transport › What Is Sent, and When](../../GDD/02_Systems/Transport/M_Material_Transport.md#what-is-sent-and-when).
 
 - **With every tick** `LineSender` lets the units arrive whose time is up, and then every output send one unit at most.
-- **Turns:** of the helpers at an output that may send again the one that may for the longest time comes first. One that finds nothing for its target is passed over.
+- **Turns** (`PerchTurns`, one for each output): of the helpers at an output that may send again the one that may for the longest time comes first. One that finds nothing for its target is passed over, keeps its place and is looked at again a moment later.
 - **Which unit:** the first stack of the output that the helper carries and the target takes now.
 - **Kept room** (`ArrivalPlan`): a copy of what lies in the target, with everything added that is under way to it. Room is asked of the copy, so stack sizes and a storage that keeps to its first item count as they will be. A filter that looks at what lies there sees what really does: the material of a modifier waits until its component has arrived, which it could overtake. It is filled anew for each question and allocates nothing.
 - **Into which inventory** a unit goes says `TakerRules`, the rule a player gives by too ([_Inventory_Module › Moving](../Inventory/_Inventory_Module.md#moving)).
@@ -351,6 +358,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Transport/Domain/CargoRules.cs` | What a pixie and a nixie carry |
 | `Transport/Runtime/HelperPerches.cs` | The perches of a piece, their lines and their cargo |
 | `Transport/Runtime/LinePort.cs`, `LineOutput.cs` | A station or a storage as what lines start and end at |
+| `Transport/Domain/PerchTurns.cs` | Whose turn it is among the helpers that share an output |
 | `Transport/Runtime/FloorLines.cs` | All lines of the floor, and whether a new one is allowed |
 | `Transport/Runtime/LineMatch.cs` | Whether a target could ever take anything that comes from there |
 | `Transport/Runtime/LineOrder.cs` | Host: lays lines, and decides which stand still |
@@ -374,6 +382,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 
 - **EditMode (`LineRulesTests`):** what blocks each height; corners, edges and seams; shared ends; lines on one straight; which of several stand still.
 - **EditMode (`CargoRulesTests`):** what each helper carries.
+- **EditMode (`PerchTurnsTests`):** who waits longest comes first; one that is passed over waits alone and keeps its place.
 - **EditMode (`LineOrderTests`),** without a network: laying, refusals, ends that move, a target that is taken down.
 - **EditMode (`LineSenderTests`),** without a network, tick by tick: turns, kept room, what fades, a work that is changed while a unit is on its way, and a measurement of a hundred busy lines.
 - **EditMode (`StreamTests`),** the same for nixies: pouring back to back at each tier, what sets slower than it pours, a target that has changed meanwhile.
@@ -391,9 +400,3 @@ What `master` holds of transport and this branch does not ([Rebuild_Plan](../../
 
 - **Several floors:** the services get the one floor of the session. With the rooms of Exploration each floor has its lines.
 - **Saving:** what is needed is in the perches and the lines; the number of a piece names the target. With the step that brings saving back.
-
----
-
-## Open Technical Questions
-
-- **Should `NetworkInventory` have a list of its own in place of PurrNet's `SyncList`?** One that sends each changed slot once a tick, and the whole list to a joiner only, would cut the messages of a busy floor to a third. With a hundred lines of Tier 3 that send without a pause it is an estimate of 400 small messages a second to each client. `SlotInventory` needs an `IList<ItemStack>` only, so nothing above it would change.
