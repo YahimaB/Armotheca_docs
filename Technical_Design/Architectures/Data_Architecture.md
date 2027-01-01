@@ -11,7 +11,7 @@ status: Draft
 
 The data view: which kinds of data exist, who owns each, how design data becomes runtime state, and how state is identified and replicated. Field-level definitions are in each module doc's Data section.
 
-The build holds settings assets, the item definitions with their catalog, and no save ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)). The rules below bind what comes; the sections on the save and on randomness wait.
+The rules below bind what is built and what comes ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md)).
 
 **Contents:** [1. Data Categories](#1-data-categories) · [2. Definitions](#2-definitions) · [3. Identity and the Definition Catalog](#3-identity-and-the-definition-catalog) · [4. Runtime Models](#4-runtime-models) · [5. Three Representations](#5-three-representations) · [6. Persistence](#6-persistence) · [7. Randomness](#7-randomness) · [8. Asset References and Memory](#8-asset-references-and-memory) · [Testing Notes](#testing-notes)
 
@@ -27,6 +27,7 @@ Categories with different owners, lifetimes and mutability. Most data bugs come 
 | **Runtime models** | By host rules only | The module's authority | Session | `LobbyRoster` |
 | **Replicated state** | Written by the host | Same component | Same as its model | The member list every peer holds in `LobbyService.Members` |
 | **Derived view state** | Recomputed locally | Presentation | Until the source changes | Seconds until a tick, from `IHostClock.SecondsUntil` |
+| **Persistent state** | On save | `SessionSave` (Core), with a section in each module that keeps something | Across sessions, on the host's machine | `SaveFile` with the sections `treasury`, `floor`, `letters` |
 | **Local settings** | By the local player | `UserSettingsService` (Core), in `PlayerPrefs` | Across sessions, per machine | Player name, volume, display options, the last address joined |
 
 ---
@@ -80,15 +81,15 @@ One catalog for every type of definition, with typed lookups, is not built ([Pro
 
 One piece of state can exist in three shapes: the runtime model (for rules), the wire shape (for size) and the save shape (for stability across versions). Each has one job, and the mapping between them is explicit code in the module that owns the state.
 
-Built: the member list. `LobbyRoster` is the model; `LobbySnapshotMessage` is its wire shape; a lobby that is searched for gets a third, `LobbyInfo`, as JSON in a UDP answer. Nothing is saved.
+Two examples. The member list: `LobbyRoster` is the model and `LobbySnapshotMessage` its wire shape. A stack of units has all three: `ItemStack` in memory, the bytes of `ItemStackPacker` on the wire, where an item is its place in the catalog, and `SavedStack` in a file, where it is its ID and a clock is the seconds that are left. The wire shape and the save shape stay two types also where they look alike: each changes for its own reason.
 
 ---
 
 ## 6. Persistence
 
-Not back: no game state is saved. The save returns with the first system that has state to keep.
+Only the host saves. How it is taken, written and read, and the rules for what is saved: [_Core_Module › Saving](../Core/_Core_Module.md#saving). Each module writes its own section, and no module knows that of another. Definitions, `MonoBehaviour`s and PurrNet types are never written into a save.
 
-The one thing a machine keeps is its settings: `UserSettingsService` writes `UserSettings` as JSON under one `PlayerPrefs` key whenever `Change` is called, and reads it when the application starts ([_Core_Module](../Core/_Core_Module.md#user-settings)).
+A machine also keeps its settings, guest or host: `UserSettingsService` writes `UserSettings` as JSON under one `PlayerPrefs` key whenever `Change` is called, and reads it when the application starts ([_Core_Module](../Core/_Core_Module.md#user-settings)).
 
 ---
 

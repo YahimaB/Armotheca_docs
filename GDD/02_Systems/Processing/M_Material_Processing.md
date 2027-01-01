@@ -72,7 +72,7 @@ A recipe says what a work does: what goes in, what comes out and what is left ov
 
 ### One Work at a Time
 
-- **A station is set to one work,** and it takes only what that work needs. Where a station has several, a player chooses which, and the station keeps the choice. A team that wants two of them at once needs the station twice.
+- **A station is set to one work,** and it takes only what that work needs. Where a station has several, a player chooses which, and the station keeps the choice. A work of a later tier is there once it is researched ([M_Research › What a Research Unlocks](../Progression/M_Research.md#what-a-research-unlocks)). A team that wants two of them at once needs the station twice.
 - **An empty station follows what a player gives it.** Where the backpack has nothing for the work it is set to, but something that another of its works needs, the press gives that and sets the station to that work.
 - **The work can be changed until a job has begun.** What the new work does not take comes out beside the station and lies on the floor ([M_Inventory › The Scene Inventory](../Inventory/M_Inventory.md#the-scene-inventory)).
 
@@ -235,6 +235,4 @@ Values: [Processing › Stations](../../06_Balancing/Processing.md#stations), [L
 What the design of stations holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **The other stations.** Those that are not in the game yet are marked in [_Prop_List › Stations](../../03_Entities/Props/_Prop_List.md#stations).
-- **Which stations and works the team has:** with Research, in Progression.
-- **Where the raws come from:** with Exploration. Until then they lie in the workshop as test content.
-- **Saving what lies in a station,** its work and its fire: with the step that brings saving back.
+- **Raws that come from realms:** with Exploration. Until then the merchant sells them ([M_Void_Merchant](../Progression/M_Void_Merchant.md)).

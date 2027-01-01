@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_UI_Flow](../../GDD/05_UI/_UI_Flow.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md) · **Composition:** [UI Composition](../../Guidelines/UI_Composition.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Containers](#containers) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Events](#events) · [Main Menu](#main-menu) · [Join and Lobby](#join-and-lobby) · [Settings and Controls](#settings-and-controls) · [Pause](#pause) · [Notice](#notice) · [Interaction Prompt](#interaction-prompt) · [Timing Bar](#timing-bar) · [Names of Units](#names-of-units) · [Backpack](#backpack) · [Weapon Slots](#weapon-slots) · [HUD Hints](#hud-hints) · [Player Name](#player-name) · [Options](#options) · [Storage](#storage) · [Station Window](#station-window) · [Station Marker](#station-marker) · [Building Menu](#building-menu) · [Letter Board](#letter-board) · [Pinned Letter](#pinned-letter) · [Mailbox Marker](#mailbox-marker) · [Treasury](#treasury) · [Messages](#messages) · [The Prefabs](#the-prefabs) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [Architecture & Implementation Approaches](#architecture--implementation-approaches) · [Rules](#rules) · [Containers](#containers) · [Navigation](#navigation) · [uGUI Performance](#ugui-performance) · [Networking](#networking) · [Events](#events) · [Main Menu](#main-menu) · [Saved Workshops](#saved-workshops) · [Join and Lobby](#join-and-lobby) · [Settings and Controls](#settings-and-controls) · [Pause](#pause) · [Notice](#notice) · [Interaction Prompt](#interaction-prompt) · [Timing Bar](#timing-bar) · [Names of Units](#names-of-units) · [Backpack](#backpack) · [Weapon Slots](#weapon-slots) · [HUD Hints](#hud-hints) · [Player Name](#player-name) · [Options](#options) · [Storage](#storage) · [Station Window](#station-window) · [Station Marker](#station-marker) · [Building Menu](#building-menu) · [Letter Board](#letter-board) · [Pinned Letter](#pinned-letter) · [Mailbox Marker](#mailbox-marker) · [Technology Tree](#technology-tree) · [Merchant](#merchant) · [Treasury](#treasury) · [Messages](#messages) · [The Prefabs](#the-prefabs) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -36,6 +36,8 @@ status: Draft
 | [UI_Letter_Commission_Board](../../GDD/05_UI/Screens/UI_Letter_Commission_Board.md) | [Letter Board](#letter-board) |
 | [UI_Pinned_Letter](../../GDD/05_UI/Hud/UI_Pinned_Letter.md) | [Pinned Letter](#pinned-letter) |
 | [UI_Mailbox_Marker](../../GDD/05_UI/World/UI_Mailbox_Marker.md) | [Mailbox Marker](#mailbox-marker) |
+| [UI_Technology_Tree](../../GDD/05_UI/Screens/UI_Technology_Tree.md), [UI_Lectern_Marker](../../GDD/05_UI/World/UI_Lectern_Marker.md) | [Technology Tree](#technology-tree) |
+| [UI_Void_Merchant](../../GDD/05_UI/Screens/UI_Void_Merchant.md), [UI_Merchant_Marker](../../GDD/05_UI/World/UI_Merchant_Marker.md) | [Merchant](#merchant) |
 | [UI_Treasury](../../GDD/05_UI/Hud/UI_Treasury.md) | [Treasury](#treasury) |
 | [UI_Messages](../../GDD/05_UI/Hud/UI_Messages.md) | [Messages](#messages) |
 | [UI_Weapon_Modifiers](../../GDD/05_UI/Widgets/UI_Weapon_Modifiers.md), [M_Weapon_Naming](../../GDD/02_Systems/Crafting/M_Weapon_Naming.md) | [Names of Units](#names-of-units) |
@@ -174,7 +176,15 @@ What the interface consumes of other modules is in their Events tables: [_Core_M
 
 ## Main Menu
 
-- `MainMenuScreen` writes the player's name into the user settings when the field is left ([_Core_Module › User Settings](../Core/_Core_Module.md#user-settings)). Hosting goes through `SessionConnector`.
+- `MainMenuScreen` writes the player's name into the user settings when the field is left ([_Core_Module › User Settings](../Core/_Core_Module.md#user-settings)). Its host button opens the saved workshops.
+
+## Saved Workshops
+
+What the screen shows and does: [UI_Saved_Workshops](../../GDD/05_UI/Screens/UI_Saved_Workshops.md). The files: [_Core_Module › Saving](../Core/_Core_Module.md#saving).
+
+- **`SavedWorkshopsScreen`** has one `PlaceWidget` for each place, and looks at the files when it opens (`SaveStore.Look`). Playing hands the number of the place to `SessionConnector`, which hosts.
+- **`DeleteButton`** deletes with the second press, and takes the question back when the selection leaves it.
+- **`SaveWords`** has the words; `SaveAnnouncer` tells the host in the game that the save before the last was loaded, or that the disk does not take one.
 
 ## Join and Lobby
 
@@ -225,7 +235,7 @@ What they are: [M_Weapon_Naming](../../GDD/02_Systems/Crafting/M_Weapon_Naming.m
 
 - **`BackpackScreen`** is a screen of the in-game prefab. It reads the local player's `PlayerInventory` ([_Inventory_Module › Player Inventory](../Inventory/_Inventory_Module.md#player-inventory)) and changes nothing itself: every action is an intent, and the screen shows what comes back.
 - **`ItemSlot`** shows one stack ([UI_Backpack › Elements](../../GDD/05_UI/Screens/UI_Backpack.md#elements)). It is a button with a frame of its own for the selected slot, because the selection of uGUI goes on to another button when that is clicked. A slot that cannot be chosen, as on the HUD, has no frame. It does not inject: its panel calls `Show` and hears its events.
-- **A panel per inventory** (`AbstractSlotsPanel`): whenever it appears it shows one `ItemSlot` for every slot of its `SlotInventory`, makes those that are missing and turns off those it does not need, so the number of slots is the inventory's. It refreshes a single one on `SlotInventory.OnSlotChanged`. `BackpackPanel` asks for `EquipWeapon` when a slot is chosen; `WeaponSlotsPanel` asks for `StowWeapon`. The host does nothing where there is nothing to do.
+- **A panel per inventory** (`AbstractSlotsPanel`): whenever it appears it shows one `ItemSlot` for every slot of its `SlotInventory`, makes those that are missing and turns off those it does not need, so the number of slots is the inventory's. It does so again when the inventory grows (`OnSlotCountChanged`), also while it is open. It refreshes a single one on `SlotInventory.OnSlotChanged`. `BackpackPanel` asks for `EquipWeapon` when a slot is chosen; `WeaponSlotsPanel` asks for `StowWeapon`. The host does nothing where there is nothing to do.
 - **Selecting and choosing** ([UI_Backpack › Input](../../GDD/05_UI/Screens/UI_Backpack.md#input--navigation)) is one rule of the panel for a click and a submit alike: it chooses the slot that is selected already and selects any other. A press of the pointer is not told as a selection, though uGUI selects a button when the pointer goes down on it: the rule needs what was selected before the click.
 - **`SlotSelection`** is the one selected slot, which the panels set and show and the details and the drop read. It is not the selection of uGUI, so it stays while the player is on a button. When the screen opens it is on the first slot of the backpack.
 - **`DetailsValue`** writes what `ItemWords` says about the selected stack. It writes on `SlotSelection.OnChanged`, and while a clock runs whenever another second is left.
@@ -287,7 +297,7 @@ What the window shows and does: [UI_Station_Window](../../GDD/05_UI/Screens/UI_S
 What it shows and does: [UI_Building_Menu](../../GDD/05_UI/Screens/UI_Building_Menu.md). What happens after it on the floor: [_Building_Module › Placing](../Building/_Building_Module.md#placing).
 
 - **`BuildingDesk`** has the selected `PieceDefinition`, which it keeps when the menu closes, and what the team has for a price. `Build` and `Rearrange` close the menu and hand over to the `PiecePlacer`, `TendHelpers` to the `HelperTender` ([_Transport_Module › The Helpers Mode](../Transport/_Transport_Module.md#the-helpers-mode)).
-- **`PiecesPanel`** has one `PieceWidget` for each piece of the catalog. The submit button on a row goes on to `BuildButton`, if that can be pressed. `PiecePanel` shows the selected piece.
+- **`PiecesPanel`** has one `PieceWidget` for each piece of the catalog but those of a tier that is not in the game. What is not researched is dark, and the price says what is missing. The submit button on a row goes on to `BuildButton`, if that can be pressed. `PiecePanel` shows the selected piece.
 - **`BuildingWords`** has the words: what a station makes, from its works in the words of its marker, the lines of the price, and a refusal of the host in the words of the prompt.
 - **Nothing moves until the button that opened the menu is let go.** On a gamepad it is a direction of the D-pad, and the menu would open one row farther (`BuildingScreen`).
 - **`BuildingAnnouncer`** tells in messages what the host refused, of a line that it did not lay, and of powder beside a fire.
@@ -298,7 +308,7 @@ What the screen shows and does: [UI_Letter_Commission_Board](../../GDD/05_UI/Scr
 
 - **`LetterDesk`** is the one selected letter, which the list, the letter in the middle and the send button share. When that letter is gone none is selected until the player picks one, or the board is opened again. It knows whether something can be sent, a letter and a weapon of the backpack that was not sent for this letter just now, and sends it (`PlayerInteractor.HandOver`, [_Interaction_Module › Handing Over](../Interaction/_Interaction_Module.md#handing-over)). It does not judge the weapon: nobody tells the player before.
 - **`LettersPanel`** has one `LetterWidget` for each letter, `LetterPanel` shows the selected one in full. The time left is counted from the clock, and written when another second is left.
-- **`AnswerPanel`** is an `AbstractSlotsPanel` over the backpack that dims what is no weapon. Choosing a slot goes on to `SendButton`, the only thing that sends. `ItemSlot`, `SlotSelection` and `DetailsValue` are those of the [backpack](#backpack).
+- **`WeaponChoicePanel`** is an `AbstractSlotsPanel` over the backpack that dims what is no weapon. Choosing a slot goes on to a button, here `SendButton`, the only thing that sends. The [technology tree](#technology-tree) has the same panel. `ItemSlot`, `SlotSelection` and `DetailsValue` are those of the [backpack](#backpack).
 - **`SendResult`** shows the last `LetterOutcome` that came of a weapon of this player.
 - **`LetterWords`** has every word about a letter, a criterion and an outcome, for the board and for the messages.
 
@@ -313,6 +323,27 @@ What it shows: [UI_Pinned_Letter](../../GDD/05_UI/Hud/UI_Pinned_Letter.md).
 ## Mailbox Marker
 
 - **`MailboxMarker`** is an `AbstractMarker` above the mailbox, and refreshes on `LetterBoard.OnChanged`.
+
+## Technology Tree
+
+What the window shows and does: [UI_Technology_Tree](../../GDD/05_UI/Screens/UI_Technology_Tree.md), and above the lectern [UI_Lectern_Marker](../../GDD/05_UI/World/UI_Lectern_Marker.md). What it shows: [_Progression_Module › Research](../Progression/_Progression_Module.md#research).
+
+- **`ResearchDesk`** is what the parts of the window share, as `LetterDesk` is at the letter board: the selected research, whether it can be chosen and whether the selected weapon can be given, and both intents. The weapon goes with the research that the player sees as chosen, so it never pays for another one.
+- **`TreePanel`** has one `TierWidget` for each tier that is in the game, and that one `ResearchWidget` for each of its researches. `ResearchPanel` shows the selected one.
+- **Unlike at the letter board** the window judges the weapon beforehand: `WorthValue` asks the `ResearchTree`, as the host does.
+- **`ResearchWords`** has every word about a research, for the window, the marker and the messages of `ResearchAnnouncer`.
+- **Plain signs:** the default font has neither a star nor a check mark.
+- **The weapons given for a research** are named in `ResearchPanel`, the last few of them and how many more.
+
+## Merchant
+
+What the window shows and does: [UI_Void_Merchant](../../GDD/05_UI/Screens/UI_Void_Merchant.md), and above the stall [UI_Merchant_Marker](../../GDD/05_UI/World/UI_Merchant_Marker.md). What is offered: [_Progression_Module › The Merchant](../Progression/_Progression_Module.md#the-merchant).
+
+- **`OffersPanel`** has one `OfferWidget` for each place of the `Stall`, which is off while the place is empty. So none ever turns into another offer under a player's finger; when the selected one goes, nothing is selected.
+- **Changes are shown together** with the next frame: a delivery changes many places one after the other, and a purchase the gold, the backpack and a place.
+- **An offer that cannot be bought** is dimmed and can still be selected, so the keyboard keeps its place when the gold runs out.
+- **`DeliveryTimer`** counts the time in the window and on the marker, and writes when another second is left.
+- **`MerchantWords`** has every word about an offer, `MerchantAnnouncer` tells what `VoidMerchant.OnOutcome` reports.
 
 ## Treasury
 
@@ -335,12 +366,13 @@ Every prefab of the interface is written by an editor script, `Scripts/Editor/Ui
 
 | Prefab | Holds |
 | --- | --- |
-| `Prefabs/UI/PF_UI_Root` | `UiScope`, `UiInstaller`; the event system; `Screen_Layer` with the main menu, join, lobby, settings and controls screens; `Popup_Layer` with the notice. Nested in `PF_RootScope` |
-| `Prefabs/UI/PF_UI_Game` | `GameUiScope`, `GameUiInstaller`; `Hud_Layer` with the interaction prompt, the timing bar, the weapon slots, the hints of the backpack and of building, the treasury and the pinned letter; `Screen_Layer` with the pause screen, the backpack, the list of options, the windows of a storage and a station, the letter board and the building menu; `Notification_Layer` with the messages |
+| `Prefabs/UI/PF_UI_Root` | `UiScope`, `UiInstaller`; the event system; `Screen_Layer` with the main menu, the saved workshops, join, lobby, settings and controls screens; `Popup_Layer` with the notice. Nested in `PF_RootScope` |
+| `Prefabs/UI/PF_UI_Game` | `GameUiScope`, `GameUiInstaller`; `Hud_Layer` with the interaction prompt, the timing bar, the weapon slots, the hints of the backpack and of building, the treasury and the pinned letter; `Screen_Layer` with the pause screen, the backpack, the list of options, the windows of a storage and a station, the letter board, the technology tree, the merchant and the building menu; `Notification_Layer` with the messages |
 | One per screen, row and widget, in `Prefabs/UI/<Feature>` | The components of the sections above. Their paths are in `Editor/Ui/UiPaths.cs` |
 | `Prefabs/UI/Lobby/World/PF_UI_PlayerName_Marker` | The name marker, nested in `PF_Player` |
 | `Prefabs/UI/Stations/World/PF_UI_Station_Marker` | The station marker, nested in every prefab of `Prefabs/Stations` |
 | `Prefabs/UI/Letters/World/PF_UI_Mailbox_Marker` | The mailbox marker, nested in `PF_Shop_Mailbox` |
+| `Prefabs/UI/Progression/World`, `Prefabs/UI/Merchant/World` | The markers of the lectern and of the stall, nested in `PF_Shop_Lectern` and `PF_Shop_VoidMerchant` |
 
 ### Adding a Screen
 
@@ -430,11 +462,12 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | --- | --- |
 | `UI/Common/UiScope.cs`, `GameUiScope.cs` | The two containers of the interface; they add nothing to their base |
 | `UI/Common/UiInstaller.cs` | Registers in `UiScope`: the navigator, the notice service, the connector, the lobby search, and the entry points `SessionScreens`, `BackKey`, `SelectionKeeper` and `GameUiOpener` |
-| `UI/Common/GameUiInstaller.cs` | Registers in `GameUiScope`: the entry points `GameScreens`, `SlotSelection`, `LetterDesk`, `PinnedLetter`, `BuildingDesk`, `MessageFeed`, `LetterAnnouncer` and `BuildingAnnouncer`, and the service `SlotExchange` |
+| `UI/Common/GameUiInstaller.cs` | Registers in `GameUiScope`: `GameScreens`, what the parts of a screen share (`SlotSelection`, `SlotExchange`, the desks, `PinnedLetter`), `MessageFeed`, and the announcers that write into it |
 | `UI/Common/GameUiOpener.cs` | Creates and removes `PF_UI_Game` with the local player's scope |
 | `UI/Common/UiNavigator.cs` | The open screens, the way back, the ground screen, the input context |
 | `UI/Common/SessionScreens.cs` | Opens the screen of the session's state and shows why a session ended |
 | `UI/Common/GameScreens.cs` | The pause button, the buttons of the backpack and of building that open and close, the list of options and the screens of targets |
+| `UI/Common/AbstractPickWidget.cs`, `SelectableExtensions.cs` | The base of a list row that is picked, and selecting a button that can be pressed |
 | `UI/Common/ListRows.cs` | Makes the rows a list is short of and switches off those it does not need |
 | `UI/Common/MessageFeed.cs`, `Message.cs` | The messages that are shown now, and one of them |
 | `UI/Common/MessagesPanel.cs`, `MessageToast.cs` | Their view, and one row of it |
@@ -443,6 +476,8 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Common/Notice.cs`, `NoticeService.cs`, `NoticePopup.cs` | The notice: its data, its holder and its view |
 | `UI/Common/UiPalette.cs` | The colours code uses: dimmed, accent, positive and the four player colours |
 | `UI/MainMenu/MainMenuScreen.cs` | The main menu |
+| `UI/Saves/SavedWorkshopsScreen.cs`, `PlaceWidget.cs`, `DeleteButton.cs` | The screen of the saved workshops, one place, and the button that asks first |
+| `UI/Saves/SaveWords.cs`, `SaveAnnouncer.cs` | The words about a saved workshop, and the messages about saving |
 | `UI/Lobby/SessionConnector.cs`, `LobbySearch.cs` | Hosting and joining behind a notice; the search |
 | `UI/Lobby/JoinScreen.cs`, `LobbyListPanel.cs`, `LobbyWidget.cs` | The join screen, its list of lobbies and one row of it |
 | `UI/Lobby/LobbyScreen.cs`, `LobbyMembersPanel.cs`, `PlayerWidget.cs` | The lobby screen, its member list and one row of it |
@@ -473,17 +508,28 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Building/BuildingHint.cs` | The hint of the buttons that belong to building |
 | `UI/Letters/LetterBoardScreen.cs`, `LetterDesk.cs` | The letter board, and what its parts share |
 | `UI/Letters/LettersPanel.cs`, `LetterWidget.cs`, `LetterPanel.cs` | The list of the letters, one row of it, and the selected letter |
-| `UI/Letters/AnswerPanel.cs`, `SendButton.cs`, `SendResult.cs` | The backpack beside the letters, the button that sends, and what came of it |
+| `UI/Letters/SendButton.cs`, `SendResult.cs` | The button that sends, and what came of it |
+| `UI/Slots/WeaponChoicePanel.cs` | The backpack beside the letters and beside the technology tree, where a weapon is picked |
 | `UI/Letters/PinnedLetter.cs`, `PinButton.cs`, `PinnedLetterPanel.cs` | The letter a player has pinned, the button for it, and its place on the HUD |
 | `UI/Letters/LetterTimer.cs` | The time a letter has left, in the list and on the HUD |
 | `UI/Letters/LetterWords.cs`, `LetterAnnouncer.cs` | The words about letters, and the messages about them |
 | `UI/Letters/World/MailboxMarker.cs` | The label above the mailbox |
 | `UI/Progression/GoldValue.cs`, `ReputationValue.cs` | The two numbers of the treasury |
+| `UI/Progression/TechnologyTreeScreen.cs`, `ResearchDesk.cs` | The window of the lectern, and what its parts share |
+| `UI/Progression/TreePanel.cs`, `TierWidget.cs`, `ResearchWidget.cs`, `ResearchPanel.cs` | The tree, one tier and one research of it, and the selected one |
+| `UI/Progression/ChosenValue.cs`, `ChooseButton.cs` | What the team works for, and the button that changes it |
+| `UI/Progression/WorthValue.cs`, `GiveButton.cs`, `GiveResult.cs` | What the selected weapon is worth, the button that gives it, and what came of it |
+| `UI/Progression/ResearchWords.cs`, `ResearchAnnouncer.cs` | The words about researches, and the messages about them |
+| `UI/Progression/World/LecternMarker.cs` | The label above the lectern |
+| `UI/Merchant/MerchantScreen.cs`, `OffersPanel.cs`, `OfferWidget.cs` | The window of the merchant, its offers, and one of them |
+| `UI/Merchant/DeliveryTimer.cs`, `FreeSlotsValue.cs` | The time until new goods come; how many slots of the backpack are free |
+| `UI/Merchant/MerchantWords.cs`, `MerchantAnnouncer.cs` | The words about offers, and the messages about them |
+| `UI/Merchant/World/MerchantMarker.cs` | The label above the stall |
 | `UI/Slots/ItemWords.cs` | The words about a unit or a stack |
 | `UI/Armotheca.UI.asmdef` | The assembly of the module; references Core, Networking, Movement, Interaction, Inventory, Crafting, Processing, Progression, Orders, Building, PurrNet, VContainer, UniTask, TextMeshPro, uGUI and the Input System |
 | `Editor/Ui/PlainUiBuilder.cs` | The entry point: which prefabs are written, the two roots, the nesting ([The Prefabs](#the-prefabs)) |
 | `Editor/Ui/PlainScreens.cs`, `PlainWidgets.cs` | One method per screen of the menus and per small element that belongs to no feature below |
-| `Editor/Ui/PlainSlots.cs`, `PlainLetters.cs`, `PlainBuilding.cs`, `PlainHud.cs` | The same for everything with slots (the backpack, the windows of targets), for the letters, for the building menu, and for the HUD with the messages |
+| `Editor/Ui/PlainSlots.cs`, `PlainLetters.cs`, `PlainBuilding.cs`, `PlainResearch.cs`, `PlainMerchant.cs`, `PlainSaves.cs`, `PlainHud.cs` | The same for everything with slots (the backpack, the windows of targets), for each feature with screens of its own, and for the HUD with the messages |
 | `Editor/Ui/UiParts.cs`, `UiLayout.cs` | The elements a screen is made of (fill, text, frame, button, slider, toggle, input field, a row with a label); where they sit: rectangles, rows, columns and grids |
 | `Editor/Ui/UiReferences.cs`, `UiPrefabs.cs`, `UiPaths.cs` | Writing references into the components of a prefab; writing, editing and nesting prefabs; where each prefab lies |
 

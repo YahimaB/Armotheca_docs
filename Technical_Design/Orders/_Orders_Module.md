@@ -74,8 +74,8 @@ Design: [M_Commission_Criteria](../../GDD/02_Systems/Orders/M_Commission_Criteri
 
 Design: [M_Commission_Criteria › Only What the Team Can Make](../../GDD/02_Systems/Orders/M_Commission_Criteria.md#only-what-the-team-can-make).
 
-- **`MakeableUnits`** of Processing works it out from raws and stations: [_Processing_Module › What Can Be Made](../Processing/_Processing_Module.md#what-can-be-made). It gives every weapon by its two stocks, and every modifier.
-- **`LetterWriter` asks `WorkshopStations` for it** with each letter, so what a letter asks for follows what the team has built until then. Letters that lie on the board are never looked at again. A door will leave out raws, and a research can also unlock a single work of a station or a single modifier; `MakeableUnits` then takes works in place of stations.
+- **`MakeableUnits`** of Processing works it out from raws, works and modifiers: [_Processing_Module › What Can Be Made](../Processing/_Processing_Module.md#what-can-be-made). It gives every weapon by its two stocks, and every modifier.
+- **`LetterWriter` asks `WorkshopStations` for it** with each letter, so what a letter asks for follows what the team has built until then. Letters that lie on the board are never looked at again. Only raws of the tiers the team has reached count, and only what it has researched. A door will change which raws there are.
 
 ---
 
@@ -84,7 +84,7 @@ Design: [M_Commission_Criteria › Only What the Team Can Make](../../GDD/02_Sys
 - **`LetterWriter.TryWrite`** draws a client among those whose threshold the reputation reaches and for which one of its weapons can be made, by weight. Then it draws one of the weapons that can be made, tier, Element, Shape or Action, and stock, each by the chances of the client. The stock is one of the two of that weapon, so all that is asked can be met by one weapon.
 - **`TryWriteFirst`** is for the first letter of a session: the first client of the catalog, the first of its weapons, and the lifespan of the settings. If that weapon cannot be made, the first letter is one like any other.
 - **Nobody writes** when nothing any client wants can be made: it says so, and the flow asks again after the next pause.
-- **`PayRules`** has the gold of a letter and the bonus for Flawless work ([Orders › Pay](../../GDD/06_Balancing/Orders.md#pay)).
+- **`PayRules`** has the gold of a letter, where a named modifier counts by its tier in the `ResearchCatalog`, and the bonus for Flawless work ([Orders › Pay](../../GDD/06_Balancing/Orders.md#pay)).
 
 ---
 
@@ -146,7 +146,7 @@ Design: [M_Letter_Flow](../../GDD/02_Systems/Orders/M_Letter_Flow.md).
 
 - **The clients are written by an editor script** (**Armotheca › Build › Clients**, `ClientBuilder`) from `ClientTable`, one row for each: the definitions, the catalog, and the names and texts in `Texts_Clients.txt`, with the keys `client.<ClientId>` and `client.<ClientId>.text.<number>`. A test holds the table to the docs.
 
-Runtime state: the letters on every peer; on the host the number of the last letter and the time the next one comes. A save can take a letter as it goes over the network, with IDs in place of what it points at, but for its deadline, whose ticks begin anew with every session.
+Runtime state: the letters on every peer; on the host the number of the last letter and the time the next one comes. `LetterSave` saves all of it as the section `letters` ([_Core_Module › Saving](../Core/_Core_Module.md#saving)): a letter with IDs in place of what it points at, and with the seconds that it has left. With the number of the last one the easy first letter comes once in a workshop.
 
 ---
 
@@ -173,11 +173,12 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Orders/Domain/PayRules.cs` | What a letter pays |
 | `Orders/Domain/LetterWriter.cs` | The next letter |
 | `Orders/Runtime/LetterFlow.cs` | Host: how the letters come, are answered and go |
+| `Orders/Runtime/LetterSave.cs` | The letters as they are saved, and back |
 | `Orders/Runtime/LetterBoard.cs` | The letters of the session on every peer |
 | `Orders/Runtime/LetterPacker.cs` | A letter and an outcome on the wire |
 | `Orders/Runtime/LetterOutcome.cs`, `LetterOutcomeKind.cs` | What became of a letter |
 | `Orders/Runtime/Mailbox.cs` | The target in the world |
-| `Orders/OrdersSessionInstaller.cs` | Registers in the session scope: `OrderSettings`, `ClientCatalog`, `LetterFlow` and `LetterBoard`; links the catalog to `LetterPacker` |
+| `Orders/OrdersSessionInstaller.cs` | Registers in the session scope: `OrderSettings`, `ClientCatalog`, `LetterFlow`, `LetterSave` and `LetterBoard`; links the catalog to `LetterPacker` |
 | `Orders/AssemblyInfo.cs` | Lets the EditMode tests link a catalog to `LetterPacker` |
 | `Orders/Armotheca.Orders.asmdef` | The assembly of the module; references Core, Inventory, Interaction, Crafting, Processing, Progression, PurrNet and VContainer |
 | `DevTools/LetterLines.cs` | What the test client writes into its log of the letters and the treasury it sees |
@@ -206,4 +207,3 @@ What `master` holds of the module and this branch does not ([Rebuild_Plan](../..
 - **What a letter needs, told to the realms** (`IRequiredMaterialsSource`): with Exploration. The demand and the stations say it.
 - **Contracts** (`ContractDesk`, `ContractCrate`): with the void rooms.
 - **Emergency Tokens and prestige in the pay:** [Orders › Waits](../../GDD/06_Balancing/Orders.md#waits-for-later-steps).
-- **Saving the letters:** with step 14.

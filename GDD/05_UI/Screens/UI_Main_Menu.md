@@ -11,7 +11,7 @@ status: Draft
 
 ## Purpose
 
-The first screen of the game and the one every session returns to. Here a player says who they are, and hosts a session or goes on to join one.
+The first screen of the game and the one every session returns to. Here a player says who they are, and goes on to host a session or to join one.
 
 ## Elements
 
@@ -19,7 +19,7 @@ The first screen of the game and the one every session returns to. Here a player
 | --- | --- | --- | --- |
 | `Title` | Title | The name of the game | |
 | `PlayerName_InputField` | InputField | The player's name, as teammates will see it | The saved settings of this machine |
-| `Host_Button` | Button | Hosts a session and leads to the lobby | [F07_Co_Op › The Session](../../01_Features/F07_Co_Op.md#the-session) |
+| `Host_Button` | Button | Opens [UI_Saved_Workshops](UI_Saved_Workshops.md), from where a session is hosted | [F07_Co_Op › The Session](../../01_Features/F07_Co_Op.md#the-session) |
 | `Join_Button` | Button | Opens [UI_Join](UI_Join.md) | |
 | `Settings_Button` | Button | Opens [UI_Settings](UI_Settings.md) | |
 | `Quit_Button` | Button | Closes the game | |
@@ -27,7 +27,6 @@ The first screen of the game and the one every session returns to. Here a player
 
 ## States
 
-- **Hosting:** [UI_Notice](../Popups/UI_Notice.md) lies over the screen with the wait and a button to cancel it. When hosting fails, it tells the reason.
 - **After a session:** when a session ended for a reason the player did not choose, the notice tells it here.
 
 ## Input & Navigation
@@ -39,7 +38,3 @@ The first screen of the game and the one every session returns to. Here a player
 ## Used By
 
 - [F07_Co_Op](../../01_Features/F07_Co_Op.md)
-
-## Waits for Later Steps
-
-- **Continue the workshop and start over:** with the save of the workshop's progress, in Progression.

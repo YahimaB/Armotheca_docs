@@ -12,7 +12,7 @@ status: Draft
 
 The things of the world that players use. A prop is the same wherever it stands, so its behaviour is told once and a location only lists which props it has.
 
-Back are the stations, the assembly bench and the mailbox. The five storages are listed with their mechanic ([M_Material_Storage › The Five Storages](../../02_Systems/Inventory/M_Material_Storage.md#the-five-storages)). Every other prop returns with its system ([Waits for Later Steps](#waits-for-later-steps)).
+Back are the stations, the assembly bench, the mailbox and the Void Merchant. The lectern and the racks of the Armoury are told with research ([M_Research › The Armoury](../../02_Systems/Progression/M_Research.md#the-armoury)). The five storages are listed with their mechanic ([M_Material_Storage › The Five Storages](../../02_Systems/Inventory/M_Material_Storage.md#the-five-storages)). Every other prop returns with its system ([Waits for Later Steps](#waits-for-later-steps)).
 
 ## Roster
 
@@ -22,12 +22,13 @@ The props with a doc of their own.
 | --- | --- | --- | --- | --- |
 | [E_Assembly_Bench](Workstations/E_Assembly_Bench/E_Assembly_Bench.md) | Assembly Bench | Workstations | Workshop | Draft |
 | [E_Mailbox_Nexus](Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) | Mailbox Nexus | Interactive | Workshop | Draft |
+| [E_Void_Merchant](Interactive/E_Void_Merchant/E_Void_Merchant.md) | Void Merchant | Interactive | Workshop | Draft |
 
 ## Stations
 
 What the four kinds are, and what all stations have in common: [M_Material_Processing](../../02_Systems/Processing/M_Material_Processing.md#station-kinds). What each product is made from: [_Item_List › Materials](../Items/_Item_List.md#materials) and [Components](../Items/_Item_List.md#components). The three that make components also work modifiers into them ([M_Weapon_Modifiers › Working One In](../../02_Systems/Crafting/M_Weapon_Modifiers.md#working-one-in)), and the Spirit Stand merges helpers ([M_Helpers › Making and Merging](../../02_Systems/Transport/M_Helpers.md#making-and-merging)). How long each takes, who works it and its fire: [Processing › Stations](../../06_Balancing/Processing.md#stations). Their look: [L00_Props › Stations of the Technology Tree](../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#stations-of-the-technology-tree). None needs a doc of its own yet.
 
-"In the game" says whether the team can build the station on this branch ([M_Station_Building](../../02_Systems/Building/M_Station_Building.md)). One that is in the game makes everything its row names, and nothing else yet ([Waits for Later Steps](#waits-for-later-steps)).
+"In the game" says whether the station exists on this branch. When the team can build it, and when it learns a work of a later tier, says research ([M_Research › The Tree](../../02_Systems/Progression/M_Research.md#the-tree)). One that is in the game makes everything its row names, and nothing else yet ([Waits for Later Steps](#waits-for-later-steps)).
 
 | Station | Kind | What it does | Makes | In the game |
 | --- | --- | --- | --- | --- |
@@ -36,11 +37,11 @@ What the four kinds are, and what all stations have in common: [M_Material_Proce
 | Ember Stand | Stand | Makes what lies on it Hot | Glowing Ingot, and every other blade metal Hot | Yes |
 | Rune Anvil | Maker | Hammers Hot metal into shape | Forged Head, Blade | Yes |
 | Carving Spindle | Maker | Spins timber into shafts, and carves them | Turned Shaft, Hilt, Short Shaft, Long Shaft | Yes |
-| Bramble Vat | Maker | Bark liquor turns pelt to leather | Leather |  |
-| Whirling Cauldron | Mixer | Stirs what is put into it into one | Hide Glue, Maelstrom Draught, Smoke Ink, Frost Draught |  |
+| Bramble Vat | Maker | Bark liquor turns pelt to leather | Leather | Yes |
+| Whirling Cauldron | Mixer | Stirs what is put into it into one | Hide Glue, Maelstrom Draught, Smoke Ink, Frost Draught | Yes |
 | Essence Extractor | Maker | Draws the essence out of an essence core | Verdant Essence, Salamander Essence, Wraith Essence, Void Essence | Yes |
 | Drawing Eye | Maker | Pulls Hot iron through a rune eye | Wire | Yes |
-| Rivet Stamp | Maker | Stamps wire into rivets | Rivets, Harvest Rig |  |
+| Rivet Stamp | Maker | Stamps wire into rivets | Rivets, Harvest Rig | Yes |
 | Spirit Stand | Stand | Binds a spirit into what lies on it | Core, Imp, Pixie, Nixie | Yes |
 | Mingling Crucible | Mixer | Melts metals together by ratio | Molten Steel, Star-steel | Yes |
 | Casting Bed | Maker | Molten metal sets in rune moulds | Cast Steel | Yes |
@@ -68,5 +69,4 @@ What the four kinds are, and what all stations have in common: [M_Material_Proce
 
 What the list holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The roster of the other props,** each with its doc and its system: doors, portals, chutes and the merchant; the Great Crucible; the nodes of the realms; and the props that `master` names without a doc.
-- **The tier of a station,** and which of its works it learns later: with Research, in Progression.
+- **The roster of the other props,** each with its doc and its system: doors, portals and chutes; the Great Crucible; the nodes of the realms; and the props that `master` names without a doc.

@@ -26,12 +26,13 @@ pillars: [Cooperative Synergy]
 
 A session is one team's shared game: one player hosts it and up to three guests join. These rules say who is in it and when it starts.
 
+- **The host brings the workshop:** one that is saved on their machine, or a new one ([M_Workshop_Save](../02_Systems/Progression/M_Workshop_Save.md)).
 - **The lobby** is where a team gathers before the game ([UI_Lobby](../05_UI/Screens/UI_Lobby.md)).
 - **Every player in a session has a colour of their own.** They get it when they join and keep it until they leave; then it is free for the next player.
 - **A guest says when they are ready** and can take it back. The host is ready from the start.
 - **The game may start when everybody is ready.** A host alone may always start. Only the host starts the game.
 - **A player can join while the game runs** and appears in the workshop with the others.
-- **A guest who leaves** frees their place and takes what they had with them ([M_Inventory_Player › Losing Items](../02_Systems/Inventory/M_Inventory_Player.md#losing-items)), and the others play on. **When the host leaves,** the session ends for everybody, and each guest is told why.
+- **A guest who leaves** frees their place and takes what they had with them ([M_Inventory_Player › Losing Items](../02_Systems/Inventory/M_Inventory_Player.md#losing-items)), and the others play on. Whoever comes back to the same workshop has it again. **When the host leaves,** the session ends for everybody, and each guest is told why.
 - **A full session, or one that runs another version of the game,** turns a joining player away with the reason.
 - **Nobody stops the game for the others.** A player who opens a screen only stops playing themself ([UI_Pause](../05_UI/Screens/UI_Pause.md)).
 
@@ -44,6 +45,8 @@ A session is one team's shared game: one player hosts it and up to three guests 
 - [M_Station_Building](../02_Systems/Building/M_Station_Building.md): anybody builds and moves, and nobody is stopped in their work by it.
 - [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md): one loads a station and another works it, and some are worked faster by two.
 
+- [M_Research](../02_Systems/Progression/M_Research.md): the team chooses together what it works for, and anybody pays into it.
+
 ## Entities
 
 - [E_Player](../03_Entities/Player/E_Player/E_Player.md)
@@ -51,6 +54,7 @@ A session is one team's shared game: one player hosts it and up to three guests 
 ## UI
 
 - [UI_Main_Menu](../05_UI/Screens/UI_Main_Menu.md): hosting, and the way to joining.
+- [UI_Saved_Workshops](../05_UI/Screens/UI_Saved_Workshops.md): which workshop the host brings.
 - [UI_Join](../05_UI/Screens/UI_Join.md): finding a lobby on the local network, or joining by address.
 - [UI_Lobby](../05_UI/Screens/UI_Lobby.md): who is here, readiness and the start.
 - [UI_Player_Name](../05_UI/World/UI_Player_Name.md): the name above a teammate, in their colour.

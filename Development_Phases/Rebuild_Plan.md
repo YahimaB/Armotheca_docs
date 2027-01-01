@@ -4,7 +4,7 @@
 
 **Focus:** Bring the game and its docs back one system at a time, simple systems first, so that every system that is back has a design doc, a technical doc and code that agree.
 
-**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Step 4: What Was Left Out](#step-4-what-was-left-out) · [Step 5: What Was Left Out](#step-5-what-was-left-out) · [Step 6: What Was Left Out](#step-6-what-was-left-out) · [Step 7: What Was Left Out](#step-7-what-was-left-out) · [Step 8: What Was Left Out](#step-8-what-was-left-out) · [Step 9: What Was Left Out](#step-9-what-was-left-out) · [Step 10: What Was Left Out](#step-10-what-was-left-out) · [Step 11: What Was Left Out](#step-11-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
+**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Step 4: What Was Left Out](#step-4-what-was-left-out) · [Step 5: What Was Left Out](#step-5-what-was-left-out) · [Step 6: What Was Left Out](#step-6-what-was-left-out) · [Step 7: What Was Left Out](#step-7-what-was-left-out) · [Step 8: What Was Left Out](#step-8-what-was-left-out) · [Step 9: What Was Left Out](#step-9-what-was-left-out) · [Step 10: What Was Left Out](#step-10-what-was-left-out) · [Step 11: What Was Left Out](#step-11-what-was-left-out) · [Step 12: What Was Left Out](#step-12-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
 
 ---
 
@@ -73,10 +73,12 @@ A system depends only on systems that are back. Where its docs or its code on `m
 | 9 | Orders | Clients, letters, delivery, and the treasury of the team with gold and reputation: the way from a raw to a weapon to a client can be played | Back, 2026-12-31. What was left out: [below](#step-9-what-was-left-out) |
 | 10 | Building | The grid, and placing, moving and taking down stations and storages, for raws and gold; Blasting Powder beside a fire | Back, 2027-01-01. What was left out: [below](#step-10-what-was-left-out) |
 | 11 | Transport | Pixies with their wisps, nixies with their streams, imps and the Spirit Stand that makes them | Back, 2027-01-01. What was left out: [below](#step-11-what-was-left-out) |
-| 12 | Combat | The weapons in the slots, and what a player can be hit by | Not started |
-| 13 | Exploration | Realms, nodes, mobs and void rooms. Until then the raws lie in the workshop as test content | Not started |
-| 14 | Progression | Research, what gold buys, and saving. The treasury came back with step 9 | Not started |
-| 15 | Endgame and market | The Uber Weapon and the Void Merchant | Not started |
+| 12 | Progression and the Void Merchant | Research that unlocks stations and modifiers, the larger backpack, the merchant who sells raws and changing goods, and saving. The treasury came back with step 9 | Back, 2027-01-01. What was left out: [below](#step-12-what-was-left-out) |
+| 13 | Combat | The weapons in the slots, and what a player can be hit by | Not started |
+| 14 | Exploration | Realms, nodes, mobs and void rooms. Until then the Void Merchant is where raws come from | Not started |
+| 15 | Endgame | The Uber Weapon | Not started |
+
+**The order changed on 2027-01-01,** by the owner's decision: Progression was step 14 and the Void Merchant a part of step 15. With the merchant as the source of raws, research and saving, the workshop is a campaign that can be played without realms.
 
 UI comes back with the system it shows: the prompt with Interaction, the backpack screen with Inventory. The screens of Networking are the exception: they need the UI base, which comes with Interaction, so they return in step 3.
 
@@ -208,7 +210,7 @@ What stayed on `master`, and what it waits for. Each doc says itself what it wai
 | A lit fire that sets Blasting Powder off, the stations that hold a clock up, a burst that throws players | [M_Item_Conditions › Waits](../GDD/02_Systems/Inventory/M_Item_Conditions.md#waits-for-later-steps) |
 | On the weapon slots of the HUD: modifiers and the time to the next attack. The HUD hint of the building menu returned with step 10 | [UI_Weapon_Slots › Waits](../GDD/05_UI/Hud/UI_Weapon_Slots.md#waits-for-later-steps) |
 | In the code of inventories | [_Inventory_Module › Waits for Later Steps](../Technical_Design/Inventory/_Inventory_Module.md#waits-for-later-steps) |
-| Saving what an inventory holds | The step that brings saving back |
+| Saving what an inventory holds | Came back with step 12 |
 | The greybox generator. `Settings_Inventory`, the inventory and filter assets, the prefab of a loose stack and the test items with their place in `Workshop`, and what `PF_Player` and the session's scope gained were made once by an editor script that is not kept | The first step whose content it writes |
 
 **The loose units in the workshop are test content** ([_Inventory_Module › Test Content](../Technical_Design/Inventory/_Inventory_Module.md#test-content)). They stand in for what stations make and realms give, and go as those return.
@@ -248,7 +250,7 @@ What stayed on `master`, and what it waits for. Each doc says itself what it wai
 
 | Left out | Waits for |
 | --- | --- |
-| Building, moving and taking down a storage, where storages come from, the helpers and lines at a storage, the shelves of the hall, saving | [M_Material_Storage › Waits](../GDD/02_Systems/Inventory/M_Material_Storage.md#waits-for-later-steps) |
+| Building, moving and taking down a storage, where storages come from, the helpers and lines at a storage, saving | All came back with steps 10 to 12. The shelves of the hall did not: nothing needs them |
 | In the code of storages | [_Interaction_Module › Waits](../Technical_Design/Interaction/_Interaction_Module.md#waits-for-later-steps) |
 | The greybox generator. The inventory and filter assets of the storages, their prefabs and their place in `Workshop` were made once by an editor script that is not kept | The first step whose content it writes |
 
@@ -261,7 +263,7 @@ The owner's decisions of 2026-12-31 in this step, each told in its doc:
 
 - **The options button takes a whole stack.** Changed the same day, after step 7: it opens a window with the storage beside the backpack, at all five storages ([M_Material_Storage › The Window](../GDD/02_Systems/Inventory/M_Material_Storage.md#the-window)). `master` has no such window.
 - **The size of the storages in stacks** ([Inventory › Storage](../GDD/06_Balancing/Inventory.md#storage)).
-- **The Raw Shelf mixes raws,** and a line that starts at it takes what its target needs ([M_Material_Storage › Keeping to One Material](../GDD/02_Systems/Inventory/M_Material_Storage.md#keeping-to-one-material), [Waits](../GDD/02_Systems/Inventory/M_Material_Storage.md#waits-for-later-steps)).
+- **The Raw Shelf mixes raws,** and a line that starts at it takes what its target needs ([M_Material_Storage › Keeping to One Material](../GDD/02_Systems/Inventory/M_Material_Storage.md#keeping-to-one-material)).
 - **A frozen block that thaws in a Rack is lost** ([M_Material_Storage › Clocks in a Storage](../GDD/02_Systems/Inventory/M_Material_Storage.md#clocks-in-a-storage)).
 - **The doc of the storages stands with Inventory,** where `master` had it in Processing.
 
@@ -457,17 +459,63 @@ Changed besides Transport:
 - **The building menu** redraws a few times a second at most.
 - **The focus of the inputs has an owner,** so that several modes can use it without knowing each other ([_Interaction_Module › Focus](../Technical_Design/Interaction/_Interaction_Module.md#focus)).
 
+### Step 12: What Was Left Out
+
+Step 12 made the workshop a campaign of its own: the hub [_Progression_System](../GDD/02_Systems/Progression/_Progression_System.md) with [M_Research](../GDD/02_Systems/Progression/M_Research.md), [M_Void_Merchant](../GDD/02_Systems/Progression/M_Void_Merchant.md) and the new [M_Workshop_Save](../GDD/02_Systems/Progression/M_Workshop_Save.md), the feature [F05_Shop_Progression](../GDD/01_Features/F05_Shop_Progression.md), the [merchant](../GDD/03_Entities/Props/Interactive/E_Void_Merchant/E_Void_Merchant.md), five interfaces and the [balancing sheet](../GDD/06_Balancing/Progression.md). On the technical side the [Progression module](../Technical_Design/Progression/_Progression_Module.md) has all of it but saving, which is in [Core](../Technical_Design/Core/_Core_Module.md#saving) with a part in every module that keeps something. In the game a team begins with five stations and raws for a few swords, earns gold, buys raws, pays for research with its weapons, builds what it has researched, leaves and finds all of it again.
+
+With it came the three stations and the two modifiers that Tier II lacked: the Bramble Vat, the Whirling Cauldron, the Rivet Stamp, Swift and Forked.
+
+What stayed on `master`, and what it waits for. Each doc says itself what it waits for; this table links it, and holds what no doc owns:
+
+| Left out | Waits for |
+| --- | --- |
+| Tiers IV to VIII, what else a tier opens, a treatment that has faded | [M_Research › Waits](../GDD/02_Systems/Progression/M_Research.md#waits-for-later-steps) |
+| Magic Doors and void rooms for gold, Emergency Tokens, blueprints and catalysts | [M_Currencies › Waits](../GDD/02_Systems/Progression/M_Currencies.md#waits-for-later-steps), [F05 › Waits](../GDD/01_Features/F05_Shop_Progression.md#waits-for-later-steps) |
+| The cut mechanic `M_Workshop_Tiers` | Nothing: it stays on `master` |
+| In the code | [_Progression_Module › Waits](../Technical_Design/Progression/_Progression_Module.md#waits-for-later-steps) |
+| The greybox generator. The lectern, the racks and the stall with their place in `Workshop` were made once by an editor script that is not kept; the researches and the goods are written by ones that are | The first step whose content it writes |
+
+What the build on `master` did differently, each told where it is built:
+
+- **The merchant was a module of its own,** `Market`, whose goods handed themselves over to three places. All goods are units that go into a backpack now ([_Progression_Module › Architecture](../Technical_Design/Progression/_Progression_Module.md#architecture--implementation-approaches)).
+- **The racks took the first weapon that counted,** and the shelves of the hall the raws that were bought.
+- **Little was saved:** what lay in a station, the letters and the backpacks were not.
+- **Saves of `master` are not read.** They lie in other files, which this branch never touches ([_Core_Module › Saving](../Technical_Design/Core/_Core_Module.md#saving)).
+
+The owner's decisions of 2027-01-01 in this step, each told in its doc:
+
+- **Progression before Combat** ([The Order](#the-order)).
+- **Three full tiers,** with the content that Tier II lacked. Star-steel, Slayer and the Transmutation Circle wait for Tier V ([M_Research › The Tree](../GDD/02_Systems/Progression/M_Research.md#the-tree)).
+- **The team works for one research at a time,** and the player picks the weapon that pays ([The Armoury](../GDD/02_Systems/Progression/M_Research.md#the-armoury)).
+- **Raws are always on sale,** and a poor team gets a free bundle ([M_Void_Merchant](../GDD/02_Systems/Progression/M_Void_Merchant.md)).
+- **Three places for workshops** ([Several Workshops](../GDD/02_Systems/Progression/M_Workshop_Save.md#several-workshops)).
+- **Raws for a few swords at the start, and no gold** ([Progression › The Start](../GDD/06_Balancing/Progression.md#the-start)).
+- **The workshop remembers what each player has** ([Players](../GDD/02_Systems/Progression/M_Workshop_Save.md#players)).
+- **The larger backpack is bought at the stall,** and what is bought goes into the backpack ([Buying](../GDD/02_Systems/Progression/M_Void_Merchant.md#buying)).
+- **The Academy and the Collectors** write from the same reputation as before ([Orders › Clients](../GDD/06_Balancing/Orders.md#clients)).
+
+Changed besides Progression:
+
+- **The free raws and test items have left the workshop.** Tests lay them when they need them ([_Inventory_Module › Test Content](../Technical_Design/Inventory/_Inventory_Module.md#test-content)).
+- **Building, stations and letters** ask what is researched.
+- **A target can take a pick that is no unit** ([_Interaction_Module › Handing Over](../Technical_Design/Interaction/_Interaction_Module.md#handing-over)).
+- **An inventory can grow** while somebody looks at it ([_Inventory_Module › Player Inventory](../Technical_Design/Inventory/_Inventory_Module.md#player-inventory)).
+- **A named modifier pays by its tier** ([Orders › Pay](../GDD/06_Balancing/Orders.md#pay)).
+- **Every countdown** showed a second too much at full minutes, since step 1 ([_Core_Module › The Host Clock](../Technical_Design/Core/_Core_Module.md#the-host-clock)).
+- **The test gate and the test crank** stand farther away from the floor, because the merchant's stall has the place beside them.
+
 ## Open Points for Later Steps
 
 - **The rules of a session stand in a feature doc,** [F07_Co_Op › The Session](../GDD/01_Features/F07_Co_Op.md#the-session), by the owner's decision of 2026-12-30. A feature has no rules of its own by the docs' own rule, and these have no system: they want a mechanic doc once a second rule set about sessions appears.
 - **The camera of the workshop needs a mechanic doc,** at the latest when the realm camera returns with Exploration ([_Movement_System › Open Questions](../GDD/02_Systems/Movement/_Movement_System.md#open-questions)).
 - **The test tools have no doc of their own, and it is due.** `Armotheca.DevTools` is described in the Movement module's doc, the first that needed it ([_Movement_Module](../Technical_Design/Movement/_Movement_Module.md#unity-c-reference-code)), since step 3 also in the Interaction module's and since step 4 in the Items topic; the editor scripts are named in the UI, Networking and Items docs. One technical-only doc for both assemblies should take those tables.
-- **Saves of `master` need a conversion when saving returns.** They hold units with fourteen conditions, a lump as a condition, helpers and catalysts as materials, and item IDs of an older tree. Nothing was kept for their sake.
 - **Docs that return from `master` speak of named inventories and groups of slots** (the workstation inventory, the mob inventory, the node inventory). Each is rewritten when it returns: a group of slots there is an inventory here.
 - **Docs that return from `master` link the storages in Processing.** `M_Material_Storage` stands in Inventory here, and its numbers in the sheet of Inventory. Where a doc that returns speaks of a raw storage that holds one raw only, correct it: the Raw Shelf mixes ([M_Material_Storage › Keeping to One Material](../GDD/02_Systems/Inventory/M_Material_Storage.md#keeping-to-one-material)).
 - **`master` says "store" for a storage,** in its docs and in its code (`MaterialStore`, `StoreDefinition`, `store.rack`). Whatever returns says "storage".
 - **The slot counts of `master` were balanced for one unit in a slot.** The player inventory has its new values since step 5, the storages since step 6 and the stations since step 7. The stack sizes themselves are first values ([Inventory › Stack Sizes](../GDD/06_Balancing/Inventory.md#stack-sizes)).
-- **A larger backpack** waits for Progression ([M_Inventory_Player › A Larger Backpack](../GDD/02_Systems/Inventory/M_Inventory_Player.md#a-larger-backpack), and its open question of where it is bought). `M_Currencies` of `master` does not name it among what gold is spent on yet.
+
+- **Raws from realms and raws from the merchant:** the merchant sells every raw of the reached tiers without end, because nothing else brings them. With Exploration it has to be decided what the merchant still sells ([M_Void_Merchant › Open Questions](../GDD/02_Systems/Progression/M_Void_Merchant.md#open-questions)), and then letters and the merchant ask one place which raws there are.
+- **Saving a second floor or scene:** the sections `floor` and `loose` are one for the session. A void room or a realm needs an ID of its own, and a scene that closes in the middle of a session has to be saved as it goes ([_Core_Module › Saving](../Technical_Design/Core/_Core_Module.md#saving)).
 
 ## Rules for the Work
 

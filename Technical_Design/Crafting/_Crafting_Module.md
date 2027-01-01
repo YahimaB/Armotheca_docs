@@ -92,12 +92,12 @@ Design: [M_Assembly](../../GDD/02_Systems/Crafting/M_Assembly.md).
 
 Design: [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md).
 
-- **`ModifierDefinition`** says what a modifier is: its ID, its group and its material. What it does in a fight will be Combat's.
+- **`ModifierDefinition`** says what a modifier is: its ID, its group and its material, for some a second one. What it does in a fight will be Combat's.
 - **`ModifierRules.RefusalFor(unit, modifier, intoPayload)`** says why it cannot be worked in: the part holds two of other groups, or the unit carries it already. `intoPayload` tells which part of a weapon is meant; of a component there is only one.
 - **`ModifierRules.Fit(unit, modifier, intoPayload)`** gives the unit with it: the modifier of the same group goes, wherever it sits, and then the new one goes into the part that is meant. It puts the two of a part in the order of their groups, so units with the same modifiers are equal in whatever order they were worked in.
 - **`ModifierRules.Find(unit, group)`** is what a unit carries of a group, from either part. The name, the details, the letters and later Combat ask it.
 - **`ModifierRules.IsTreatment(group)`** says which groups fade.
-- **Which material gives which modifier** is a field of the definition. No two modifiers of one station share a material; a test checks it.
+- **Which material gives which modifier** is a field of the definition. No two modifiers share a first material; a test checks it. A second one goes in after it ([_Processing_Module › Works](../Processing/_Processing_Module.md#works)).
 
 ---
 
@@ -108,7 +108,7 @@ Design: [M_Weapon_Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md
 | `ItemDefinition` | `BaseDamage` of a metal and an essence | [Crafting › Payload Damage](../../GDD/06_Balancing/Crafting.md#payload-damage) |
 | `ItemDefinition` | `TreatmentLife` of a timber | [Crafting › Foundation Timber](../../GDD/06_Balancing/Crafting.md#foundation-timber) |
 | `ItemDefinition` | `ComesInStocks` | [M_Quality › Stocks](../../GDD/02_Systems/Crafting/M_Quality.md#stocks) |
-| `ModifierDefinition` (`Modifier_<ID>`) | `ModifierId`, `Group`, `Material` | [M_Weapon_Modifiers › The Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md#the-modifiers) |
+| `ModifierDefinition` (`Modifier_<ID>`) | `ModifierId`, `Group`, `Material`, `SecondMaterial` | [M_Weapon_Modifiers › The Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md#the-modifiers) |
 | `CraftingSettings` (`Settings_Crafting`) | From which Quality on a tier begins | [Crafting › Quality Tiers](../../GDD/06_Balancing/Crafting.md#quality-tiers) |
 
 - **The modifiers are written by the item builder** (**Armotheca › Build › Items**, [Items › Data](../Inventory/Items.md#data)) from `ModifierTable`, one row for each that is in the game, into definitions and into `ItemCatalog.Modifiers`.
@@ -158,6 +158,3 @@ What `master` holds of the module and this branch does not ([Rebuild_Plan](../..
 
 - **How much of a treatment is used up:** an `ItemPart` then needs for each modifier the number of expeditions it has been on, and the number of the last one that counted (`ModifierMark` of `master`). With Exploration.
 - **What a modifier does:** `AttackModifierDefinition` of Combat, one for each `ModifierDefinition`.
-- **A modifier of two materials:** `Material` becomes a list, and the work gets a third slot. With the first station that makes such a material.
-- **Tier, ★ and what has to be researched before:** with Progression.
-- **Saving a make:** with the step that brings saving back.

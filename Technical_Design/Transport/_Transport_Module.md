@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Transport_System](../../GDD/02_Systems/Transport/_Transport_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Seats and Perches](#seats-and-perches) · [Lines](#lines) · [Sending](#sending) · [The Helpers Mode](#the-helpers-mode) · [The View](#the-view) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Seats and Perches](#seats-and-perches) · [Lines](#lines) · [Sending](#sending) · [The Helpers Mode](#the-helpers-mode) · [The View](#the-view) · [Saving](#saving) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -310,6 +310,16 @@ Design: [UI_Lines](../../GDD/05_UI/World/UI_Lines.md).
 
 ---
 
+## Saving
+
+The perches of a piece are one part of it ([_Building_Module › Saving](../Building/_Building_Module.md#saving)); `PerchSaver` writes them.
+
+- **Saved are** the helpers on the perches, what is on its way with the time it still needs, and each line with the number of its target and its place in the order of laying, which decides between lines that cross.
+- **A line comes back** with the next look of `LineOrder`, when every helper and target is there. It was allowed once, so that is not asked again; without its helper or its target it is left out.
+- **A unit that is on its way** goes on from where it was and arrives once.
+
+---
+
 ## Data
 
 | Definition (SO) | Field | Supplied by |
@@ -370,7 +380,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Transport/View/LinesView.cs`, `LineThread.cs`, `LinePath.cs`, `LineMaterials.cs` | The threads of the lines, and their materials |
 | `Transport/View/FlightsView.cs`, `Wisp.cs`, `PouredStream.cs` | What is on its way along them |
 | `Transport/View/LineLayingView.cs`, `ReachRing.cs` | The line that is being laid, and how far it can go |
-| `Transport/TransportSessionInstaller.cs` | Registers in the session scope: `TransportSettings`, `LineSender`, `LineMatch`, `FloorLines`, `LineOrder` |
+| `Transport/TransportSessionInstaller.cs` | Registers in the session scope: `TransportSettings`, `LineSender`, `LineMatch`, `FloorLines`, `LineOrder`, `PerchSaver` |
 | `Transport/TransportPlayerInstaller.cs` | Registers in the local player scope: `PlayerLines`, `LineLayer`, `HelperTender`; makes the preview |
 | `Transport/AssemblyInfo.cs` | Lets the EditMode tests run the sender tick by tick |
 | `Transport/Armotheca.Transport.asmdef` | The assembly of the module |
@@ -399,4 +409,3 @@ No other module implements or derives from a type of this one, so nothing is lis
 What `master` holds of transport and this branch does not ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **Several floors:** the services get the one floor of the session. With the rooms of Exploration each floor has its lines.
-- **Saving:** what is needed is in the perches and the lines; the number of a piece names the target. With the step that brings saving back.

@@ -10,6 +10,16 @@ status: Draft
 
 Newest first. Required when a rule or number changes in an `Approved` or `Implemented` doc.
 
+- 2027-01-01 — [_Progression_System](../02_Systems/Progression/_Progression_System.md) — **A workshop is a campaign: it is researched, supplied by a merchant, and saved.**
+  - **The Void Merchant always has every raw** of the tiers the team has reached, as many as it wants, until realms bring raws home ([M_Void_Merchant › The Goods](../02_Systems/Progression/M_Void_Merchant.md#the-goods)). Until now it was three raws at a time, a few bundles of each.
+  - **A poor team finds a free bundle on the stall,** so that nobody gets stuck ([A Free Bundle](../02_Systems/Progression/M_Void_Merchant.md#a-free-bundle)).
+  - **What is bought goes straight into the backpack** of the buyer ([Buying](../02_Systems/Progression/M_Void_Merchant.md#buying)). Until now it was the shelves of the hall and a counter.
+  - **The larger backpack is bought at the stall,** which answers an open question ([M_Inventory_Player › A Larger Backpack](../02_Systems/Inventory/M_Inventory_Player.md#a-larger-backpack)).
+  - **A player picks the weapon that pays for a research,** in the window of the lectern, which says beforehand what it is worth ([M_Research › Giving a Weapon](../02_Systems/Progression/M_Research.md#giving-a-weapon)). Until now the racks took the first one that counted. This answers an open question.
+  - **Everything of a workshop is saved:** what stands on the floor and lies in it, letters, loose units and what each player has ([M_Workshop_Save](../02_Systems/Progression/M_Workshop_Save.md)). Until now it was what the team had reached and the links of the floor. A player can have three workshops, and a guest who comes back has their things again.
+  - **Storages come with the first station of their state** ([M_Material_Storage › Where They Come From](../02_Systems/Inventory/M_Material_Storage.md#where-they-come-from)).
+  - **A modifier of two materials** takes the one that gives it its name first ([M_Weapon_Modifiers › Working One In](../02_Systems/Crafting/M_Weapon_Modifiers.md#working-one-in)).
+
 - 2027-01-01 — [_Transport_System](../02_Systems/Transport/_Transport_System.md) — **Helpers have a system of their own.** [M_Material_Transport](../02_Systems/Transport/M_Material_Transport.md) moved from Processing, and what all helpers share stands in [M_Helpers](../02_Systems/Transport/M_Helpers.md).
   - **Helpers are set and lines are laid in a mode of its own,** which begins in the building menu ([The Helpers Mode](../02_Systems/Transport/M_Helpers.md#the-helpers-mode)). Until now it was a press at the station, and its options.
   - **The Spirit Stand makes and merges helpers by hand** ([Making and Merging](../02_Systems/Transport/M_Helpers.md#making-and-merging)). Until now it did that alone.

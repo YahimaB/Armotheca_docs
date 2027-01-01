@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Processing_System](../../GDD/02_Systems/Processing/_Processing_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Stations](#stations) · [Works](#works) · [Jobs](#jobs) · [Strikes](#strikes) · [The Bench](#the-bench) · [Windows](#windows) · [Fires](#fires) · [Imps](#imps) · [Lines](#lines) · [What Can Be Made](#what-can-be-made) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Adding a Station](#adding-a-station) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Stations](#stations) · [Works](#works) · [Jobs](#jobs) · [Strikes](#strikes) · [The Bench](#the-bench) · [Windows](#windows) · [Fires](#fires) · [Imps](#imps) · [Lines](#lines) · [Saving](#saving) · [What Can Be Made](#what-can-be-made) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Adding a Station](#adding-a-station) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -139,6 +139,7 @@ classDiagram
         IngredientKeyOf(slot) string
         Accepts(unit, slot) bool
         Accepts(unit, slot, input) bool
+        IngredientAt(slot, input) StationIngredient
         AcceptsAll(input) bool
         HasUnits(input) bool
         RefusalFor(input) BlockedReason
@@ -267,7 +268,7 @@ classDiagram
 
 ## Technical Specifications
 
-- **Dependencies:** `Armotheca.Processing` references Core, Inventory, Interaction and Crafting.
+- **Dependencies:** `Armotheca.Processing` references Core, Inventory, Interaction, Crafting and Progression.
 - **An idle station does not tick.** A job is looked for when a slot changes, and only a station ticks at which a bar fills by itself or an imp rests. What an idle one costs, on every peer, is the comparison per frame of its marker and its flame ([Events](#events)).
 - **Works per station:** the list of options holds them all, so their number is bound by `InteractionOption.MaxPerTarget`.
 
@@ -319,7 +320,7 @@ classDiagram
 - **The press that sets the work** stands in place of a press that is blocked: where the input is empty and no job has begun, `StationOptions` looks for the first stack of the backpack that another work takes. The press then names that unit, and the host sets the work and gives it.
 - **The hold** is the work, for as many players as the definition says, or at a station that works alone the loading.
 - **The options,** in this order: take the product stack, load everything (only where the hold is the work), one for each work, take an ember. A station with one work has none for it.
-- **Setting the work** (`StationJobs.SetWork`, never at the bench) is refused while a job has begun. Whatever the new work does not take in the same slot is dropped beside the station. Works that share an ingredient have it in the same place, so that it stays; a test checks it. Two do not. The materials of modifiers lie in the second slot, and come out where the new work has no use for them there; and a pixie lies behind the essence that it becomes a nixie with, but where helpers are merged nothing lies before it. Setting the work that is set already changes nothing.
+- **Setting the work** (`StationJobs.SetWork`, never at the bench) is refused while a job has begun. Whatever the new work does not take in the same slot is dropped beside the station. Works that share an ingredient have it in the same place, so that it stays; a test checks it. Two do not. The materials of modifiers lie in the second and the third slot, and come out where the new work has no use for them there; and a pixie lies behind the essence that it becomes a nixie with, but where helpers are merged nothing lies before it. Setting the work that is set already changes nothing.
 - **Beside the station** is a point on the prefab, in front of it. What slides off its input lands there too, because it is the place its inventories name for their slots.
 
 ---
@@ -335,19 +336,31 @@ classDiagram
   | `ComponentWork` | A component with the stock of the first ingredient and the Quality of the job ([Strikes](#strikes)) |
   | `WeaponWork` | The weapon joined from both ingredients ([The Bench](#the-bench)) |
   | `ConditionWork` | The unit of the first ingredient with the conditions it lays |
-  | `ModifierWork` | The unit of the first ingredient with the modifier that the material of the second one gives ([_Crafting_Module › Modifiers](../Crafting/_Crafting_Module.md#modifiers)) |
+  | `ModifierWork` | The unit of the first ingredient with the modifier that the materials beside it give ([_Crafting_Module › Modifiers](../Crafting/_Crafting_Module.md#modifiers)) |
   | `HelperWork` | The helper that stands beside the one its last ingredient names: the nixie of a pixie, or of two equal helpers the one of the next tier |
 
 - **Whoever asks a work** does not ask for its kind: what only some kinds have (`IsStruck`, `HasPreview`, `SlotKeyOf`, `RefusalFor`) has a plain answer in the base. The kind itself is asked for where one kind alone is meant: whether a station is a bench, and by the words and the marker for the modifier.
-- **`ModifierWork`** has a list of `ModifierDefinition`s and knows which part of a weapon the station means (`IntoPayload`). Its first ingredient is the components the station makes and every weapon that has one. The second is not stored: it follows from the materials of the modifiers. Its input takes a material only while a component or a weapon lies there (`Accepts(unit, slot, input)`), so an ingot in the backpack does not turn an empty anvil to modifiers.
+- **`ModifierWork`** has a list of `ModifierDefinition`s and knows which part of a weapon the station means (`IntoPayload`). Its first ingredient is the components the station makes and every weapon that has one. The materials are not stored with it: they follow from the modifiers. Its input takes a material only while a component or a weapon lies there (`Accepts(unit, slot, input)`), so an ingot in the backpack does not turn an empty anvil to modifiers.
+- **A modifier of two materials:** the one in the second slot says which modifier it is, and the third slot takes only what that one needs beside it.
+- **A slot that a job may take nothing from:** `IngredientAt(slot, input)` says what a job takes from a slot beside what lies in those before it, or null for nothing. The base answers with the ingredient, `ModifierWork` for its third slot by the modifier. Whether all units are there, what is used up, the marker and [what can be made](#what-can-be-made) ask it. What lies there unused stays for a later part.
 - **Why a modifier does not go in** is a reason to stand still like the others: `PartFull` and `CarriesIt`.
 - **The verb of a work is its own** (`MakeKey`, `MakesKey`), because a modifier is worked in and not made.
-- **What a work builds on first use** (a text key, the second ingredient of `ModifierWork`) it forgets in `ForgetBuilt`, which `StationDefinition.OnValidate` calls: Unity keeps the object of a work when its data changes.
+- **What a work builds on first use** (a text key, the materials of `ModifierWork`) it forgets in `ForgetBuilt`, which `StationDefinition.OnValidate` calls: Unity keeps the object of a work when its data changes.
 - `HasUnits(input)` tells whether all units of one job lie there.
 - `HasRoom(input, output)` tells whether the output takes what a job gives. It is asked every frame, so it compares and makes no unit.
 - **What a work goes by** (`NameKey`) is its product, the condition that it lays, or "a modifier".
 - **An ingredient can ask for a condition its material has no name for:** `Conditions` of the ingredient. So a Blade is made of any blade metal that is Hot, though only the hot Iron Ingot has a name.
 - **A choice** is an ingredient with several items. Its slot holds one stack, so a job never mixes them.
+
+### Works the Team Knows
+
+Design: [M_Research › What a Research Unlocks](../../GDD/02_Systems/Progression/M_Research.md#what-a-research-unlocks).
+
+- **`KnownWorks` is the one place that answers** whether the team knows a work or a modifier. It asks the `ResearchTree` by ID ([_Progression_Module › Research](../Progression/_Progression_Module.md#research)).
+- **A work says only what it makes** (`ProductIds`), and which modifier a unit in a slot belongs to (`ModifierOf`). Neither a work nor a `ModifierDefinition` knows that there is a tree.
+- **Whoever offers a work or puts a unit in asks it:** the options of a station, the press that sets a work, the filter of the input, and what can be made. So a station never takes the material of a modifier that is not researched, and with no modifier researched the work that fits them in is not offered.
+- **A research that is done** tells every input that its filter has changed, so a prompt, a window and an imp see it at once.
+- **Whether a station may be built** is not its business: [_Building_Module › Building](../Building/_Building_Module.md#building).
 
 ---
 
@@ -356,7 +369,7 @@ classDiagram
 `StationJobs` has the work a station is set to and the job that has begun. It knows no player and no hold: the station tells it when a job begins and ends by hand. It gets the slots of the station when it is opened, and asks for the tray and the hearth when it needs them: the tray has no slots yet by then, and PurrNet takes every field of a module type for a module of its own ([Dependency_Injection › Selected](../Core/Dependency_Injection.md#selected-approach-a--inject-in-onearlyspawn-from-the-objects-scene-scope)).
 
 - **`Stall`** says why no job can begin, as a `BlockedReason` that the prompt and the marker both show: `OutputFull`, `TrayFull`, `NoFire` or `UnitsMissing`, in the order of the design ([_Processing_System › When Something Stops](../../GDD/02_Systems/Processing/_Processing_System.md#when-something-stops)). It is `None` while a job has begun, and when one can begin. Every peer works it out from replicated state.
-- **Beginning:** the product is worked out and stored in a `SyncVar`, and only then the units of the recipe are used up with `InventoryTransfer.UseUp`. The stored product is what says that a job has begun, so the changes of the slots that follow begin no second one.
+- **Beginning:** the product is worked out and stored in a `SyncVar`, and only then the units of the recipe are used up with `InventoryTransfer.UseUp`, from the last slot to the first, because what one gives can follow from those before it. The stored product is what says that a job has begun, so the changes of the slots that follow begin no second one.
 - **Finishing:** the leftover goes onto the tray and the product into the output with `InventoryTransfer.Create`, the hearth burns one job, and only then the stored product is cleared and the next job looked for.
 - **A leftover that drifts** is not in the data: smoke is gone as it rises.
 - **Without a player:** `StationRunner` begins the jobs and fills their bars, at a station that works alone (`MaxPlayers` of the definition is 0) and at one with an [imp](#imps). A next job is looked for whenever a slot of the input, the output, the fuel, the seat or the tray changes, and when the work is set.
@@ -439,14 +452,24 @@ What a line asks a station ([_Transport_Module › Sending](../Transport/_Transp
 
 ---
 
+## Saving
+
+A station is a part of its piece ([_Building_Module › Saving](../Building/_Building_Module.md#saving)), and the assembly bench one of a `SavedObject`; `StationSaver` writes it.
+
+- **Saved are** the work by its `WorkId`, which is unique at its station and never changes; the input, the output, the fuel and the seat; of a job that has begun what it gives, its strikes and how full the bar is; of the fire the jobs and the glow that are left. The leftover tray is a storage and a part of its own.
+- **It is restored in this order:** work, job, fire, output, fuel, input, imp. The work is the filter of the input, a job that has begun lets no second one begin, and a fire that burns takes no fuel. `StationRunner.WaitForNextTick` keeps the station from beginning anything meanwhile, because its tray may come after it.
+- **A work that the station does not have any more:** what lay there for it lies beside the station.
+
+---
+
 ## What Can Be Made
 
 Design: [M_Commission_Criteria › Only What the Team Can Make](../../GDD/02_Systems/Orders/M_Commission_Criteria.md#only-what-the-team-can-make).
 
-- **`MakeableUnits`** works out what comes of some raws at some stations, step by step, until nothing new comes. Orders asks it for the weapons and the modifiers ([_Orders_Module › What the Team Can Make](../Orders/_Orders_Module.md#what-the-team-can-make)).
+- **`MakeableUnits`** works out what comes of some raws with some works and modifiers, step by step, until nothing new comes. Orders asks it for the weapons and the modifiers ([_Orders_Module › What the Team Can Make](../Orders/_Orders_Module.md#what-the-team-can-make)).
 - **It asks the works themselves:** it lays the units it has into an input and has the work make its product, as a job would. So a new recipe or a new kind of work needs nothing here, and conditions, stocks and leftovers are right by themselves.
 - **Modifiers are not combined:** a work that works one in adds its modifier to what can be made, where its material can be, and no unit that carries it. Every component takes every modifier ([M_Weapon_Modifiers › Carrying Modifiers](../../GDD/02_Systems/Crafting/M_Weapon_Modifiers.md#carrying-modifiers)).
-- **`WorkshopStations`** knows which stations stand: each `Workstation` adds itself as it spawns and takes itself off as it goes, on every peer. It has the `MakeableUnits` of those stations and of every raw of the item catalog. It works them out when somebody asks, and anew only when other kinds of stations stand than the last time, because it takes some milliseconds.
+- **`WorkshopStations`** knows which stations stand: each `Workstation` adds itself as it spawns and takes itself off as it goes, on every peer. It has the `MakeableUnits` of their works that the team [knows](#works-the-team-knows), the modifiers it knows and the raws of the tiers it has reached. It works them out when somebody asks, and anew only when one of these is not as it was the last time, because it takes some milliseconds.
 - **Fires and clocks do not count:** it takes for granted that a hearth is lit and that nobody lets a material fade.
 
 ---
@@ -472,7 +495,7 @@ Design: [M_Commission_Criteria › Only What the Team Can Make](../../GDD/02_Sys
 - **The input, the output and the fuel have no asset:** their slots, filters and held clocks follow from the works and from the design, and none of them is a value to tune.
 - **The prefabs** `PF_Station_<StationId>` are white blocks, in the base shape of the station's kind. They are made by hand or by a one-off script.
 
-Runtime state: the work, the job and the fire of each station, on the host and replicated. None of it is saved yet.
+Runtime state: the work, the job and the fire of each station, on the host and replicated ([Saving](#saving)).
 
 ---
 
@@ -513,7 +536,8 @@ No other module implements or derives from a type of this one, so nothing is lis
 | --- | --- |
 | `Processing/Data/StationDefinition.cs` | What a station is: its ID, its works, who does them, its fire |
 | `Processing/Runtime/WorkshopStations.cs` | The stations that stand, and what the team can make with them |
-| `Processing/Domain/MakeableUnits.cs` | What can be made of some raws at some stations |
+| `Processing/Runtime/KnownWorks.cs` | Which works and modifiers the team knows |
+| `Processing/Domain/MakeableUnits.cs` | What can be made of some raws with some works |
 | `Processing/Data/AbstractStationWork.cs`, `StationIngredient.cs` | What all works share: a recipe with its time, and which units fit; one ingredient of it |
 | `Processing/Data/AbstractProductWork.cs`, `MaterialWork.cs`, `ComponentWork.cs`, `WeaponWork.cs` | The works that make something new |
 | `Processing/Data/ConditionWork.cs`, `ModifierWork.cs` | The works that change the unit that goes in |
@@ -526,13 +550,14 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Processing/Runtime/JobCheck.cs` | Whether a job can begin, with what lies there or with one unit more, and why not |
 | `Processing/Runtime/StationRunner.cs` | What fills the bars without a player: a station that works alone, and an imp |
 | `Processing/Runtime/ImpSeat.cs` | The place for an imp, and how fast the one there works |
+| `Processing/Runtime/StationSaver.cs` | A station as it is saved, and back |
 | `Processing/Runtime/JobPreview.cs` | What a job would give, worked out once for each change |
 | `Processing/Runtime/StationOptions.cs` | What a station offers a player, and the IDs of its own options |
 | `Processing/Runtime/Hearth.cs` | The fire that burns Charcoal: the fuel, the jobs that are left, the glow |
 | `Processing/View/FireView.cs` | The flame that shows while a fire burns |
-| `Processing/ProcessingSessionInstaller.cs` | Registers in the session scope: `ProcessingSettings` and `WorkshopStations` |
+| `Processing/ProcessingSessionInstaller.cs` | Registers in the session scope: `ProcessingSettings`, `KnownWorks`, `WorkshopStations` and `StationSaver` |
 | `Processing/AssemblyInfo.cs` | Lets the EditMode tests refresh a hearth and run a station tick by tick |
-| `Processing/Armotheca.Processing.asmdef` | The assembly of the module; references Core, Inventory, Interaction, Crafting, PurrNet and VContainer |
+| `Processing/Armotheca.Processing.asmdef` | The assembly of the module; references Core, Inventory, Interaction, Crafting, Progression, PurrNet and VContainer |
 | `Editor/Stations/StationTable.cs` | Every station that is in the game, as a table |
 | `Editor/Stations/StationRow.cs`, `WorkRow.cs`, `IngredientRow.cs` | The rows of the table and the methods that make them |
 | `Editor/Stations/StationBuilder.cs` | Writes the definitions and the names from the table |
@@ -541,8 +566,9 @@ No other module implements or derives from a type of this one, so nothing is lis
 
 ## Testing Notes
 
-- **EditMode (`StationWorkTests`),** with the stations of the game: a slot takes its own ingredient only, under exactly the conditions of its name; a seal does not matter; a choice; a lump only where one is asked for; when all units of a job are there; what a job gives, also where a condition is laid; the first work that takes a unit.
+- **EditMode (`StationWorkTests`),** with the stations of the game: the two materials of a modifier, in their order, one missing and a wrong one; a slot takes its own ingredient only, under exactly the conditions of its name; a seal does not matter; a choice; a lump only where one is asked for; when all units of a job are there; what a job gives, also where a condition is laid; the first work that takes a unit.
 - **EditMode (`MakeableUnitsTests`):** the weapons and modifiers that come of the stations of the game, by name; nothing without raws; no wand without a Spirit Stand.
+- **EditMode (`KnownWorksTests`):** which works and modifiers are known before and after a research, and what a station offers and takes then.
 - **EditMode (`StrikeRulesTests`):** what letting go is at each border of the zones, and what each strike does.
 - **EditMode (`BenchTests`):** what the bench takes with each part on it, and with a modifier of the same group; that it follows its parts, also those put in during a job; a part taken back.
 - **EditMode (`HearthTests`),** without a network: a dark hearth takes Charcoal and waits for an ember; an ember alone makes it glow; what fuel it takes and when; a piece lasts for its jobs and the next one follows; one that runs empty glows for its time.
@@ -564,7 +590,5 @@ No other module implements or derives from a type of this one, so nothing is lis
 
 What the module holds on `master` and not here ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)); what the design waits for: [M_Material_Processing › Waits](../../GDD/02_Systems/Processing/M_Material_Processing.md#waits-for-later-steps).
 
-- **An ingredient that names a class** (any liquid, whatever fades, any frozen liquid): with the Frost Stand, the Ward Stand and the Thaw Font. **A modifier of two materials,** which needs a third slot: with the first station that makes such a material.
-- **Which works are researched:** with Progression. Until then a station has all of its works.
-- **`Tech_Tree_Data`:** the doc of the one table behind stations, recipes, modifiers and researches. Items and stations have a table each here; the doc returns with the researches that join them.
+- **An ingredient that names a class** (any liquid, whatever fades, any frozen liquid): with the Frost Stand, the Ward Stand and the Thaw Font.
 - **Sound, light and movement of a station:** with Feedback.

@@ -42,6 +42,7 @@ The backpack holds everything else a player has.
 The team can buy a larger backpack for gold, so what a trip can bring home grows with the workshop.
 
 - **An upgrade is the team's.** It is paid from the shared treasury ([M_Currencies](../Progression/M_Currencies.md)), and the backpack of every player grows by it, also of one who joins later.
+- **It is bought at the merchant's stall** ([M_Void_Merchant › The Goods](../Progression/M_Void_Merchant.md#the-goods)). Every backpack grows at that moment, also one that is open.
 - **Upgrades are bought in order,** each once. How many slots the backpack has after each, and what it costs: [Inventory › Backpack Upgrades](../../06_Balancing/Inventory.md#backpack-upgrades).
 - **A backpack only grows.** No stack ever loses its slot.
 
@@ -71,7 +72,7 @@ Nothing a player does while moving gets a material out of the backpack: a powder
 
 What becomes of a player's items when the player cannot keep them.
 
-- **A player who leaves the session takes everything with them.** The backpack and the weapon slots go with the character, and nothing is left in the scene.
+- **A player who leaves the session takes everything with them.** The backpack and the weapon slots go with the character, and nothing is left in the scene. The workshop remembers both: a player who comes back has them again ([M_Workshop_Save › Players](../Progression/M_Workshop_Save.md#players)).
 
 ## Player Input
 
@@ -107,7 +108,8 @@ Values: [Inventory › Player Inventory](../../06_Balancing/Inventory.md#player-
 ## Used By
 
 - [M_Targeting](../Interaction/M_Targeting.md): which button takes and which gives.
-- [M_Letter_Flow](../Orders/M_Letter_Flow.md#sending-a-weapon): a weapon that is sent comes out of the backpack.
+- [M_Letter_Flow](../Orders/M_Letter_Flow.md#sending-a-weapon), [M_Research](../Progression/M_Research.md#giving-a-weapon): a weapon that is sent or given comes out of the backpack.
+- [M_Void_Merchant](../Progression/M_Void_Merchant.md): what is bought goes into it.
 
 ## Waits for Later Steps
 
@@ -116,9 +118,4 @@ What the design of a player's inventories holds on `master` and this branch does
 - **What a weapon in a slot does:** only the weapons in the slots attack. With Combat.
 - **A player who bleeds out in a realm** drops the backpack and keeps the weapon slots: with Combat.
 - **Loose units that go into the backpack of a player who walks over them:** with the first thing that drops such units, in Exploration.
-- **Buying a larger backpack:** the treasury, the place where it is bought and the backpack that grows in a running game. With Progression.
 - **Emptying the backpack** into the Aether Chute and the supply hatch of a void room: with Exploration. Into a storage it is back ([M_Material_Storage › Filling and Taking](M_Material_Storage.md#filling-and-taking)).
-
-## Open Questions
-
-- Where is a larger backpack bought?

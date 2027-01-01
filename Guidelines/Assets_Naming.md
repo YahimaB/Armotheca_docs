@@ -78,13 +78,12 @@ Assets/
 │   │   ├── Processing/                         # Station_, Step_
 │   │   ├── Automation/                         # Link_, Storage_
 │   │   ├── Orders/                             # Client_
-│   │   ├── Progression/                        # Research_
+│   │   ├── Progression/                        # Catalog_Researches, Catalog_Goods
 │   │   ├── Realms/                             # Realm_, Door_, NodeTable_, MobTable_, Grid_
 │   │   ├── Nodes/                              # Node_
 │   │   ├── Mobs/                               # Mob_, AttackPattern_
 │   │   ├── Guardians/                          # Guardian_, GuardianAttack_
 │   │   ├── Endgame/                            # Ritual_, Step_Ritual_
-│   │   ├── Market/                             # Goods_
 │   │   ├── Combat/                             # AttackProfile_, AttackModifier_
 │   │   ├── Labs/                               # what only a lab uses, such as the arena's Realm_ and Door_ (generated)
 │   │   └── Settings/                           # Settings_

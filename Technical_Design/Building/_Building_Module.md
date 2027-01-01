@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Building_System](../../GDD/02_Systems/Building/_Building_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [The Grid](#the-grid) · [Pieces](#pieces) · [Building](#building) · [Placing](#placing) · [The Preview](#the-preview) · [Neighbours](#neighbours) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [The Grid](#the-grid) · [Pieces](#pieces) · [Building](#building) · [Placing](#placing) · [The Preview](#the-preview) · [Neighbours](#neighbours) · [Saving](#saving) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -287,7 +287,8 @@ Design: [M_Station_Building › Building](../../GDD/02_Systems/Building/M_Statio
 - **`TakeDown`** reads the contents, despawns the piece, puts the helpers among them into the backpack, gives the price back and then lands what is left with `SceneInventory.Land`, spread over the cells that are free now. The helpers come after the despawn: one that leaves a station which still stands could let its imp begin another job.
 - **What lies loose where something is set down** is moved to the cell in front (`SceneInventory.PushOut`).
 - **`Put`** builds without a price and without asking whether it fits: for the starting layout and for tests.
-- **`StartingLayout`** puts down what stands at the start, with the first tick of the host. It is a component of its own beside the floor, because the builder needs the floor.
+- **What is not researched** the host refuses first (`BlockedReason.NotResearched`): `PieceDefinition.ResearchId` names what the team has to know, for a station itself and for a storage the first station of its state. The menu asks the same `ResearchTree` ([_Progression_Module › Research](../Progression/_Progression_Module.md#research)). `Put` does not ask.
+- **`FloorSave`** has everything built that stands on the floor as a session begins ([Saving](#saving)): in a new workshop what the `StartingLayout` lists, which is data. It is a component of its own beside the floor, because the builder needs the floor.
 
 ---
 
@@ -324,14 +325,28 @@ Design: [M_Station_Building › Neighbours](../../GDD/02_Systems/Building/M_Stat
 
 ---
 
+## Saving
+
+`FloorSave` is the section `floor` ([_Core_Module › Saving](../Core/_Core_Module.md#saving)).
+
+- **A piece** is saved with the ID of its definition, its place, its number and its parts.
+- **Its parts** are every `ISaved` on its prefab: the station, the storage, the leftover tray, the perches. The floor asks each for its text and knows none of them, so Transport saves helpers and lines without Building knowing Transport.
+- **Pieces come back** with the first tick (`FloorBuilder.PutBack`), with the number they had, because lines name their target by it. They are not paid, nobody asks whether they fit, and nothing is pushed out. New pieces get numbers after the highest one.
+- **They are filled all at once,** when every one is fully spawned: a slot can only be told to others then, and no line and no imp sees half of the floor.
+- **A piece that the game does not know any more** is left out with what lay in it.
+
+---
+
 ## Data
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
+| `PieceDefinition` | `ResearchId` | [M_Research › What a Research Unlocks](../../GDD/02_Systems/Progression/M_Research.md#what-a-research-unlocks), [M_Material_Storage › Where They Come From](../../GDD/02_Systems/Inventory/M_Material_Storage.md#where-they-come-from) |
 | `PieceDefinition` | `Raws`, `Gold`, `Footprint`, `IsTall` | [Building › Price and Size](../../GDD/06_Balancing/Building.md#price-and-size) |
 | `PieceDefinition` | The text of `InfoKey` | [_Prop_List › Stations](../../GDD/03_Entities/Props/_Prop_List.md#stations), [M_Material_Storage › The Five Storages](../../GDD/02_Systems/Inventory/M_Material_Storage.md#the-five-storages) |
 | `BuildFloor` in the scene | `_size`, `_solid`, `_keptFree` | [Building › The Floor](../../GDD/06_Balancing/Building.md#the-floor) |
 | `StartingLayout` in the scene | What stands at the start; where is the scene's | [M_Station_Building › The Start](../../GDD/02_Systems/Building/M_Station_Building.md#the-start) |
+| `StartingLayout` in the scene | What lies in it | [Progression › The Start](../../GDD/06_Balancing/Progression.md#the-start) |
 | `BuildingSettings` (`Settings_Building`) | `FarthestFromPlayer`, `TakeDownSeconds`, `PowderSeconds` | [Building › Handling](../../GDD/06_Balancing/Building.md#handling), [Neighbours](../../GDD/06_Balancing/Building.md#neighbours) |
 
 - **The definitions are written by a script** (`Scripts/Editor/Building/PieceBuilder.cs`, menu **Armotheca › Build › Pieces**) from the table `PieceTable.cs`, with the catalog and the info texts, as the stations are ([_Processing_Module › Data](../Processing/_Processing_Module.md#data)). `BuildingSheetTests` hold them to the docs.
@@ -380,7 +395,8 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Building/Runtime/PieceTarget.cs` | What a player finds of a piece while rearranging |
 | `Building/Runtime/BuildingPrices.cs` | Who pays, whether it is enough, paying and giving back |
 | `Building/Runtime/FloorBuilder.cs` | Host: builds, moves, takes down |
-| `Building/Runtime/StartingLayout.cs` | What stands when a session begins |
+| `Building/Runtime/StartingLayout.cs` | What stands in a new workshop, and what lies in it |
+| `Building/Runtime/FloorSave.cs` | Host: has the floor built as a session begins, and saves it |
 | `Building/Runtime/FloorNeighbours.cs` | Host: Blasting Powder beside a fire |
 | `Building/Runtime/PlayerBuilder.cs` | What one player asks the host for, and the refusal |
 | `Building/Runtime/PiecePlacer.cs` | The local player while they build: the state, the aim, the inputs |
@@ -416,5 +432,3 @@ No other module implements or derives from a type of this one, so nothing is lis
 What `master` holds of building and this branch does not ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **Several floors:** the services get the one `BuildFloor` of the session. A void room brings its own, and whoever asks then has to say which. With Exploration.
-- **Saving:** what is needed is the definition and the place of each piece and what lies in it; `FloorBuilder.Put` builds it again. With the step that brings saving back.
-- **What is researched:** with Progression.

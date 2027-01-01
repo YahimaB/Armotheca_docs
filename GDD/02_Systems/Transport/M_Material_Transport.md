@@ -154,7 +154,6 @@ Everybody sees every line in the air, what is on its way along it, and which one
 What the design of transport holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **Lines in a void room,** which stay in their room: with Exploration.
-- **Saving the lines:** with the step that brings saving back.
 - **A target that shows how much of a unit has poured in:** with the art.
 
 ## Open Questions

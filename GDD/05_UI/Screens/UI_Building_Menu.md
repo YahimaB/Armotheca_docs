@@ -18,7 +18,7 @@ Shows the stations and storages the team can build, what each one is for and wha
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
 | `Title` | Title | "Build" | |
-| `Pieces_Panel` | Panel, on the left, with one `Piece_Widget` for each station and then for each storage | The name, and how many stand already: `×2`, or nothing | [M_Station_Building › What Can Be Built](../../02_Systems/Building/M_Station_Building.md#what-can-be-built) |
+| `Pieces_Panel` | Panel, on the left, with one `Piece_Widget` for each station of the tiers that are in the game and then for each storage | The name, and how many stand already: `×2`, or nothing | [M_Station_Building › What Can Be Built](../../02_Systems/Building/M_Station_Building.md#what-can-be-built) |
 | `Piece_Panel` | Panel, on the right, with its own `Title` and the values below | The selected station or storage | |
 | `Info_Value` | Value | What a station does, or what a storage takes | [_Prop_List › Stations](../../03_Entities/Props/_Prop_List.md#stations), [M_Material_Storage › The Five Storages](../../02_Systems/Inventory/M_Material_Storage.md#the-five-storages) |
 | `Makes_Value` | Value | What a station makes, in the words of its marker: `Makes Turned Shaft, Hilt`, `Works in a modifier`. Hidden for a storage | [_Prop_List › Stations](../../03_Entities/Props/_Prop_List.md#stations) |
@@ -30,6 +30,7 @@ Shows the stations and storages the team can build, what each one is for and wha
 
 ## States
 
+- **Not researched yet:** the row is dark, `Build_Button` cannot be pressed, and the price says which research is missing: `Research the Drawing Eye first`. What belongs to a tier that is not in the game is not listed.
 - **Opened:** the station that was selected last, or the first one.
 - **Something is missing:** its line of the price is in the colour for bad news, and `Build_Button` cannot be pressed. It can be again as soon as the team has it.
 
@@ -45,5 +46,4 @@ Shows the stations and storages the team can build, what each one is for and wha
 ## Waits for Later Steps
 
 - **A list that scrolls:** with the first station for which the panel has no room.
-- **What is not researched yet,** dark and with what it needs: with Research.
 - **Pictures of the stations:** with the art style of the interface.

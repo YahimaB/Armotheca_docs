@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** technical-only (no GDD system) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [The Host Clock](#the-host-clock) · [Leases](#leases) · [Input](#input) · [Key Bindings](#key-bindings) · [User Settings](#user-settings) · [Texts](#texts) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Technical Specifications](#technical-specifications) · [The Host Clock](#the-host-clock) · [Leases](#leases) · [Input](#input) · [Key Bindings](#key-bindings) · [User Settings](#user-settings) · [Saving](#saving) · [Texts](#texts) · [Events](#events) · [Unity C# Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -46,7 +46,7 @@ What every other module builds on, defined once. Every module may depend on Core
 
 **Key statements**
 - `IHostClock` is host time for rules and timers: the current tick, and the conversion between ticks and seconds.
-- `HostClock` implements it over PurrNet's tick module and tick rate. It is the only place that converts.
+- `HostClock` implements it over PurrNet's tick module and tick rate. It is the only place that converts. It divides ticks by the tick rate and never multiplies by the length of a tick: that is rounded, and ten minutes would show as 10:01.
 - It is a session service: it exists while a session's scene is loaded, on every peer. On a client `Tick` is the tick PurrNet has synced from the host.
 - Without a running network `Tick` is 0.
 
@@ -143,7 +143,110 @@ The interface itself is steered by uGUI's own actions (navigate, submit, click),
 - `PlayerPrefs` and not a file: the values are few, and they belong to the machine, not to a save.
 - `UserSettings` is a class with public fields, because `JsonUtility` writes those and an edit is a few assignments.
 
+**The key of the player** lies beside the settings, in an entry of its own: a random text that is made on first use. A saved workshop knows a player by it ([Saving](#saving)). It is in no settings object, because a build of `master` on the same machine would drop it when it writes the settings.
+
 `PlayerName.Clean` is the rule for a name, a static function in `Domain/`. `UserSettingsService` applies it to the player's own name, and `LobbyRoster.TryAdd` to every name the host receives.
+
+---
+
+## Saving
+
+Design: [M_Workshop_Save](../../GDD/02_Systems/Progression/M_Workshop_Save.md).
+
+```mermaid
+classDiagram
+    direction LR
+    class ISaved {
+        <<interface>>
+        SaveId : string
+        Capture() string
+        Restore(saved)
+    }
+    class SessionSave {
+        <<session, host>>
+        Register(section) bool
+        Unregister(section)
+        SaveSoon()
+        SaveAtEnd()
+    }
+    class HostedSave {
+        <<application>>
+        File : SaveFile
+        TryOpen(place) bool
+        Close()
+    }
+    class SaveStore {
+        <<application>>
+        PlaceCount : int
+        Look(place) SavedPlace
+        Write(place, file, isLastBroken)
+        Delete(place)
+    }
+    class SaveFolder {
+        <<static>>
+        Current : string
+        Redirect(folder)
+    }
+    class SaveFile {
+        SchemaVersion : int
+        Summary : SaveSummary
+        Sections : List~SavedPart~
+    }
+
+    SessionSave o-- ISaved : has the sections
+    SessionSave ..> HostedSave : fills and has written
+    HostedSave *-- SaveFile : contains
+    HostedSave ..> SaveStore : uses
+    SaveStore ..> SaveFolder : asks
+```
+
+**Key statements**
+- **The files** are `campaign_<place>.json` in the folder `Campaigns` under Unity's `persistentDataPath`, each with a `.bak`, the save before. `SaveStore` is the only class that touches the disk. It builds its names from the number of a place, refuses a place that does not exist, and never looks what else lies there.
+- **`persistentDataPath` is shared with `master`,** whose saves `workshop*.json` are the owner's. No code of this branch names, lists or cleans anything in it but its own files.
+- **A whole save is there at every moment:** the new one is written to a `.tmp` and flushed, the last one becomes the `.bak`, and then the new one takes its name.
+- **Reading:** a last save that is broken gives way to the one before, and the host is told. One with a newer schema does not: whoever played on from the older one would write over it. Then the place is closed.
+- **`HostedSave`** is the workshop that this machine hosts, from before the session until after it. `SessionService.HostAsync` opens it with the place that the menu chose. **Without a place nothing is saved:** so it is for a guest, for `-host` and for a test.
+- **`SessionSave`** collects. Whoever has something to keep implements `ISaved` and registers it on the host once it is spawned; it gets back at once what was saved of it. All sections are taken in one frame, so a unit is never in two places or in none. A section that is not registered keeps what the file had.
+- **When:** after the time of the [sheet](../../GDD/06_Balancing/Progression.md#saving); two seconds after `SaveSoon`, which a module calls when something important has happened; and with `SaveAtEnd` as the session begins to end, while its objects still exist (`SaveOnLeave` in Networking). After that nothing is written any more.
+- **The disk works on another thread.** Only the taking costs time of a frame.
+
+**What is saved is text that only its owner reads.** Definitions go by their ID and times by the seconds that are left. What the game does not know any more is left out with a warning.
+
+- **`StackSaver`** turns a stack into its save shape and back: item, count, conditions, lump, clock, and what it was made from. `SlotSaver` of Inventory does the same for an inventory, slot by slot.
+- **A part of a whole** is an `ISaved` too: a component on the prefab of a piece, which the floor finds and does not know ([_Building_Module › Saving](../Building/_Building_Module.md#saving)). For a thing of the scene that nobody builds, such as the assembly bench, a `SavedObject` beside it makes its parts a section.
+- **`ISummarized`** adds what the menu tells of a workshop: gold, reputation, researches.
+
+| Section | Module | What is in it |
+| --- | --- | --- |
+| `treasury`, `research`, `merchant` | Progression | The two numbers; points by ID, the chosen one, the given weapons; the lots by ID, the time and the gift |
+| `backpacks`, `loose`, `players` | Inventory | The step of the larger backpack; what lies loose; what each player has, by their key |
+| `floor` | Building | The pieces with their parts: `station` (Processing), `storage` (Interaction, also a leftover tray), `perches` (Transport) |
+| `bench` | Core (`SavedObject`) | The assembly bench, by its part `station` |
+| `letters` | Orders | The letters, the number of the last one, the time to the next |
+
+**The order of restoring**
+1. **As they spawn** the sections that only set values take theirs: treasury, research, backpacks, merchant, letters, and the list of players.
+2. **With the first tick** loose stacks, the bench and the floor are put up. When the pieces of the floor are filled: [_Building_Module › Saving](../Building/_Building_Module.md#saving). In which order a station takes its own: [_Processing_Module › Saving](../Processing/_Processing_Module.md#saving).
+3. **After the pieces** come the lines ([_Transport_Module › Saving](../Transport/_Transport_Module.md#saving)), and a player whenever they are there ([_Inventory_Module › Data](../Inventory/_Inventory_Module.md#data)).
+
+### Saving Something New
+
+1. **Implement `ISaved`** where the state is: as a section, or as a component on the prefab of a piece. `SaveId` never changes.
+2. **Register a section** in `OnHostSpawned` if it only sets values, or with the first host tick if it spawns objects or fills slots; `Unregister` in `OnHostDespawned`. A part of a piece registers nowhere. A test fails for a prefab that holds units and has no part.
+3. **`Capture`** gives `null` while it is still being put up. Then nothing at all is saved at that moment.
+4. **`Restore`** is called only when something was saved; else the section begins as in a new workshop, and `Register` says so. In `Restore` nothing may begin, be used up or be announced.
+5. **A new field** needs no new schema, and a missing one has its default. A field whose meaning changes raises `SaveFile.CurrentSchema`, and then needs a step that converts older files.
+
+**Key decisions**
+- It is in Core and not in Progression, as on `master`: Inventory and Processing have sections too and may not reference Progression, and saving has no rule of the game in it.
+- One contract for sections and for parts: both are asked for text and given it back.
+- Sections as text in one file, so that each module changes its shape alone and a file can be read by eye.
+- The tests and the bot lead `SaveFolder` into a temporary folder before anything of the game runs (`TemporarySaves`), and it refuses any folder under `persistentDataPath`. So a test cannot forget it.
+
+**Rejected**
+- **Saving after milestones only** (`master`): what lies on the floor and in the stations changes all the time.
+- **Converting the saves of `master`:** they hold items, conditions and a tree that this branch does not have.
+- **A file for each section:** a crash between two of them would leave units twice or nowhere.
 
 ---
 
@@ -167,6 +270,7 @@ The third-party `StatesController` answers its localisation calls from `GameText
 | `UserSettingsService.OnChanged` | `Change` has applied and saved | The settings panels and the main menu's name field. The camera reads the look settings every frame |
 | `InputBindings.OnChanged` | A button changed, the waiting for one began or ended, or `Refusal` is another one | The controls screen and `ButtonNames` |
 | `ButtonNames.OnChanged` | `InputBindings.OnChanged` was raised, or the player took the other device | The interaction prompt and the backpack hint |
+| `SessionSave.OnFailed` | The disk did not take a save; the next one tries again | The messages of the host |
 | `Anchor<T>.OnBound`, `OnUnbound` | A shorter-lived container appears or goes ([Dependency_Injection](Dependency_Injection.md#binding-a-port-to-its-implementer)) | `GameUiOpener`, which creates the in-game interface for the local player's character |
 
 ---
@@ -302,10 +406,80 @@ namespace Armotheca.Core
 }
 ```
 
+```csharp
+// Core/Domain/ISaved.cs
+namespace Armotheca.Core
+{
+    /// <summary>
+    /// Something of the workshop that is saved. Either a section, which its owner registers with the SessionSave, or a part of something else that
+    /// is saved: a component on the prefab of a piece, or of a SavedObject. Whoever saves the whole knows none of its parts.
+    /// </summary>
+    public interface ISaved
+    {
+        /// <summary>Never changes, and no other section has it, or no other part of the same whole.</summary>
+        string SaveId { get; }
+
+        /// <summary>
+        /// JSON, of this moment. Times are seconds that are left, and everything that has an ID goes by that. A section gives null while it is
+        /// still being put up: then nothing of the workshop is saved in this moment.
+        /// </summary>
+        string Capture();
+
+        /// <summary>
+        /// What Capture once gave. Called once, on the host, when everything of it is spawned, and not at all where nothing was saved of it: then it
+        /// stays as it has spawned. What the game does not know any more is left out. Nothing may begin or be used up before all of it is there.
+        /// </summary>
+        void Restore(string saved);
+    }
+}
+```
+
+```csharp
+// Core/Domain/ISummarized.cs
+namespace Armotheca.Core
+{
+    /// <summary>A section of the save that has something to say in the menu, beside ISaved.</summary>
+    public interface ISummarized
+    {
+        void AddTo(SaveSummary summary);
+    }
+}
+```
+
+```csharp
+// Core/Domain/IPlayerKeys.cs
+namespace Armotheca.Core
+{
+    /// <summary>
+    /// Host: who a player is from one session to the next. The number of a player is that of one session; the key is that of their machine. It is
+    /// shown to nobody and sent to nobody.
+    /// </summary>
+    public interface IPlayerKeys
+    {
+        /// <summary>
+        /// False until the player has said who they are, which can be after their character is there. The key is null for one who is not remembered:
+        /// another player of this session has the same, or they have none.
+        /// </summary>
+        bool TryGet(ulong playerId, out string key);
+    }
+}
+```
+
 The other files, with their path from `Assets/_Project/Scripts`:
 
 | File | What it holds |
 | --- | --- |
+| `Core/Domain/HostClockExtensions.cs` | `TickIn`: the tick in so many seconds, the counterpart of `SecondsUntil` |
+| `Core/Runtime/SaveFolder.cs` | Where the saved workshops lie |
+| `Core/Runtime/SaveStore.cs` | The files of the saved workshops: reading, writing, deleting |
+| `Core/Runtime/HostedSave.cs` | The saved workshop that this machine hosts now |
+| `Core/Runtime/SessionSave.cs` | Host: what is saved of the session, and when |
+| `Core/Runtime/SavedObject.cs` | Makes a thing of the scene a section of the save |
+| `Core/Runtime/StackSaver.cs`, `Domain/SavedStack.cs`, `SavedItemPart.cs` | A stack as it is saved, and back |
+| `Core/Domain/SaveFile.cs`, `SaveSummary.cs`, `SavedPart.cs` | The root of a save, what the menu tells of it, and one section or part |
+| `Core/Domain/SavedPlace.cs`, `PlaceState.cs` | What lies in a place, and what can be done with it |
+| `Core/Data/SaveSettings.cs` | The type of the asset `Settings_Saves` |
+| `DevTools/TemporarySaves.cs` | Leads the saves of a test or the bot into a temporary folder |
 | `Core/Domain/BindingRules.cs` | Which bindings a player can change, why a button is refused, and the swap of one that is taken |
 | `Core/Domain/BindingRefusal.cs` | The reasons a button is refused |
 | `Core/Runtime/InputBindings.cs` | Loads and saves the player's buttons, and waits for a new one |
@@ -318,8 +492,8 @@ The other files, with their path from `Assets/_Project/Scripts`:
 | `Core/Runtime/InputService.cs` | The copy of the input actions, the stack of contexts, and the pointer |
 | `Core/Runtime/UserSettings.cs` | The preferences of one machine, as data with their defaults |
 | `Core/Runtime/UserSettingsService.cs` | Loads, applies, changes and saves the `UserSettings` |
-| `Core/CoreInstaller.cs` | Registers in the root scope: the `NetworkManager`, the `ItemCatalog`, `UserSettingsService`, `InputService` over the asset `IA_Player`, `InputBindings`, `ButtonNames`, and the two anchors. Loads the generated names |
-| `Core/CoreSessionInstaller.cs` | Registers in the session scope: `HostClock` as `IHostClock`, and `PlayerBindings` |
+| `Core/CoreInstaller.cs` | Registers in the root scope: the `NetworkManager`, the `ItemCatalog`, `SaveSettings`, `SaveStore`, `HostedSave`, `UserSettingsService`, `InputService` over the asset `IA_Player`, `InputBindings`, `ButtonNames`, and the two anchors. Loads the generated names |
+| `Core/CoreSessionInstaller.cs` | Registers in the session scope: `HostClock` as `IHostClock`, `PlayerBindings`, `SessionSave` and `StackSaver` |
 | `Core/Armotheca.Core.asmdef` | The assembly of the module; references PurrNet, VContainer, UniTask and the Input System |
 
 ---
@@ -331,6 +505,11 @@ The other files, with their path from `Assets/_Project/Scripts`:
 - **EditMode (`BindingTests`):** the slots of the asset `IA_Player` are the rows the design names; a button that another slot has is swapped; a change for the keyboard leaves the gamepad alone.
 - **EditMode (`BindingSetTests`):** the rows of a screen are a set of their own, a swap stays inside its set, and an action that follows another one gets its button; the buttons to pause and to go back are refused to every row of their map, the backpack's in both, each refusal has its reason and each reason a text; no two changes put two actions of one map on one button.
 - **EditMode (`SyncSlotsTests`),** without a network: every slot has its default after each opening; only a real change is told, and one who hears of it may change the slot again. What a guest gets is in `TwoPlayerInventoryTests`.
+- **EditMode (`SaveFolderTests`):** tests save outside of the player's folder and nobody can lead them into it; the names of the files; what a run through all places leaves behind.
+- **EditMode (`SaveStoreTests`, `SessionSaveTests`):** a save that breaks off at every step of writing; a broken one, with and without a whole one before; a newer one; sections that nobody asks for; when it is saved, and that nothing is written that was not restored.
+- **EditMode (`StackSaverTests`, `SectionSaveTests`, `FloorSaveTests`):** a unit of every kind, each section and each part go into text and back; a station with a job, a fire and an imp; what the game does not know any more.
+- **EditMode (`SaveSpeedTests`):** how long taking a large workshop holds up a frame. It writes the times into the log.
+- **PlayMode (`SavedWorkshopTests`):** a workshop that is left and hosted again has everything once; a broken file. **Second process (`TwoPlayerSaveTests`):** a guest who leaves and comes back.
 - **EditMode (`ContentTests`):** the asset `IA_Player` holds the maps and actions of [Input](#input), each bound for keyboard and mouse and for a gamepad.
 - **PlayMode (`HostClockTests`):** in a hosted session the clock converts at the tick rate of the [Technical Overview](../Technical_Overview.md#2-target-specifications), a duration never rounds down to nothing, the tick advances, and seconds until a past tick are 0.
 - **With a second process:** the release of a lease when a client's process is killed is part of `TwoPlayerTests` ([_Interaction_Module › Testing Notes](../Interaction/_Interaction_Module.md#testing-notes)).

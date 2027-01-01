@@ -72,6 +72,7 @@ classDiagram
         ModifierId : string
         Group : ModifierGroup
         Material : ItemDefinition
+        SecondMaterial : ItemDefinition
     }
     class ItemStack {
         <<struct, Core>>
@@ -888,4 +889,4 @@ The other files of items:
 
 What `master` holds of items and this branch does not ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The tier, the colour and the icon of an item:** with Research, and with the art.
+- **The colour and the icon of an item:** with the art. Its tier stands in the technology tree ([_Progression_Module › Research](../Progression/_Progression_Module.md#research)).

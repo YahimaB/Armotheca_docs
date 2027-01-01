@@ -14,7 +14,7 @@
 | **Transport** | **PurrNet `UDPTransport`** today; **`SteamTransport`** on Steamworks.NET is the decision for release | The build has the UDP transport and a lobby search on the local network. Steam peer-to-peer through Steam's relay and Steam lobbies are not built ([_Networking_Module › Not Built](Networking/_Networking_Module.md#not-built)). |
 | **Async** | **UniTask (Cysharp) 2.x** | Scene loading, timed sequences and awaiting network events. Used instead of coroutines and `System.Threading.Tasks.Task`. |
 | **Dependency injection** | **VContainer 1.x** | Scopes and rules: [Dependency_Injection](Core/Dependency_Injection.md). |
-| **Save format** | **JSON** | One file on the host's machine. No save exists in the build yet ([Data_Architecture §6](Architectures/Data_Architecture.md#6-persistence)). |
+| **Save format** | **JSON** | One file for each saved workshop, on the host's machine ([_Core_Module › Saving](Core/_Core_Module.md#saving)). |
 | **Rendering** | **URP** (Universal Render Pipeline 17.x) | Standard Lit shader, metallic workflow. The look is soft stylised ([Style §2](../Art_Direction/00_Basics/Style.md#2-target-look)): clean PBR materials and physically based light on simple sculpted shapes; no toon shader, no outlines. |
 | **UI** | **uGUI only** (+ TextMeshPro) | Screen Space canvases for menus/HUD, World Space canvases for diegetic UI. UI Toolkit is not used. |
 | **Input** | Unity Input System | Action maps for keyboard/mouse and gamepad; full remapping. |
@@ -83,6 +83,5 @@
 
 Each line is a part of this document on `master` that speaks of a system which is not back. It returns with that system. What another technical doc waits for is listed there.
 
-- **One content table** for researches, joined with those of the items, the modifiers and the stations: with Progression.
 - **Realm loading** as an open decision: with Exploration.
 - **The horde** as a reason against ECS (one system can hold its mobs as plain data without changing the stack): with the horde.

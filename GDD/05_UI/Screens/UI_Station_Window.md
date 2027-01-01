@@ -19,8 +19,8 @@ As in [UI_Storage › Elements](UI_Storage.md#elements), with these differences:
 
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
-| `Station_Panel` | Panel, on the left, with one `Station_Slot` for each slot of the input | The name of the station, and the stack in each slot. While the station works modifiers in, over the slots what they are for: "Part or weapon", "Modifier material" | [M_Material_Processing › What a Station Holds](../../02_Systems/Processing/M_Material_Processing.md#what-a-station-holds), [M_Weapon_Modifiers › Working One In](../../02_Systems/Crafting/M_Weapon_Modifiers.md#working-one-in) |
-| `Preview_Value` | Value, under the slots | While the station works modifiers in, and both units lie there: the component or weapon as it will be, with its name, Quality and modifiers, or why the modifier does not go in. Nothing with any other work | [M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md), [UI_Weapon_Modifiers](../Widgets/UI_Weapon_Modifiers.md) |
+| `Station_Panel` | Panel, on the left, with one `Station_Slot` for each slot of the input | The name of the station, and the stack in each slot. While the station works modifiers in, over the slots what they are for: "Part or weapon", "Modifier material", "Second material" | [M_Material_Processing › What a Station Holds](../../02_Systems/Processing/M_Material_Processing.md#what-a-station-holds), [M_Weapon_Modifiers › Working One In](../../02_Systems/Crafting/M_Weapon_Modifiers.md#working-one-in) |
+| `Preview_Value` | Value, under the slots | While the station works modifiers in, and all units it needs lie there: the component or weapon as it will be, with its name, Quality and modifiers, or why the modifier does not go in. Nothing with any other work | [M_Weapon_Modifiers](../../02_Systems/Crafting/M_Weapon_Modifiers.md), [UI_Weapon_Modifiers](../Widgets/UI_Weapon_Modifiers.md) |
 
 ## States
 

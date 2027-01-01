@@ -380,6 +380,8 @@ The rules of a clock are pure and told with the items ([Items › Clocks](Items.
 ## Player Inventory
 
 - **`PlayerInventory`** sits on `PF_Player` and holds the two inventories of the player ([Inventory › Player Inventory](../../GDD/06_Balancing/Inventory.md#player-inventory)).
+- **The backpack grows with the team.** `TeamBackpacks`, one networked object on `Team`, has the step that the team has bought, and every `PlayerInventory` follows it. The replicated list has room for the largest backpack from the start, so nothing about it changes on the network; `SlotInventory.GrowTo` opens more of its slots. It only grows, so no stack loses its slot.
+- **Whoever shows slots listens to `OnSlotCountChanged`** beside `OnSlotChanged`, or to `OnChanged`, which comes after either of them. On a client a stack can arrive before its slot is open: nobody hears of it until then, and it is told as the slot opens.
 - **`WeaponSlots`** has a filter that answers for each slot, so the two slots take different weapons. `SlotFor(unit)` is the slot that takes a unit, or `SlotInventory.NoSlot`.
 - **`Backpack`** has a filter that takes every item.
 - **A target** moves units into `Backpack` and out of it with `InventoryTransfer`, on the host.
@@ -400,6 +402,7 @@ The rules of a clock are pure and told with the items ([Items › Clocks](Items.
 | `InventoryDefinition` | `HeldClocks` | The clocks its owner's doc says it holds up: [M_Material_Storage › Clocks in a Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.md#clocks-in-a-storage); none for a player |
 | `ItemFilterDefinition` (`Filter_AnyItem`, `Filter_Player_WeaponSlots` with `Filter_Sword` and `Filter_WandOrStaff` for its two slots; `Filter_Raws`, `Filter_SolidsAndJars`, `Filter_Pastes`, `Filter_Powders`, `Filter_LiquidsAndEssences` for the storages) | `Categories`, `States`, `Items`, `Raws`, `PerSlot` | The item filter of each inventory in its owner's GDD doc |
 | `InventorySettings` (`Settings_Inventory`) | `DropDistance` | [Inventory › Player Inventory](../../GDD/06_Balancing/Inventory.md#player-inventory) |
+| `InventorySettings` | `BackpackUpgrades` | [Inventory › Backpack Upgrades](../../GDD/06_Balancing/Inventory.md#backpack-upgrades) |
 | `InventorySettings` | `JoinDistance`, `TakeStackSeconds` | [Inventory › Scene Inventory](../../GDD/06_Balancing/Inventory.md#scene-inventory) |
 | `InventorySettings` | `FillSeconds` | [Inventory › Storage](../../GDD/06_Balancing/Inventory.md#storage) |
 | `InventorySettings` | `SweepSeconds`, `BurstReach`, `BurstThrow` | [Inventory › Mishaps](../../GDD/06_Balancing/Inventory.md#mishaps) |
@@ -409,7 +412,12 @@ The inventory and filter assets are in `Data/Inventory`, the settings in `Data/S
 Runtime state:
 
 - A stack has no identity of its own: it is told by its inventory and its slot, or by its `LooseStack`.
-- Nothing of an inventory is saved yet ([Waits](#waits-for-later-steps)).
+
+**Saving** ([_Core_Module › Saving](../Core/_Core_Module.md#saving)):
+
+- **An inventory is saved by its owner,** with `SlotSaver`, slot by slot. Everything comes back into its slot as it was: no filter is asked and no clock started.
+- **Sections of this module:** `backpacks` (the step of `TeamBackpacks`), `loose` (`LooseSave`, every loose stack with its position) and `players` (`PlayerSave`).
+- **`PlayerSave`** remembers what each player has, by their key (`IPlayerKeys`). Who leaves is taken over into their entry, also in a session that is not saved, and who comes back gets it once. In an entry no clock runs.
 
 ---
 
@@ -457,11 +465,11 @@ Runtime state:
 
 ## Test Content
 
-Until stations make units and realms give them, the `Workshop` scene holds loose stacks to try the inventories with ([Rebuild_Plan › Step 5](../../Development_Phases/Rebuild_Plan.md#step-5-what-was-left-out)). Their code is in `Armotheca.DevTools`, which a release build does not have: before one is made they leave the scene as the test targets do ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)).
+Loose stacks to try the inventories with. Since the merchant sells raws they lie in the workshop only when a test, the bot or the menu **Armotheca › Test Session** of the Editor asks for them (`TestSession`). Their code is in `Armotheca.DevTools`, which a release build does not have: before one is made they leave the scene as the test targets do ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)).
 
 - **`Test_LooseItems`** under `Test_Items` (`TestLooseItems`) lays loose stacks on the host. It replicates nothing itself: every stack is a `LooseStack`.
 - **One unit of every item of the catalog** lies in rows behind the spawn points, in the catalog's order, as it was made: laid with `SceneInventory.Lay` without a running clock, so none runs until a player takes it.
-- **A few stacks** lie on one side of the spawn points, as they were made, a pile among them, and **live stacks** on the other, laid with `SceneInventory.Land`, so their clocks run from the start: one for each way a clock ends, and a stack of several units. `TestLooseItem` lists both. Among the stacks are the raws that buildings cost, until realms give them.
+- **A few stacks** lie on one side of the spawn points, as they were made, a pile among them, and **live stacks** on the other, laid with `SceneInventory.Land`, so their clocks run from the start: one for each way a clock ends, and a stack of several units. `TestLooseItem` lists both. Among the stacks are the raws that buildings cost.
 - **A place is laid anew** some seconds after its stack is gone or has become something else, so the content stays there to try. What the stack has become is taken away first. This and the laying as made are the one place that changes the scene inventory without a landing or a pick.
 - **No two places lie within the joining distance** of each other, so what is laid stays apart.
 
@@ -472,6 +480,7 @@ Until stations make units and realms give them, the `Workshop` scene holds loose
 | `DevTools/Items/TestLoosePlace.cs` | Host: one place, what was laid there last, and when it is laid anew |
 | `DevTools/Items/TestLooseLayout.cs` | Where each place lies |
 | `DevTools/Items/LooseStacks.cs` | Finds the loose stacks of the loaded scenes on any peer, for tests and the bot |
+| `DevTools/TestSession.cs`, `TestSessionMenu.cs` | What makes a workshop to test in out of a running one: everything researched, the test items, gold; and the menu for it |
 | `DevTools/Items/TestUnits.cs` | A unit of any item for the places and for tests: what keeps what it was made from is made of iron, verdant essence or Ironwood |
 | `DevTools/Items/StackLines.cs` | Every loose stack and every filled slot of the players and the storages as a line of text, the same on the host and on a client for the same state |
 
@@ -571,10 +580,13 @@ namespace Armotheca.Inventory
 
         // ---------- Every peer ----------
 
-        /// <summary>One that is data. Its units are where its owner is.</summary>
-        public void Open(InventoryDefinition definition)
+        /// <summary>
+        /// One that is data. Its units are where its owner is. One that grows, when its owner says so (SlotInventory.GrowTo), is opened for the most
+        /// slots it can ever have, and begins with those of the definition.
+        /// </summary>
+        public void Open(InventoryDefinition definition, int mostSlots = 0)
         {
-            Open(definition.SlotCount, definition.Filter, definition.HeldClocks, null, definition.KeepsToFirst);
+            Open(Mathf.Max(definition.SlotCount, mostSlots), definition.SlotCount, definition.Filter, definition.HeldClocks, null, definition.KeepsToFirst);
         }
 
         /// <summary>
@@ -583,9 +595,20 @@ namespace Armotheca.Inventory
         /// </summary>
         public void Open(int slotCount, IItemFilter filter, ClockKind heldClocks, Transform place = null, bool keepsToFirst = false)
         {
+            Open(slotCount, slotCount, filter, heldClocks, place, keepsToFirst);
+        }
+
+        /// <summary>The list on the network keeps its length: a late joiner opens it with the same one, whatever has grown until then.</summary>
+        private void Open(int mostSlots,
+            int slotCount,
+            IItemFilter filter,
+            ClockKind heldClocks,
+            Transform place,
+            bool keepsToFirst)
+        {
             _place = place;
-            _stacks.Open(slotCount);
-            Slots = new SlotInventory(_stacks, filter, heldClocks, FindPosition, keepsToFirst);
+            _stacks.Open(mostSlots);
+            Slots = new SlotInventory(_stacks, filter, heldClocks, FindPosition, keepsToFirst, slotCount);
             _stacks.OnChanged += HandleStackChanged;
             if (isServer)
             {
@@ -629,11 +652,15 @@ The other files of the module, with their path from `Assets/_Project/Scripts`; t
 | `Inventory/Runtime/SceneInventory.cs` | Host: the loose stacks of the scene, landing, the ground, throwing, making room |
 | `Inventory/Runtime/LooseStack.cs` | One loose stack on the network |
 | `Inventory/Runtime/PlayerInventory.cs` | The two inventories of a player and the owner's three intents |
+| `Inventory/Runtime/SlotSaver.cs`, `Domain/SavedSlot.cs` | An inventory as it is saved, and back |
+| `Inventory/Runtime/PlayerSave.cs`, `PlayerEntries.cs` | Host: what the workshop remembers of each player |
+| `Inventory/Runtime/LooseSave.cs` | Host: the loose stacks as they are saved |
+| `Inventory/Runtime/TeamBackpacks.cs`, `Data/BackpackUpgrade.cs` | How large the backpacks of the team are, and one step of that |
 | `Inventory/Runtime/PlayerInventories.cs` | Every player's inventory by player ID |
 | `Inventory/View/LooseStackView.cs` | The look of a loose stack |
 | `Inventory/View/SlotsView.cs` | The look of what lies in an inventory: one unit of each stack at the place of its slot |
 | `Inventory/View/ShownUnit.cs` | One unit that is shown at a place, built anew only when it looks different; the two views above use it |
-| `Inventory/InventorySessionInstaller.cs` | Registers for the session: the material and inventory settings, the white-block shapes, the presenter of items, the clock, the scene inventory with the prefab of a loose stack, the transfer and the list of player inventories |
+| `Inventory/InventorySessionInstaller.cs` | Registers for the session: the material and inventory settings, the white-block shapes, the presenter of items, the clock, the scene inventory with the prefab of a loose stack, the transfer, the list of player inventories, `TeamBackpacks`, and `SlotSaver` and `PlayerEntries` for the save |
 | `Inventory/InventoryPlayerInstaller.cs` | Registers in the local player scope: the character's `PlayerInventory` |
 | `Inventory/Armotheca.Inventory.asmdef` | The assembly of the module; references Core, PurrNet and VContainer |
 
@@ -663,8 +690,6 @@ What the module holds in the design of `master` and not here ([Rebuild_Plan](../
 - **The inventories of mobs and nodes,** each with its system ([_Inventory_System › Every Inventory](../../GDD/02_Systems/Inventory/_Inventory_System.md#every-inventory)).
 - **A scene inventory for each scene,** and a directory that gives the one a position lies in: with the second scene, in Exploration. With it, the loose stacks of a scene that is discarded.
 - **Loose units that go into the backpack of a player who walks over them:** with the first thing that drops such units.
-- **An inventory that grows:** a larger backpack that is bought ([M_Inventory_Player › A Larger Backpack](../../GDD/02_Systems/Inventory/M_Inventory_Player.md#a-larger-backpack)), with Progression. `SlotInventory.SlotCount` is fixed when it is made and the panels of the interface make their slots once, so both have to learn to grow; the replicated list already can.
-- **Saving:** which inventories are saved, and as what, with the step that brings saving back.
 - **Events for feedback** when a unit has moved or a clock has ended: with Feedback.
 
 ---

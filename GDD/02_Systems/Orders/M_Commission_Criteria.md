@@ -36,7 +36,8 @@ A letter never asks for something the workshop cannot make.
 
 - **A letter begins with a weapon the team could make,** and then asks for some of its properties. So its criteria can always be met together.
 - **What the team can make follows from the stations that stand** ([M_Station_Building](../Building/M_Station_Building.md)): every material that they make from raws, step by step, and every component, weapon and modifier made from those. So a new station brings letters that ask for what it can do.
-- **Every raw counts as at hand** until the realms are back ([Waits for Later Steps](#waits-for-later-steps)).
+- **Only what is researched counts:** a work or a modifier that the team has not researched is in no letter ([M_Research](../Progression/M_Research.md)).
+- **The raws are those the merchant sells** ([M_Void_Merchant › The Goods](../Progression/M_Void_Merchant.md#the-goods)), until the realms are back ([Waits for Later Steps](#waits-for-later-steps)).
 - **A letter that lies on the board stays,** also when a station it needs is taken down: the team has promised it, and can build the station again.
 
 ## Tunable Parameters
@@ -52,6 +53,7 @@ Values: [Orders › Demands](../../06_Balancing/Orders.md#demands)
 - [M_Quality](../Crafting/M_Quality.md), [M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md): what a weapon is judged by.
 - [M_Material_Processing](../Processing/M_Material_Processing.md): the stations that say what can be made.
 - [M_Station_Building](../Building/M_Station_Building.md): which stations the team has.
+- [M_Research](../Progression/M_Research.md), [M_Void_Merchant](../Progression/M_Void_Merchant.md): what is researched, and which raws there are.
 
 ## Used By
 
@@ -62,5 +64,4 @@ Values: [Orders › Demands](../../06_Balancing/Orders.md#demands)
 What the design of criteria holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **Raws only from the doors the team owns:** with Exploration.
-- **Stations and modifiers only as they are researched:** with Progression.
 - **A treatment that has run out does not count,** one with an expedition left does; on a client's weapon nothing fades. With Exploration, which brings the fading.

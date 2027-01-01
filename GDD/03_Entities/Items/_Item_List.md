@@ -38,7 +38,7 @@ A material has an identity that letters, names and looks use. It has no Element.
 
 ### Raw Materials
 
-A raw comes from a realm, and no station makes it. Every raw is a solid: a mob's essence comes home as its essence core, and sap comes home as a clot.
+A raw comes from a realm, and no station makes it. With which tier of the technology tree each comes: [M_Research › The Tree](../../02_Systems/Progression/M_Research.md#the-tree). Every raw is a solid: a mob's essence comes home as its essence core, and sap comes home as a clot.
 
 Four of them are timbers, one for each realm: Ironwood, Ash Wood, Ebony and Willow. They are the stocks of every Hilt and shaft ([M_Quality › Stocks](../../02_Systems/Crafting/M_Quality.md#stocks)).
 
@@ -111,7 +111,7 @@ The last three columns are the recipe ([M_Material_Processing › Recipes](../..
 | Quicksilver | Liquid |  |  | Transmutation Circle | 2 Iron Ingot + Charged Shard |  |
 | Star-steel | Solid |  |  | Mingling Crucible | Cast Steel + Star Metal + Flux |  |
 | Bound Smoke | Vapour |  |  | Smoke Snare | Smoke |  |
-| Smoke Ink | Liquid |  |  | Whirling Cauldron | Bound Smoke + Essence Concentrate |  |
+| Smoke Ink | Liquid |  |  | Whirling Cauldron | Essence Concentrate + Bound Smoke |  |
 | Smoke Rune | Solid |  |  | Rune Scriber | Iron Ingot + Smoke Ink |  |
 | Lens | Solid |  |  | Sand Hearth | Quartz + Flux |  |
 | Blessed Steel | Solid |  |  | Sky Stand | Cast Steel |  |
@@ -198,6 +198,6 @@ The four Primordial Catalysts ([E_Primordial_Catalyst](Catalysts/E_Primordial_Ca
 
 What the list holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The tier of every material:** with Research. **Where every raw comes from:** with Exploration.
+- **Where every raw comes from:** with Exploration. Until then the merchant sells them ([Progression › Goods](../../06_Balancing/Progression.md#goods)).
 - **The Rejected Weapon,** the raw of Scrap. It is any finished weapon that the team puts into the Slime Vat, so it is a weapon and no item of its own; its row returns with the Slime Vat.
 - **The doc of the catalysts,** with their guardians and their pedestal: with Endgame.

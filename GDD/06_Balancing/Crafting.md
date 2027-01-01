@@ -61,5 +61,4 @@ Owner: [M_Weapon_Modifiers › Treatments](../02_Systems/Crafting/M_Weapon_Modif
 
 ## Waits for Later Steps
 
-- **The tier of every stock:** with Research, in Progression.
 - **What a modifier changes in a fight:** with Combat.

@@ -32,16 +32,16 @@ What each modifier does in a fight: [M_Attack_Modifiers](../Combat/M_Attack_Modi
 
 The material explains the effect: an ingot's weight makes a weapon Heavy, a wire spring gives Impact, smoke bound into a rune leaps on as Chain.
 
-★ marks a modifier that changes how the weapon plays. "In the game" says whether it can be worked in on this branch: those can whose material a station of the workshop makes ([Waits for Later Steps](#waits-for-later-steps)).
+★ marks a modifier that changes how the weapon plays. "In the game" says whether it can be worked in on this branch: those can whose material a station of the workshop makes ([Waits for Later Steps](#waits-for-later-steps)). The tier of each: [M_Research › The Tree](../Progression/M_Research.md#the-tree).
 
 | Modifier | Group | Made from | In the game |
 | --- | --- | --- | --- |
 | Heavy | Basic | Iron Ingot | Yes |
 | ★ Pierce | Action | Forged Head | Yes |
 | Long | Shape | Turned Shaft | Yes |
-| Swift | Basic | Leather + Hide Glue |  |
+| Swift | Basic | Leather + Hide Glue | Yes |
 | Impact | Action | Wire | Yes |
-| ★ Forked | Shape | Rivets + Forged Head |  |
+| ★ Forked | Shape | Rivets + Forged Head | Yes |
 | Keen | Basic | Cast Steel | Yes |
 | Burn | Element | Brimstone Powder | Yes |
 | ★ Burst | Action | Blasting Powder | Yes |
@@ -74,8 +74,10 @@ The material explains the effect: an ingot's weight makes a weapon Heavy, a wire
 
 A modifier is worked into a component at the station that makes it ([_Item_List › Components](../../03_Entities/Items/_Item_List.md#components)). So these three stations stay busy however long the chains grow.
 
+- **Only a modifier that is researched can be worked in** ([M_Research](../Progression/M_Research.md)).
 - **It is one work of the station,** "Work in a modifier", however many modifiers there are ([M_Material_Processing › One Work at a Time](../Processing/M_Material_Processing.md#one-work-at-a-time)).
 - **The material decides which modifier it is.** The component goes in first; then the station takes the material of any modifier, and one unit of it is used up. What is left of the material stays for the next component, and comes out when the station is set to another work.
+- **Some modifiers take two materials,** one unit of each. The first one says which modifier it is, and the second goes in after it. A Forged Head that goes in first makes Pierce; after Rivets it makes Forked.
 - **A finished weapon goes to the same stations.** The modifier goes into the component that the station makes: a sword at the Rune Anvil gets it into its Blade, at the Carving Spindle into its Hilt.
 - **A new modifier takes the place of the one of its group,** in whichever of the two components the old one sits. The old one is lost.
 - **The station refuses** a component that carries two others already, and a modifier that the item carries already. So no material is wasted.
@@ -111,11 +113,10 @@ Values: [Crafting › Foundation Timber](../../06_Balancing/Crafting.md#foundati
 
 What the design of modifiers holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The other sixteen modifiers:** each with the station that makes its material. Those of two materials need a second slot for the second one.
+- **The other fourteen modifiers:** each with the station that makes its material.
 - **What a modifier does in a fight,** and its values: with Combat. Until then it is seen in the name and the details only.
 - **Fading,** with Exploration. An expedition counts for a weapon when its wielder enters a realm with it in a weapon slot, or puts it into a slot inside the realm; once per expedition, whoever carries the weapon and however often they go in and out. A treatment works to the end of its last expedition. After it the weapon carries nothing in that group until it is treated again. A weapon that stays in the workshop loses nothing. A treatment that has begun to fade can be put on anew, with the same modifier or another.
 - **A door that forecasts** which treatments the horde is hardened against and weak to, so that no treatment is the best one for long: with Exploration.
-- **Research:** each modifier is a research of its own. With Progression; until then the team can make every modifier that is in the game. The tier of each comes back with it.
 - **How a modifier looks on a weapon:** its shape for Basic and Shape, a glow for the Element, a fitting for the Action. With the art.
 
 ## Open Questions

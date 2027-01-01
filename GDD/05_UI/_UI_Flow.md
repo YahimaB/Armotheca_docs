@@ -14,7 +14,8 @@ Categories and element types follow [UI Composition §2](../../Guidelines/UI_Com
 
 ```mermaid
 flowchart LR
-    Menu[UI_Main_Menu] -->|host| Lobby[UI_Lobby]
+    Menu[UI_Main_Menu] -->|host| Places[UI_Saved_Workshops] -->|continue, or begin| Lobby[UI_Lobby]
+    Places -->|back| Menu
     Menu -->|join| Join[UI_Join] -->|joined| Lobby
     Lobby -->|the host starts| Play([Gameplay])
     Lobby -->|leave| Menu
@@ -33,6 +34,10 @@ flowchart LR
     Play -->|hold where a component is made| Timing[UI_Timing_Bar]
     Play -->|press at the mailbox| Letters[UI_Letter_Commission_Board]
     Letters -->|close, or out of reach| Play
+    Play -->|press at the lectern| Tree[UI_Technology_Tree]
+    Tree -->|close, or out of reach| Play
+    Play -->|press at the merchant's stall| Merchant[UI_Void_Merchant]
+    Merchant -->|close, or out of reach| Play
     Play -->|building button| Building[UI_Building_Menu]
     Building -->|build, or rearrange| Placing[UI_Placement_Preview]
     Placing -->|set down, or the building button| Play
@@ -45,7 +50,8 @@ flowchart LR
     Pause --> Settings
     Settings --> Controls[UI_Controls]
     Play -->|the session ends| Menu
-    Menu -.->|a wait or a reason| Notice[UI_Notice]
+    Menu -.->|a reason| Notice[UI_Notice]
+    Places -.->|a wait or a reason| Notice
     Join -.-> Notice
 ```
 
@@ -56,6 +62,7 @@ One screen is open at a time, and the back button returns to the one before it. 
 | ID | Shows | Status |
 | --- | --- | --- |
 | [UI_Main_Menu](Screens/UI_Main_Menu.md) | The player's name, hosting, and the ways to joining and the settings | Draft |
+| [UI_Saved_Workshops](Screens/UI_Saved_Workshops.md) | The saved workshops: going on with one, beginning one, deleting one | Draft |
 | [UI_Join](Screens/UI_Join.md) | The lobbies on the local network, and joining by address | Draft |
 | [UI_Lobby](Screens/UI_Lobby.md) | Who is in the session, who is ready, and the start | Draft |
 | [UI_Settings](Screens/UI_Settings.md) | Volume, look and display | Draft |
@@ -68,6 +75,8 @@ One screen is open at a time, and the back button returns to the one before it. 
 | [UI_Assembly_Bench](Screens/UI_Assembly_Bench.md) | The parts on the bench beside the backpack, and the weapon they would make | Draft |
 | [UI_Letter_Commission_Board](Screens/UI_Letter_Commission_Board.md) | The letters beside the backpack; sending a weapon | Draft |
 | [UI_Building_Menu](Screens/UI_Building_Menu.md) | What the team can build and what it costs, and the ways to rearranging and to the helpers | Draft |
+| [UI_Technology_Tree](Screens/UI_Technology_Tree.md) | What the team can research beside the backpack; choosing, and giving a weapon | Draft |
+| [UI_Void_Merchant](Screens/UI_Void_Merchant.md) | The goods on the merchant's stall; buying | Draft |
 | [UI_Notice](Popups/UI_Notice.md) | A wait that can be cancelled, or why something ended | Draft |
 | [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | The target, what each input does there, hold progress | Draft |
 | [UI_Weapon_Slots](Hud/UI_Weapon_Slots.md) | The two weapons a player keeps ready | Draft |
@@ -79,6 +88,8 @@ One screen is open at a time, and the back button returns to the one before it. 
 | [UI_Player_Name](World/UI_Player_Name.md) | The name above a teammate, in their colour | Draft |
 | [UI_Station_Marker](World/UI_Station_Marker.md) | What a station makes, how far it is, or why it stands still | Draft |
 | [UI_Mailbox_Marker](World/UI_Mailbox_Marker.md) | How many letters wait at the mailbox | Draft |
+| [UI_Lectern_Marker](World/UI_Lectern_Marker.md) | What the team researches, above the lectern | Draft |
+| [UI_Merchant_Marker](World/UI_Merchant_Marker.md) | When new goods come, above the stall | Draft |
 | [UI_Placement_Preview](World/UI_Placement_Preview.md) | Where a station or a storage would stand, and whether it may | Draft |
 | [UI_Lines](World/UI_Lines.md) | The lines of pixies and nixies, what flies along them, and the line that is being laid | Draft |
 | [UI_Weapon_Modifiers](Widgets/UI_Weapon_Modifiers.md) | What a weapon or a component carries, in its details | Draft |
@@ -87,6 +98,6 @@ One screen is open at a time, and the back button returns to the one before it. 
 
 What the flow holds on `master` and this branch does not have yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The screens and displays of later systems** (realm pressure, the void merchant, technology tree, door forecast, rig state): each with the system it shows.
+- **The screens and displays of later systems** (realm pressure, door forecast, rig state): each with the system it shows.
 - **What the build on `master` shows without a doc** (vitals, the objective bar, victory, object markers, the location name, hurt and fade overlays): each with its system, and then with a doc.
 - **The art style of the interface** ([VFX and UI §2](../../Art_Direction/00_Basics/VFX_and_UI.md#2-interface)): the screens are flat panels in the default font until the owner of the game ends the white-block phase.

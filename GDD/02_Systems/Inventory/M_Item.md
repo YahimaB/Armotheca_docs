@@ -129,7 +129,6 @@ What a material container holds is seen from outside, on the floor and in the pi
 
 What the design of items holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **When the team gets each state:** with Research.
 - **How a unit and what its container holds look:** with the art.
 
 ## Open Questions

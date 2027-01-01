@@ -36,7 +36,7 @@ Owner: [M_Inventory_Player › A Larger Backpack](../02_Systems/Inventory/M_Inve
 | Third | 28* | 2,000* |
 
 - **Steps:** each adds one row of the backpack screen.
-- **Prices:** the first costs half as much as the first door or void room that is bought, so it can be the first thing a team saves for; the second costs as much as that one, and the third as much as a later door ([Progression › Doors](Progression.md#doors), [Void Rooms](Progression.md#void-rooms)).
+- **Prices:** the first is what about four letters of the first clients pay, so it can be the first thing a team saves for. Doors and void rooms will cost as much as the second and the third ([Progression](Progression.md#waits-for-later-steps)).
 
 ## Scene Inventory
 

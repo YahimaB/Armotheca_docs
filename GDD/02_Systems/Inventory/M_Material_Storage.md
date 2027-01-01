@@ -29,6 +29,17 @@ A storage does no work: it only keeps what is put into it. It belongs to the who
 
 The team builds its storages, moves them with what lies in them and takes them down as it does its stations ([M_Station_Building](../Building/M_Station_Building.md)).
 
+### Where They Come From
+
+A storage needs no research of its own. What keeps a state comes with the first station that makes it ([M_Research](../Progression/M_Research.md#what-a-research-unlocks)):
+
+| Storage | Can be built |
+| --- | --- |
+| Raw Shelf, Rack | From the start |
+| Tank | With the Essence Extractor |
+| Lidded Pot | With the Whirling Cauldron |
+| Bin | With the Grinding Maw |
+
 ### The Five Storages
 
 | Storage | Takes | Keeps to one material |
@@ -113,10 +124,3 @@ What lies in a storage is seen from outside: one unit of each stack, at the plac
 - [M_Station_Building](../Building/M_Station_Building.md): the storages that are built, and what they pay.
 - [M_Material_Transport](../Transport/M_Material_Transport.md): the lines that start and end at a storage.
 - [M_Material_Processing](../Processing/M_Material_Processing.md): where a material waits between two stations; a press takes from the leftover tray as from a storage.
-
-## Waits for Later Steps
-
-What the design of storages holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
-
-- **Where storages come from:** with Research. A storage needs no research of its own: the first station that makes a state brings what stores it.
-- **Saving what a storage holds:** with the step that brings saving back.

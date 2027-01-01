@@ -26,8 +26,11 @@ Sizes are width × depth in cells, with the front on the width. What is tall blo
 | Ember Stand | 4 Iron Ore, 4 Bog Oak* |  | 2 × 1* |  |
 | Rune Anvil | 4 Iron Ore, 4 Bog Oak* |  | 2 × 1* |  |
 | Carving Spindle | 4 Iron Ore, 4 Bog Oak* |  | 2 × 1* |  |
+| Bramble Vat | 4 Iron Ore, 2 Thorned Pelt* | 100* | 2 × 1* |  |
+| Whirling Cauldron | 4 Iron Ore, 2 Thorned Pelt* | 100* | 2 × 2* |  |
 | Essence Extractor | 4 Iron Ore, 2 Thorned Pelt* | 100* | 2 × 1* |  |
 | Drawing Eye | 4 Iron Ore, 2 Thorned Pelt* | 100* | 2 × 1* |  |
+| Rivet Stamp | 4 Iron Ore, 2 Thorned Pelt* | 100* | 2 × 1* |  |
 | Spirit Stand | 4 Iron Ore, 2 Thorned Pelt* | 100* | 2 × 1* |  |
 | Mingling Crucible | 4 Obsidian, 2 Brimstone* | 200* | 3 × 2* | Yes |
 | Casting Bed | 4 Obsidian, 2 Brimstone* | 200* | 2 × 1* |  |

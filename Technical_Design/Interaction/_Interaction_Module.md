@@ -199,18 +199,21 @@ Design: [M_Material_Storage](../../GDD/02_Systems/Inventory/M_Material_Storage.m
 - The intent carries what the player saw, because the slot is only a place: by the time it arrives another player may have emptied and filled it.
 - No definition of its own for a kind of storage: the two values besides the inventory stand on the prefab, and nothing lists the kinds yet ([Waits](#waits-for-later-steps)).
 
+**Saving:** a storage is a part of its piece, and so is a leftover tray ([_Building_Module › Saving](../Building/_Building_Module.md#saving)). It saves its one inventory with `SlotSaver`.
+
 ---
 
 ## Handing Over
 
-A target can have a screen in which a player picks a unit of the backpack and says what it is for: at the mailbox a weapon and the letter it answers ([_Orders_Module › Delivery](../Orders/_Orders_Module.md#delivery)).
+A target can have a screen in which a player picks a unit of the backpack and says what it is for: at the mailbox a weapon and the letter it answers ([_Orders_Module › Delivery](../Orders/_Orders_Module.md#delivery)), at the lectern a weapon and the research it pays for ([_Progression_Module › The Armoury](../Progression/_Progression_Module.md#the-armoury)). Or the player picks something that is no unit: a research, or goods of the merchant.
 
 - **Such a target is an `IHandOverTarget`.** Its screen opens with a local option, and `PlayerInteractor.HandOver` sends what was picked: the slot of the backpack, the unit the player saw there, and a number that says what it is for. Only the target knows what the number means.
 - **The host checks** the reach, as for any intent, and that the slot still holds units equal to the one that was seen. Then the target gets it (`HandOver`) and uses the unit up, or leaves it where it is.
+- **For what is no unit** the target is an `IPickTarget`, and `PlayerInteractor.Pick` sends two numbers: what was picked, and what the player saw beside it, such as the price. The host checks the reach; the target asks again whether that can be done, and compares what was seen with what is.
 
 **Key decisions**
 - An intent of its own and no option, for the same reason as a [move in a window](#storages).
-- One contract and not an RPC of the mailbox: reach and the unit that was seen are checked in one place, and the next target of this kind is known already, the lectern that takes pattern weapons for research.
+- One contract and not an RPC of the mailbox: reach and the unit that was seen are checked in one place, and every further target of this kind only says what the numbers mean.
 
 ---
 
@@ -523,7 +526,11 @@ namespace Armotheca.Interaction
         InTheWay = 19, // this one and the next three: why the line of a helper cannot be laid, or TooFarAway
         CrossesLine = 20,
         TakesNothing = 21, // the target has no use for what would come
-        NoTarget = 22
+        NoTarget = 22,
+        NotResearched = 23, // what a player wants to build
+        SoldOut = 24, // this one and the next two: why it cannot be bought
+        GoldMissing = 25,
+        NoRoomForIt = 26 // in the backpack, for all the units that are bought together: there may be a free slot
     }
 }
 ```
@@ -612,7 +619,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `Interaction/Domain/HoldTerms.cs` | How a hold is held: how long, for how many players, whether it repeats |
 | `Interaction/Runtime/LooseStackTarget.cs` | The target of a loose stack and what it offers: taking one unit, taking the stack, sweeping up a pile |
 | `Interaction/Runtime/MaterialStorage.cs` | The target of a storage, with its inventory and its hold |
-| `Interaction/Domain/IHandOverTarget.cs` | A target that takes a unit a player picks in its screen ([Handing Over](#handing-over)) |
+| `Interaction/Domain/IHandOverTarget.cs`, `IPickTarget.cs` | A target that takes a unit a player picks in its screen, and one where a player picks something else ([Handing Over](#handing-over)) |
 | `Interaction/Domain/SlotMove.cs`, `ISlotWindow.cs` | What a player asks for in the window of a target, and the slots that window shows |
 | `Interaction/Runtime/IStruckInteractable.cs` | A target that is told of a strike |
 | `Interaction/InteractionPlayerInstaller.cs` | Registers in the local player scope: the `PlayerInteractor`, and hands it the character's `InteractionExecutor` |
@@ -655,7 +662,7 @@ The test content, in `Armotheca.DevTools`:
 What `Scripts/Interaction` holds on `master` and does not hold here ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **The targets that hold items:** sockets, weapon racks and the shelves of the hall, each with its system.
-- **In the code of storages:** the definition of a kind of storage, for the building menu; the list of all storages, which the supply hatch asks; the label with the name and the number of units. The rest: [M_Material_Storage › Waits](../../GDD/02_Systems/Inventory/M_Material_Storage.md#waits-for-later-steps).
+- **In the code of storages:** the list of all storages, which the supply hatch asks; the label with the name and the number of units.
 - **Further blocked reasons:** each with the target that gives it.
 - **A target that goes before all others:** with the first action that one finishes.
 - **A hold that confirms something and starts over when let go:** with its first user.

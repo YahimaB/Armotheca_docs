@@ -90,7 +90,7 @@ Values of the asset `Settings_Network`:
 ## The Session
 
 **Key statements**
-- **Hosting** (`HostAsync`): start the server and wait for it; attach the lobby's host side, with a name made from the player's (`lobby.name` in `GameTexts`); listen for players who are about to leave; start the local client and enter the lobby.
+- **Hosting** (`HostAsync`): open the saved workshop of the place that was chosen, if any ([_Core_Module › Saving](../Core/_Core_Module.md#saving)); start the server and wait for it; attach the lobby's host side, with a name made from the player's (`lobby.name` in `GameTexts`); listen for players who are about to leave; start the local client and enter the lobby.
 - **Joining** (`JoinAsync(address, port)`): start a client towards the address and enter the lobby.
 - **The handshake** (`JoinHandshake`): a connecting client sends a `JoinRequest`, the version of its game and the hash of its item catalog ([Items › Data](../Inventory/Items.md#data)), and the host answers before PurrNet makes the client a player. It denies, in this order, a different version (`session.version_mismatch`), different items (`session.content_mismatch`) and a client beyond `MaxPlayers` (`session.full`); the reason travels as a `JoinDenial`. A denied client gets no scene and no member list.
 - **The version is told first,** because with another version the items usually differ too, and the version is what a player can do something about.
@@ -188,6 +188,7 @@ The states and the reasons: [Application Flow](#application-flow).
 | --- | --- |
 | `session.host_failed` | The server or the host's own client did not start, or the state was not `Offline` |
 | `session.join_failed` | Nobody answered at the address, the connection was lost, or the state was not `Offline` |
+| `session.save_unreadable` | The saved workshop that was chosen cannot be opened |
 | `session.version_mismatch`, `session.content_mismatch`, `session.full` | The host's handshake denied the join |
 | `session.cancelled` | The caller's token was cancelled |
 
@@ -203,7 +204,7 @@ The states and the reasons: [Application Flow](#application-flow).
 | `Data/Settings/Settings_NetworkRules` | PurrNet `NetworkRules` | Who may spawn, own and reparent ([Setup](#setup)) |
 | `Data/Settings/Settings_NetworkPrefabs` | PurrNet `NetworkPrefabs` | Every networked prefab of `Assets/_Project/Prefabs` |
 
-Runtime state: the roster on the host, the last member list on every peer, the `SessionState` of every peer. None of it is saved.
+Runtime state: the roster on the host, the last member list on every peer, the `SessionState` of every peer. None of it is saved. The host keeps the key that each player has sent, and sends it to nobody.
 
 ---
 
@@ -213,7 +214,7 @@ Runtime state: the roster on the host, the last member list on every peer, the `
 | --- | --- | --- | --- |
 | `JoinRequest`, the handshake's request | Client → host | Once, on connecting, before the client is a player | The version of the game, the hash of the item catalog |
 | `JoinDenial` | Host → the denied client | The version or the items differ, or the session is full | The reason's text key |
-| `LobbyHelloMessage` | Client → host | Once, right after the handshake | Name |
+| `LobbyHelloMessage` | Client → host | Once, right after the handshake | Name, and the key by which a saved workshop knows the player |
 | `LobbyReadyMessage` | Client → host | The player changes readiness | Ready |
 | `LobbySnapshotMessage` | Host → everyone | Every change of the member list | Lobby name, all members |
 
@@ -320,13 +321,15 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `Networking/Runtime/JoinHandshake.cs` | PurrNet's handshake: the client sends its request, the host checks the version, the items and the room |
 | `Networking/Runtime/JoinRequest.cs` | What a connecting client sends: its version and the hash of its item catalog |
 | `Networking/Runtime/JoinDenial.cs` | The reason of a denial, as it is sent |
+| `Networking/Domain/PlayerKeys.cs` | Host: the key of each player, as `IPlayerKeys`. A second player with the same one has none |
+| `Networking/Runtime/SaveOnLeave.cs` | Host: has the workshop saved as the session begins to end |
 | `Networking/Runtime/LobbyHelloMessage.cs`, `LobbyReadyMessage.cs`, `LobbySnapshotMessage.cs` | The three messages of the lobby ([Networking](#networking)) |
 | `Networking/Runtime/LanLobbyProvider.cs` | `ILobbyProvider` on the local network: answers queries and searches |
 | `Networking/Runtime/AppFlow.cs` | The application's entry point, the way back to the menu, quitting |
 | `Networking/Runtime/DevelopmentStart.cs` | Starts a session without a menu: Play in the session scene, and the command line of a build |
 | `Networking/Runtime/LocalAddress.cs` | The first IPv4 address of this machine that is not the loopback: what a host tells a guest on the same network |
 | `Networking/Runtime/LeaseReleaser.cs` | Passes `OnPlayerLeaving` on to `PlayerBindings.ReleaseAll` while the session lasts |
-| `Networking/NetworkingSessionInstaller.cs` | Registers `LeaseReleaser` in the session scope |
+| `Networking/NetworkingSessionInstaller.cs` | Registers `LeaseReleaser` and `SaveOnLeave` in the session scope |
 | `Networking/Armotheca.Networking.asmdef` | The assembly of the module; references Core, PurrNet, VContainer and UniTask |
 | `Editor/Build/TestClientBuilder.cs` | Builds the test client, the second player of the tests with two processes ([Setup](#setup)) |
 | `Editor/Armotheca.Editor.asmdef` | The assembly of the editor scripts; references what they build |

@@ -119,7 +119,7 @@ What works materials. Built on materials and inventories.
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
 | Station | A prop that works materials. One of four kinds: Maker, Mixer, Stand or Circle. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#station-kinds) |
-| Work (of a station) | One thing a station can make. A station with several works is set to one. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#works) |
+| Work (of a station) | One thing a station can make. A station with several works is set to one. A new work is one that a station learns in a later tier, by a research of its own. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#works) |
 | Recipe | What a work takes, gives and leaves over, in whole units. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#recipes) |
 | Job | One run of a work. It uses its units up as it begins. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#a-job) |
 | Works alone | Said of a station that begins its jobs by itself. The others want hands: a player holds. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#alone-or-by-hand) |
@@ -198,7 +198,8 @@ The places of the team's home.
 | Magic Door | A purchasable door in the workshop that opens onto one realm. | [E_Magic_Door](../03_Entities/Props/Interactive/E_Magic_Door/E_Magic_Door.md) |
 | Tower of Void Rooms | The round tower built into the east corner of the workshop hall that holds the doors to void rooms, level above level; also called the East Wing. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
 | Rune Lift | The see-through rune platform that carries players between the levels of the Tower of Void Rooms. | [L00_Workshop](../04_Locations/L00_Workshop/L00_Workshop.md) |
-| Armoury | The north-east wall of the hall: eight racks where pattern weapons hang for good, and the lectern with the technology tree. | [M_Research](../02_Systems/Progression/M_Research.md) |
+| Armoury | Where the team researches: the lectern with the technology tree, and a rack for each tier where pattern weapons hang for good. | [M_Research](../02_Systems/Progression/M_Research.md#the-armoury) |
+| Void Merchant | The stall where the team's gold becomes raws, parts, helpers and a larger backpack. | [M_Void_Merchant](../02_Systems/Progression/M_Void_Merchant.md) |
 | Mailbox Nexus | Where letters arrive, are read on the board, and finished weapons leave the workshop. | [E_Mailbox_Nexus](../03_Entities/Props/Interactive/E_Mailbox_Nexus/E_Mailbox_Nexus.md) |
 
 ## Expeditions
@@ -244,10 +245,14 @@ How the team grows. Built on stations, weapons and orders.
 | Reputation | How well the team is known. It is never spent, and decides which clients write. | [M_Currencies](../02_Systems/Progression/M_Currencies.md) |
 | Emergency Token | A currency earned from the SOS Dispatch, for instant help in the workshop. Not in the game yet. | [M_Currencies](../02_Systems/Progression/M_Currencies.md#waits-for-later-steps) |
 | Technology Tree | The eight tiers of stations and modifiers the team researches. | [M_Research](../02_Systems/Progression/M_Research.md) |
-| Tier | A level of the technology tree, I to VIII. Not a Quality Tier and not a Pixie tier. | [M_Research](../02_Systems/Progression/M_Research.md) |
+| Tier | A level of the technology tree, I to VIII. Not a Quality Tier and not a helper tier. | [M_Research](../02_Systems/Progression/M_Research.md) |
 | Open, reached, complete tier | The team can pay for the tier's research; has done one of them; has done all of them. | [M_Research](../02_Systems/Progression/M_Research.md) |
-| Research | Unlocking one station or one modifier, paid with pattern weapons. | [M_Research](../02_Systems/Progression/M_Research.md) |
-| Pattern Weapon | A weapon of a set kind made to pay for research. | [M_Research](../02_Systems/Progression/M_Research.md) |
+| Research | Unlocking one station, one new work or one modifier, paid with pattern weapons. The team works for one at a time. | [M_Research](../02_Systems/Progression/M_Research.md#what-a-research-unlocks) |
+| Pattern Weapon | A weapon that pays for a research: any sword at first, later one with a modifier of the tier before. | [M_Research](../02_Systems/Progression/M_Research.md#pattern-weapons) |
+| Point | What a research costs and a pattern weapon pays, more the better it is made. | [M_Research](../02_Systems/Progression/M_Research.md#pattern-weapons) |
+| Goods | What the Void Merchant sells. New goods come at a fixed interval. | [M_Void_Merchant](../02_Systems/Progression/M_Void_Merchant.md#the-goods) |
+| Bundle | The units of a raw that are sold together. | [M_Void_Merchant](../02_Systems/Progression/M_Void_Merchant.md#the-goods) |
+| Saved workshop | A workshop that goes on where the team left it. It lies on the host's machine, in one of a few places. | [M_Workshop_Save](../02_Systems/Progression/M_Workshop_Save.md) |
 | Workshop Tier | Cut: the three shop levels that unlocked stations, clients and doors. Replaced by the technology tree. | [M_Workshop_Tiers](../02_Systems/Progression/M_Workshop_Tiers.md) |
 
 ## Endgame

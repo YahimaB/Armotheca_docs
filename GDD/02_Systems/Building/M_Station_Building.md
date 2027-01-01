@@ -21,9 +21,9 @@ A player chooses a station or a storage in the building menu, sees it in front o
 
 ### What Can Be Built
 
-- **Every station of the game** ([_Prop_List › Stations](../../03_Entities/Props/_Prop_List.md#stations)) and every storage ([M_Material_Storage › The Five Storages](../Inventory/M_Material_Storage.md#the-five-storages)), from the start.
+- **Every station that is researched** ([M_Research](../Progression/M_Research.md#what-a-research-unlocks)), and the storages that came with them ([M_Material_Storage › Where They Come From](../Inventory/M_Material_Storage.md#where-they-come-from)).
 - **The same one again,** as often as the team wants. A second Rune Anvil is the answer to a bottleneck.
-- **Not the assembly bench and not the mailbox.** The workshop has one of each, and they stand where they are.
+- **Not the assembly bench, the mailbox, the lectern or the merchant's stall.** The workshop has one of each, and they stand where they are.
 
 ### What Building Costs
 
@@ -39,7 +39,9 @@ A player chooses a station or a storage in the building menu, sees it in front o
 
 ### The Start
 
-The stations for a first sword stand on the floor from the start, with a Raw Shelf: the Cinder Kiln, the Emberheart Forge, the Ember Stand, the Rune Anvil and the Carving Spindle. They are moved and taken down like any other.
+The stations for a first sword stand on the floor from the start, with a Raw Shelf: the Cinder Kiln, the Emberheart Forge, the Ember Stand, the Rune Anvil and the Carving Spindle. They are moved and taken down like any other. On the shelf lie the raws for a few swords ([Progression › The Start](../../06_Balancing/Progression.md#the-start)).
+
+Beside the floor stand the mailbox, the lectern with the racks of the Armoury and the merchant's stall.
 
 ## The Grid
 
@@ -142,6 +144,7 @@ Values: [Building › Price and Size](../../06_Balancing/Building.md#price-and-s
 - [M_Material_Storage](../Inventory/M_Material_Storage.md): the storages, and what lies in them.
 - [M_Inventory](../Inventory/M_Inventory.md): the scene inventory that takes what falls to the floor.
 - [M_Currencies](../Progression/M_Currencies.md): the gold.
+- [M_Research](../Progression/M_Research.md): what can be built.
 - [M_Targeting](../Interaction/M_Targeting.md): the three inputs, which rearranging gives another meaning.
 - [M_Item_Conditions](../Inventory/M_Item_Conditions.md): what a burst is.
 
@@ -156,8 +159,6 @@ Values: [Building › Price and Size](../../06_Balancing/Building.md#price-and-s
 What the design of building holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **Void rooms,** each with a building floor of its own: with Exploration.
-- **Only what is researched can be built,** and the raws of a price are those that are new with the station: with Research.
-- **Saving what stands where:** with the step that brings saving back. Until then every session begins with [the start](#the-start).
 - **The two colours of the preview by the colour vision setting:** with that setting.
 - **A Smoke Snare that catches the Smoke of its neighbour:** with the Smoke Snare.
 

@@ -37,7 +37,7 @@ Owner: [_Client_Roster](../03_Entities/NPCs/Clients/_Client_Roster.md)
 | [E_Arcane_Academy](../03_Entities/NPCs/Clients/E_Arcane_Academy/E_Arcane_Academy.md) | 60* | 2* | 300–420 s* | 1 | 150–190* | 18–28* | 20* | 20* |
 | [E_Eccentric_Collectors](../03_Entities/NPCs/Clients/E_Eccentric_Collectors/E_Eccentric_Collectors.md) | 150* | 1* | 360–540 s* | 1 | 200–260* | 16–26* | 0 | 0 |
 
-- **From reputation:** the first two thresholds are low, so that a session without saving meets every client: about 5 and 12 fulfilled letters. They may rise again when saving is back.
+- **From reputation:** both thresholds are low: about 5 and 12 fulfilled letters. The Academy always names an Element, so in fact it is silent until the team can work one in.
 - **Weight:** how often a client writes, compared with the others that the reputation allows.
 - **Gold per piece** is what the client pays before [Pay](#pay) multiplies it. The Collectors get more than on `master` for as long as they give nothing but gold and reputation.
 - **Reputation** is for the whole letter, however many pieces it asks for.
@@ -67,7 +67,7 @@ Gold is rounded to 5.
 | Multiplier of the tier it asks for: Masterwork | 1.6* |  |
 | Multiplier of the tier it asks for: Flawless | 2.4* |  |
 | Base Damage that pays the plain price | 20* | The price is multiplied by the [Base Damage](Crafting.md#payload-damage) of the named material divided by this |
-| Added for each named modifier | +25%* | Element, Shape and Action alike |
+| Added for each named modifier | +10% for each tier of the modifier* | Element, Shape and Action alike. The tier is that of the [technology tree](../02_Systems/Progression/M_Research.md#the-tree): +30% for Burn |
 | Bonus for Flawless work | +50% | Of the gold of the letter |
 
 ## UI Thresholds
@@ -81,5 +81,3 @@ Owner: [UI_Letter_Commission_Board](../05_UI/Screens/UI_Letter_Commission_Board.
 ## Waits for Later Steps
 
 - **The row of the Celestial Court,** and what prestige adds to the pay: with Endgame.
-- **More pay for a modifier of a higher tier of the technology tree:** with Research, which brings the tiers.
-- **How many letters lead to which tier,** measured by a test on `master`: with Research.

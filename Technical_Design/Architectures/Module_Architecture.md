@@ -24,7 +24,7 @@ Each module is one assembly ([_Module_Map](../_Module_Map.md)). The assembly gra
 | `Armotheca.<Module>` | `Scripts/<Module>/` | Only the modules allowed by §3, plus the packages it uses | `autoReferenced: false`; references are listed explicitly |
 | `Armotheca.Tests.EditMode` | `Tests/EditMode/` | The modules it tests, PurrNet, VContainer, NUnit | Rules, the registrations of the installers and the checks of §6; no session |
 | `Armotheca.Tests.PlayMode` | `Tests/PlayMode/` | The modules it tests, PurrNet, VContainer, UniTask | A hosted session, alone and with a second process |
-| `Armotheca.Editor` | `Scripts/Editor/` | Any module | Editor-only tooling; never referenced by runtime assemblies. Built: `Build/TestClientBuilder.cs`, `Ui/PlainUiBuilder.cs` with the files beside it ([_UI_Module › The Prefabs](../UI/_UI_Module.md#the-prefabs)), `Items/ItemBuilder.cs` with its table ([Items › Data](../Inventory/Items.md#data)), `Stations/StationBuilder.cs` with its table ([_Processing_Module › Data](../Processing/_Processing_Module.md#data)), `Orders/ClientBuilder.cs` with its table ([_Orders_Module › Data](../Orders/_Orders_Module.md#data)), and `Building/PieceBuilder.cs` with its table ([_Building_Module › Data](../Building/_Building_Module.md#data)) |
+| `Armotheca.Editor` | `Scripts/Editor/` | Any module | Editor-only tooling; never referenced by runtime assemblies. Built: `Build/TestClientBuilder.cs`, `Ui/PlainUiBuilder.cs` with the files beside it ([_UI_Module › The Prefabs](../UI/_UI_Module.md#the-prefabs)), `Items/ItemBuilder.cs` with its table ([Items › Data](../Inventory/Items.md#data)), `Stations/StationBuilder.cs` with its table ([_Processing_Module › Data](../Processing/_Processing_Module.md#data)), `Orders/ClientBuilder.cs` with its table ([_Orders_Module › Data](../Orders/_Orders_Module.md#data)), `Building/PieceBuilder.cs` with its table ([_Building_Module › Data](../Building/_Building_Module.md#data)), and `Progression/ResearchBuilder.cs` and `GoodsBuilder.cs` with theirs ([_Progression_Module › Data](../Progression/_Progression_Module.md#data)) |
 | `Armotheca.DevTools` | `Scripts/DevTools/` | Any module | Test tools for a running game; compiled in the Editor and in development builds only, and referenced only by the test assemblies. `ContentTests` holds every assembly under `Scripts` to its layer and fails for one that its table does not name. Built: the game driver and the client bot ([_Movement_Module](../Movement/_Movement_Module.md#unity-c-reference-code)), the test targets ([_Interaction_Module › Test Targets](../Interaction/_Interaction_Module.md#test-targets)), and the test items ([_Inventory_Module › Test Content](../Inventory/_Inventory_Module.md#test-content)) |
 
 - No code lives in `Assembly-CSharp`. A script outside an `.asmdef` folder has no boundaries and slows compilation; it fails review.
@@ -40,7 +40,7 @@ Modules are grouped into five layers. A layer is a ranking for dependencies, not
 | --- | --- | --- |
 | L0 Foundation | Core, Networking | Dependency-injection base, contracts (ports), rule-free local services; session, lobby and transport |
 | L1 Mechanics | Movement, Interaction, Inventory, Crafting | What a player character and an item can do, independent of the workshop loop. Interaction references Movement and Inventory, and Crafting, the rules of what a weapon is, Inventory |
-| L2 Team state | Progression | The team's persistent state |
+| L2 Team state | Progression | What the team has earned and knows: the treasury, research, and the merchant. Every feature may ask it |
 | L3 Features | Processing, Orders, Building, Transport. Orders and Building reference Processing, and Transport references Building | The game loop built from mechanics and team state |
 | L4 Presentation | UI | Views, sounds, music and particles of every module; nothing depends on them |
 
@@ -130,7 +130,8 @@ Crossings that are built:
 
 | Crossing | Port (in Core) | Implemented by | Consumed by |
 | --- | --- | --- | --- |
-| Releasing the locks and memberships of a leaving player | `IPlayerBound` ([_Core_Module › Leases](../Core/_Core_Module.md#leases)) | Every host-side lock or membership; today `InteractionExecutor`, for a player's hold | Networking, when a player leaves |
+| Releasing the locks and memberships of a leaving player | `IPlayerBound` ([_Core_Module › Leases](../Core/_Core_Module.md#leases)) | Every host-side lock or membership; today `InteractionExecutor`, for a player's hold, and `PlayerSave`, for what a player has | Networking, when a player leaves |
+| Who a player is from one session to the next | `IPlayerKeys` ([_Core_Module › Saving](../Core/_Core_Module.md#saving)) | Networking, from the hello of each player | Inventory, which remembers what each player has |
 
 Port rules:
 

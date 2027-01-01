@@ -222,6 +222,7 @@ namespace Armotheca.Networking
         {
             builder.RegisterInstance(_settings);
             builder.RegisterComponent(_handshake);
+            builder.Register<PlayerKeys>(Lifetime.Singleton).As<IPlayerKeys>().AsSelf();
             builder.Register<LobbyService>(Lifetime.Singleton);
             builder.RegisterEntryPoint<LanLobbyProvider>().As<ILobbyProvider>();
             builder.Register<NetworkConnection>(Lifetime.Singleton);
@@ -501,7 +502,7 @@ The other files of this topic, with their path from `Assets/_Project/Scripts`. T
 ## Waits for Later Steps
 
 - **`RealmScope`:** with Exploration.
-- **Everything else `SessionScope` holds on `master`** (the workshop's managers, the save): with its system.
+- **Everything else `SessionScope` holds on `master`** (the workshop's managers): with its system.
 
 ---
 

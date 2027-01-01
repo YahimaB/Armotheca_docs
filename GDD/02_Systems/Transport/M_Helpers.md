@@ -118,5 +118,4 @@ Values: [Transport › Helpers](../../06_Balancing/Transport.md#helpers); how lo
 
 What the design of helpers holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **Helpers that are not made:** pixies that come with a void room or a finished contract, with Exploration and Orders; one the Void Merchant sells, with Endgame and market.
-- **Saving which helper sits where:** with the step that brings saving back.
+- **Helpers that are not made:** pixies that come with a void room or a finished contract, with Exploration and Orders.

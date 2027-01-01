@@ -22,7 +22,7 @@ Letters come by themselves for as long as the board has room.
 - **How many letters the board holds depends on the team:** a few for one player, and more for each further player ([Orders › Letter Rules](../../06_Balancing/Orders.md#letter-rules)). So a lone player is not buried in letters nobody can answer. When a player leaves, the letters that are there stay; no new one comes until there is room again.
 - **The next letter comes a while after the last one came or left.** So a team that has just sent a weapon can take a breath.
 - **Who writes** is drawn from the clients that know of the workshop, some more often than others ([_Client_Roster](../../03_Entities/NPCs/Clients/_Client_Roster.md)). A client knows of it from a certain reputation on, and goes quiet again when the team falls below that.
-- **The first letter of a session is an easy one.** It is from the Adventurers Guild, asks for a sword, and waits much longer than the letters of the Guild do otherwise.
+- **The first letter of a workshop is an easy one.** It is from the Adventurers Guild, asks for a sword, and waits much longer than the letters of the Guild do otherwise.
 
 ## On the Board
 
@@ -100,4 +100,3 @@ Every player hears what becomes of a letter ([UI_Messages](../../05_UI/Hud/UI_Me
 What the design of letters holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **Letters while a team is on an expedition:** the deadlines run on there too. With Exploration.
-- **Saving the letters:** with Progression. Until then a session begins with an empty board.

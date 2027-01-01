@@ -153,5 +153,5 @@ A material that is about to set, fade or thaw shows it before it happens: a past
 What the design of conditions, clocks and mishaps holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **A burst that throws players back:** with the first step that lets something push a character ([_Movement_System](../Movement/_Movement_System.md)).
-- **What else asks for a condition:** when the team gets each condition with Research; the modifiers that are made from a material with a condition, each with its station ([M_Weapon_Modifiers › Waits](../Crafting/M_Weapon_Modifiers.md#waits-for-later-steps)).
+- **What else asks for a condition:** the modifiers that are made from a material with a condition, each with its station ([M_Weapon_Modifiers › Waits](../Crafting/M_Weapon_Modifiers.md#waits-for-later-steps)).
 - **How a condition and a clock that is about to run out look:** with the art.
