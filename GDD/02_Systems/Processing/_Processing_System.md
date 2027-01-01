@@ -10,7 +10,7 @@ status: Draft
 
 ## Overview
 
-Raw materials from expeditions cannot go straight onto a weapon. They pass through chains of stations, and materials in new states and conditions have to be carried, stored and kept from fading along the way. Hands make quality and helpers make quantity ([Vision › Locked Constraints](../../00_Overview/Vision.md#locked-constraints)); on this branch there are only hands so far ([Waits for Later Steps](#waits-for-later-steps)).
+Raw materials from expeditions cannot go straight onto a weapon. They pass through chains of stations, and materials in new states and conditions have to be carried, stored and kept from fading along the way. Hands make quality and helpers make quantity ([Vision › Locked Constraints](../../00_Overview/Vision.md#locked-constraints)).
 
 Design goals:
 
@@ -42,7 +42,7 @@ What a unit of material is, its state, its conditions and its clock, what an inv
 
 ## Interactions
 
-A material comes to a station out of a player's backpack, and the product goes back into it ([M_Inventory_Player](../Inventory/M_Inventory_Player.md)), and waits in a storage between two stations ([M_Material_Storage](../Inventory/M_Material_Storage.md)). Its clock says how far it can go ([M_Item_Conditions](../Inventory/M_Item_Conditions.md)). A station is used with the three inputs of every target, and working one is a hold ([_Interaction_System](../Interaction/_Interaction_System.md)). Which stations stand, and where, is the team's choice ([M_Station_Building](../Building/M_Station_Building.md)). The chains end in components, which become weapons, and in the materials of modifiers ([_Crafting_System](../Crafting/_Crafting_System.md)).
+A material comes to a station out of a player's backpack, and the product goes back into it ([M_Inventory_Player](../Inventory/M_Inventory_Player.md)), and waits in a storage between two stations ([M_Material_Storage](../Inventory/M_Material_Storage.md)). Its clock says how far it can go ([M_Item_Conditions](../Inventory/M_Item_Conditions.md)). A station is used with the three inputs of every target, and working one is a hold ([_Interaction_System](../Interaction/_Interaction_System.md)). Which stations stand, and where, is the team's choice ([M_Station_Building](../Building/M_Station_Building.md)). Helpers take over the work at a station and the ways between two of them ([_Transport_System](../Transport/_Transport_System.md)). The chains end in components, which become weapons, and in the materials of modifiers ([_Crafting_System](../Crafting/_Crafting_System.md)).
 
 ### When Something Stops
 
@@ -55,7 +55,7 @@ What a station says when it stands still ([UI_Station_Marker](../../05_UI/World/
 | Its fire is out | [A Hearth That Runs Empty](M_Material_Processing.md#a-hearth-that-runs-empty) |
 | Units are missing | [A Job](M_Material_Processing.md#a-job) |
 | The component carries two other modifiers, or this one already | [M_Weapon_Modifiers › Working One In](../Crafting/M_Weapon_Modifiers.md#working-one-in) |
-| It wants hands | [Alone or by Hand](M_Material_Processing.md#alone-or-by-hand) |
+| It wants hands, and no imp sits there | [Alone or by Hand](M_Material_Processing.md#alone-or-by-hand) |
 
 A unit that lies on the floor beside a station has set or faded while it waited ([What a Station Holds](M_Material_Processing.md#what-a-station-holds)), or the station was set to another work ([One Work at a Time](M_Material_Processing.md#one-work-at-a-time)).
 
@@ -68,9 +68,3 @@ A unit that lies on the floor beside a station has set or faded while it waited 
 ## UI
 
 - [UI_Interaction_Prompt](../../05_UI/Hud/UI_Interaction_Prompt.md), [UI_Options](../../05_UI/Screens/UI_Options.md), [UI_Station_Marker](../../05_UI/World/UI_Station_Marker.md), [UI_Timing_Bar](../../05_UI/Hud/UI_Timing_Bar.md)
-
-## Waits for Later Steps
-
-What the system holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)). What the stations wait for: [M_Material_Processing › Waits](M_Material_Processing.md#waits-for-later-steps).
-
-- **`M_Material_Transport`:** how a unit gets from one place to another without a player, by pixies with their wisps and nixies with their streams. With Transport.

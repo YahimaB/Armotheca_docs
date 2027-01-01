@@ -65,12 +65,13 @@ Rearranging is a state of its own that a player begins in the building menu. Whi
 
 - **Moving is free,** and as often as wanted.
 - **It stays where it is until it is set down.** The player walks around with a preview only. Meanwhile everybody can use the station, and its job goes on.
-- **Everything goes with it:** what lies in it and on its leftover tray, its fire, the work it is set to and a job that has begun.
+- **Everything goes with it:** what lies in it and on its leftover tray, its fire, the work it is set to, a job that has begun, and the helpers that sit on it with their lines ([M_Material_Transport › A Line That Stops](../Transport/M_Material_Transport.md#a-line-that-stops)).
 - **A player who is working at it** is left behind, and the hold ends as it does when a player walks away ([M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)).
 
 ### Taking Down
 
 - **Taking down gives the full price back:** the raws into the backpack of the player who does it, and what does not fit there onto the floor; the gold to the team.
+- **Helpers go into the backpack too,** whether they sit on it or lie in it.
 - **What lay in it falls to the floor** where it stood, and meets what anything does that is dropped: a powder is a pile, and Blasting Powder bursts ([M_Item_Conditions › Mishaps](../Inventory/M_Item_Conditions.md#mishaps)).
 - **A job that has begun is lost,** with the units it has used up. So is the Charcoal that burns in a hearth.
 - **It takes a moment,** so it does not happen by a wrong press.
@@ -148,6 +149,7 @@ Values: [Building › Price and Size](../../06_Balancing/Building.md#price-and-s
 
 - [F02_Weapon_Crafting](../../01_Features/F02_Weapon_Crafting.md), [F07_Co_Op](../../01_Features/F07_Co_Op.md)
 - [M_Commission_Criteria](../Orders/M_Commission_Criteria.md): letters ask only for what the stations that stand can make.
+- [M_Helpers](../Transport/M_Helpers.md), [M_Material_Transport](../Transport/M_Material_Transport.md): helpers sit on what stands, and lines run over the floor.
 
 ## Waits for Later Steps
 
@@ -155,7 +157,6 @@ What the design of building holds on `master` and this branch does not have yet 
 
 - **Void rooms,** each with a building floor of its own: with Exploration.
 - **Only what is researched can be built,** and the raws of a price are those that are new with the station: with Research.
-- **Helpers and lines** on what stands, which go with it when it is moved and fall off when it is taken down: with Transport.
 - **Saving what stands where:** with the step that brings saving back. Until then every session begins with [the start](#the-start).
 - **The two colours of the preview by the colour vision setting:** with that setting.
 - **A Smoke Snare that catches the Smoke of its neighbour:** with the Smoke Snare.

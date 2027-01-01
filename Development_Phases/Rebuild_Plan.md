@@ -72,7 +72,7 @@ A system depends only on systems that are back. Where its docs or its code on `m
 | 8 | Crafting | Components with a stock and a Quality, made in strikes; the assembly of two into a weapon, and its name; modifiers. With it the three stations a Core needs | Back, 2026-12-31. What was left out: [below](#step-8-what-was-left-out) |
 | 9 | Orders | Clients, letters, delivery, and the treasury of the team with gold and reputation: the way from a raw to a weapon to a client can be played | Back, 2026-12-31. What was left out: [below](#step-9-what-was-left-out) |
 | 10 | Building | The grid, and placing, moving and taking down stations and storages, for raws and gold; Blasting Powder beside a fire | Back, 2027-01-01. What was left out: [below](#step-10-what-was-left-out) |
-| 11 | Transport | Pixies with their wisps, nixies with their streams, imps and the Spirit Stand that makes them | Not started |
+| 11 | Transport | Pixies with their wisps, nixies with their streams, imps and the Spirit Stand that makes them | In progress since 2027-01-01, in three parts: imps with the Spirit Stand, pixies with their lines, nixies |
 | 12 | Combat | The weapons in the slots, and what a player can be hit by | Not started |
 | 13 | Exploration | Realms, nodes, mobs and void rooms. Until then the raws lie in the workshop as test content | Not started |
 | 14 | Progression | Research, what gold buys, and saving. The treasury came back with step 9 | Not started |
@@ -280,7 +280,7 @@ What stayed on `master`, and what it waits for. Each doc says itself what it wai
 | Left out | Waits for |
 | --- | --- |
 | The other 23 stations, components, building, neighbours, helpers, research, saving | [M_Material_Processing › Waits](../GDD/02_Systems/Processing/M_Material_Processing.md#waits-for-later-steps) |
-| The mechanics of the mini-games, of building and of transport | [_Processing_System › Waits](../GDD/02_Systems/Processing/_Processing_System.md#waits-for-later-steps) |
+| The mechanics of the mini-games, of building and of transport | Came back with steps 8, 10 and 11 |
 | The roster of every other prop, and the tiers of the stations | [_Prop_List › Waits](../GDD/03_Entities/Props/_Prop_List.md#waits-for-later-steps) |
 | In the code of stations, and the doc `Tech_Tree_Data` | [_Processing_Module › Waits](../Technical_Design/Processing/_Processing_Module.md#waits-for-later-steps) |
 | The greybox generator. The prefabs of the stations, their place in `Workshop` and the settings asset were made once by an editor script that is not kept; the station definitions are written by one that is | The first step whose content it writes |

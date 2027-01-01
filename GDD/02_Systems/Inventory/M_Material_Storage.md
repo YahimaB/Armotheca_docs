@@ -22,6 +22,7 @@ A storage does no work: it only keeps what is put into it. It belongs to the who
 ### Why Storages Matter
 
 - **A storage evens the work out.** One player brings more than the next step needs, another takes it when it is needed, and neither has to wait for the other.
+- **It evens out two lines too.** Pixies and nixies bring to a storage and take from it ([M_Material_Transport](../Transport/M_Material_Transport.md)), and the helpers that carry away sit on its perches.
 - **A storage frees the backpack.** What a trip brings home does not have to be carried until it is used.
 - **A storage shows what the team has:** what lies in it can be seen from outside.
 - **A storage pays for buildings:** the raws of a price are taken from the storages too, so nobody has to fetch them ([M_Station_Building › Where It Is Taken From](../Building/M_Station_Building.md#where-it-is-taken-from)).
@@ -33,14 +34,15 @@ The team builds its storages, moves them with what lies in them and takes them d
 | Storage | Takes | Keeps to one material |
 | --- | --- | --- |
 | Raw Shelf | Raws | No |
-| Rack | Solids, raws and lumps among them; also filled Jars | Yes |
+| Rack | Solids, raws and lumps among them; filled Jars; components | Yes |
 | Lidded Pot | Pastes | Yes |
 | Bin | Powders | Yes |
 | Tank | Liquids and essences | Yes |
 
 - **What a unit is now decides,** not what it was: a lump of a paste goes into a Rack and not into a Lidded Pot, and so does a frozen liquid.
 - **Nothing stores a molten metal.** It goes straight into its next job, or it sets.
-- **An ember and loose smoke have no storage,** and neither has anything that is no material: a weapon, a component, a helper, a catalyst.
+- **A component takes a slot of its own,** because components do not stack ([M_Quality › Equal Units](../Crafting/M_Quality.md#equal-units)). A Rack that keeps to Blades takes Blades of every metal and Quality.
+- **An ember and loose smoke have no storage,** and neither has a weapon, a helper or a catalyst.
 
 ## What a Storage Holds
 
@@ -48,7 +50,7 @@ A storage has one inventory ([M_Inventory › Inventories](M_Inventory.md#invent
 
 ### Keeping to One Material
 
-Four of the five storages keep to their first material ([M_Inventory › Item Filter](M_Inventory.md#item-filter)). So a player who reaches for a Rack of Iron Ingots always gets an Iron Ingot, and never what somebody else has put there. Glowing Ingots go into that Rack too, as a stack of their own.
+Four of the five storages keep to their first item ([M_Inventory › Item Filter](M_Inventory.md#item-filter)). So a player who reaches for a Rack of Iron Ingots always gets an Iron Ingot, and never what somebody else has put there. Glowing Ingots go into that Rack too, as a stack of their own.
 
 **The Raw Shelf mixes:** every stack on it may be another raw, so everything a trip has brought can be unloaded there at once.
 
@@ -109,6 +111,7 @@ What lies in a storage is seen from outside: one unit of each stack, at the plac
 
 - [F07_Co_Op](../../01_Features/F07_Co_Op.md)
 - [M_Station_Building](../Building/M_Station_Building.md): the storages that are built, and what they pay.
+- [M_Material_Transport](../Transport/M_Material_Transport.md): the lines that start and end at a storage.
 - [M_Material_Processing](../Processing/M_Material_Processing.md): where a material waits between two stations; a press takes from the leftover tray as from a storage.
 
 ## Waits for Later Steps
@@ -116,5 +119,4 @@ What lies in a storage is seen from outside: one unit of each stack, at the plac
 What the design of storages holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **Where storages come from:** with Research. A storage needs no research of its own: the first station that makes a state brings what stores it.
-- **Pixies, nixies, wisps and streams,** and the perches they sit on: with Transport. A storage then evens out two lines, and many lines can start at one. A line that starts at a Raw Shelf takes from it the raws that its target takes, whatever lies there first.
 - **Saving what a storage holds:** with the step that brings saving back.

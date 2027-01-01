@@ -36,6 +36,8 @@ flowchart LR
     Play -->|building button| Building[UI_Building_Menu]
     Building -->|build, or rearrange| Placing[UI_Placement_Preview]
     Placing -->|set down, or the building button| Play
+    Building -->|helpers| Lines[UI_Lines]
+    Lines -->|the building button| Play
     Building -->|close| Play
     Pause -->|resume| Play
     Pause -->|leave| Menu
@@ -65,7 +67,7 @@ One screen is open at a time, and the back button returns to the one before it. 
 | [UI_Station_Window](Screens/UI_Station_Window.md) | What lies in a station beside the backpack; picking the piece that goes in, and taking it back | Draft |
 | [UI_Assembly_Bench](Screens/UI_Assembly_Bench.md) | The parts on the bench beside the backpack, and the weapon they would make | Draft |
 | [UI_Letter_Commission_Board](Screens/UI_Letter_Commission_Board.md) | The letters beside the backpack; sending a weapon | Draft |
-| [UI_Building_Menu](Screens/UI_Building_Menu.md) | What the team can build and what it costs, and the way to rearranging | Draft |
+| [UI_Building_Menu](Screens/UI_Building_Menu.md) | What the team can build and what it costs, and the ways to rearranging and to the helpers | Draft |
 | [UI_Notice](Popups/UI_Notice.md) | A wait that can be cancelled, or why something ended | Draft |
 | [UI_Interaction_Prompt](Hud/UI_Interaction_Prompt.md) | The target, what each input does there, hold progress | Draft |
 | [UI_Weapon_Slots](Hud/UI_Weapon_Slots.md) | The two weapons a player keeps ready | Draft |
@@ -78,6 +80,7 @@ One screen is open at a time, and the back button returns to the one before it. 
 | [UI_Station_Marker](World/UI_Station_Marker.md) | What a station makes, how far it is, or why it stands still | Draft |
 | [UI_Mailbox_Marker](World/UI_Mailbox_Marker.md) | How many letters wait at the mailbox | Draft |
 | [UI_Placement_Preview](World/UI_Placement_Preview.md) | Where a station or a storage would stand, and whether it may | Draft |
+| [UI_Lines](World/UI_Lines.md) | The lines of pixies and nixies, what flies along them, and the line that is being laid | Draft |
 | [UI_Weapon_Modifiers](Widgets/UI_Weapon_Modifiers.md) | What a weapon or a component carries, in its details | Draft |
 
 ## Waits for Later Steps
@@ -86,5 +89,4 @@ What the flow holds on `master` and this branch does not have yet ([Rebuild_Plan
 
 - **The screens and displays of later systems** (realm pressure, the void merchant, technology tree, door forecast, rig state): each with the system it shows.
 - **What the build on `master` shows without a doc** (vitals, the objective bar, victory, object markers, the location name, hurt and fade overlays): each with its system, and then with a doc.
-- **What a mechanic names without a doc** (the preview of a line): with Transport.
 - **The art style of the interface** ([VFX and UI §2](../../Art_Direction/00_Basics/VFX_and_UI.md#2-interface)): the screens are flat panels in the default font until the owner of the game ends the white-block phase.

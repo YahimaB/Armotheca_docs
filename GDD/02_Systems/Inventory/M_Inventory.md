@@ -65,6 +65,7 @@ A unit changes its place in one step, and only to slots that take it.
 
 - **A player,** who takes units into the backpack and gives them out of it ([M_Inventory_Player › Taking and Putting](M_Inventory_Player.md#taking-and-putting)).
 - **The owner of an inventory,** by itself, between its own inventories or into the scene inventory.
+- **A pixie or a nixie,** from the station or the storage it sits on to the one its line leads to ([M_Material_Transport](../Transport/M_Material_Transport.md)).
 
 ### When a Move Happens
 
@@ -109,11 +110,11 @@ Every inventory with slots has the first two. Values: [Inventory › Player Inve
 - [M_Material_Storage](M_Material_Storage.md): the inventory of a storage.
 - [M_Material_Processing](../Processing/M_Material_Processing.md): the inventories of a station.
 - [M_Targeting](../Interaction/M_Targeting.md): the press and the hold that move units at a target.
+- [M_Helpers](../Transport/M_Helpers.md), [M_Material_Transport](../Transport/M_Material_Transport.md): the places where helpers sit, and the cargo of a pixie and a nixie.
 
 ## Waits for Later Steps
 
 What the design of inventories holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **A helper that moves units** from the inventory it is set on to another: with Transport.
 - **The scenes besides the workshop** (a void room, a realm), and that what lay loose in a realm is gone with it: with Exploration.
 - **Loose units that come out of something:** what a mob drops and what a node gives, each with its system.

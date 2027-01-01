@@ -42,7 +42,7 @@ Every component starts at the same Quality, and each strike changes it.
 
 ## Skipping It
 
-Keeping the button down is the skip: the plain strikes follow one another by themselves. So nobody has to play the timing, and it needs no setting.
+Keeping the button down is the skip: the plain strikes follow one another by themselves. So nobody has to play the timing, and it needs no setting. An imp makes plain strikes too ([M_Material_Processing › Imps](M_Material_Processing.md#imps)).
 
 ## Interruptions
 
@@ -81,7 +81,6 @@ The bar names each strike as it falls: Perfect, Good, Off-beat.
 
 ## Waits for Later Steps
 
-- **Imps:** a station worked by an imp makes plain strikes only, so its components are Standard. With Transport.
 - **The pose, the sound and the sparks of a strike:** with the art and with Feedback.
 
 ## Open Questions

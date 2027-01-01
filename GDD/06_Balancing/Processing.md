@@ -13,7 +13,7 @@ Values marked `*` are initial values not yet validated by playtest.
 
 How long a unit lasts, and how many units a stack holds: [Inventory › Clocks](Inventory.md#clocks), [Stack Sizes](Inventory.md#stack-sizes).
 
-**Contents:** [Stations](#stations) · [Strikes](#strikes) · [Lumps](#lumps) · [Fires](#fires)
+**Contents:** [Stations](#stations) · [Strikes](#strikes) · [Lumps](#lumps) · [Fires](#fires) · [Imps](#imps)
 
 ## Stations
 
@@ -33,7 +33,7 @@ One job of each station. A station whose works differ has the time of each. "Alo
 | Essence Extractor | Alone | 8 s* |  |  |
 | Drawing Eye | Pull | 4 s* | 1* |  |
 | Rivet Stamp | Stamp | 3 s* | 1* |  |
-| Spirit Stand | Bind | 4.5 s* (Core), 3 s* (a modifier) | 1* |  |
+| Spirit Stand | Bind | 4.5 s* (Core), 8 s* (Imp, Pixie, Nixie, merging), 3 s* (a modifier) | 1* |  |
 | Mingling Crucible | Stir | 6 s* (Molten Steel), 8 s* (Star-steel) | 2* | Hearth |
 | Casting Bed | Alone | 12 s* |  |  |
 | Grinding Maw | Grind | 5 s* (Flux, Brimstone Powder), 4 s* (Blasting Powder) | 2* |  |
@@ -90,9 +90,11 @@ Owner: [M_Material_Processing › Fires](../02_Systems/Processing/M_Material_Pro
 | Jobs per piece of Charcoal | 4* |  |
 | Glow | 60 s* | Then the hearth is dark and needs an ember |
 
-## Waits for Later Steps
+## Imps
 
-What the sheet holds on `master` and this branch does not have yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
+Owner: [M_Material_Processing › Imps](../02_Systems/Processing/M_Material_Processing.md#imps)
 
-- **Transport:** the perches of a station and a storage, the pace of an imp, the speed and the reach of a line, merging helpers.
-- **How long the Spirit Stand takes for a helper,** which it makes without hands (8 s*): with Transport.
+| Parameter | Value | Notes |
+| --- | --- | --- |
+| Pace of an imp, Tier 1 / 2 / 3 | 0.5 / 0.75 / 1 of a player* | Also for each strike of a component |
+| Rest after a player | 1 s* | So that it makes no strike between two of a player |

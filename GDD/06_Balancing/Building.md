@@ -17,27 +17,27 @@ Values marked `*` are initial values not yet validated by playtest.
 
 Owner: [M_Station_Building](../02_Systems/Building/M_Station_Building.md)
 
-Sizes are width × depth in cells, with the front on the width. The gold is meant to be what about one to three letters of the first clients pay ([Orders › Clients](Orders.md#clients)).
+Sizes are width × depth in cells, with the front on the width. What is tall blocks the lines of Tier 2 ([M_Material_Transport › Flight Heights](../02_Systems/Transport/M_Material_Transport.md#flight-heights)). The gold is meant to be what about one to three letters of the first clients pay ([Orders › Clients](Orders.md#clients)).
 
-| Station or storage | Raws | Gold | Size |
-| --- | --- | --- | --- |
-| Cinder Kiln | 4 Iron Ore, 4 Bog Oak* |  | 2 × 1* |
-| Emberheart Forge | 4 Iron Ore, 4 Bog Oak* |  | 3 × 2* |
-| Ember Stand | 4 Iron Ore, 4 Bog Oak* |  | 2 × 1* |
-| Rune Anvil | 4 Iron Ore, 4 Bog Oak* |  | 2 × 1* |
-| Carving Spindle | 4 Iron Ore, 4 Bog Oak* |  | 2 × 1* |
-| Essence Extractor | 4 Iron Ore, 2 Thorned Pelt* | 100* | 2 × 1* |
-| Drawing Eye | 4 Iron Ore, 2 Thorned Pelt* | 100* | 2 × 1* |
-| Spirit Stand | 4 Iron Ore, 2 Thorned Pelt* | 100* | 2 × 1* |
-| Mingling Crucible | 4 Obsidian, 2 Brimstone* | 200* | 3 × 2* |
-| Casting Bed | 4 Obsidian, 2 Brimstone* | 200* | 2 × 1* |
-| Grinding Maw | 4 Obsidian, 2 Brimstone* | 200* | 2 × 1* |
-| Transmutation Circle | 4 Quartz, 2 Brimstone* | 300* | 2 × 2* |
-| Raw Shelf |  |  | 2 × 1* |
-| Rack |  |  | 2 × 1* |
-| Lidded Pot |  |  | 2 × 1* |
-| Bin |  |  | 2 × 1* |
-| Tank |  |  | 2 × 1* |
+| Station or storage | Raws | Gold | Size | Tall |
+| --- | --- | --- | --- | --- |
+| Cinder Kiln | 4 Iron Ore, 4 Bog Oak* |  | 2 × 1* | Yes |
+| Emberheart Forge | 4 Iron Ore, 4 Bog Oak* |  | 3 × 2* | Yes |
+| Ember Stand | 4 Iron Ore, 4 Bog Oak* |  | 2 × 1* |  |
+| Rune Anvil | 4 Iron Ore, 4 Bog Oak* |  | 2 × 1* |  |
+| Carving Spindle | 4 Iron Ore, 4 Bog Oak* |  | 2 × 1* |  |
+| Essence Extractor | 4 Iron Ore, 2 Thorned Pelt* | 100* | 2 × 1* |  |
+| Drawing Eye | 4 Iron Ore, 2 Thorned Pelt* | 100* | 2 × 1* |  |
+| Spirit Stand | 4 Iron Ore, 2 Thorned Pelt* | 100* | 2 × 1* |  |
+| Mingling Crucible | 4 Obsidian, 2 Brimstone* | 200* | 3 × 2* | Yes |
+| Casting Bed | 4 Obsidian, 2 Brimstone* | 200* | 2 × 1* |  |
+| Grinding Maw | 4 Obsidian, 2 Brimstone* | 200* | 2 × 1* |  |
+| Transmutation Circle | 4 Quartz, 2 Brimstone* | 300* | 2 × 2* |  |
+| Raw Shelf |  |  | 2 × 1* |  |
+| Rack |  |  | 2 × 1* |  |
+| Lidded Pot |  |  | 2 × 1* |  |
+| Bin |  |  | 2 × 1* |  |
+| Tank |  |  | 2 × 1* |  |
 
 ## The Floor
 

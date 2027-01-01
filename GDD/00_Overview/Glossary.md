@@ -130,7 +130,7 @@ What works materials. Built on materials and inventories.
 | Input | The inventory of a station where units wait for its next jobs: one slot for each ingredient. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#what-a-station-holds) |
 | Output | The inventory of a station where its products lie. No clock runs there. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#product) |
 | Fuel | The inventory of a station with a hearth, for Charcoal and an ember. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#what-a-station-holds) |
-| Perch | A place on the output of a station or a storage where one pixie or nixie sits. A station and a storage each have their own number. Until 2026-12-29 this was called an output slot. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#perches) |
+| Perch | A place on an output of a station or on a storage where one pixie or nixie sits. Until 2026-12-29 this was called an output slot. | [M_Material_Transport](../02_Systems/Transport/M_Material_Transport.md#perches) |
 | Leftover | What a station leaves over besides its product, and another station takes: Smoke, Slag, Taint. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#leftovers) |
 | Leftover tray | A small tray beside a station that holds its Slag or Taint. A target of its own that a player only takes from; full, it stops the station. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#leftovers) |
 | Hearth | The fire of a station that burns Charcoal on the side. It burns, glows for a while when it runs empty, and is dark after that. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#fires) |
@@ -143,15 +143,19 @@ What works a station or moves a material without a player. Built on stations.
 
 | Term | Definition | Canonical doc |
 | --- | --- | --- |
-| Imp | A helper that works a station that wants hands: a spirit bound into a Forged Head. It has three tiers that differ in speed, and what it makes is Standard. Until 2026-12-29 the word meant a walking carrier. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#hands-and-helpers) |
-| Pixie | A helper that sits on an output and sends what lies there along its line to one target, as wisps. It carries what is Shaped. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#pixies) |
-| Nixie | A helper that sits on an output and sends what lies there along its line to one target, as a stream. It carries what is Shapeless, and is made from a pixie. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#nixies) |
-| Line | The straight way from the output a pixie or a nixie sits on to its one target. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#lines) |
-| Wisp | What a pixie sends: it takes one unit along the line, puts it into the target and vanishes. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#wisps) |
-| Stream | What a nixie sends: a flow of something Shapeless along the line into the target. It pours without a pause between units. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#the-stream) |
-| Pixie tier | How good a pixie or a nixie is, 1 to 3: a higher tier sends more in a minute, reaches farther and flies higher. Not a tier of the technology tree. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#lines) |
-| Bound Tool | Cut: the helper that worked a station. The imp took its place. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#hands-and-helpers) |
-| Channel | Set aside: a link that poured molten metal into the station next door. A nixie carries molten metal now. | [M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md#open-questions) |
+| Helper | An imp, a pixie or a nixie: a small spirit that does the work of a player. An item until it is set onto a station or a storage. | [M_Helpers](../02_Systems/Transport/M_Helpers.md) |
+| Helpers mode | The state in which a player sets helpers, takes them off and lays their lines. It begins in the building menu. | [M_Helpers](../02_Systems/Transport/M_Helpers.md#the-helpers-mode) |
+| Imp | A helper that works a station that wants hands: a spirit bound into a Forged Head. What it makes is Standard. Until 2026-12-29 the word meant a walking carrier. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#imps) |
+| Pixie | A helper that sits on an output and sends what lies there along its line to one target, as wisps. It carries what is Shaped. | [M_Material_Transport](../02_Systems/Transport/M_Material_Transport.md#pixies) |
+| Nixie | A helper that sits on an output and sends what lies there along its line to one target, as a stream. It carries what is Shapeless, and is made from a pixie. | [M_Material_Transport](../02_Systems/Transport/M_Material_Transport.md#nixies) |
+| Line | The straight way from the output a pixie or a nixie sits on to its one target. | [M_Material_Transport](../02_Systems/Transport/M_Material_Transport.md#lines) |
+| Wisp | What a pixie sends: it takes one unit along the line, puts it into the target and vanishes. | [M_Material_Transport](../02_Systems/Transport/M_Material_Transport.md#wisps) |
+| Stream | What a nixie sends: a flow of something Shapeless along the line into the target. It pours without a pause between units. | [M_Material_Transport](../02_Systems/Transport/M_Material_Transport.md#the-stream) |
+| Helper tier | How good a helper is, 1 to 3: an imp of a higher tier works faster, a pixie or a nixie sends more in a minute, reaches farther and flies higher. Not a tier of the technology tree. | [M_Helpers](../02_Systems/Transport/M_Helpers.md#tiers) |
+| Merging | Making one helper of the next tier out of two equal ones, at the Spirit Stand. | [M_Helpers](../02_Systems/Transport/M_Helpers.md#making-and-merging) |
+| Cargo | The inventory of a pixie or a nixie that sits on a perch: one slot for the unit that is on its way. | [M_Material_Transport](../02_Systems/Transport/M_Material_Transport.md#what-is-sent-and-when) |
+| Bound Tool | Cut: the helper that worked a station. The imp took its place. | [M_Material_Processing](../02_Systems/Processing/M_Material_Processing.md#imps) |
+| Channel | Set aside: a link that poured molten metal into the station next door. A nixie carries molten metal now. | [M_Material_Transport](../02_Systems/Transport/M_Material_Transport.md#open-questions) |
 
 ## Weapons
 

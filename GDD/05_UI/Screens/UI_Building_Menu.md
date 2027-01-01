@@ -11,7 +11,7 @@ status: Draft
 
 ## Purpose
 
-Shows the stations and storages the team can build, what each one is for and what it costs, and leads to rearranging what stands. It opens with its button; the game goes on behind it.
+Shows the stations and storages the team can build, what each one is for and what it costs, and leads to rearranging what stands and to setting helpers. It opens with its button; the game goes on behind it.
 
 ## Elements
 
@@ -25,6 +25,7 @@ Shows the stations and storages the team can build, what each one is for and wha
 | `Price_Value` | Value | A line for each raw and one for the gold, each with what the team has: `4 Iron Ore (have 2)`. "Free" for a storage | [Building › Price and Size](../../06_Balancing/Building.md#price-and-size) |
 | `Build_Button` | Button | Closes the menu; the preview appears in front of the player ([UI_Placement_Preview](../World/UI_Placement_Preview.md)) | |
 | `Rearrange_Button` | Button | Closes the menu and begins rearranging | [M_Station_Building › Rearranging](../../02_Systems/Building/M_Station_Building.md#rearranging) |
+| `Helpers_Button` | Button | Closes the menu and begins the helpers mode | [M_Helpers › The Helpers Mode](../../02_Systems/Transport/M_Helpers.md#the-helpers-mode) |
 | `Close_Button` | Button | Back to the game | |
 
 ## States
@@ -39,7 +40,7 @@ Shows the stations and storages the team can build, what each one is for and wha
 
 ## Used By
 
-- [M_Station_Building](../../02_Systems/Building/M_Station_Building.md)
+- [M_Station_Building](../../02_Systems/Building/M_Station_Building.md), [M_Helpers](../../02_Systems/Transport/M_Helpers.md)
 
 ## Waits for Later Steps
 

@@ -103,7 +103,7 @@ One intent serves all three: whether an option is done at once or held is a prop
 
 ## Focus
 
-A mode of the game can give the three inputs other targets for a while. Building is the one that does ([_Building_Module › Placing](../Building/_Building_Module.md#placing)).
+A mode of the game can give the three inputs other targets for a while. Two do: building ([_Building_Module › Placing](../Building/_Building_Module.md#placing)) and the helpers mode ([_Transport_Module](../Transport/_Transport_Module.md#the-helpers-mode)).
 
 - **`PlayerInteractor.Focus`** takes an `InteractionFocus`: the targets on another physics layer, or one target that does not stand in the world. Null brings back the targets around the player.
 - **Every other rule stays:** the scan and its score on another layer, only on the ground, the target that is kept during a hold and behind a screen. A target of a focus writes its options like any other, so the prompt and the host's check need nothing new.
@@ -117,7 +117,7 @@ A mode of the game can give the three inputs other targets for a while. Building
 **Key statements**
 - `HoldProgress` is the count of one hold: the players at it, the progress in seconds of one player's work, and the time since the last player let go. It is plain C#.
 - `NetworkHold` runs it. It is a field of the target, opened in `OnInjected`, and there is one hold at a target at a time. It replicates the progress, who holds and how many may, and on the host it advances itself on the host tick for as long as somebody holds or progress is kept.
-- The target says the rest, through `IContinuousInteractable`: `TermsOf(optionId)` answers on every peer how long the hold takes, for how many players it is, and whether it goes on with the next round (`HoldTerms.Once`, `HoldTerms.Repeating`, and `HoldTerms.Struck` for [Struck Holds](#struck-holds)). `BeginHold(optionId)` is called when a hold begins at an empty bar, for a target that begins a job with it. `CompleteHold(optionId, playerId)` is what a full bar does. A hold that does not repeat has ended by then, and nothing follows the call: a pooled object may despawn itself in it. A target whose repeating hold has nothing more to do calls `NetworkHold.EndAll` there, and everybody lets go.
+- The target says the rest, through `IContinuousInteractable`: `TermsOf(optionId)` answers on every peer how long the hold takes, for how many players it is, and whether it goes on with the next round (`HoldTerms.Once`, `HoldTerms.Repeating`, and `HoldTerms.Struck` for [Struck Holds](#struck-holds)). `BeginHold(optionId)` is called when a hold begins of which nothing is kept, for a target that begins a job with it; it gives the share of the bar that somebody else has done already, such as an imp ([_Processing_Module › Imps](../Processing/_Processing_Module.md#imps)). `NetworkHold.Keep` is the other way round: what somebody else did is kept as if a player had just let go. `CompleteHold(optionId, playerId)` is what a full bar does. A hold that does not repeat has ended by then, and nothing follows the call: a pooled object may despawn itself in it. A target whose repeating hold has nothing more to do calls `NetworkHold.EndAll` there, and everybody lets go.
 - Beginning another option while somebody holds the first is refused, and progress that was kept for another option is lost.
 - `IsBusyFor(playerId)` is true when every place is taken and the player has none of them. A target writes `Busy` from it.
 - Each further player adds `ExtraPlayerSpeedBonus` of one player's speed. `Join` refuses when all places are taken.
@@ -339,9 +339,14 @@ namespace Armotheca.Interaction
         /// </summary>
         HoldTerms TermsOf(byte optionId);
 
-        /// <summary>Host: a hold of this option begins at an empty bar. For a target with a job that starts with the hold.</summary>
-        void BeginHold(byte optionId)
+        /// <summary>
+        /// Host: a hold of this option begins, and nothing of its bar is kept from before. For a target with a job that starts with the hold.
+        /// Gives the share of the bar that somebody else has done already, 0 to 1: the hold goes on from there. 0 for a hold that is struck,
+        /// whose player counts a bar of their own.
+        /// </summary>
+        float BeginHold(byte optionId)
         {
+            return 0f;
         }
 
         /// <summary>
@@ -504,7 +509,9 @@ namespace Armotheca.Interaction
         SomebodyThere = 13,
         BlocksTheWay = 14, // the cell in front of it or of another one, or it cuts something off
         TooFarAway = 15,
-        PriceMissing = 16
+        PriceMissing = 16,
+        NoHelper = 17, // this one and the next: why no helper can be set here
+        PlacesTaken = 18
     }
 }
 ```

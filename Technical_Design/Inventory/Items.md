@@ -98,6 +98,8 @@ classDiagram
         BaseDamage : int
         TreatmentLife : int
         HasMake : bool
+        Helper : HelperKind
+        HelperTier : int
         NameKey : string
         NewUnit(make) ItemValue
     }
@@ -249,6 +251,7 @@ classDiagram
 ## Items and Units
 
 - **`ItemValue`** is one unit, and `ItemValue.None` is no unit. What it holds, and that everything but the item stays empty on what is no material: [Reference Code](#unity-c-reference-code).
+- **Each tier of a helper is an item of its own** (`Helper`, `HelperTier`), so a unit of one carries nothing that a unit of another item does not, and stacks, recipes and names need no rule for it.
 - **A unit is made by its item.** `ItemDefinition.NewUnit()` gives a fresh unit without a clock.
 - **What a unit was made from** is its `Make`, a reference that is null for everything that does not keep it. Components, weapons and Turned Shafts do ([_Crafting_Module › Parts](../Crafting/_Crafting_Module.md#parts)).
 - **A material with a name for one of its conditions,** such as a Glowing Ingot ([M_Item_Conditions › Where Conditions Are Used](../../GDD/02_Systems/Inventory/M_Item_Conditions.md#where-conditions-are-used)), is a definition that points at its plain material (`Plain`) and names the conditions (`Conditions`). A unit of it points at the plain material and carries those conditions, so a Glowing Ingot whose heat is gone is an Iron Ingot without any step in between. `ItemValue.Form` is the definition a unit goes by: the one of `ItemDefinition.Forms` with the most conditions that the unit has, else the plain one. The name and the look follow it; the state, the marks and the stack size are read from the plain material.
@@ -276,7 +279,7 @@ Design: [M_Item › Stacks](../../GDD/02_Systems/Inventory/M_Item.md#stacks) and
 ## Material States
 
 - **`ItemValue.State`** is the state a unit is in now. It is the state of its item, apart from two cases the design names: a lump and a frozen liquid are solids (`IsFrozen`). What is no material has none.
-- **`MaterialRules.ShapeOf(unit)`** says how a unit is moved, from the state. `MaterialShape.None` is for a flame, for a material that drifts, and for what is no material: how a weapon or a helper is moved is decided by what moves it, when that returns.
+- **`MaterialRules.ShapeOf(unit)`** says how a unit is moved, from the state. `MaterialShape.None` is for a flame, for a material that drifts, and for what is no material: whether a component flies as a wisp is decided by what sends it ([_Transport_Module](../Transport/_Transport_Module.md#sending)).
 - **A material that drifts** ([M_Item › Shaped](../../GDD/02_Systems/Inventory/M_Item.md#shaped)) is the mark `Drifts` of the item.
 
 ---
@@ -334,6 +337,7 @@ What `Settle` answers, as the `ClockKind` that ended and the unit that remains:
 | `ItemDefinition` | `ItemId`, `Category`, `State`, `IsRaw`, `Bursts`, `Drifts`, `Plain` and `Conditions` of a material named for a condition | [_Item_List](../../GDD/03_Entities/Items/_Item_List.md) |
 | `ItemDefinition` | `StackSize` | [Inventory › Stack Sizes](../../GDD/06_Balancing/Inventory.md#stack-sizes) |
 | `ItemDefinition` | `ComesInStocks`, `BaseDamage`, `TreatmentLife` | [_Crafting_Module › Data](../Crafting/_Crafting_Module.md#data) |
+| `ItemDefinition` | `Helper`, `HelperTier` | [_Item_List › Helpers](../../GDD/03_Entities/Items/_Item_List.md#helpers) |
 | `ItemDefinition` | `Look` | Technical: the white block a unit is shown as ([White-Block Shapes](#white-block-shapes)) |
 | `ItemCatalog` | The definitions, in the order of the list | The editor script |
 | `MaterialSettings` | The length of each clock | [Inventory › Clocks](../../GDD/06_Balancing/Inventory.md#clocks) |
@@ -879,5 +883,4 @@ The other files of items:
 
 What `master` holds of items and this branch does not ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The tier of a helper,** and whether its unit carries more than that: with Transport.
 - **The tier, the colour and the icon of an item:** with Research, and with the art.

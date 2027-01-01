@@ -240,7 +240,7 @@ What they are: [M_Weapon_Naming](../../GDD/02_Systems/Crafting/M_Weapon_Naming.m
 ## HUD Hints
 
 - **`BackpackHint`** writes the button of `Player/Backpack` and its caption with the format of the prompt, and refreshes on `ButtonNames.OnChanged`.
-- **`BuildingHint`** does the same for the buttons of building, and follows the state of the `PiecePlacer` too.
+- **`BuildingHint`** does the same for the buttons of building, and follows the `PiecePlacer` and the `HelperTender` too.
 
 ## Player Name
 
@@ -286,7 +286,7 @@ What the window shows and does: [UI_Station_Window](../../GDD/05_UI/Screens/UI_S
 
 What it shows and does: [UI_Building_Menu](../../GDD/05_UI/Screens/UI_Building_Menu.md). What happens after it on the floor: [_Building_Module › Placing](../Building/_Building_Module.md#placing).
 
-- **`BuildingDesk`** has the selected `PieceDefinition`, which it keeps when the menu closes, and what the team has for a price. `Build` and `Rearrange` close the menu and hand over to the `PiecePlacer`.
+- **`BuildingDesk`** has the selected `PieceDefinition`, which it keeps when the menu closes, and what the team has for a price. `Build` and `Rearrange` close the menu and hand over to the `PiecePlacer`, `TendHelpers` to the `HelperTender` ([_Transport_Module › The Helpers Mode](../Transport/_Transport_Module.md#the-helpers-mode)).
 - **`PiecesPanel`** has one `PieceWidget` for each piece of the catalog. The submit button on a row goes on to `BuildButton`, if that can be pressed. `PiecePanel` shows the selected piece.
 - **`BuildingWords`** has the words: what a station makes, from its works in the words of its marker, the lines of the price, and a refusal of the host in the words of the prompt.
 - **Nothing moves until the button that opened the menu is let go.** On a gamepad it is a direction of the D-pad, and the menu would open one row farther (`BuildingScreen`).

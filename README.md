@@ -48,6 +48,7 @@ Armotheca_docs/
 - [Inventory](GDD/02_Systems/Inventory/_Inventory_System.md): the base system: what an item is, what a unit of material is, and what an inventory is, from a player's backpack to the floor
 - [Processing](GDD/02_Systems/Processing/_Processing_System.md): what a station does with what lies on it
 - [Building](GDD/02_Systems/Building/_Building_System.md): how stations and storages come onto the floor, and where they stand
+- [Transport](GDD/02_Systems/Transport/_Transport_System.md): the helpers that work a station and carry materials along lines
 - [Crafting](GDD/02_Systems/Crafting/_Crafting_System.md): how two components become a weapon, its two stats and its modifiers
 - [Orders](GDD/02_Systems/Orders/_Orders_System.md): the letters of the clients, and what they pay
 - [_Feature_List](GDD/01_Features/_Feature_List.md): all features with priority and milestone

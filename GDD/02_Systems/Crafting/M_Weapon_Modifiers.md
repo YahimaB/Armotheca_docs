@@ -116,7 +116,6 @@ What the design of modifiers holds on `master` and this branch does not have yet
 - **Fading,** with Exploration. An expedition counts for a weapon when its wielder enters a realm with it in a weapon slot, or puts it into a slot inside the realm; once per expedition, whoever carries the weapon and however often they go in and out. A treatment works to the end of its last expedition. After it the weapon carries nothing in that group until it is treated again. A weapon that stays in the workshop loses nothing. A treatment that has begun to fade can be put on anew, with the same modifier or another.
 - **A door that forecasts** which treatments the horde is hardened against and weak to, so that no treatment is the best one for long: with Exploration.
 - **Research:** each modifier is a research of its own. With Progression; until then the team can make every modifier that is in the game. The tier of each comes back with it.
-- **An imp that works a modifier in:** with Transport.
 - **How a modifier looks on a weapon:** its shape for Basic and Shape, a glow for the Element, a fitting for the Action. With the art.
 
 ## Open Questions

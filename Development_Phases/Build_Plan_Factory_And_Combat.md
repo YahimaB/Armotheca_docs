@@ -191,7 +191,7 @@ Start with [_Combat_Module](../Technical_Design/Combat/_Combat_Module.md), then 
 
 ## Left for Later
 
-- **The transport redesign** of 2026-12-29 is designed but not built ([M_Material_Transport](../GDD/02_Systems/Processing/M_Material_Transport.md)).
+- **The transport redesign** of 2026-12-29 is designed but not built ([M_Material_Transport](../GDD/02_Systems/Transport/M_Material_Transport.md)).
   - The build still has imps with their routes, Pipes with the film rule, and Hoppers. It has no input slots that fill during a job and no perches, and its data and code use the old names Wisp Snare, Smoke Wisp, Wisp Ink and Wisp Rune.
   - To build: pixies, nixies, lines and wisps in place of imps, Pipes and Hoppers; input slots and perches; the new works of the Spirit Stand; the four new names; the eight labs and their schemes; the saves of rooms.
   - [_Automation_Module](../Technical_Design/Automation/_Automation_Module.md) and [Test_Labs](../Technical_Design/Automation/Test_Labs.md) still describe the built state and are updated with the build.

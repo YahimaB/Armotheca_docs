@@ -91,7 +91,7 @@ The last three columns are the recipe ([M_Material_Processing › Recipes](../..
 | Verdant Essence | Essence |  |  | Essence Extractor | Verdant Essence Core |  |
 | Wire | Solid |  |  | Drawing Eye | Glowing Ingot |  |
 | Rivets | Solid |  |  | Rivet Stamp | Wire |  |
-| Harvest Rig | Solid |  |  | Rivet Stamp | Imp + Turned Shaft + Rivets |  |
+| Harvest Rig | Solid |  |  | Rivet Stamp | Imp Tier 1 + Turned Shaft + Rivets |  |
 | Molten Steel | Molten |  |  | Mingling Crucible | 2 Iron Ingot + Charcoal | Slag |
 | Cast Steel | Solid |  |  | Casting Bed | Molten Steel |  |
 | Flux | Powder |  |  | Grinding Maw | Slag + Obsidian |  |
@@ -165,13 +165,19 @@ The one material in the state Flame ([M_Item › Flame](../../02_Systems/Invento
 
 ## Helpers
 
-What works a station or moves a material without a player.
+What works a station or moves a material without a player ([M_Helpers](../../02_Systems/Transport/M_Helpers.md)). Each tier is an item of its own.
 
-| Helper |
-| --- |
-| Imp |
-| Pixie |
-| Nixie |
+| Helper | Made at | From |
+| --- | --- | --- |
+| Imp Tier 1 | Spirit Stand | Forged Head |
+| Imp Tier 2 | Spirit Stand | 2 Imp Tier 1 |
+| Imp Tier 3 | Spirit Stand | 2 Imp Tier 2 |
+| Pixie Tier 1 | Spirit Stand | Turned Shaft |
+| Pixie Tier 2 | Spirit Stand | 2 Pixie Tier 1 |
+| Pixie Tier 3 | Spirit Stand | 2 Pixie Tier 2 |
+| Nixie Tier 1 | Spirit Stand | Pixie Tier 1 + anything Shapeless |
+| Nixie Tier 2 | Spirit Stand | Pixie Tier 2 + anything Shapeless, or 2 Nixie Tier 1 |
+| Nixie Tier 3 | Spirit Stand | Pixie Tier 3 + anything Shapeless, or 2 Nixie Tier 2 |
 
 ## Catalysts
 
@@ -194,5 +200,4 @@ What the list holds on `master` and this branch does not have yet ([Rebuild_Plan
 
 - **The tier of every material:** with Research. **Where every raw comes from:** with Exploration.
 - **The Rejected Weapon,** the raw of Scrap. It is any finished weapon that the team puts into the Slime Vat, so it is a weapon and no item of its own; its row returns with the Slime Vat.
-- **What a helper is made from, what it does and how two are merged:** with Transport.
 - **The doc of the catalysts,** with their guardians and their pedestal: with Endgame.

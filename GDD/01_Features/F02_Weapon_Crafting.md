@@ -52,6 +52,7 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 - [M_Item](../02_Systems/Inventory/M_Item.md), [M_Item_Conditions](../02_Systems/Inventory/M_Item_Conditions.md): the units, states and clocks a chain has to handle.
 - [M_Material_Storage](../02_Systems/Inventory/M_Material_Storage.md): where a material waits between two stations.
 - [M_Station_Building](../02_Systems/Building/M_Station_Building.md): which stations and storages the team has, and how it arranges them.
+- [M_Helpers](../02_Systems/Transport/M_Helpers.md), [M_Material_Transport](../02_Systems/Transport/M_Material_Transport.md): helpers that work a station and carry materials along lines, so that a chain runs by itself.
 - [M_Inventory](../02_Systems/Inventory/M_Inventory.md), [M_Inventory_Player](../02_Systems/Inventory/M_Inventory_Player.md): every place an item can be, and the backpack that carries parts between them.
 - [M_Targeting](../02_Systems/Interaction/M_Targeting.md), [M_Instant_Interaction](../02_Systems/Interaction/M_Instant_Interaction.md), [M_Continuous_Interaction](../02_Systems/Interaction/M_Continuous_Interaction.md): the inputs at a station and at the bench.
 
@@ -72,6 +73,7 @@ Crafting is the tactile core of workshop life. Raw materials hauled from expedit
 - [UI_Timing_Bar](../05_UI/Hud/UI_Timing_Bar.md): when to strike.
 - [UI_Weapon_Modifiers](../05_UI/Widgets/UI_Weapon_Modifiers.md): what a weapon carries.
 - [UI_Building_Menu](../05_UI/Screens/UI_Building_Menu.md), [UI_Placement_Preview](../05_UI/World/UI_Placement_Preview.md): building a station and finding its place.
+- [UI_Lines](../05_UI/World/UI_Lines.md): which helper sends where.
 - [UI_Options](../05_UI/Screens/UI_Options.md): choosing what a station makes.
 - [UI_Station_Marker](../05_UI/World/UI_Station_Marker.md), [UI_Interaction_Prompt](../05_UI/Hud/UI_Interaction_Prompt.md): what a station does and what each input would do.
 
@@ -91,5 +93,4 @@ Which phase delivers what: [Development Roadmap](../../Development_Phases/Develo
 What the feature links on `master` and this branch does not have yet ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **What a weapon is good for in a fight:** with Combat. What clients want of it: [F01_Commissions](F01_Commissions.md).
-- **Helpers and lines** that carry a material and work a station ([M_Material_Transport](../02_Systems/Processing/M_Material_Transport.md)): with Transport.
 - **The technology tree** that unlocks stations, works and modifiers ([M_Research](../02_Systems/Progression/M_Research.md)): with Progression.

@@ -23,7 +23,7 @@ An item is anything an inventory can hold ([_Item_List](../../03_Entities/Items/
 
 - a material: a raw, a made material or a leftover. Only a material has a state, conditions and a clock ([Material States](#material-states), [M_Item_Conditions](M_Item_Conditions.md));
 - a component or a weapon. Each is one item, whatever it is made from;
-- a helper: an imp, a pixie or a nixie;
+- a helper: an imp, a pixie or a nixie ([M_Helpers](../Transport/M_Helpers.md)). Each tier of one is an item of its own;
 - a catalyst.
 
 What is built is not an item: a station or a storage stands in the world, and no inventory holds it. Neither is a letter, which stands on the board ([M_Letter_Flow › On the Board](../Orders/M_Letter_Flow.md#on-the-board)).
@@ -123,13 +123,13 @@ What a material container holds is seen from outside, on the floor and in the pi
 - [M_Inventory_Player](M_Inventory_Player.md): a slot of the backpack holds a stack, every unit in its material container.
 - [M_Material_Storage](M_Material_Storage.md): the state of a material says which storage takes it.
 - [M_Material_Processing](../Processing/M_Material_Processing.md): recipes take and give whole units.
+- [M_Material_Transport](../Transport/M_Material_Transport.md): what is Shaped flies as a wisp, what is Shapeless runs in a stream.
 
 ## Waits for Later Steps
 
 What the design of items holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **A helper that is set on a station or a perch** is part of it while it sits there, and an item again when a player takes it off: with Transport.
-- **The systems that use items:** the helpers that carry with Transport; when the team gets each state with Research.
+- **When the team gets each state:** with Research.
 - **How a unit and what its container holds look:** with the art.
 
 ## Open Questions

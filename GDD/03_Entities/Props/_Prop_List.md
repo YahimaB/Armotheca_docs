@@ -25,7 +25,7 @@ The props with a doc of their own.
 
 ## Stations
 
-What the four kinds are, and what all stations have in common: [M_Material_Processing](../../02_Systems/Processing/M_Material_Processing.md#station-kinds). What each product is made from: [_Item_List › Materials](../Items/_Item_List.md#materials) and [Components](../Items/_Item_List.md#components). The three that make components also work modifiers into them ([M_Weapon_Modifiers › Working One In](../../02_Systems/Crafting/M_Weapon_Modifiers.md#working-one-in)). How long each takes, who works it and its fire: [Processing › Stations](../../06_Balancing/Processing.md#stations). Their look: [L00_Props › Stations of the Technology Tree](../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#stations-of-the-technology-tree). None needs a doc of its own yet.
+What the four kinds are, and what all stations have in common: [M_Material_Processing](../../02_Systems/Processing/M_Material_Processing.md#station-kinds). What each product is made from: [_Item_List › Materials](../Items/_Item_List.md#materials) and [Components](../Items/_Item_List.md#components). The three that make components also work modifiers into them ([M_Weapon_Modifiers › Working One In](../../02_Systems/Crafting/M_Weapon_Modifiers.md#working-one-in)), and the Spirit Stand merges helpers ([M_Helpers › Making and Merging](../../02_Systems/Transport/M_Helpers.md#making-and-merging)). How long each takes, who works it and its fire: [Processing › Stations](../../06_Balancing/Processing.md#stations). Their look: [L00_Props › Stations of the Technology Tree](../../../Art_Direction/02_Locations/L00_Workshop/L00_Props.md#stations-of-the-technology-tree). None needs a doc of its own yet.
 
 "In the game" says whether the team can build the station on this branch ([M_Station_Building](../../02_Systems/Building/M_Station_Building.md)). One that is in the game makes everything its row names, and nothing else yet ([Waits for Later Steps](#waits-for-later-steps)).
 
@@ -41,7 +41,7 @@ What the four kinds are, and what all stations have in common: [M_Material_Proce
 | Essence Extractor | Maker | Draws the essence out of an essence core | Verdant Essence, Salamander Essence, Wraith Essence, Void Essence | Yes |
 | Drawing Eye | Maker | Pulls Hot iron through a rune eye | Wire | Yes |
 | Rivet Stamp | Maker | Stamps wire into rivets | Rivets, Harvest Rig |  |
-| Spirit Stand | Stand | Binds a spirit into what lies on it | Core | Yes |
+| Spirit Stand | Stand | Binds a spirit into what lies on it | Core, Imp, Pixie, Nixie | Yes |
 | Mingling Crucible | Mixer | Melts metals together by ratio | Molten Steel, Star-steel | Yes |
 | Casting Bed | Maker | Molten metal sets in rune moulds | Cast Steel | Yes |
 | Grinding Maw | Mixer | A stone maw chews rock to powder, and powders into one | Flux, Brimstone Powder, Blasting Powder | Yes |
@@ -68,6 +68,5 @@ What the four kinds are, and what all stations have in common: [M_Material_Proce
 
 What the list holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The helpers,** which the Spirit Stand also makes: with Transport.
 - **The roster of the other props,** each with its doc and its system: doors, portals, chutes and the merchant; the Great Crucible; the nodes of the realms; and the props that `master` names without a doc.
 - **The tier of a station,** and which of its works it learns later: with Research, in Progression.

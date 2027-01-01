@@ -7,13 +7,13 @@ status: Draft
 
 # Material Processing (Stations and Chains)
 
-> **System:** [_Processing_System](_Processing_System.md) · **Technical:** [_Processing_Module › Stations](../../../Technical_Design/Processing/_Processing_Module.md#stations), [Jobs](../../../Technical_Design/Processing/_Processing_Module.md#jobs), [Fires](../../../Technical_Design/Processing/_Processing_Module.md#fires)
+> **System:** [_Processing_System](_Processing_System.md) · **Technical:** [_Processing_Module › Stations](../../../Technical_Design/Processing/_Processing_Module.md#stations), [Jobs](../../../Technical_Design/Processing/_Processing_Module.md#jobs), [Fires](../../../Technical_Design/Processing/_Processing_Module.md#fires), [Imps](../../../Technical_Design/Processing/_Processing_Module.md#imps)
 
 ## Summary
 
 Raw materials pass through chains of stations and become the materials that weapons are made from. Each station does one kind of thing to a material. Some need hands, and some need a fire that has to be fed. Old materials keep going into new ones.
 
-**Contents:** [Station Kinds](#station-kinds) · [Stands](#stands) · [Works](#works) · [What a Station Holds](#what-a-station-holds) · [A Job](#a-job) · [Outputs](#outputs) · [Fires](#fires) · [Components](#components) · [Using a Station](#using-a-station)
+**Contents:** [Station Kinds](#station-kinds) · [Stands](#stands) · [Works](#works) · [What a Station Holds](#what-a-station-holds) · [A Job](#a-job) · [Outputs](#outputs) · [Fires](#fires) · [Imps](#imps) · [Components](#components) · [Using a Station](#using-a-station)
 
 ## Station Kinds
 
@@ -82,14 +82,15 @@ A lump goes back to the station that made the paste or the metal ([M_Item_Condit
 
 ## What a Station Holds
 
-A station has up to three inventories ([M_Inventory › Inventories](../Inventory/M_Inventory.md#inventories)), and beside it a leftover tray, if one of its works leaves something that has to be taken away.
+For its work a station has up to three inventories ([M_Inventory › Inventories](../Inventory/M_Inventory.md#inventories)), and beside it a leftover tray, if one of its works leaves something that has to be taken away.
 
 | Inventory | Slots | Item filter | Clocks | Who puts in and who takes out |
 | --- | --- | --- | --- | --- |
-| Input | One for each ingredient of the work | In each slot its own ingredient | Run | Players put in; the station uses units up |
-| Output | One | The product | Held up, every one | The station puts in; players take out |
-| Fuel, only with a hearth | One for Charcoal, one for an ember | Charcoal; an ember while the hearth is dark | None to run | Players put in; the fire uses units up |
+| Input | One for each ingredient of the work | In each slot its own ingredient | Run | Players and [lines](../Transport/M_Material_Transport.md#lines) put in; the station uses units up |
+| Output | One | The product | Held up, every one | The station puts in; players and lines take out |
+| Fuel, only with a hearth | One for Charcoal, one for an ember | Charcoal; an ember while the hearth is dark | None to run | Players and lines put in; the fire uses units up |
 
+- **Helpers that sit on it** have inventories of their own ([M_Helpers](../Transport/M_Helpers.md#the-three-helpers)).
 - **Every slot holds one stack** ([M_Item › Stacks](../Inventory/M_Item.md#stacks)). So one ingredient never takes the room of another, and a station can be loaded for many jobs at once.
 - **A unit in the input is not taken back** with a press. It comes out only when the station is set to a work that does not take it.
 - **A unit that sets or fades in the input,** so that the work does not take it any more, slides off and lies on the floor beside the station ([M_Item_Conditions › What Leaves Its Place](../Inventory/M_Item_Conditions.md#what-leaves-its-place)).
@@ -107,6 +108,7 @@ A job is one run of a work. The making of a component is a job in several strike
 - **A station that works alone** begins each job by itself, one after the other, for as long as it can.
 - **A station that wants hands** is pumped, struck, stirred or turned: a player holds, and the job begins with the hold ([M_Continuous_Interaction](../Interaction/M_Continuous_Interaction.md)). Whoever goes on holding goes on with the next job, until none can begin. Work that was let go is not lost: the units stay in the job.
 - **A second player speeds the work up** where the station allows it.
+- **An imp takes the place of a player** ([Imps](#imps)).
 
 Which is which, how long a job takes and how many players can work it: [Processing › Stations](../../06_Balancing/Processing.md#stations).
 
@@ -151,6 +153,17 @@ A hearth that runs empty glows on for a while, and Charcoal that arrives in time
 - **It is carried in an Ember Pot** and dies if the way is too long.
 - **It is used up as it is put into a dark hearth,** which then glows as one does that has just run empty: Charcoal that lies there or arrives in time catches.
 
+## Imps
+
+An imp is the helper that works a station that wants hands ([M_Helpers](../Transport/M_Helpers.md)). With one a station goes on by itself, as one that works alone does.
+
+- **It does whatever the station is set to:** a material, a component, a helper, or working a modifier in. It never sets the station to another work.
+- **It begins each job as soon as it can begin,** and goes on with the next. Where none can begin it waits, and the station says why as ever.
+- **Its tier is its pace.** The lowest is clearly slower than a player, the highest as fast as one.
+- **It makes plain strikes only,** so its components are Standard ([M_Processing_Mini_Game › What a Strike Gives](M_Processing_Mini_Game.md#what-a-strike-gives)). Only hands make a part better.
+- **It rests while a player holds.** The player takes over at once, also in the middle of a job, and goes on where the imp was. When nobody holds any more, the imp rests a moment longer and then goes on from there.
+- **It does no carrying and feeds no fire.** What the station needs is brought by players and by lines.
+
 ## Components
 
 The five components of the weapons are made at three stations like any material ([_Item_List › Components](../../03_Entities/Items/_Item_List.md#components)). What is different about them:
@@ -177,7 +190,7 @@ What each input does, by the rule for every target ([M_Targeting › The Three I
 
 ## Tunable Parameters
 
-Values: [Processing › Stations](../../06_Balancing/Processing.md#stations), [Lumps](../../06_Balancing/Processing.md#lumps) and [Fires](../../06_Balancing/Processing.md#fires); the clock of an ember: [Inventory › Clocks](../../06_Balancing/Inventory.md#clocks); how long loading takes: [Inventory › Storage](../../06_Balancing/Inventory.md#storage).
+Values: [Processing › Stations](../../06_Balancing/Processing.md#stations), [Lumps](../../06_Balancing/Processing.md#lumps), [Fires](../../06_Balancing/Processing.md#fires) and [Imps](../../06_Balancing/Processing.md#imps); the clock of an ember: [Inventory › Clocks](../../06_Balancing/Inventory.md#clocks); how long loading takes: [Inventory › Storage](../../06_Balancing/Inventory.md#storage).
 
 | Parameter | Meaning |
 | --- | --- |
@@ -185,6 +198,8 @@ Values: [Processing › Stations](../../06_Balancing/Processing.md#stations), [L
 | Max players | How many players can work a station together |
 | Jobs per piece of Charcoal | How many jobs a hearth does on one piece |
 | Glow | How long a hearth glows on without Charcoal |
+| Pace of an imp | How fast an imp of each tier works, compared with a player |
+| Rest after a player | How long an imp waits after the last player has let go |
 
 ## Feedback
 
@@ -213,13 +228,13 @@ Values: [Processing › Stations](../../06_Balancing/Processing.md#stations), [L
 - [M_Assembly](../Crafting/M_Assembly.md), [M_Weapon_Modifiers](../Crafting/M_Weapon_Modifiers.md): the bench is used like a station, and a modifier is a work of one.
 - [F07_Co_Op](../../01_Features/F07_Co_Op.md)
 - [M_Station_Building](../Building/M_Station_Building.md): how a station comes onto the floor, and what its fire does to a neighbour.
+- [M_Helpers](../Transport/M_Helpers.md), [M_Material_Transport](../Transport/M_Material_Transport.md): the helpers that work a station, and the lines that start and end at it.
 
 ## Waits for Later Steps
 
 What the design of stations holds on `master` and this branch does not have yet ([Rebuild_Plan](../../../Development_Phases/Rebuild_Plan.md#the-order)).
 
 - **The other stations.** Those that are not in the game yet are marked in [_Prop_List › Stations](../../03_Entities/Props/_Prop_List.md#stations).
-- **Helpers:** the imp that works a station that wants hands, set and taken off with the options; the perches on the outputs, where pixies and nixies sit; what a line brings and when. A line never sets a station to another work, and it does not send a unit whose clock would run in the input until the job can begin. With Transport.
 - **Which stations and works the team has:** with Research, in Progression.
 - **Where the raws come from:** with Exploration. Until then they lie in the workshop as test content.
 - **Saving what lies in a station,** its work and its fire: with the step that brings saving back.

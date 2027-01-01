@@ -18,7 +18,7 @@ Reminds players in the top right corner, left of the treasury ([UI_Treasury](UI_
 | Element | Type | Shows | Data source |
 | --- | --- | --- | --- |
 | `Backpack_Hint` | Label | The button and what it opens: `[I] Backpack` | The current button of the action ([UI_Controls](../Screens/UI_Controls.md)) |
-| `Building_Hint` | Label | `[B] Build`. While the player rearranges: `[B] Done`. While they place something: `[R] Turn` and `[B] Stop` | The same; [M_Station_Building › Player Input](../../02_Systems/Building/M_Station_Building.md#player-input) |
+| `Building_Hint` | Label | `[B] Build`. While the player rearranges or sets helpers: `[B] Done`. While they place something: `[R] Turn` and `[B] Stop` | The same; [M_Station_Building › Player Input](../../02_Systems/Building/M_Station_Building.md#player-input), [M_Helpers › Player Input](../../02_Systems/Transport/M_Helpers.md#player-input) |
 
 ## States
 
@@ -30,4 +30,4 @@ Display only.
 
 ## Used By
 
-- [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md), [M_Station_Building](../../02_Systems/Building/M_Station_Building.md)
+- [M_Inventory_Player](../../02_Systems/Inventory/M_Inventory_Player.md), [M_Station_Building](../../02_Systems/Building/M_Station_Building.md), [M_Helpers](../../02_Systems/Transport/M_Helpers.md)
