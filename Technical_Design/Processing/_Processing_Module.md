@@ -425,7 +425,7 @@ Design: [M_Material_Processing › Imps](../../GDD/02_Systems/Processing/M_Mater
 What a line asks a station ([_Transport_Module › Sending](../Transport/_Transport_Module.md#sending)). The station knows no line; it answers for a unit.
 
 - **Now:** whether it takes a unit says the filter of its input and its fuel, as for a player.
-- **At once** (`Workstation.BeginsWith`): whether a job begins by itself as soon as a unit like this comes. Something has to work there without a player and not rest, and the unit has to be all that a job waits for (`StationJobs.WaitsOnlyFor`): it is added to a copy of the input, which is asked the questions of `Stall`.
+- **At once** (`Workstation.BeginsWith`): whether a job begins by itself as soon as a unit like this comes. Something has to work there without a player and not rest, and the unit has to be all that a job waits for (`JobCheck.WaitsOnlyFor`): it is added to a copy of the input, which is asked the same questions as for `Stall`.
 - **Ever:** what any work of a `StationDefinition` can give, leave on the tray and take. Each kind of work says for itself what it can give (`AbstractStationWork.CanGive`).
 
 ---
@@ -514,6 +514,7 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Processing/Data/ProcessingSettings.cs` | The type of the asset `Settings_Processing` |
 | `Processing/Runtime/Workstation.cs` | The station as a target: its inventories and views, its hold, and what an option does |
 | `Processing/Runtime/StationJobs.cs` | The work a station is set to and the job that has begun: when one begins and ends, and why none does |
+| `Processing/Runtime/JobCheck.cs` | Whether a job can begin, with what lies there or with one unit more, and why not |
 | `Processing/Runtime/StationRunner.cs` | What fills the bars without a player: a station that works alone, and an imp |
 | `Processing/Runtime/ImpSeat.cs` | The place for an imp, and how fast the one there works |
 | `Processing/Runtime/JobPreview.cs` | What a job would give, worked out once for each change |

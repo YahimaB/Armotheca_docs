@@ -94,6 +94,7 @@ classDiagram
         Forms : IReadOnlyList~ItemDefinition~
         Conditions : MaterialConditions
         Look : ItemLook
+        FlowColor : Color
         ComesInStocks : bool
         BaseDamage : int
         TreatmentLife : int
@@ -338,7 +339,7 @@ What `Settle` answers, as the `ClockKind` that ended and the unit that remains:
 | `ItemDefinition` | `StackSize` | [Inventory › Stack Sizes](../../GDD/06_Balancing/Inventory.md#stack-sizes) |
 | `ItemDefinition` | `ComesInStocks`, `BaseDamage`, `TreatmentLife` | [_Crafting_Module › Data](../Crafting/_Crafting_Module.md#data) |
 | `ItemDefinition` | `Helper`, `HelperTier` | [_Item_List › Helpers](../../GDD/03_Entities/Items/_Item_List.md#helpers) |
-| `ItemDefinition` | `Look` | Technical: the white block a unit is shown as ([White-Block Shapes](#white-block-shapes)) |
+| `ItemDefinition` | `Look`, `FlowColor` | Technical: the white block a unit is shown as ([White-Block Shapes](#white-block-shapes)), and the colour of a stream of what is Shapeless ([_Transport_Module › The View](../Transport/_Transport_Module.md#the-view)) |
 | `ItemCatalog` | The definitions, in the order of the list | The editor script |
 | `MaterialSettings` | The length of each clock | [Inventory › Clocks](../../GDD/06_Balancing/Inventory.md#clocks) |
 

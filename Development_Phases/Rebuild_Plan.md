@@ -4,7 +4,7 @@
 
 **Focus:** Bring the game and its docs back one system at a time, simple systems first, so that every system that is back has a design doc, a technical doc and code that agree.
 
-**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Step 4: What Was Left Out](#step-4-what-was-left-out) · [Step 5: What Was Left Out](#step-5-what-was-left-out) · [Step 6: What Was Left Out](#step-6-what-was-left-out) · [Step 7: What Was Left Out](#step-7-what-was-left-out) · [Step 8: What Was Left Out](#step-8-what-was-left-out) · [Step 9: What Was Left Out](#step-9-what-was-left-out) · [Step 10: What Was Left Out](#step-10-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
+**Contents:** [Why](#why) · [The Branches](#the-branches) · [What Was Emptied](#what-was-emptied) · [How a System Comes Back](#how-a-system-comes-back) · [The Order](#the-order) · [Step 1: What Was Left Out](#step-1-what-was-left-out) · [Step 2: What Was Left Out](#step-2-what-was-left-out) · [Step 3: What Was Left Out](#step-3-what-was-left-out) · [Step 4: What Was Left Out](#step-4-what-was-left-out) · [Step 5: What Was Left Out](#step-5-what-was-left-out) · [Step 6: What Was Left Out](#step-6-what-was-left-out) · [Step 7: What Was Left Out](#step-7-what-was-left-out) · [Step 8: What Was Left Out](#step-8-what-was-left-out) · [Step 9: What Was Left Out](#step-9-what-was-left-out) · [Step 10: What Was Left Out](#step-10-what-was-left-out) · [Step 11: What Was Left Out](#step-11-what-was-left-out) · [Open Points for Later Steps](#open-points-for-later-steps) · [Rules for the Work](#rules-for-the-work)
 
 ---
 
@@ -72,7 +72,7 @@ A system depends only on systems that are back. Where its docs or its code on `m
 | 8 | Crafting | Components with a stock and a Quality, made in strikes; the assembly of two into a weapon, and its name; modifiers. With it the three stations a Core needs | Back, 2026-12-31. What was left out: [below](#step-8-what-was-left-out) |
 | 9 | Orders | Clients, letters, delivery, and the treasury of the team with gold and reputation: the way from a raw to a weapon to a client can be played | Back, 2026-12-31. What was left out: [below](#step-9-what-was-left-out) |
 | 10 | Building | The grid, and placing, moving and taking down stations and storages, for raws and gold; Blasting Powder beside a fire | Back, 2027-01-01. What was left out: [below](#step-10-what-was-left-out) |
-| 11 | Transport | Pixies with their wisps, nixies with their streams, imps and the Spirit Stand that makes them | In progress since 2027-01-01, in three parts: imps with the Spirit Stand, pixies with their lines, nixies |
+| 11 | Transport | Pixies with their wisps, nixies with their streams, imps and the Spirit Stand that makes them | Back, 2027-01-01. What was left out: [below](#step-11-what-was-left-out) |
 | 12 | Combat | The weapons in the slots, and what a player can be hit by | Not started |
 | 13 | Exploration | Realms, nodes, mobs and void rooms. Until then the raws lie in the workshop as test content | Not started |
 | 14 | Progression | Research, what gold buys, and saving. The treasury came back with step 9 | Not started |
@@ -394,7 +394,7 @@ What stayed on `master`, and what it waits for. Each doc says itself what it wai
 | --- | --- |
 | Void rooms with floors of their own, what is researched, what sits on a piece and leads to it, saving | [M_Station_Building › Waits](../GDD/02_Systems/Building/M_Station_Building.md#waits-for-later-steps), [_Building_Module › Waits](../Technical_Design/Building/_Building_Module.md#waits-for-later-steps) |
 | The price and the size of the stations that are not in the game yet. `master` has a price for each tier of the technology tree | Each with its station |
-| The rest of `Automation`: imps, links and their stops, the ways that imps walk, the labs | Step 11 |
+| The rest of `Automation`: imps and links | Came back changed with step 11 |
 | The workshop as a place ([L00_Workshop](../GDD/04_Locations/L00_Workshop/L00_Workshop.md)): the hall, its walls and exits. The building floor has the lanes of the hall already, between exits that are not there | Exploration |
 | The greybox generator. The pieces and their targets on the prefabs, the floor and the starting layout in `Workshop`, `Settings_Building` and the prefabs of the preview were made once by an editor script that is not kept; the definitions of the pieces are written by one that is | The first step whose content it writes |
 
@@ -422,6 +422,40 @@ Changed besides Building:
 - **What slides off a station** lands in the free cell in front of it.
 - **The scene:** the stations and storages that stood in rows are gone, the bench stands in the middle of the building floor, and the mailbox at its near edge. The test items have stacks of the raws that buildings cost.
 
+### Step 11: What Was Left Out
+
+Step 11 brought back what works without a player: the hub [_Transport_System](../GDD/02_Systems/Transport/_Transport_System.md) with [M_Helpers](../GDD/02_Systems/Transport/M_Helpers.md) and [M_Material_Transport](../GDD/02_Systems/Transport/M_Material_Transport.md), its [balancing sheet](../GDD/06_Balancing/Transport.md), the interface [UI_Lines](../GDD/05_UI/World/UI_Lines.md), and the imp at its station ([M_Material_Processing › Imps](../GDD/02_Systems/Processing/M_Material_Processing.md#imps)). On the technical side the [Transport module](../Technical_Design/Transport/_Transport_Module.md) is new, and Processing, Building, Interaction, Inventory and UI got their parts of it. In the game the Spirit Stand makes and merges imps, pixies and nixies; a player sets them in a mode of its own and lays their lines, and a chain runs by itself from a raw to a component.
+
+What stayed on `master`, and what it waits for. Each doc says itself what it waits for; this table links it, and holds what no doc owns:
+
+| Left out | Waits for |
+| --- | --- |
+| Helpers that come with a void room, a contract or the merchant; lines in a void room; saving helpers and lines | [M_Helpers › Waits](../GDD/02_Systems/Transport/M_Helpers.md#waits-for-later-steps), [M_Material_Transport › Waits](../GDD/02_Systems/Transport/M_Material_Transport.md#waits-for-later-steps), [_Transport_Module › Waits](../Technical_Design/Transport/_Transport_Module.md#waits-for-later-steps) |
+| `Test_Labs`, the scenes with running chains for every tier | Exploration, whose combat arena is one of them |
+| The greybox generator. The perches, the seats and the helper targets on the prefabs, the sender and the view in `Workshop`, `Settings_Transport` and the prefabs of the threads were made once by editor scripts that are not kept | The first step whose content it writes |
+
+What the build on `master` did differently, each told where it is built:
+
+- **Imps walked and carried,** and channels, hoppers and pipes were links. The design had replaced both already ([_Transport_Module › Architecture](../Technical_Design/Transport/_Transport_Module.md#architecture--implementation-approaches)). Nothing of that code came back, the finding of ways neither.
+- **Lines were one list of the floor,** and a stop was the number of a piece and a port. A perch has its own line now.
+
+The owner's decisions of 2027-01-01 in this step, each told in its doc:
+
+- **Three parts:** imps with the Spirit Stand, pixies with their lines, nixies.
+- **Helpers are set and lines laid in a mode of its own** ([The Helpers Mode](../GDD/02_Systems/Transport/M_Helpers.md#the-helpers-mode)).
+- **Kiln, Forge and Crucible are tall** ([Flight Heights](../GDD/02_Systems/Transport/M_Material_Transport.md#flight-heights)).
+- **The Spirit Stand makes helpers by hand** ([Making and Merging](../GDD/02_Systems/Transport/M_Helpers.md#making-and-merging)).
+- **Pixies carry components, and a Rack takes them** ([M_Material_Storage](../GDD/02_Systems/Inventory/M_Material_Storage.md#the-five-storages)). Joining weapons stays with the players.
+- **An imp rests while a player holds** ([M_Material_Processing › Imps](../GDD/02_Systems/Processing/M_Material_Processing.md#imps)).
+- **Helpers go into the backpack** when what they sit on is taken down ([Moving and Taking Down](../GDD/02_Systems/Transport/M_Helpers.md#moving-and-taking-down)).
+- **What cools or sets waits** until a job begins with it at once and by itself ([What Is Sent, and When](../GDD/02_Systems/Transport/M_Material_Transport.md#what-is-sent-and-when)).
+
+Changed besides Transport:
+
+- **A hold can go on from what somebody else has done** ([_Interaction_Module › Holds](../Technical_Design/Interaction/_Interaction_Module.md#holds)).
+- **Every piece has a number** that names it for the whole session ([_Building_Module › Pieces](../Technical_Design/Building/_Building_Module.md#pieces)).
+- **The building menu** redraws only when a raw that some price names is another number, and a few times a second at most.
+
 ## Open Points for Later Steps
 
 - **The rules of a session stand in a feature doc,** [F07_Co_Op › The Session](../GDD/01_Features/F07_Co_Op.md#the-session), by the owner's decision of 2026-12-30. A feature has no rules of its own by the docs' own rule, and these have no system: they want a mechanic doc once a second rule set about sessions appears.
@@ -431,7 +465,7 @@ Changed besides Building:
 - **Docs that return from `master` speak of named inventories and groups of slots** (the workstation inventory, the mob inventory, the node inventory). Each is rewritten when it returns: a group of slots there is an inventory here.
 - **Docs that return from `master` link the storages in Processing.** `M_Material_Storage` stands in Inventory here, and its numbers in the sheet of Inventory. Where a doc that returns speaks of a raw storage that holds one raw only, correct it: the Raw Shelf mixes ([M_Material_Storage › Keeping to One Material](../GDD/02_Systems/Inventory/M_Material_Storage.md#keeping-to-one-material)).
 - **`master` says "store" for a storage,** in its docs and in its code (`MaterialStore`, `StoreDefinition`, `store.rack`). Whatever returns says "storage".
-- **The slot counts of `master` were balanced for one unit in a slot.** The player inventory has its new values since step 5, the storages since step 6 and the stations since step 7. What a helper carries gets its value when it returns. The stack sizes themselves are first values ([Inventory › Stack Sizes](../GDD/06_Balancing/Inventory.md#stack-sizes)).
+- **The slot counts of `master` were balanced for one unit in a slot.** The player inventory has its new values since step 5, the storages since step 6 and the stations since step 7. The stack sizes themselves are first values ([Inventory › Stack Sizes](../GDD/06_Balancing/Inventory.md#stack-sizes)).
 - **A larger backpack** waits for Progression ([M_Inventory_Player › A Larger Backpack](../GDD/02_Systems/Inventory/M_Inventory_Player.md#a-larger-backpack), and its open question of where it is bought). `M_Currencies` of `master` does not name it among what gold is spent on yet.
 
 ## Rules for the Work

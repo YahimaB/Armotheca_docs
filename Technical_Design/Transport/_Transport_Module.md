@@ -77,6 +77,7 @@ classDiagram
         Piece : GridPiece
         Perches : SlotInventory
         Cargo : SlotInventory
+        Stream : SlotInventory
         Port : LinePort
         HelperAt(perch) ItemValue
         LineOf(perch) LineState
@@ -148,6 +149,9 @@ classDiagram
     class LinesView {
         <<component, View>>
     }
+    class FlightsView {
+        <<component, View>>
+    }
     class LineLayingView {
         <<component, View>>
     }
@@ -186,6 +190,7 @@ classDiagram
     LineLayer ..> PlayerLines : asks the host
     PlayerLines ..> LineOrder : uses, on the host
     LinesView ..> FloorLines : shows
+    FlightsView ..> FloorLines : shows
     LineLayingView ..> LineLayer : shows
 ```
 
@@ -195,8 +200,8 @@ classDiagram
 
 ## Technical Specifications
 
-- **Budget:** 0.5 ms a tick on the host for all lines of the floor together. A hundred busy lines take 0.05 ms on average in the Editor.
-- **One loop for the whole floor** (`LineSender`), and no `Update` and no tick for a perch. An output with nothing to send is looked at five times a second.
+- **Budget:** 0.5 ms a tick on the host for all lines of the floor together. In the Editor a hundred busy lines take 0.05 ms on average, and 0.6 ms in a tick in which all outputs send at once. Spreading them over several ticks would tear gaps into the streams.
+- **One loop for the whole floor** (`LineSender`), and no `Update` and no tick for a perch. A perch with nothing to send is looked at five times a second.
 - **Traffic:** a unit costs its slot at the start, the cargo twice and its slot at the target. A line that waits costs nothing. Where a wisp is nobody sends.
 - **Exact rules:** ends and corners are counted in half cells, as whole numbers, so that every peer comes to the same answer.
 
@@ -233,7 +238,8 @@ Design: [M_Material_Transport › Perches](../../GDD/02_Systems/Transport/M_Mate
 
 - **A helper that sits is a unit in an inventory of the piece,** one in each slot. The filter refuses a slot that is filled, because a stack of helpers would fit into it.
 - **The seat of an imp** belongs to the station ([_Processing_Module › Imps](../Processing/_Processing_Module.md#imps)), the perches to `HelperPerches`. They come in the order of the outputs: those of the product, then that of the leftover tray.
-- **The cargo** is a second inventory with a slot for each perch: what the helper there has under way. Its filter lets go what the helper cannot carry any more, so a frozen block that thaws in the air runs away.
+- **The cargo** is an inventory with a slot for each perch: what the helper there has under way. There are two, because what holds clocks up is an inventory: in `Cargo`, that of the pixies, they run, and `Stream`, that of the nixies, holds them up. A perch sends nothing while anything lies in either.
+- **The filter of the cargo** lets go what the helper cannot carry any more, so a frozen block that thaws in the air runs away.
 - **Nothing is done for a piece that goes:** helpers and cargo are among its contents, and `FloorBuilder.TakeDown` puts them where they belong ([_Building_Module › Building](../Building/_Building_Module.md#building)).
 
 ---
@@ -261,6 +267,8 @@ Design: [M_Material_Transport › What Is Sent, and When](../../GDD/02_Systems/T
 - **Into which inventory** a unit goes says `UnitOptions.TakerOf`, the rule a player gives by ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
 - **What fades or sets** (`LinePort.KeepsFresh`): a storage has to hold its clock up. A station is asked whether a job begins at once and by itself with such a unit ([_Processing_Module › Lines](../Processing/_Processing_Module.md#lines)), and only one is under way to it at a time.
 - **A flight** (`Flight`) remembers its target and when it arrives. It is the host's alone and ends the same whatever becomes of the line or the helper. What the target does not take is dropped in the free cell in front of it.
+- **A wisp arrives** after the length of its line at the flight speed of its tier. **A stream** takes the whole interval of the tier for a unit, however long the line is, and the next unit leaves with the tick in which the last one arrives.
+- **One unit leaves an output in a tick.** Where a pixie and a nixie are ready in the same one, the stream can lose that tick.
 - **A player can be faster:** the room is kept from other lines only. Then the unit lands in front of the target too.
 
 ---
@@ -282,8 +290,10 @@ Design: [M_Helpers › The Helpers Mode](../../GDD/02_Systems/Transport/M_Helper
 
 Design: [UI_Lines](../../GDD/05_UI/World/UI_Lines.md).
 
-- **`LinesView`,** one in the scene, draws every line as three thin blocks. It places them anew when a line or the floor has changed, and is off while nothing flies.
+- **`LinesView`,** one in the scene, draws every line as three thin blocks. It places them anew when a line or the floor has changed.
+- **`FlightsView`** beside it shows what is on its way, and is off while nothing is.
 - **A wisp** begins when the peer sees the cargo filled and takes as long as the host says such a flight takes, without a message of its own. It waits at the end until the cargo is empty.
+- **A stream** is the thread of its line, thicker and in the colour of the material (`ItemDefinition.FlowColor`, a value of the white-block look). It ends a moment after the cargo is empty, so that it does not flicker between two units.
 - **`LineLayingView`,** made below the local character, shows the thread that is being laid and the ring of its reach.
 - **How high** a line of each tier is seen is a technical value of `LineTier`; the rules know the tier only.
 
@@ -316,8 +326,8 @@ Design: [UI_Lines](../../GDD/05_UI/World/UI_Lines.md).
 
 | Event | Raised when | Consumed by |
 | --- | --- | --- |
-| `FloorLines.OnChanged` | On every peer: a helper has come or gone, or a line is another one | `LinesView` |
-| `FloorLines.OnCargoChanged` | On every peer: a unit has left or arrived | `LinesView` |
+| `FloorLines.OnChanged` | On every peer: a helper has come or gone, or a line is another one | `LinesView`, `FlightsView` |
+| `FloorLines.OnCargoChanged` | On every peer: a unit has left or arrived | `FlightsView` |
 | `HelperTender.OnChanged` | For the local player: the state is another one | The hint on the HUD, `LineLayingView` |
 | `PlayerLines.OnRefused` | For the local player: the line they laid last is not there; carries the reason | The messages |
 
@@ -344,7 +354,8 @@ No other module implements or derives from a type of this one, so nothing is lis
 | `Transport/Runtime/HelperTender.cs`, `TenderState.cs` | The local player in the helpers mode |
 | `Transport/Runtime/LineLayer.cs` | The line the local player has taken up, and where it would go |
 | `Transport/Runtime/PlayerLines.cs` | What one player asks the host for, and the refusal |
-| `Transport/View/LinesView.cs`, `LineThread.cs`, `LinePath.cs`, `Wisp.cs` | The lines and what flies along them |
+| `Transport/View/LinesView.cs`, `LineThread.cs`, `LinePath.cs` | The threads of the lines |
+| `Transport/View/FlightsView.cs`, `Wisp.cs`, `PouredStream.cs` | What is on its way along them |
 | `Transport/View/LineLayingView.cs` | The line that is being laid |
 | `Transport/TransportSessionInstaller.cs` | Registers in the session scope: `TransportSettings`, `LineSender`, `LineMatch`, `FloorLines`, `LineOrder` |
 | `Transport/TransportPlayerInstaller.cs` | Registers in the local player scope: `PlayerLines`, `LineLayer`, `HelperTender`; makes the preview |
@@ -360,9 +371,10 @@ No other module implements or derives from a type of this one, so nothing is lis
 - **EditMode (`CargoRulesTests`):** what each helper carries.
 - **EditMode (`LineOrderTests`),** without a network: laying, refusals, ends that move, a target that is taken down.
 - **EditMode (`LineSenderTests`),** without a network, tick by tick: turns, kept room, what fades, a work that is changed while a unit is on its way, and a measurement of a hundred busy lines.
+- **EditMode (`StreamTests`),** the same for nixies: pouring back to back at each tier, what sets slower than it pours, a target that has changed meanwhile.
 - **EditMode (`LineLayerTests`, `HelperOptionsTests`):** what a player points at; what is offered with every kind of helper, and that it fits into the list.
 - **EditMode (`TransportSheetTests`):** the settings against the sheet.
-- **PlayMode (`HelperTests`, `LineTests`):** an imp set by key press; a chain of imps and pixies from ore to a Blade in a Rack; a line laid, stopped, put back and taken away by key press; a refusal of the host.
+- **PlayMode (`HelperTests`, `LineTests`):** an imp set by key press; a chain of imps and pixies from ore to a Blade in a Rack; an essence over a Tank to a Core, and Molten Steel into a Casting Bed; a line laid, stopped, put back and taken away by key press; a refusal of the host.
 - **PlayMode, second process (`TwoPlayerHelperTests`, `TwoPlayerLineTests`):** a guest who joins late sees the imp, its job, the lines and one that stands still, and lays one.
 
 ---

@@ -105,6 +105,7 @@ A nixie carries everything that is Shapeless ([M_Item › Shapeless](../Inventor
 - **A nixie draws what lies on its output into a stream** that rises to the height of the line, runs along it and pours into the target. The material flows bare, without a Ladle or a Phial.
 - **A stream pours without a pause.** For as long as there is something to send and the target has room, one unit follows the other without a gap. Then the stream stops, and it runs again by itself.
 - **It is still counted in units.** A unit has arrived when all of it has poured in.
+- **What sets has to wait for its job** all the same ([What Is Sent, and When](#what-is-sent-and-when)): Molten Steel pours into a Casting Bed one unit for each job.
 - **Nothing sets or fades in a stream:** the clock of a unit does not run while it pours.
 
 ## Tunable Parameters
