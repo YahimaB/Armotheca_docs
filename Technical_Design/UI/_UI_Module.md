@@ -254,7 +254,7 @@ What the list shows and does: [UI_Options](../../GDD/05_UI/Screens/UI_Options.md
 - **`OptionsScreen`** is a screen of the in-game prefab, with one `OptionWidget` for each entry of `PlayerInteractor.Options` ([_Interaction_Module › The Three Inputs](../Interaction/_Interaction_Module.md#the-three-inputs)). It refreshes on `OnPromptChanged`. The entries are empty also when the target is gone or out of reach, so the screen asks for nothing else before it closes.
 - **The list closes before the choice is sent** (`PlayerInteractor.Choose`), because an option may open a screen of its own.
 - **The selection follows the ID of the option, not the row.** If that option is gone nothing is selected, so a press that was meant for it does no other.
-- **`OptionWords`** writes the words of an option for the prompt and for the list. What goes into a work of a station stands in the details of its row, from `StationWords`.
+- **`OptionWords`** writes the words of an option for the prompt and for the list. What goes into a work of a station stands in the details of its row, from `StationWords`, and where the line of a helper leads, from `HelperWords`.
 
 ## Storage
 
@@ -290,7 +290,7 @@ What it shows and does: [UI_Building_Menu](../../GDD/05_UI/Screens/UI_Building_M
 - **`PiecesPanel`** has one `PieceWidget` for each piece of the catalog. The submit button on a row goes on to `BuildButton`, if that can be pressed. `PiecePanel` shows the selected piece.
 - **`BuildingWords`** has the words: what a station makes, from its works in the words of its marker, the lines of the price, and a refusal of the host in the words of the prompt.
 - **Nothing moves until the button that opened the menu is let go.** On a gamepad it is a direction of the D-pad, and the menu would open one row farther (`BuildingScreen`).
-- **`BuildingAnnouncer`** tells in messages what the host refused, and of powder beside a fire.
+- **`BuildingAnnouncer`** tells in messages what the host refused, and of powder beside a fire. `LineAnnouncer` does so for a line that the host has not laid.
 
 ## Letter Board
 
@@ -430,7 +430,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | --- | --- |
 | `UI/Common/UiScope.cs`, `GameUiScope.cs` | The two containers of the interface; they add nothing to their base |
 | `UI/Common/UiInstaller.cs` | Registers in `UiScope`: the navigator, the notice service, the connector, the lobby search, and the entry points `SessionScreens`, `BackKey`, `SelectionKeeper` and `GameUiOpener` |
-| `UI/Common/GameUiInstaller.cs` | Registers in `GameUiScope`: the entry points `GameScreens`, `SlotSelection`, `LetterDesk`, `PinnedLetter`, `BuildingDesk`, `MessageFeed`, `LetterAnnouncer` and `BuildingAnnouncer`, and the service `SlotExchange` |
+| `UI/Common/GameUiInstaller.cs` | Registers in `GameUiScope`: the entry points `GameScreens`, `SlotSelection`, `LetterDesk`, `PinnedLetter`, `BuildingDesk`, `MessageFeed`, `LetterAnnouncer`, `BuildingAnnouncer` and `LineAnnouncer`, and the service `SlotExchange` |
 | `UI/Common/GameUiOpener.cs` | Creates and removes `PF_UI_Game` with the local player's scope |
 | `UI/Common/UiNavigator.cs` | The open screens, the way back, the ground screen, the input context |
 | `UI/Common/SessionScreens.cs` | Opens the screen of the session's state and shows why a session ended |
@@ -469,6 +469,7 @@ The other files, with their path from `Assets/_Project/Scripts`; the sections ab
 | `UI/Building/BuildingScreen.cs`, `BuildingDesk.cs` | The building menu, and what its parts share |
 | `UI/Building/PiecesPanel.cs`, `PieceWidget.cs`, `PiecePanel.cs`, `BuildButton.cs` | The list of what can be built, one row of it, the selected one, and the button that begins placing it |
 | `UI/Building/BuildingWords.cs`, `BuildingAnnouncer.cs` | The words about building, and the messages |
+| `UI/Helpers/HelperWords.cs`, `LineAnnouncer.cs` | The words about helpers and lines, and the message of a refusal |
 | `UI/Building/BuildingHint.cs` | The hint of the buttons that belong to building |
 | `UI/Letters/LetterBoardScreen.cs`, `LetterDesk.cs` | The letter board, and what its parts share |
 | `UI/Letters/LettersPanel.cs`, `LetterWidget.cs`, `LetterPanel.cs` | The list of the letters, one row of it, and the selected letter |

@@ -19,7 +19,7 @@ Lists everything the options button can do at a target that has several options.
 | --- | --- | --- | --- |
 | `Title` | Title | The name of the target | [M_Targeting › The Target](../../02_Systems/Interaction/M_Targeting.md#the-target) |
 | `Options_List` | List of Rows | One row for each option, in the words of the prompt: `Take a stack ×8`, `Make Flux` | The target |
-| `Details_Value` | Value in a row | At a work of a station what goes in, with the number of units: `2 Iron Ingot + Charcoal`. For `Work in a modifier` not every material is named: `Blade / Sword + a modifier's material` | [_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials) |
+| `Details_Value` | Value in a row | At a work of a station what goes in, with the number of units: `2 Iron Ingot + Charcoal`. For `Work in a modifier` not every material is named: `Blade / Sword + a modifier's material`. At a helper in the helpers mode where its line leads: `to Rack`, or `to Rack, stopped: Crosses another line`, so that two equal helpers can be told apart | [_Item_List › Materials](../../03_Entities/Items/_Item_List.md#materials) |
 | `Close_Button` | Button | Back to the game | — |
 
 ## States
@@ -37,4 +37,4 @@ Lists everything the options button can do at a target that has several options.
 
 ## Used By
 
-- [M_Targeting](../../02_Systems/Interaction/M_Targeting.md), [M_Material_Processing](../../02_Systems/Processing/M_Material_Processing.md)
+- [M_Targeting](../../02_Systems/Interaction/M_Targeting.md), [M_Material_Processing](../../02_Systems/Processing/M_Material_Processing.md), [M_Helpers](../../02_Systems/Transport/M_Helpers.md)

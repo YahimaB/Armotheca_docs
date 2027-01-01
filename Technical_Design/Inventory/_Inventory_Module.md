@@ -337,6 +337,7 @@ Every method of `InventoryTransfer` runs on the host. Each returns how many unit
 - **The count `InventoryTransfer.AsManyAsFit`** makes a move take all there is room for: a press and a hold use the same methods.
 - **`Move`** takes units of one slot. Which stack of a backpack goes where is said by whoever moves it ([_Interaction_Module › Moving Units](../Interaction/_Interaction_Module.md#moving-units)).
 - **`Swap`** lets two whole stacks change places where each slot takes the other's stack. One of the two may be free, which makes it a move into a named slot: a weapon into its weapon slot.
+- **`MoveOneInto`** takes one unit into exactly the slot that is named, where each slot is a place of its own, such as a perch or the cargo of a helper.
 - **`Create`** makes units in an inventory; what does not fit is not made. New Blasting Powder joins powder there that is set off, with its clock: the product of a job that began before would be lost otherwise. **`UseUp`** takes units of one slot out for good, as they lie there: it settles nothing first, so whoever has just seen that they are what it needs uses those very units.
 - **`Pick`** takes units of a loose stack into an inventory, and **`Drop`** lands units of a slot in the scene ([The Scene Inventory](#the-scene-inventory)).
 - **Two at once:** the host carries out intents in the order they arrive. The second finds the stack gone or the room taken and moves nothing.
@@ -662,7 +663,7 @@ The other files of the module, with their path from `Assets/_Project/Scripts`; t
 
 What the module holds in the design of `master` and not here ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)).
 
-- **The inventories of mobs, nodes and helpers,** each with its system ([_Inventory_System › Every Inventory](../../GDD/02_Systems/Inventory/_Inventory_System.md#every-inventory)).
+- **The inventories of mobs and nodes,** each with its system ([_Inventory_System › Every Inventory](../../GDD/02_Systems/Inventory/_Inventory_System.md#every-inventory)).
 - **A scene inventory for each scene,** and a directory that gives the one a position lies in: with the second scene, in Exploration. With it, the loose stacks of a scene that is discarded.
 - **Loose units that go into the backpack of a player who walks over them:** with the first thing that drops such units.
 - **An inventory that grows:** a larger backpack that is bought ([M_Inventory_Player › A Larger Backpack](../../GDD/02_Systems/Inventory/M_Inventory_Player.md#a-larger-backpack)), with Progression. `SlotInventory.SlotCount` is fixed when it is made and the panels of the interface make their slots once, so both have to learn to grow; the replicated list already can.

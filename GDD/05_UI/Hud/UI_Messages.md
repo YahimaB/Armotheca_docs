@@ -30,6 +30,7 @@ Tells every player in a short line what has just happened to the team, wherever 
 | A letter was missed | `City Garrison: letter missed, −8 reputation` | Bad |
 | Powder beside a fire begins to give way ([M_Station_Building › Neighbours](../../02_Systems/Building/M_Station_Building.md#neighbours)) | `Blasting Powder beside a fire: Bin` | Bad |
 | The host did not build or move what this player set down. Only this player is told | `Not built: No room` | Bad |
+| The host did not lay the line of this player's helper. Only this player is told | `Line not laid: Something is in the way` | Bad |
 
 The reputation stands there only where some is lost. What each means: [M_Letter_Flow](../../02_Systems/Orders/M_Letter_Flow.md).
 
@@ -45,4 +46,4 @@ Display only.
 
 ## Used By
 
-- [M_Letter_Flow](../../02_Systems/Orders/M_Letter_Flow.md), [M_Currencies](../../02_Systems/Progression/M_Currencies.md), [M_Station_Building](../../02_Systems/Building/M_Station_Building.md)
+- [M_Letter_Flow](../../02_Systems/Orders/M_Letter_Flow.md), [M_Currencies](../../02_Systems/Progression/M_Currencies.md), [M_Station_Building](../../02_Systems/Building/M_Station_Building.md), [M_Material_Transport](../../02_Systems/Transport/M_Material_Transport.md)

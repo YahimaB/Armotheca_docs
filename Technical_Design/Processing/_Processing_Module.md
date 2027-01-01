@@ -10,7 +10,7 @@ status: Draft
 
 > **Design:** [_Processing_System](../../GDD/02_Systems/Processing/_Processing_System.md) · **Map:** [_Module_Map](../_Module_Map.md) · **Overview:** [Technical Overview](../Technical_Overview.md)
 
-**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Stations](#stations) · [Works](#works) · [Jobs](#jobs) · [Strikes](#strikes) · [The Bench](#the-bench) · [Windows](#windows) · [Fires](#fires) · [Imps](#imps) · [What Can Be Made](#what-can-be-made) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Adding a Station](#adding-a-station) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
+**Contents:** [Scope](#scope) · [Class Diagram](#class-diagram) · [Technical Specifications](#technical-specifications) · [Architecture](#architecture--implementation-approaches) · [Stations](#stations) · [Works](#works) · [Jobs](#jobs) · [Strikes](#strikes) · [The Bench](#the-bench) · [Windows](#windows) · [Fires](#fires) · [Imps](#imps) · [Lines](#lines) · [What Can Be Made](#what-can-be-made) · [Data](#data) · [Networking](#networking) · [Events](#events) · [Adding a Station](#adding-a-station) · [Reference Code](#unity-c-reference-code) · [Testing Notes](#testing-notes) · [Waits for Later Steps](#waits-for-later-steps)
 
 ## Scope
 
@@ -420,6 +420,16 @@ Design: [M_Material_Processing › Imps](../../GDD/02_Systems/Processing/M_Mater
 
 ---
 
+## Lines
+
+What a line asks a station ([_Transport_Module › Sending](../Transport/_Transport_Module.md#sending)). The station knows no line; it answers for a unit.
+
+- **Now:** whether it takes a unit says the filter of its input and its fuel, as for a player.
+- **At once** (`Workstation.BeginsWith`): whether a job begins by itself as soon as a unit like this comes. Something has to work there without a player and not rest, and the unit has to be all that a job waits for (`StationJobs.WaitsOnlyFor`): it is added to a copy of the input, which is asked the questions of `Stall`.
+- **Ever:** what any work of a `StationDefinition` can give, leave on the tray and take. Each kind of work says for itself what it can give (`AbstractStationWork.CanGive`).
+
+---
+
 ## What Can Be Made
 
 Design: [M_Commission_Criteria › Only What the Team Can Make](../../GDD/02_Systems/Orders/M_Commission_Criteria.md#only-what-the-team-can-make).
@@ -545,7 +555,6 @@ No other module implements or derives from a type of this one, so nothing is lis
 What the module holds on `master` and not here ([Rebuild_Plan](../../Development_Phases/Rebuild_Plan.md#the-order)); what the design waits for: [M_Material_Processing › Waits](../../GDD/02_Systems/Processing/M_Material_Processing.md#waits-for-later-steps).
 
 - **An ingredient that names a class** (any liquid, whatever fades, any frozen liquid): with the Frost Stand, the Ward Stand and the Thaw Font. **A modifier of two materials,** which needs a third slot: with the first station that makes such a material.
-- **What a line asks a station:** whether it takes a unit now. With Transport.
 - **Which works are researched:** with Progression. Until then a station has all of its works.
 - **`Tech_Tree_Data`:** the doc of the one table behind stations, recipes, modifiers and researches. Items and stations have a table each here; the doc returns with the researches that join them.
 - **Sound, light and movement of a station:** with Feedback.

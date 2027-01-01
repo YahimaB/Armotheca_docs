@@ -40,6 +40,7 @@ classDiagram
         Footprint : Footprint
         Raws : RawCount[]
         Gold : int
+        IsTall : bool
         At(place) Spot
     }
     class PieceCatalog {
@@ -98,6 +99,7 @@ classDiagram
     class GridPiece {
         <<networked component, Runtime>>
         Definition : PieceDefinition
+        Number : int
         Place : GridPlace
         Stock : SlotInventory
         Spot : Spot
@@ -264,6 +266,7 @@ Design: [M_Station_Building › The Grid](../../GDD/02_Systems/Building/M_Statio
 ## Pieces
 
 - **`GridPiece.Place`** is a `SyncVar`, and every peer puts the object there whenever it changes.
+- **`GridPiece.Number`** is given by the host as the piece is put down, and no other piece of the session ever has it. Whoever has to name a piece that a late joiner may not have yet names it by this.
 - **A piece adds itself to the floor** as it spawns, on every peer, so all of them have the same list without another message.
 - **`Stock`** is the inventory of a storage and nothing for a station: what a price can be taken from.
 - **`Contents`** is every stack that lies in it, its leftover tray included. It asks the `IInventoryOwner`s of the object ([_Inventory_Module › Inventories](../Inventory/_Inventory_Module.md#inventories)).
@@ -294,7 +297,7 @@ Design: [M_Station_Building › Building](../../GDD/02_Systems/Building/M_Statio
 - **While placing,** the focus is the placer itself, a target that does not stand in the world. Its options are local, and the refusal of the place is the reason its press is blocked. So the prompt needs nothing new.
 - **The aim** is the place whose middle is nearest to a point in front of the character, inside the floor. Something new begins with its front towards the player, a piece with the turn it has.
 - **After it is set down** the state goes on at once, without waiting for the host. If the host refuses, `PlayerBuilder` tells this player why.
-- **`BuildingBudget`** is `BuildingPrices` for this player, for the placer and the menu. It listens to the backpack, the storages and the treasury and tells of any change with one event.
+- **`BuildingBudget`** is `BuildingPrices` for this player, for the placer and the menu. It listens to the backpack, the storages and the treasury and tells of any change with one event. [Lines](../Transport/_Transport_Module.md) move units all the time, so changes of slots are counted four times a second at most and told only where a raw that some price names is another number.
 
 ---
 
@@ -324,7 +327,7 @@ Design: [M_Station_Building › Neighbours](../../GDD/02_Systems/Building/M_Stat
 
 | Definition (SO) | Field | Supplied by |
 | --- | --- | --- |
-| `PieceDefinition` | `Raws`, `Gold`, `Footprint` | [Building › Price and Size](../../GDD/06_Balancing/Building.md#price-and-size) |
+| `PieceDefinition` | `Raws`, `Gold`, `Footprint`, `IsTall` | [Building › Price and Size](../../GDD/06_Balancing/Building.md#price-and-size) |
 | `PieceDefinition` | The text of `InfoKey` | [_Prop_List › Stations](../../GDD/03_Entities/Props/_Prop_List.md#stations), [M_Material_Storage › The Five Storages](../../GDD/02_Systems/Inventory/M_Material_Storage.md#the-five-storages) |
 | `BuildFloor` in the scene | `_size`, `_solid`, `_keptFree` | [Building › The Floor](../../GDD/06_Balancing/Building.md#the-floor) |
 | `StartingLayout` in the scene | What stands at the start; where is the scene's | [M_Station_Building › The Start](../../GDD/02_Systems/Building/M_Station_Building.md#the-start) |
@@ -413,5 +416,4 @@ What `master` holds of building and this branch does not ([Rebuild_Plan](../../D
 
 - **Several floors:** the services get the one `BuildFloor` of the session. A void room brings its own, and whoever asks then has to say which. With Exploration.
 - **Saving:** what is needed is the definition and the place of each piece and what lies in it; `FloorBuilder.Put` builds it again. With the step that brings saving back.
-- **What sits on a piece and what leads to it:** the helpers and the lines, which name their ends by the piece. With Transport.
 - **What is researched:** with Progression.

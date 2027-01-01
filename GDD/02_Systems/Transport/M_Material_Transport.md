@@ -70,7 +70,7 @@ A line goes only when a player takes it away, when its helper is taken off or wh
 ## What Is Sent, and When
 
 - **One unit at a time.** A helper has one cargo slot, an inventory of its own ([M_Inventory › Inventories](../Inventory/M_Inventory.md#inventories)). What is on its way lies there, and nobody takes it out.
-- **Only when the target has room.** The place is kept from the moment the unit leaves, so nothing arrives at a full target. Until there is room, the unit waits on the output.
+- **Only when the target has room.** The place is kept from other lines from the moment the unit leaves. Until there is room, the unit waits on the output.
 - **Only what the target takes as it is set now.** A line never sets a station to another work.
 - **A hearth is fed like the input.** Where Charcoal is also an ingredient, a unit goes where fewer lie, as one from a player does ([M_Material_Processing › Feeding a Hearth](../Processing/M_Material_Processing.md#feeding-a-hearth)).
 - **What fades or sets is never sent to wait** ([M_Item_Conditions › Clocks](../Inventory/M_Item_Conditions.md#clocks)). It goes to a storage only if that holds its clock up, and to a station only if a job begins with it at once and by itself: it is the last unit the job needs, nothing else holds the job up, and the station works alone or has an imp. Until then it waits on the output, where its clock does not run.
@@ -122,7 +122,7 @@ Values: [Transport › Helpers](../../06_Balancing/Transport.md#helpers), [Lines
 ## Edge Cases
 
 - **A line stops, or its helper is taken off, while a unit is on its way:** the unit still arrives.
-- **The target is gone, or does not take the unit any more:** it lands on the floor beside the place it was sent to ([M_Inventory › The Scene Inventory](../Inventory/M_Inventory.md#the-scene-inventory)). That happens when the unit set or faded on the way, or when a player set the station to another work.
+- **The target is gone, or does not take the unit any more:** it lands on the floor beside the place it was sent to ([M_Inventory › The Scene Inventory](../Inventory/M_Inventory.md#the-scene-inventory)). That happens when the unit set or faded on the way, when a player set the station to another work, or when a player was faster and filled the place.
 - **What a helper sits on is taken down:** the unit that is on its way falls to the floor there.
 - **Two players lay lines that would cross at the same moment:** the first one stands, and the other is refused.
 

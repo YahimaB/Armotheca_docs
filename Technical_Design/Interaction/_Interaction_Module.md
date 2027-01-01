@@ -511,7 +511,11 @@ namespace Armotheca.Interaction
         TooFarAway = 15,
         PriceMissing = 16,
         NoHelper = 17, // this one and the next: why no helper can be set here
-        PlacesTaken = 18
+        PlacesTaken = 18,
+        InTheWay = 19, // this one and the next three: why the line of a helper cannot be laid, or TooFarAway
+        CrossesLine = 20,
+        TakesNothing = 21, // the target has no use for what would come
+        NoTarget = 22
     }
 }
 ```
